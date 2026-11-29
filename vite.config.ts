@@ -10,6 +10,9 @@ export default defineConfig(({ command }) => {
     ? (process.env.VITE_BASE_PATH.endsWith('/') ? process.env.VITE_BASE_PATH : `${process.env.VITE_BASE_PATH}/`)
     : (isBuild ? './' : '/');
 
+  const manifestScope = isBuild ? './' : '/';
+  const iconPrefix = isBuild ? './' : '/';
+
   return {
     base: basePath,
     plugins: [
@@ -17,6 +20,7 @@ export default defineConfig(({ command }) => {
       tailwindcss(),
       VitePWA({
         registerType: 'autoUpdate',
+        useCredentials: true,
         includeAssets: [
           'favicon.png',
           'apple-touch-icon.png',
@@ -28,7 +32,7 @@ export default defineConfig(({ command }) => {
           'pwa-maskable-512x512.png'
         ],
         manifest: {
-          id: './',
+          id: manifestScope,
           name: 'E - Project Guru Digital',
           short_name: 'E-Project',
           description: 'Aplikasi E - Project Guru Digital lengkap (Presensi, Jadwal, Nilai, Jurnal, Asisten AI Kurikulum) Offline & Online untuk HP, Tablet, dan Laptop.',
@@ -36,26 +40,26 @@ export default defineConfig(({ command }) => {
           background_color: '#ffffff',
           display: 'standalone',
           orientation: 'any',
-          start_url: './',
-          scope: './',
+          start_url: manifestScope,
+          scope: manifestScope,
           lang: 'id',
           dir: 'ltr',
           categories: ['education', 'productivity', 'utilities'],
           icons: [
             {
-              src: './pwa-192x192.png',
+              src: `${iconPrefix}pwa-192x192.png`,
               sizes: '192x192',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: './pwa-512x512.png',
+              src: `${iconPrefix}pwa-512x512.png`,
               sizes: '512x512',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: './pwa-maskable-512x512.png',
+              src: `${iconPrefix}pwa-maskable-512x512.png`,
               sizes: '512x512',
               type: 'image/png',
               purpose: 'maskable',

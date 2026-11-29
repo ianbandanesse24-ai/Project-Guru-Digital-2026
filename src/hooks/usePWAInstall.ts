@@ -193,15 +193,17 @@ export function usePWAInstall() {
       try {
         await promptEvent.prompt();
         const choice = await promptEvent.userChoice;
+        window.__pwaDeferredPrompt = null;
+        setDeferredPrompt(null);
         if (choice && choice.outcome === 'accepted') {
           setIsInstalled(true);
           window.__pwaIsInstalled = true;
-          window.__pwaDeferredPrompt = null;
-          setDeferredPrompt(null);
           return { success: true, outcome: 'accepted' };
         }
         return { success: false, outcome: 'dismissed' };
       } catch (err: unknown) {
+        window.__pwaDeferredPrompt = null;
+        setDeferredPrompt(null);
         const message = err instanceof Error ? err.message : undefined;
         console.warn('[PWA] Prompt direct install error:', err);
         return { success: false, outcome: 'unsupported', error: message };

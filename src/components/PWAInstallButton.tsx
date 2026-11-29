@@ -93,7 +93,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
             </div>
             <div className="min-w-0">
               <div className="text-xs font-bold text-slate-900 leading-tight truncate">
-                {isInstalling ? 'Menyiapkan...' : label || 'Download Aplikasi'}
+                {isInstalling ? 'Mengunduh...' : label || 'Pasang Aplikasi'}
               </div>
               <div className="text-[10px] text-slate-500 font-medium truncate">
                 Laptop, Android &amp; iOS
@@ -101,7 +101,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
             </div>
           </div>
           <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-600 text-white shrink-0">
-            {isInstalling ? '...' : 'PWA'}
+            {isInstalling ? '...' : 'Pasang'}
           </span>
         </button>
         <PWAInstallModal isOpen={showModal} onClose={() => setShowModal(false)} />
@@ -117,16 +117,16 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
           id="header-btn-pwa-install"
           onClick={handleClick}
           disabled={isInstalling}
-          title="Download / Pasang Aplikasi PWA ke Laptop, Android & iOS (Offline & Online)"
-          className={`inline-flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 active:bg-blue-200 border border-blue-200 text-blue-700 text-[11px] font-bold shadow-2xs transition-all duration-150 cursor-pointer ${className}`}
+          title="Pasang / Unduh Aplikasi PWA ke Laptop, Android & iOS (Offline & Online)"
+          className={`inline-flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white text-[11px] font-bold shadow-xs transition-all duration-150 cursor-pointer ${className}`}
         >
           {isInstalling ? (
-            <Loader2 className="w-3.5 h-3.5 animate-spin text-blue-600" />
+            <Loader2 className="w-3.5 h-3.5 animate-spin text-white" />
           ) : (
-            <Download className="w-3.5 h-3.5 text-blue-600" />
+            <Download className="w-3.5 h-3.5 text-white" />
           )}
           <span className={showIconOnlyOnMobile ? 'hidden sm:inline' : 'inline'}>
-            {isInstalling ? 'Menyiapkan...' : label || 'Download Aplikasi'}
+            {isInstalling ? 'Mengunduh...' : label || 'Pasang Aplikasi'}
           </span>
         </button>
         <PWAInstallModal isOpen={showModal} onClose={() => setShowModal(false)} />
@@ -141,14 +141,14 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
           type="button"
           onClick={handleClick}
           disabled={isInstalling}
-          className={`inline-flex items-center space-x-2 px-4 py-2 rounded-xl border border-blue-200 hover:border-blue-300 bg-blue-50/60 hover:bg-blue-50 text-blue-700 text-xs font-bold shadow-2xs transition-all duration-150 cursor-pointer ${className}`}
+          className={`inline-flex items-center space-x-2 px-4 py-2 rounded-xl border border-blue-200 hover:border-blue-300 bg-blue-50/70 hover:bg-blue-50 text-blue-700 text-xs font-bold shadow-2xs transition-all duration-150 cursor-pointer ${className}`}
         >
           {isInstalling ? (
             <Loader2 className="w-4 h-4 animate-spin text-blue-600" />
           ) : (
             <Download className="w-4 h-4 text-blue-600" />
           )}
-          <span>{isInstalling ? 'Menyiapkan...' : label || 'Download Aplikasi (Laptop, Android & iOS)'}</span>
+          <span>{isInstalling ? 'Mengunduh...' : label || 'Pasang Aplikasi (Laptop, Android & iOS)'}</span>
         </button>
         <PWAInstallModal isOpen={showModal} onClose={() => setShowModal(false)} />
       </>
@@ -168,7 +168,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
         ) : (
           <Download className="w-4 h-4" />
         )}
-        <span>{isInstalling ? 'Menyiapkan...' : label || 'Download Aplikasi (Offline & Online)'}</span>
+        <span>{isInstalling ? 'Mengunduh...' : label || 'Pasang Sekarang'}</span>
       </button>
       <PWAInstallModal isOpen={showModal} onClose={() => setShowModal(false)} />
     </>
