@@ -1,6 +1,7 @@
 import * as XLSX from 'xlsx';
 import katex from 'katex';
 import { SchoolProfile } from './storage';
+import { sanitizeVisualSvg } from './visualPresentationRules';
 
 function resolvePhaseLetter(grade?: number | string, explicitPhase?: string): string {
   const cleaned = String(explicitPhase || '').replace(/^fase\s+/i, '').trim();
@@ -151,6 +152,48 @@ export class ExportService {
       const rawCode = code.trim();
       const rawLower = rawCode.toLowerCase();
       const langLower = (lang || '').toLowerCase();
+
+      // 1a. Inline SVG illustration block (```svg)
+      if (langLower === 'svg' || (langLower === '' && /^<svg[\s>]/i.test(rawCode))) {
+        const safeSvg = sanitizeVisualSvg(rawCode);
+        const tokenIndex = codeBlockTokens.length;
+        const html = `<div class="svg-visual-block" style="margin:16px 0; padding:14px; background-color:#ffffff; border:1px solid #cbd5e1; border-radius:8px; text-align:center; page-break-inside:avoid; break-inside:avoid; overflow-x:auto;">
+          ${safeSvg}
+        </div>`;
+        codeBlockTokens.push(html);
+        return `\n\n__CODE_BLOCK_${tokenIndex}__\n\n`;
+      }
+
+      // 1b. Mermaid diagram block (```mermaid)
+      if (langLower === 'mermaid') {
+        const escapedMermaid = rawCode
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+        const tokenIndex = codeBlockTokens.length;
+        const html = `<div class="mermaid-visual-block" style="margin:16px 0; border:1px solid #bbf7d0; border-radius:8px; overflow:hidden; background-color:#ffffff; page-break-inside:avoid; break-inside:avoid;">
+          <div style="background:#f0fdf4; color:#166534; font-weight:bold; font-size:8.5pt; padding:6px 14px; border-bottom:1px solid #bbf7d0;">📊 DIAGRAM & ALUR KONSEP VISUAL</div>
+          <div class="mermaid" data-mermaid-source="${escapedMermaid}" style="padding:14px; text-align:center; overflow-x:auto; font-family:ui-monospace,monospace; font-size:8.5pt; color:#0f172a; white-space:pre;">${escapedMermaid}</div>
+        </div>`;
+        codeBlockTokens.push(html);
+        return `\n\n__CODE_BLOCK_${tokenIndex}__\n\n`;
+      }
+
+      // 1c. Interactive HTML block (```html)
+      if (langLower === 'html' && !isForWord) {
+        const escapedSrcDoc = rawCode
+          .replace(/&/g, '&amp;')
+          .replace(/"/g, '&quot;');
+        const tokenIndex = codeBlockTokens.length;
+        const html = `<div class="html-visual-block" style="margin:16px 0; border:1px solid #cbd5e1; border-radius:8px; overflow:hidden; background-color:#ffffff; page-break-inside:avoid; break-inside:avoid;">
+          <div style="background:#eff6ff; color:#1e40af; font-weight:bold; font-size:8.5pt; padding:6px 14px; border-bottom:1px solid #bfdbfe;">🧪 VISUALISASI INTERAKTIF</div>
+          <iframe sandbox="allow-scripts" srcdoc="${escapedSrcDoc}" title="Visual Interaktif" style="width:100%; min-height:360px; border:none; display:block; background:#ffffff;"></iframe>
+        </div>`;
+        codeBlockTokens.push(html);
+        return `\n\n__CODE_BLOCK_${tokenIndex}__\n\n`;
+      }
+
       const isCanvas = langLower.includes('kanvas') || langLower.includes('sketsa') || rawLower.includes('kanvas') || rawLower.includes('sketsa') || rawLower.includes('kreasi visual');
       const isDiagram = langLower.includes('diagram') || langLower.includes('ascii') || langLower.includes('scheme') || langLower.includes('flowchart') ||
         rawLower.includes('diagram') || rawLower.includes('skema') || rawLower.includes('bagan') || rawLower.includes('peta konsep') ||
@@ -178,7 +221,7 @@ export class ExportService {
       const tokenIndex = codeBlockTokens.length;
       const html = `<div class="diagram-code-block" style="border-radius:8px; overflow:hidden; margin:16px 0; page-break-inside:avoid; break-inside:avoid; box-shadow:0 1px 3px rgba(0,0,0,0.05); ${borderStyle}">
         ${blockHeader}
-        <pre style="margin:0; padding:14px; font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,'Liberation Mono','Courier New',monospace; font-size:8.5pt; line-height:1.45; color:#0f172a; white-space:pre; overflow-x:auto; background-color:#ffffff;">${escaped}</pre>
+        <pre style="margin:0; padding:14px; font-family:'Cambria Math',ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,'Liberation Mono','Courier New',monospace; font-size:9pt; line-height:1.5; color:#0f172a; white-space:pre-wrap; overflow-x:auto; background-color:#ffffff;">${escaped}</pre>
       </div>`;
       codeBlockTokens.push(html);
       return `\n\n__CODE_BLOCK_${tokenIndex}__\n\n`;

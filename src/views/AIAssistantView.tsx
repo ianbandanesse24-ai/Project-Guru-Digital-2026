@@ -73,6 +73,7 @@ import {
   getSchoolLevelGroup,
   type SchoolLevelGroup,
 } from '../lib/curriculumLevels';
+import { AI_VISUAL_PRESENTATION_SYSTEM_PROMPT } from '../lib/visualPresentationRules';
 
 export interface SyncedTPItem {
   id: string;
@@ -992,13 +993,16 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
       const clientApiKey = localStorage.getItem('agk_client_gemini_key');
       if (clientApiKey) {
         try {
-          const directPrompt = `Anda adalah pakar Kurikulum Berbasis Deep Learning (Mindful, Meaningful, & Joyful Learning) Indonesia. Buatlah ${activeDocType} resmi dan lengkap untuk mata pelajaran ${subject}, jenjang ${level}, kelas ${grade}, fase ${currentPhase}, semester ${semester}, materi/topik "${resolvedTopic}". ${customPrompt ? `Instruksi khusus: ${customPrompt}` : ''}`;
+          const directPrompt = `Buatlah ${activeDocType} resmi dan lengkap untuk mata pelajaran ${subject}, jenjang ${level}, kelas ${grade}, fase ${currentPhase}, semester ${semester}, materi/topik "${resolvedTopic}". ${customPrompt ? `Instruksi khusus: ${customPrompt}` : ''}`;
           const directRes = await fetch(
             `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${clientApiKey}`,
             {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
+                system_instruction: {
+                  parts: [{ text: AI_VISUAL_PRESENTATION_SYSTEM_PROMPT }],
+                },
                 contents: [{ parts: [{ text: directPrompt }] }],
               }),
             }
@@ -2835,7 +2839,7 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                           : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100'
                       }`}
                     >
-                      LaTeX
+                      Rumus Unicode
                     </button>
                     <button
                       type="button"
@@ -2911,19 +2915,20 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                     {activePaletteTab === 'rumus' && (
                       <div className="flex flex-wrap gap-1.5">
                         {[
-                          { label: 'Pecahan $\\frac{a}{b}$', val: '$\\frac{a}{b}$' },
-                          { label: 'Pangkat $x^2$', val: '$x^{2}$' },
-                          { label: 'Akar $\\sqrt{x}$', val: '$\\sqrt{x}$' },
-                          { label: 'Hukum II Newton $$F = m \\cdot a$$', val: '$$F = m \\cdot a$$' },
-                          { label: 'Kecepatan $$v = \\frac{s}{t}$$', val: '$$v = \\frac{s}{t}$$' },
-                          { label: 'Derajat Asam $$\\text{pH} = -\\log[\\text{H}^+]$$', val: '$$\\text{pH} = -\\log[\\text{H}^+]$$' },
-                          { label: 'Rumus ABC $$x = \\frac{-b \\pm \\sqrt{b^2-4ac}}{2a}$$', val: '$$x = \\frac{-b \\pm \\sqrt{b^2-4ac}}{2a}$$' },
-                          { label: 'Integral $$\\int_{a}^{b} f(x) dx$$', val: '$$\\int_{a}^{b} f(x) dx$$' },
+                          { label: 'Pecahan a/b', val: '\n```\n(a + b) / (c − d)\n```\n' },
+                          { label: 'Pangkat x² & xⁿ', val: '\n```\nx² + y³ = aⁿ\n```\n' },
+                          { label: 'Akar √(a² + b²)', val: '\n```\nc = √(a² + b²)\n```\n' },
+                          { label: 'Hukum II Newton: ΣF = m × a', val: '\n```\nΣF = m × a\n```\n' },
+                          { label: 'Kecepatan: v = Δs / Δt', val: '\n```\nv = Δs / Δt\n```\n' },
+                          { label: 'Derajat Asam: pH = −log[H⁺]', val: '\n```\npH = −log[H⁺]\n```\n' },
+                          { label: 'Rumus ABC: x₁,₂ = (−b ± √(b² − 4ac)) / (2a)', val: '\n```\nx₁,₂ = (−b ± √(b² − 4ac)) / (2a)\n```\n' },
+                          { label: 'Integral: ∫ (a → b) f(x) dx', val: '\n```\n∫ (a → b) f(x) dx\n```\n' },
+                          { label: 'Sigma: Σ (i=1 → n) aᵢ', val: '\n```\nΣ (i=1 → n) aᵢ\n```\n' },
                         ].map((item) => (
                           <button
                             key={item.label}
                             type="button"
-                            onClick={() => setCustomPrompt((prev) => `${prev} ${item.val}`)}
+                            onClick={() => setCustomPrompt((prev) => `${prev}${item.val}`)}
                             className="text-[10px] font-mono px-2 py-0.5 rounded bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 transition"
                           >
                             {item.label}
@@ -2942,6 +2947,8 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                           { label: 'Tabel Matriks Analisis CP - TP - ATP - JP', val: '+ Sajikan pemetaan materi dalam tabel matriks: | No | Elemen CP | Capaian Pembelajaran | Tujuan Pembelajaran (TP) | Alur Tujuan (ATP) | Alokasi JP |.' },
                           { label: 'Tabel 3 Variabel Eksperimen', val: '+ Lengkapi tabel penyelidikan 3 variabel: | No | Variabel Bebas | Variabel Terikat | Variabel Kontrol | Pengamatan |.' },
                           { label: 'Tabel Kisi-Kisi Soal Asesmen', val: '+ Buatkan tabel kisi-kisi asesmen: | No | Capaian / TP | Indikator Soal | Level Kognitif (HOTS/LOTS) | Bentuk Soal | No Soal |.' },
+                          { label: 'Diagram Alir / Konsep (Mermaid)', val: '+ Sertakan diagram alur/mind map materi yang relevan dalam blok ```mermaid lengkap dengan judul dan keterangan singkat.' },
+                          { label: 'Ilustrasi Grafik / Sains (SVG)', val: '+ Sertakan ilustrasi ilmiah / grafik fungsi / bangun geometri yang lengkap dan berlabel jelas dalam blok ```svg.' },
                           { label: 'Kotak Kanvas Sketsa Siswa', val: '+ Berikan ruang kotak [KANVAS SKETSA VISUAL SISWA] untuk gambar kreasi murid.' },
                         ].map((item) => (
                           <button

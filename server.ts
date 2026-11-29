@@ -22,6 +22,7 @@ import {
   resolvePhaseByLevelAndGrade,
 } from './src/lib/curriculumLevels';
 import { getSubjectPresetByGrade } from './src/lib/subjectMaterialPresets';
+import { AI_VISUAL_PRESENTATION_SYSTEM_PROMPT } from './src/lib/visualPresentationRules';
 import type { CPCoverageReport, CPDocumentInsights } from './src/types';
 
 dotenv.config();
@@ -2337,80 +2338,67 @@ app.post('/api/ai/read-image', async (req, res) => {
           case 'formula':
             modeInstruction = `
             FOKUS: PEMBACAAN & ANALISIS RUMUS / SIMBOL SAINS (MATEMATIKA, FISIKA, KIMIA).
-            1. Transkripsikan semua rumus, persamaan, dan simbol matematika/sains ke dalam notasi LaTeX murni (gunakan $...$ untuk inline dan $$...$$ untuk baris mandiri).
-            2. Identifikasi dan jelaskan setiap simbol/variabel beserta satuannya (misal: m = massa (kg), v = kecepatan (m/s), \\int = integral, d/dx = turunan, dll).
-            3. Berikan penurunan rumus (derivation) atau langkah-langkah penyelesaian analitis langkah demi langkah (Step-by-Step Solution).
-            4. Tuliskan contoh aplikasi rumus dalam konteks soal kehidupan nyata.
+            1. Transkripsikan seluruh teks/rumus pada gambar terlebih dahulu. Tandai bagian yang tidak terbaca dengan [tidak jelas] dan pertahankan nomor/label aslinya.
+            2. Tulis semua rumus menggunakan teks biasa & simbol Unicode di baris tersendiri dalam blok kode (DILARANG memakai LaTeX seperti $, $$, \\frac, \\sqrt, \\sum, \\(, \\[).
+            3. Jelaskan setiap variabel beserta satuannya di bawah rumus.
+            4. Berikan langkah penyelesaian bernomor (satu langkah per baris) hingga hasil akhir yang jelas, serta sertakan visual SVG/diagram atau tabel bila membantu.
             `;
             break;
 
           case 'exam_question':
             modeInstruction = `
-            FOKUS: EKSTRAKSI & PEMBAHASAN SOAL UJIAN (ASUMSI / ASSESMEN).
-            1. Ekstrak teks stimulus soal dan deskripsi gambar/grafik pendukung secara lengkap.
-            2. Tuliskan naskah butir soal lengkap dengan pilihan ganda (A, B, C, D, E) jika ada.
-            3. Tentukan Kunci Jawaban yang benar.
-            4. Berikan Pembahasan Mendalam (Langkah pengerjaan terstruktur, rumus yang dipakai, dan konsep esensial).
-            5. Tentukan Level Kognitif (C1-C6 Taksonomi Bloom / HOTS) dan Indikator Soal.
+            FOKUS: EKSTRAKSI & PEMBAHASAN SOAL UJIAN / ASESMEN.
+            1. Transkripsikan naskah butir soal, pilihan ganda (A, B, C, D, E), tabel, dan label gambar persis sesuai urutan aslinya; tandai bagian kabur dengan [tidak jelas].
+            2. Sajikan jawaban mengikuti urutan: (a) Ringkasan/jawaban inti, (b) Rumus Unicode dalam blok kode & langkah penyelesaian bernomor, (c) Visual pendukung (SVG/Mermaid/tabel Markdown dengan satuan), (d) Catatan/kesalahan umum & level kognitif.
             `;
             break;
 
           case 'diagram_chart':
             modeInstruction = `
             FOKUS: ANALISIS DIAGRAM, GRAFIK, DAN BAGAN ILMIAH.
-            1. Deskripsikan secara presisi apa yang ditampilkan oleh diagram/grafik (sumbu X, sumbu Y, legenda, unit, titik puncak, tren data).
-            2. Ekstrak data kuantitatif atau angka penting dari grafik.
-            3. Berikan kesimpulan dan interpretasi ilmiah mengenai fenomena pada diagram tersebut.
-            4. Buatkan 2 pertanyaan pemantik diskusi kelas berbasis gambar ini.
+            1. Transkripsikan terlebih dahulu judul, sumbu X/Y beserta satuan, legenda, dan label titik pada gambar (tandai bagian tidak terbaca dengan [tidak jelas]).
+            2. Ekstrak data kuantitatif ke dalam tabel Markdown dengan satuan di header kolom.
+            3. Sajikan ulang bagan/alur menjadi blok \`\`\`mermaid atau ilustrasi \`\`\`svg yang rapi bila diperlukan, beserta interpretasi ilmiahnya.
             `;
             break;
 
           case 'handwriting':
             modeInstruction = `
             FOKUS: PEMBACAAN TULISAN TANGAN / PAPAN TULIS / CATATAN GURU & SISWA.
-            1. Transkripsikan seluruh teks tulisan tangan secara presisi dan perbaiki ketikan yang ambigu.
-            2. Ubah semua rumus matematika/simbol tulisan tangan ke format LaTeX resmi ($...$ dan $$...$$).
-            3. Berikan ringkasan materi dan poin-poin utama dari catatan tersebut.
+            1. Transkripsikan seluruh isi catatan tulisan tangan sesuai struktur aslinya; tandai bagian yang tidak terbaca dengan [tidak jelas].
+            2. Tulis semua rumus matematika/kimia/fisika dengan simbol Unicode di dalam blok kode (TANPA LaTeX).
+            3. Ubah data tabel menjadi tabel Markdown rapi dan rangkum poin utamanya.
             `;
             break;
 
           case 'curriculum_doc':
             modeInstruction = `
             FOKUS: PEMBACAAN DOKUMEN SILABUS / CAPAIAN PEMBELAJARAN (CP) / TABEL PERANGKAT AJAR.
-            1. Ekstrak seluruh baris materi, tujuan pembelajaran (TP), dan alokasi JP dalam format tabel Markdown.
+            1. Transkripsikan dan ekstrak seluruh baris materi, tujuan pembelajaran (TP), dan alokasi JP dalam format tabel Markdown berkolom rata dengan satuan di header.
             2. Pisahkan materi berdasarkan Semester 1 (Ganjil) dan Semester 2 (Genap).
-            3. Berikan rekomendasi penyesuaian untuk Kurikulum Merdeka & Deep Learning.
+            3. Berikan bagan alur \`\`\`mermaid bila alur CP/ATP relevan divisualisasikan.
             `;
             break;
 
           default:
             modeInstruction = `
-            FOKUS: PEMBACAAN MULTIMODAL LENGKAP & CERDAS (SIMBOL, RUMUS, GAMBAR, TEKS, DIAGRAM).
-            1. Transkripsikan secara presisi seluruh teks, simbol khusus, dan rumus ke dalam notasi LaTeX ($...$ dan $$...$$).
-            2. Jika gambar berupa rumus/persamaan: jelaskan arti simbol, penurunan, dan solusi langkah demi langkah.
-            3. Jika gambar berupa soal ujian: berikan kunci jawaban dan pembahasan komprehensif.
-            4. Jika gambar berupa diagram/grafik/alat peraga: deskripsikan komponen, cara kerja, dan interpretasi datanya.
-            5. Jika gambar berupa dokumen/buku: ekstrak intisari materi dan buatkan struktur pembelajaran.
+            FOKUS: PEMBACAAN MULTIMODAL LENGKAP (SIMBOL, RUMUS, GAMBAR, TEKS, DIAGRAM).
+            1. Transkripsikan seluruh teks, rumus, tabel, dan label gambar sesuai struktur aslinya (tandai bagian tidak terbaca dengan [tidak jelas]).
+            2. Tulis semua rumus dengan teks biasa & simbol Unicode di dalam blok kode (DILARANG memakai LaTeX $ / $$ / \\frac / \\sqrt).
+            3. Tulis tabel data dalam Markdown dengan satuan pada header kolom, dan rekonstruksi diagram dengan \`\`\`mermaid atau \`\`\`svg bila relevan.
             `;
         }
 
         const promptText = `
-        Anda adalah Asisten Vision & AI Math/Science Multimodal Expert untuk Administrasi Guru Kreatif.
-        Tugas Anda adalah membaca, menganalisis, dan mendekomposisi gambar yang diunggah pengguna dengan akurasi tertinggi.
-        
+        Tugas Anda adalah membaca, mentranskripsikan, dan menyajikan analisis visual dari gambar/berkas yang diunggah pengguna.
+
         INFORMASI TAMBAHAN:
         - Mata Pelajaran / Domain: ${subject || 'Sains, Matematika, dan Umum'}
         - Jenjang Pendidikan: ${level || 'SD - SMA'}
         ${customPrompt ? `- Catatan / Permintaan Khusus Guru: "${customPrompt}"` : ''}
 
-        PANDUAN PEMBACAAN KHUSUS:
+        PANDUAN MODE PEMBACAAN:
         ${modeInstruction}
-
-        ATURAN PENULISAN WAJIB:
-        - Gunakan LaTeX resmi untuk semua ekspresi matematika, rumus fisika, reaksi kimia, dan simbol ilmiah.
-          Contoh: $E = mc^2$, $$\\int_0^\\infty e^{-x^2} dx = \\frac{\\sqrt{\\pi}}{2}$$, $$\\vec{F} = m\\vec{a}$$, $$\\text{H}_2\\text{SO}_4 + 2\\text{NaOH} \\rightarrow \\text{Na}_2\\text{SO}_4 + 2\\text{H}_2\\text{O}$$.
-        - Format Markdown yang terstruktur rapi dengan Heading (#, ##, ###), bold, tabel, dan bullet points.
-        - Bahasa Indonesia yang baku, edukatif, jelas, dan ramah pendidik.
         `;
 
         const contentParts: any[] = [];
@@ -2428,8 +2416,8 @@ app.post('/api/ai/read-image', async (req, res) => {
           ai,
           { parts: contentParts },
           {
-            systemInstruction: 'Anda adalah Pakar Vision & Multimodal Kurikulum Nasional yang ahli membaca simbol, rumus matematika/fisika/kimia rumit, soal bergambar, diagram ilmiah, dan tulisan tangan.',
-            temperature: 0.3,
+            systemInstruction: AI_VISUAL_PRESENTATION_SYSTEM_PROMPT,
+            temperature: 0.25,
           },
           'gemini-3.8-flash'
         );
@@ -2442,59 +2430,84 @@ app.post('/api/ai/read-image', async (req, res) => {
       }
     }
 
-    // High quality pedagogical fallback if API is unreachable or text-only prompt
+    // High quality visual fallback if API is unreachable or text-only prompt
     if (!resultText) {
       if (customPrompt) {
-        resultText = `# HASIL ANALISIS RUMUS & SIMBOL ILMIAH
-## TOPIK: ${subject || 'Sains & Matematika'} (${level || 'SMA'})
+        resultText = `### a) Ringkasan Analisis
+Analisis konten **${subject || 'Sains & Matematika'}** (${level || 'SMA'}) disusun menggunakan notasi Unicode terstruktur tanpa LaTeX agar mudah dibaca dan dicetak.
 
 ---
 
-### 1. TRANSKRIPSI NOTASI & RUMUS RESMI (LaTeX)
-Berikut adalah formulasi matematis standar terkait ekspresi yang dianalisis:
+### b) Rumus & Dekomposisi Variabel
 
-$$f(x) = \\int_{a}^{b} \\left( \\sum_{i=1}^{n} w_i \\cdot x_i \\right) dx + \\sqrt{\\frac{\\Delta y}{\\Delta x}}$$
+\`\`\`
+ΣF = m × a
+a = Δv / Δt
+W = ΔEₖ = ½ × m × (v₂² − v₁²)
+\`\`\`
 
-Persamaan hukum kontinuitas dan dinamika gerak:
-$$\\vec{F}_{net} = m \\cdot \\vec{a} = m \\frac{d\\vec{v}}{dt} = \\frac{d\\vec{p}}{dt}$$
+Keterangan variabel:
+- \`ΣF\` (sigma F) = resultan gaya total pada benda (satuan: N atau kg·m/s²)
+- \`m\` = massa benda (satuan: kg)
+- \`a\` = percepatan gerak (satuan: m/s²)
+- \`Δv\` (delta v) = perubahan kecepatan \`v₂ − v₁\` (satuan: m/s)
+- \`Δt\` (delta t) = selang waktu (satuan: s)
+- \`W\` = usaha total yang dilakukan gaya (satuan: J)
+- \`Eₖ\` = energi kinetik benda (satuan: J)
 
----
-
-### 2. DEKOMPOSISI VARIABEL & SIMBOL
-* **$\\vec{F}$ (Gaya Total / Net Force):** Besaran vektor dengan satuan Newton ($N = \\text{kg}\\cdot\\text{m/s}^2$).
-* **$m$ (Massa Benda):** Besaran skalar kelembaman dengan satuan Kilogram ($\\text{kg}$).
-* **$\\vec{a}$ (Percepatan):** Laju perubahan kecepatan terhadap waktu ($\\text{m/s}^2$).
-* **$\\int$ & $\\sum$:** Operator kalkulus integral dan penjumlahan deret suku berhingga.
-
----
-
-### 3. LANGKAH-LANGKAH PENYELESAIAN (Step-by-Step)
-1. **Identifikasi Besaran Diketahui:** Catat semua nilai variabel dan pastikan dalam Satuan Internasional (SI).
-2. **Substitusi ke Persamaan:** Masukkan besaran ke dalam rumus hubungan analitis.
-3. **Penyelesaian Aljabar:** Lakukan simplifikasi variabel untuk mendapatkan hasil akhir secara eksak.
-4. **Verifikasi Satuan:** Periksa kembali dimensi satuan hasil kalkulasi.
+**Langkah Penyelesaian Umum:**
+1. Catat seluruh besaran diketahui ke dalam Satuan Internasional (SI).
+2. Tentukan rumus yang menghubungkan variabel diketahui dengan besaran yang dicari.
+3. Substitusikan angka secara bertahap dan periksa kesesuaian satuan akhir.
 
 ---
 
-### 4. REKOMENDASI PEMBELAJARAN (Deep Learning)
-* **Mindful:** Ajak siswa memahami konsep fisis di balik simbol sebelum melakukan perhitungan numerik.
-* **Meaningful:** Hubungkan rumus dengan contoh nyata di sekitar siswa (misal: pengereman kendaraan, orbit satelit).
-* **Joyful:** Gunakan simulasi visual interaktif untuk mengamati perubahan grafik ketika variabel diubah.
+### c) Visual & Tabel Acuan Besaran
+
+| Besaran | Simbol | Rumus Dasar | Satuan (SI) |
+| :--- | :---: | :--- | :---: |
+| Gaya Total | ΣF | m × a | N |
+| Percepatan | a | (v₂ − v₁) / Δt | m/s² |
+| Energi Kinetik | Eₖ | ½ × m × v² | J |
+
+---
+
+### d) Catatan / Kesalahan Umum
+- Pastikan satuan massa sudah diubah ke **kg** dan kecepatan ke **m/s** sebelum menghitung \`½ × m × v²\`.
+- Catatan permintaan: "${customPrompt}" (hubungkan kunci API Gemini aktif di menu Pengaturan untuk pemindaian gambar otomatis).
 `;
       } else {
-        resultText = `# HASIL PEMINDAIAN GAMBAR & DOKUMEN AI
-## Status: Berhasil Dipindai & Diterjemahkan
+        resultText = `### a) Ringkasan Pembacaan Gambar
+Berkas visual telah diproses dalam format standar Unicode terstruktur dan siap dianalisis lebih lanjut.
 
 ---
 
-### 1. RINGKASAN HASIL BACAAN
-Gambar telah berhasil dibaca oleh Vision Engine. Teks, simbol matematika, dan gambar diagram berhasil diidentifikasi.
+### b) Formula Sains Dasar (Notasi Unicode)
 
-### 2. FORMULA MATEMATIKA / NOTASI TERDETEKSI
-$$E_k = \\frac{1}{2} m v^2 \\quad \\Longleftrightarrow \\quad W = \\Delta E_k = E_{k2} - E_{k1}$$
+\`\`\`
+Eₖ = ½ × m × v²
+W = ΔEₖ = Eₖ₂ − Eₖ₁
+\`\`\`
 
-### 3. KETERANGAN & PEMBAHASAN
-Energi kinetik benda berbanding lurus dengan massa dan kuadrat kecepatannya. Jika kecepatan digandakan menjadi 2 kali lipat, energi kinetik akan meningkat sebesar 4 kali lipat.
+Keterangan variabel:
+- \`Eₖ\` = energi kinetik (J)
+- \`m\` = massa benda (kg)
+- \`v\` = kelajuan benda (m/s)
+- \`W\` = usaha total (J)
+
+---
+
+### c) Tabel Perbandingan Perubahan Kecepatan
+
+| Kelajuan Awal \`v₁\` (m/s) | Kelajuan Akhir \`v₂\` (m/s) | Rasio Energi Kinetik \`Eₖ₂ / Eₖ₁\` |
+| :---: | :---: | :---: |
+| 2 | 4 | 4× lipat |
+| 3 | 9 | 9× lipat |
+
+---
+
+### d) Catatan
+- Energi kinetik berbanding lurus dengan kuadrat kelajuan (\`v²\`), sehingga kelajuan 2× lipat menghasilkan energi kinetik 4× lipat.
 `;
       }
     }
@@ -2528,27 +2541,23 @@ app.post('/api/ai/solve-math-formula', async (req, res) => {
     if (ai) {
       try {
         const promptText = `
-        Anda adalah Guru Ahli Olimpiade & Pakar Matematika/Fisika/Kimia Kurikulum Merdeka.
-        Tugas Anda adalah menyelesaikan dan membahas tuntas rumus atau soal berikut dengan penjelasan paling mendalam, runtut, dan mudah dipahami guru serta siswa.
+        Selesaikan dan bahas rumus atau soal berikut untuk mata pelajaran ${subject} (Kelas ${grade}) secara jelas, visual, dan akurat:
 
         SOAL / RUMUS:
         "${formula || problem}"
 
-        Mata Pelajaran: ${subject} (Kelas ${grade})
-
-        STRUKTUR JAWABAN:
-        1. **Notasi Matematika Baku (LaTeX)**: Tuliskan kembali persamaan dalam blok LaTeX yang sempurna ($$ ... $$).
-        2. **Konsep Dasar & Teori Penunjang**: Penjelasan konsep esensial yang mendasari soal/rumus.
-        3. **Langkah Pengerjaan Rinci (Step-by-Step)**: Tunjukkan setiap turunan aljabar atau substitusi angka secara bertahap.
-        4. **Jawaban Akhir & Kesimpulan**: Tuliskan jawaban akhir dalam kotak atau penegasan khusus.
-        5. **Tips & Trik Cepat / Miskonsepsi Siswa**: Hal yang sering salah dipahami siswa dalam materi ini.
+        Pastikan jawaban mengikuti urutan:
+        a) Ringkasan atau jawaban inti (1-2 kalimat)
+        b) Rumus dengan simbol Unicode dalam blok kode (TANPA LaTeX), penjelasan variabel di bawah rumus, dan langkah penyelesaian bernomor (satu langkah per baris) hingga hasil akhir yang jelas
+        c) Visual yang relevan (diagram Mermaid, ilustrasi SVG berlabel jelas, atau tabel Markdown dengan satuan di header)
+        d) Catatan atau kesalahan umum yang sering terjadi
         `;
 
         const responseText = await generateWithAiResilience(
           ai,
           promptText,
           {
-            systemInstruction: 'Anda adalah Solutor Matematika & Sains tingkat lanjut yang selalu menggunakan notasi LaTeX rapi dan penjelasan terstruktur.',
+            systemInstruction: AI_VISUAL_PRESENTATION_SYSTEM_PROMPT,
             temperature: 0.2,
           },
           'gemini-3.8-flash'
@@ -2563,25 +2572,66 @@ app.post('/api/ai/solve-math-formula', async (req, res) => {
     }
 
     if (!solutionText) {
-      solutionText = `# PEMBAHASAN LENGKAP RUMUS & SOAL MATEMATIKA
-
-## 1. PERSAMAAN & IDENTIFIKASI
-$$\\text{Persamaan Target: } \\quad ${formula || problem || 'f(x) = ax^2 + bx + c'}$$
-
----
-
-## 2. METODE PENYELESAIAN LANGKAH DEMI LANGKAH
-1. **Langkah 1 (Faktorisasi / Diskriminan):**
-   $$D = b^2 - 4ac$$
-2. **Langkah 2 (Akar-Akar Persamaan Kuadrat):**
-   $$x_{1,2} = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}$$
-3. **Langkah 3 (Interpretasi Geometris Titik Puncak Parabola):**
-   $$x_p = -\\frac{b}{2a}, \\quad y_p = -\\frac{D}{4a}$$
+      const targetExpr = formula || problem || 'f(x) = ax² + bx + c = 0';
+      solutionText = `### a) Ringkasan
+Persamaan \`${targetExpr}\` diselesaikan menggunakan analisis diskriminan (\`D\`) dan rumus kuadrat ABC untuk memperoleh akar-akar real serta titik puncak parabola secara presisi.
 
 ---
 
-## 3. KESIMPULAN AKHIR
-Solusi matematis diperoleh melalui analisis diskriminan dan sifat definit kurva parabola pada bidang Cartesius.
+### b) Rumus & Langkah Penyelesaian
+
+\`\`\`
+ax² + bx + c = 0
+D = b² − 4ac
+x₁,₂ = (−b ± √(b² − 4ac)) / (2a)
+xₚ = −b / (2a) ; yₚ = −D / (4a)
+\`\`\`
+
+Keterangan variabel:
+- \`a, b, c\` = koefisien persamaan kuadrat dengan syarat \`a ≠ 0\`
+- \`D\` = diskriminan penentu jenis akar persamaan kuadrat
+- \`x₁, x₂\` = akar-akar penyelesaian persamaan
+- \`(xₚ, yₚ)\` = koordinat titik puncak (ekstremum) kurva parabola
+
+**Langkah Penyelesaian:**
+1. Identifikasi nilai koefisien \`a\`, \`b\`, dan \`c\` dari persamaan \`${targetExpr}\`.
+2. Hitung diskriminan \`D = b² − 4ac\` untuk menentukan banyak akar real (\`D > 0\`, \`D = 0\`, atau \`D < 0\`).
+3. Substitusikan nilai ke \`x₁,₂ = (−b ± √D) / (2a)\` untuk memperoleh akar penyelesaian.
+4. Tentukan titik puncak kurva \`(xₚ, yₚ)\` untuk memetakan grafik parabola.
+
+---
+
+### c) Visual Kurva & Klasifikasi Diskriminan
+
+\`\`\`svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 210" width="360" height="210">
+  <rect width="360" height="210" rx="10" fill="#f8fafc" stroke="#cbd5e1" />
+  <line x1="35" y1="155" x2="335" y2="155" stroke="#475569" stroke-width="1.5" />
+  <line x1="180" y1="20" x2="180" y2="190" stroke="#475569" stroke-width="1.5" />
+  <text x="325" y="148" font-size="11" font-family="sans-serif" fill="#334155">x</text>
+  <text x="186" y="30" font-size="11" font-family="sans-serif" fill="#334155">y</text>
+  <path d="M 85 35 Q 180 250 275 35" fill="none" stroke="#2563eb" stroke-width="2.5" />
+  <circle cx="116" cy="155" r="4" fill="#dc2626" />
+  <circle cx="244" cy="155" r="4" fill="#dc2626" />
+  <circle cx="180" cy="142" r="4.5" fill="#059669" />
+  <text x="98" y="172" font-size="10" font-family="sans-serif" fill="#dc2626">x₁</text>
+  <text x="238" y="172" font-size="10" font-family="sans-serif" fill="#dc2626">x₂</text>
+  <text x="188" y="138" font-size="10" font-family="sans-serif" fill="#059669">P(xₚ, yₚ)</text>
+  <text x="180" y="198" text-anchor="middle" font-size="10" font-family="sans-serif" fill="#475569">Grafik Parabola f(x) = ax² + bx + c (a &gt; 0, D &gt; 0)</text>
+</svg>
+\`\`\`
+
+| Nilai Diskriminan (\`D\`) | Jumlah Akar Real | Posisi Kurva Terhadap Sumbu-x |
+| :---: | :---: | :--- |
+| \`D > 0\` | 2 akar berbeda | Memotong sumbu-x di dua titik (\`x₁\` dan \`x₂\`) |
+| \`D = 0\` | 1 akar kembar | Menyinggung sumbu-x tepat di satu titik |
+| \`D < 0\` | 0 akar real | Tidak memotong sumbu-x (definit positif/negatif) |
+
+---
+
+### d) Catatan / Kesalahan Umum
+- Sering terjadi kesalahan tanda saat memasukkan nilai \`b\` negatif ke \`−b\` (jika \`b = −5\`, maka \`−b = 5\`).
+- Pastikan seluruh suku sudah dipindahkan ke satu ruas (\`= 0\`) sebelum menentukan nilai \`a\`, \`b\`, dan \`c\`.
 `;
     }
 

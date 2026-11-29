@@ -1,4 +1,4 @@
-import { CPMaterialItem, ActiveMasterCPData, CPDistributionPlan, CPReference, SchoolLevel } from '../types';
+import { ActiveMasterCPData, CPDistributionPlan, CPReference, SchoolLevel } from '../types';
 import { StorageService } from './storage';
 import { resolvePhaseByLevelAndGrade, isSameSubjectName } from './curriculumLevels';
 import { type SubjectPreset, SMA_PRESETS } from './presets/smaPresets';
@@ -10,18 +10,23 @@ import { SMP_OTHER_PRESETS } from './presets/smpOtherPresets';
 import { SD_PRESETS } from './presets/sdPresets';
 import { SD_LANG_MATH_PRESETS } from './presets/sdLanguageMathPresets';
 import { SD_LANG_CIVICS_PRESETS } from './presets/sdLanguageCivicsPresets';
+import { OFFICIAL_BSKAP_020_AGAMA_PRESETS } from './presets/officialBskapAgamaPresets';
+import { OFFICIAL_BSKAP_ARTS_SPORTS_PRESETS } from './presets/officialBskapArtsSportsPresets';
+import { OFFICIAL_BSKAP_PRAKARYA_KODING_PRESETS } from './presets/officialBskapPrakaryaKodingPresets';
+import { OFFICIAL_BSKAP_SMA_ELECTIVES_SD_PRESETS } from './presets/officialBskapSmaElectivesAndSdPresets';
+import { OFFICIAL_BSKAP_FOREIGN_LANG_PRESETS } from './presets/officialBskapForeignLangPresets';
+import { enrichPresetWithOfficialElements } from './presets/officialCPElementsEnricher';
 import { generateDynamicGradePreset } from './presets/dynamicGradeEngine';
 
 export type { SubjectPreset };
 export { generateDynamicGradePreset };
 
-/**
- * Master catalog of grade-differentiated subject presets according to
- * Keputusan Kepala BSKAP No. 046/H/KR/2025 dan No. 020/H/KR/2026.
- * Every level (SD, SMP, SMA) and every grade has completely distinct,
- * authentic learning materials and chapter allocations with zero recycling.
- */
-export const SUBJECT_MATERIAL_PRESETS: SubjectPreset[] = [
+const RAW_SUBJECT_MATERIAL_PRESETS: SubjectPreset[] = [
+  ...OFFICIAL_BSKAP_020_AGAMA_PRESETS,
+  ...OFFICIAL_BSKAP_ARTS_SPORTS_PRESETS,
+  ...OFFICIAL_BSKAP_PRAKARYA_KODING_PRESETS,
+  ...OFFICIAL_BSKAP_SMA_ELECTIVES_SD_PRESETS,
+  ...OFFICIAL_BSKAP_FOREIGN_LANG_PRESETS,
   ...SMA_PRESETS,
   ...SMA_SOCIAL_PRESETS,
   ...SMA_ARTS_SPORTS_PRESETS,
@@ -34,14 +39,27 @@ export const SUBJECT_MATERIAL_PRESETS: SubjectPreset[] = [
 ];
 
 /**
- * Intelligent helper to find or generate the best matching CP Preset for any subject, level, and grade.
- * GUARANTEE: Never recycles or duplicates topics from a different grade or collides distinct subjects (e.g. Matematika vs Matematika Tingkat Lanjut)!
+ * Master catalog of grade-differentiated subject presets according to
+ * Keputusan Kepala BSKAP No. 046/H/KR/2025 dan No. 020/H/KR/2026.
+ * Every preset is 100% grounded in official CP elements and scopes.
+ */
+export const SUBJECT_MATERIAL_PRESETS: SubjectPreset[] = RAW_SUBJECT_MATERIAL_PRESETS.map(
+  enrichPresetWithOfficialElements
+);
+
+/**
+ * Finds the best matching BSKAP CP Preset for any subject, level, and grade.
+ * Never fabricates chapters outside official CP presets or uploaded CP documents.
  */
 export function getSubjectPresetByGrade(
   subject: string,
   level: string = 'SMA',
   grade: number = 10,
-  phase?: string
+  phase?: string,
+  cpContext?: {
+    cpText?: string;
+    elements?: ActiveMasterCPData['elements'];
+  }
 ): SubjectPreset {
   const normSub = (subject || '').trim().toLowerCase();
   const normLvl = (level || 'SMA').trim().toUpperCase() as SchoolLevel;
@@ -66,9 +84,22 @@ export function getSubjectPresetByGrade(
   );
   if (sameLevelGrade) return sameLevelGrade;
 
-  // 3. Fallback to Dynamic Grade Engine tailored to THIS SPECIFIC GRADE & PHASE.
-  // CRITICAL: NEVER recycle another grade's materials; generate distinct, grade-calibrated chapters.
-  return generateDynamicGradePreset(subject || 'Mata Pelajaran', normLvl, numGrade, resolvedPhase);
+  // 3. Same level & same phase official CP fallback (e.g., sibling grade within same Fase)
+  const sameLevelPhase = SUBJECT_MATERIAL_PRESETS.find(
+    (p) =>
+      p.level === normLvl &&
+      p.phase.toLowerCase() === resolvedPhase.toLowerCase() &&
+      isSameSubjectName(p.subject, subject)
+  );
+  if (sameLevelPhase) {
+    return generateDynamicGradePreset(subject || sameLevelPhase.subject, normLvl, numGrade, resolvedPhase, {
+      cpText: cpContext?.cpText || sameLevelPhase.cpSummary,
+      elements: cpContext?.elements?.length ? cpContext.elements : sameLevelPhase.elements,
+    });
+  }
+
+  // 4. CP-only derivation from uploaded/provided CP context (zero fabrication)
+  return generateDynamicGradePreset(subject || 'Mata Pelajaran', normLvl, numGrade, resolvedPhase, cpContext);
 }
 
 /**
@@ -118,10 +149,7 @@ export function syncAllPresetSubjectsToMasterCP(
       totalTPCount: sem1.length + sem2.length,
       jpPerWeek: preset.jpPerWeek || (preset.level === 'SD' ? 4 : 3),
       cpText: preset.cpSummary,
-      elements: preset.elements?.map((e) => ({ name: e.name, description: e.description })) || [
-        { name: 'Pemahaman Konsep', description: `Capaian konsep ${preset.subject}` },
-        { name: 'Keterampilan Proses', description: `Aplikasi dan keterampilan ${preset.subject}` },
-      ],
+      elements: (preset.elements || []).map((e) => ({ name: e.name, description: e.description })),
       materialsSem1: sem1,
       materialsSem2: sem2,
       totalHoursSem1: totSem1,
@@ -155,30 +183,14 @@ export function syncAllPresetSubjectsToMasterCP(
       uploadedBy: activeTeacher,
       fileName: `Dokumen_CP_${preset.subject}_${preset.level}_Kelas_${preset.grade}_Kemendikdasmen.pdf`,
       cpText: preset.cpSummary,
-      elements:
-        preset.elements && preset.elements.length > 0
-          ? preset.elements.map((el) => ({
-              name: el.name,
-              description: el.description,
-              competencies: el.competencies || ['Menganalisis prinsip inti', 'Mengevaluasi konsep esensial'],
-              essentialMaterials: el.essentialMaterials || [`Materi Pokok ${preset.subject}`],
-            }))
-          : [
-              {
-                name: 'Pemahaman Konsep',
-                description: `Penguasaan konsep dan materi esensial ${preset.subject}`,
-                competencies: ['Menganalisis prinsip inti', 'Mengevaluasi konsep esensial'],
-                essentialMaterials: [`Materi Pokok ${preset.subject}`],
-              },
-              {
-                name: 'Keterampilan Proses',
-                description: `Penerapan metode ilmiah dan penyelesaian masalah ${preset.subject}`,
-                competencies: ['Merancang eksperimen/karya', 'Mengomunikasikan hasil'],
-                essentialMaterials: [`Proyek Inovasi ${preset.subject}`],
-              },
-            ],
+      elements: (preset.elements || []).map((el) => ({
+        name: el.name,
+        description: el.description,
+        competencies: el.competencies || [],
+        essentialMaterials: el.essentialMaterials || [],
+      })),
       rawText: preset.cpSummary,
-      aiAnalysisSummary: `Analisis mendalam Capaian Pembelajaran ${preset.subject} (${preset.level} - ${preset.phase}) terintegrasi Deep Learning.`,
+      aiAnalysisSummary: `Capaian Pembelajaran ${preset.subject} (${preset.level} - ${preset.phase}) BSKAP 046/2025 & 020/2026.`,
     };
     StorageService.saveCPReference(cpRef);
 
@@ -220,23 +232,10 @@ export function syncAllPresetSubjectsToMasterCP(
     totalHoursPerYear: matchingPreset.totalHoursPerYear,
     jpPerWeek: matchingPreset.jpPerWeek || 3,
     cpText: matchingPreset.cpSummary,
-    elements: matchingPreset.elements || [
-      {
-        name: 'Pemahaman Konsep',
-        description: `Penguasaan materi esensial ${matchingPreset.subject}`,
-        competencies: ['Menganalisis prinsip inti', 'Mengevaluasi konsep esensial'],
-        essentialMaterials: [`Materi Pokok ${matchingPreset.subject}`],
-      },
-      {
-        name: 'Keterampilan Proses',
-        description: `Penerapan metode ilmiah dan pemecahan masalah ${matchingPreset.subject}`,
-        competencies: ['Merancang eksperimen/karya', 'Mengomunikasikan hasil'],
-        essentialMaterials: [`Proyek Inovasi ${matchingPreset.subject}`],
-      },
-    ],
+    elements: matchingPreset.elements || [],
     materialsSem1: sem1Items,
     materialsSem2: sem2Items,
-    executiveSummary: `Analisis resmi komprehensif Capaian Pembelajaran (CP) untuk mata pelajaran ${matchingPreset.subject} Jenjang ${matchingPreset.level} (${matchingPreset.phase} - Kelas ${matchingPreset.grade}). Diperkaya dengan pendekatan Deep Learning (Mindful, Meaningful, Joyful Learning) dan integrasi 6 Karakter Utama.`,
+    executiveSummary: `Analisis resmi Capaian Pembelajaran (CP) ${matchingPreset.subject} Jenjang ${matchingPreset.level} (${matchingPreset.phase} - Kelas ${matchingPreset.grade}) mengacu BSKAP No. 046/2025 & No. 020/2026.`,
     kktpSummary:
       'Interval Ketuntasan: 0-40% (Perlu Bimbingan Khusus), 41-65% (Cukup/Remedial Bagian Tertentu), 66-85% (Baik/Tuntas Capaian), 86-100% (Sangat Baik/Pengayaan Mandiri).',
     syncStatus: 'synced',

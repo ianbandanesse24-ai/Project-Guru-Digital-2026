@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import mermaid from 'mermaid';
 import {
   Printer,
   FileText,
@@ -127,6 +128,45 @@ export const DocumentPdfPreview: React.FC<DocumentPdfPreviewProps> = ({
   };
 
   const renderedHtml = ExportService.markdownToHtml(rawMarkdown);
+  const contentContainerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (viewMode !== 'pdf') return;
+    const container = contentContainerRef.current;
+    if (!container) return;
+    const mermaidNodes = Array.from(container.querySelectorAll<HTMLElement>('.mermaid'));
+    if (mermaidNodes.length === 0) return;
+
+    let cancelled = false;
+    try {
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: 'default',
+        securityLevel: 'strict',
+      });
+    } catch {
+      // already initialized
+    }
+
+    mermaidNodes.forEach(async (node, idx) => {
+      const source = node.getAttribute('data-mermaid-source') || node.textContent || '';
+      if (!source.trim() || cancelled) return;
+      try {
+        const renderId = `pdf-mermaid-${Date.now()}-${idx}`;
+        const { svg } = await mermaid.render(renderId, source.trim());
+        if (!cancelled) {
+          node.innerHTML = svg;
+          node.style.whiteSpace = 'normal';
+        }
+      } catch {
+        // Keep escaped Mermaid source as readable fallback if syntax has minor error
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [renderedHtml, viewMode]);
   const isAtp10Doc = docType === 'atp' || renderedHtml.includes('atp-10-col-container');
   const resolvedNumGrade = Number(grade);
   const rawPhaseLetter = String(schoolProfile.phase || '').replace(/^fase\s+/i, '').trim().toUpperCase();
@@ -642,6 +682,7 @@ export const DocumentPdfPreview: React.FC<DocumentPdfPreviewProps> = ({
 
               {/* Rendered HTML Document Content (Menggunakan Identitas & Lembar Pengesahan Resmi yang Dibuat Langsung Oleh Aplikasi) */}
               <div
+                ref={contentContainerRef}
                 className="content"
                 dangerouslySetInnerHTML={{ __html: renderedHtml }}
               />

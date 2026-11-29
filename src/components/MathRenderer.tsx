@@ -1,5 +1,7 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useEffect, useRef } from 'react';
 import katex from 'katex';
+import mermaid from 'mermaid';
+import { sanitizeVisualSvg } from '../lib/visualPresentationRules';
 import {
   Maximize2,
   Copy,
@@ -73,6 +75,45 @@ export const MathRenderer: React.FC<MathRendererProps> = ({
 
     // STEP 1: Extract Fenced Code Blocks (``` ... ```)
     text = text.replace(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g, (_, lang, code) => {
+      const rawCode = code.trim();
+      const langLower = (lang || '').toLowerCase();
+
+      if (langLower === 'svg' || (langLower === '' && /^<svg[\s>]/i.test(rawCode))) {
+        const safeSvg = sanitizeVisualSvg(rawCode);
+        const tokenIndex = codeBlockTokens.length;
+        const html = `<div class="my-4 p-4 rounded-xl bg-white border border-slate-300 shadow-md overflow-x-auto flex justify-center">${safeSvg}</div>`;
+        codeBlockTokens.push(html);
+        return `\n\n__CODE_BLOCK_${tokenIndex}__\n\n`;
+      }
+
+      if (langLower === 'mermaid') {
+        const escapedMermaid = escapeHtml(rawCode);
+        const tokenIndex = codeBlockTokens.length;
+        const html = `<div class="my-4 rounded-xl overflow-hidden border border-teal-500/40 bg-white shadow-lg">
+          <div class="px-3 py-1.5 bg-teal-950/90 text-teal-200 border-b border-teal-900/60 flex items-center justify-between text-[11px] font-mono font-bold">
+            <span>📊 DIAGRAM KONSEP (MERMAID)</span>
+            <span class="text-[10px] opacity-75">(Visualisasi Alur & Struktur)</span>
+          </div>
+          <div class="mermaid p-4 text-center overflow-x-auto text-slate-900 text-xs font-mono whitespace-pre" data-mermaid-source="${escapedMermaid}">${escapedMermaid}</div>
+        </div>`;
+        codeBlockTokens.push(html);
+        return `\n\n__CODE_BLOCK_${tokenIndex}__\n\n`;
+      }
+
+      if (langLower === 'html') {
+        const escapedSrcDoc = rawCode.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+        const tokenIndex = codeBlockTokens.length;
+        const html = `<div class="my-4 rounded-xl overflow-hidden border border-indigo-500/40 bg-white shadow-lg">
+          <div class="px-3 py-1.5 bg-indigo-950/90 text-indigo-200 border-b border-indigo-900/60 flex items-center justify-between text-[11px] font-mono font-bold">
+            <span>🧪 VISUALISASI INTERAKTIF (HTML)</span>
+            <span class="text-[10px] opacity-75">(Simulasi & Grafik Interaktif)</span>
+          </div>
+          <iframe sandbox="allow-scripts" srcdoc="${escapedSrcDoc}" title="Visual Interaktif" class="w-full min-h-[360px] border-0 bg-white"></iframe>
+        </div>`;
+        codeBlockTokens.push(html);
+        return `\n\n__CODE_BLOCK_${tokenIndex}__\n\n`;
+      }
+
       const isDiagram =
         code.includes('┌') ||
         code.includes('+--') ||
@@ -87,7 +128,7 @@ export const MathRenderer: React.FC<MathRendererProps> = ({
 
       const isCanvas = code.includes('KANVAS') || code.includes('SKETSA') || code.includes('KREASI');
 
-      let blockTitle = lang ? lang.toUpperCase() : 'KODE / ALGORITMA';
+      let blockTitle = lang ? lang.toUpperCase() : 'RUMUS / KODE';
       if (isCanvas) {
         blockTitle = '🎨 KANVAS KREASI & SKETSA VISUAL SISWA';
       } else if (isDiagram) {
@@ -110,10 +151,10 @@ export const MathRenderer: React.FC<MathRendererProps> = ({
       const html = `<div class="my-4 rounded-xl overflow-hidden border ${borderColor}">
         <div class="px-3 py-1.5 ${headerBg} border-b flex items-center justify-between text-[11px] font-mono font-bold">
           <span>${blockTitle}</span>
-          <span class="text-[10px] opacity-75">${isCanvas ? '(Ruang Gambar Siswa)' : '(Visualisasi Konsep)'}</span>
+          <span class="text-[10px] opacity-75">${isCanvas ? '(Ruang Gambar Siswa)' : '(Notasi & Visualisasi)'}</span>
         </div>
         <pre class="p-3.5 text-xs font-mono overflow-x-auto text-emerald-300 leading-relaxed custom-scrollbar bg-slate-950/95"><code>${escapeHtml(
-          code.trim()
+          rawCode
         )}</code></pre>
       </div>`;
       codeBlockTokens.push(html);
@@ -484,9 +525,44 @@ export const MathRenderer: React.FC<MathRendererProps> = ({
     }
   };
 
+  const containerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+    const mermaidNodes = Array.from(container.querySelectorAll<HTMLElement>('.mermaid'));
+    if (mermaidNodes.length === 0) return;
+
+    let cancelled = false;
+    try {
+      mermaid.initialize({ startOnLoad: false, theme: 'default', securityLevel: 'strict' });
+    } catch {
+      // already initialized
+    }
+
+    mermaidNodes.forEach(async (node, idx) => {
+      const source = node.getAttribute('data-mermaid-source') || node.textContent || '';
+      if (!source.trim() || cancelled) return;
+      try {
+        const { svg } = await mermaid.render(`math-mermaid-${Date.now()}-${idx}`, source.trim());
+        if (!cancelled) {
+          node.innerHTML = svg;
+          node.style.whiteSpace = 'normal';
+        }
+      } catch {
+        // Leave fallback text if Mermaid parsing fails
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [renderedHtml]);
+
   return (
     <>
       <div
+        ref={containerRef}
         onClick={handleContainerClick}
         className={`math-rendered-content text-slate-200 leading-relaxed select-text ${className}`}
         dangerouslySetInnerHTML={{ __html: renderedHtml }}

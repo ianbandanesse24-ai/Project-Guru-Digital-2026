@@ -36,7 +36,29 @@ import {
   CPDistributionPlan,
 } from '../types';
 import { StorageService, addStorageListener } from '../lib/storage';
-import { parseTPList, generateAutoTPForMaterial, getDefaultTPText } from '../lib/curriculumData';
+import {
+  parseTPList,
+  generateAutoTPForMaterial,
+  getDefaultTPText,
+  splitBabAndLingkupMateri,
+} from '../lib/curriculumData';
+
+const normalizeChapterList = (
+  items: CPMaterialItem[] = [],
+  babOffset: number = 0
+): CPMaterialItem[] =>
+  items.map((m, idx) => {
+    const split = splitBabAndLingkupMateri(
+      m.essentialMaterial,
+      m.babTitle,
+      babOffset + idx + 1
+    );
+    return {
+      ...m,
+      babTitle: split.babTitle,
+      essentialMaterial: split.lingkupMateri,
+    };
+  });
 import {
   getSubjectPresetByGrade,
 } from '../lib/subjectMaterialPresets';
@@ -48,6 +70,7 @@ import {
   getGradeOptionsByLevel,
   getSchoolLevelDisplay,
   isSameSubjectName,
+  extractTopicsFromCPProse,
 } from '../lib/curriculumLevels';
 import { handleNumberInputFocus, parseNumberInput } from '../lib/inputUtils';
 import { KalenderPendidikanView } from './KalenderPendidikanView';
@@ -127,7 +150,33 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
     'Deep Learning (Mindful, Meaningful, Joyful)'
   );
 
-  // Materials state (Semester 1 & Semester 2) — selalu disesuaikan dengan tingkatan kelas aktif
+  const getCPContextFor = (
+    targetSub: string,
+    targetLvl: SchoolLevel,
+    targetGrd: number,
+    targetPh?: string
+  ) => {
+    const matched = StorageService.findMasterCPEntry(
+      targetSub,
+      targetLvl,
+      targetGrd,
+      undefined,
+      targetPh
+    );
+    const active = StorageService.getActiveMasterCP();
+    const sameActive = active && isSameSubjectName(active.subject, targetSub);
+    return {
+      cpText: matched?.cpText || (sameActive ? active?.cpText : '') || '',
+      elements:
+        matched?.elements && matched.elements.length > 0
+          ? matched.elements
+          : sameActive && active?.elements
+          ? active.elements
+          : [],
+    };
+  };
+
+  // Materials state (Semester 1 & Semester 2) — selalu disesuaikan dengan tingkatan kelas aktif, dengan BAB & Lingkup Materi terpisah
   const [materialsSem1, setMaterialsSem1] = useState<CPMaterialItem[]>(() => {
     const initGrade = Number(masterCP?.grade) || Number(schoolProfile?.grade) || 10;
     if (
@@ -136,11 +185,20 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
       Number(masterCP.grade) === initGrade &&
       isSameSubjectName(masterCP.subject, initialSubject)
     ) {
-      return masterCP.materialsSem1;
+      return normalizeChapterList(masterCP.materialsSem1, 0);
     }
     if (!initialSubject) return [];
-    const preset = getSubjectPresetByGrade(initialSubject, initialLevel as EducationLevel, initGrade);
-    return (preset.materialsSem1 || []).map((m, idx) => ({ ...m, id: `mat-1-${idx + 1}` }));
+    const preset = getSubjectPresetByGrade(
+      initialSubject,
+      initialLevel as EducationLevel,
+      initGrade,
+      masterCP?.phase,
+      getCPContextFor(initialSubject, initialLevel, initGrade, masterCP?.phase)
+    );
+    return normalizeChapterList(
+      (preset.materialsSem1 || []).map((m, idx) => ({ ...m, id: `mat-1-${idx + 1}` })),
+      0
+    );
   });
 
   const [materialsSem2, setMaterialsSem2] = useState<CPMaterialItem[]>(() => {
@@ -151,11 +209,22 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
       Number(masterCP.grade) === initGrade &&
       isSameSubjectName(masterCP.subject, initialSubject)
     ) {
-      return masterCP.materialsSem2;
+      const sem1Count = masterCP.materialsSem1?.length || 0;
+      return normalizeChapterList(masterCP.materialsSem2, sem1Count);
     }
     if (!initialSubject) return [];
-    const preset = getSubjectPresetByGrade(initialSubject, initialLevel as EducationLevel, initGrade);
-    return (preset.materialsSem2 || []).map((m, idx) => ({ ...m, id: `mat-2-${idx + 1}` }));
+    const preset = getSubjectPresetByGrade(
+      initialSubject,
+      initialLevel as EducationLevel,
+      initGrade,
+      masterCP?.phase,
+      getCPContextFor(initialSubject, initialLevel, initGrade, masterCP?.phase)
+    );
+    const sem1Count = preset.materialsSem1?.length || 0;
+    return normalizeChapterList(
+      (preset.materialsSem2 || []).map((m, idx) => ({ ...m, id: `mat-2-${idx + 1}` })),
+      sem1Count
+    );
   });
 
   // UI tabs & states
@@ -176,6 +245,7 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
 
   // Modal for adding chapter with automatic TP generation according to taught material
   const [addChapterModalSem, setAddChapterModalSem] = useState<1 | 2 | null>(null);
+  const [modalBabInput, setModalBabInput] = useState('');
   const [modalMaterialInput, setModalMaterialInput] = useState('');
   const [modalTPCount, setModalTPCount] = useState(2);
   const [modalAllocatedHours, setModalAllocatedHours] = useState(12);
@@ -221,8 +291,8 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
           if (updated.phase) setPhase(updated.phase);
           if (updated.jpPerWeek) setJpPerWeek(Number(updated.jpPerWeek));
           if (updated.timeAllocationPerWeek) setTimeAllocationPerWeek(updated.timeAllocationPerWeek);
-          setMaterialsSem1(updated.materialsSem1 || []);
-          setMaterialsSem2(updated.materialsSem2 || []);
+          setMaterialsSem1(normalizeChapterList(updated.materialsSem1 || [], 0));
+          setMaterialsSem2(normalizeChapterList(updated.materialsSem2 || [], (updated.materialsSem1 || []).length));
         }
       }
     }).catch(() => {});
@@ -239,8 +309,8 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
         if (updated.phase) setPhase(updated.phase);
         if (updated.jpPerWeek) setJpPerWeek(Number(updated.jpPerWeek));
         if (updated.timeAllocationPerWeek) setTimeAllocationPerWeek(updated.timeAllocationPerWeek);
-        setMaterialsSem1(updated.materialsSem1 || []);
-        setMaterialsSem2(updated.materialsSem2 || []);
+        setMaterialsSem1(normalizeChapterList(updated.materialsSem1 || [], 0));
+        setMaterialsSem2(normalizeChapterList(updated.materialsSem2 || [], (updated.materialsSem1 || []).length));
       }
     };
 
@@ -311,11 +381,20 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
           id: m.id || `mat-2-${idx + 1}`,
         }));
       } else {
-        const preset = getSubjectPresetByGrade(nextSubject, newLevel as EducationLevel, nextGrade);
+        const preset = getSubjectPresetByGrade(
+          nextSubject,
+          newLevel as EducationLevel,
+          nextGrade,
+          nextPhase,
+          { cpText: pickedMaster.cpText, elements: pickedMaster.elements }
+        );
         sem1 = (preset.materialsSem1 || []).map((m, idx) => ({ ...m, id: `mat-1-${idx + 1}` }));
         sem2 = (preset.materialsSem2 || []).map((m, idx) => ({ ...m, id: `mat-2-${idx + 1}` }));
       }
     }
+
+    const normalizedSem1 = normalizeChapterList(sem1, 0);
+    const normalizedSem2 = normalizeChapterList(sem2, normalizedSem1.length);
 
     setLevel(newLevel);
     setSubject(nextSubject);
@@ -323,8 +402,8 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
     setPhase(nextPhase);
     setJpPerWeek(nextJp);
     setTimeAllocationPerWeek(nextTimeAlloc);
-    setMaterialsSem1(sem1);
-    setMaterialsSem2(sem2);
+    setMaterialsSem1(normalizedSem1);
+    setMaterialsSem2(normalizedSem2);
     setShowSubjectSelector(false);
 
     const lvlLabel = getSchoolLevelDisplay(newLevel, nextGrade).shortLabel;
@@ -371,7 +450,13 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
         tpCode: m.tpCode || `TP.${newGrade}.2.${idx + 1}`,
       }));
     } else {
-      const preset = getSubjectPresetByGrade(subject, level as EducationLevel, newGrade, newPhase);
+      const preset = getSubjectPresetByGrade(
+        subject,
+        level as EducationLevel,
+        newGrade,
+        newPhase,
+        getCPContextFor(subject, level, newGrade, newPhase)
+      );
       sem1 = (preset.materialsSem1 || []).map((m, idx) => ({
         ...m,
         id: `mat-1-${newGrade}-${idx + 1}`,
@@ -384,11 +469,14 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
       }));
     }
 
-    setMaterialsSem1(sem1);
-    setMaterialsSem2(sem2);
+    const normalizedSem1 = normalizeChapterList(sem1, 0);
+    const normalizedSem2 = normalizeChapterList(sem2, normalizedSem1.length);
+
+    setMaterialsSem1(normalizedSem1);
+    setMaterialsSem2(normalizedSem2);
     persistAndSyncParameters(
-      sem1,
-      sem2,
+      normalizedSem1,
+      normalizedSem2,
       jpPerWeek,
       `Kelas ${newGrade} (${newPhase}) diterapkan dan materi Semester 1 & 2 disinkronkan.`,
       {
@@ -449,7 +537,13 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
       targetJp = masterEntry.jpPerWeek || targetJp;
       sourceLabel = masterEntry.slot === 'agama' ? 'CP #2 Pendidikan Agama & Budi Pekerti' : 'CP #1 Umum/Pilihan';
     } else {
-      const preset = getSubjectPresetByGrade(cleanSub, targetLevel as EducationLevel, nextGrade, resolvedPhase);
+      const preset = getSubjectPresetByGrade(
+        cleanSub,
+        targetLevel as EducationLevel,
+        nextGrade,
+        resolvedPhase,
+        getCPContextFor(cleanSub, targetLevel, nextGrade, resolvedPhase)
+      );
       sem1 = (preset.materialsSem1 || []).map((m, idx) => ({
         ...m,
         id: `mat-1-${nextGrade}-${idx + 1}`,
@@ -463,6 +557,9 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
       targetJp = preset.jpPerWeek || targetJp;
     }
 
+    const normalizedSem1 = normalizeChapterList(sem1, 0);
+    const normalizedSem2 = normalizeChapterList(sem2, normalizedSem1.length);
+
     const nextLvlDisplay = getSchoolLevelDisplay(targetLevel, nextGrade);
     setLevel(targetLevel);
     setSubject(cleanSub);
@@ -470,13 +567,13 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
     setPhase(resolvedPhase);
     setJpPerWeek(targetJp);
     setTimeAllocationPerWeek(targetTimeAlloc);
-    setMaterialsSem1(sem1);
-    setMaterialsSem2(sem2);
+    setMaterialsSem1(normalizedSem1);
+    setMaterialsSem2(normalizedSem2);
     setShowSubjectSelector(false);
     setCustomSubjectInput('');
     persistAndSyncParameters(
-      sem1,
-      sem2,
+      normalizedSem1,
+      normalizedSem2,
       targetJp,
       `Mata Pelajaran "${cleanSub}" (${nextLvlDisplay.shortLabel} • Kelas ${nextGrade} / ${resolvedPhase}) dipilih & materi dari ${sourceLabel} otomatis disinkronkan!`,
       {
@@ -496,22 +593,108 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
     }
   };
 
+  const getRemainingCPTopics = (sem: 1 | 2) => {
+    const cpCtx = getCPContextFor(subject, level, grade, phase);
+    const preset = getSubjectPresetByGrade(
+      subject,
+      level as EducationLevel,
+      grade,
+      phase,
+      cpCtx
+    );
+    const list = sem === 1 ? preset.materialsSem1 : preset.materialsSem2;
+    const currentList = sem === 1 ? materialsSem1 : materialsSem2;
+    const allUsed = [...materialsSem1, ...materialsSem2];
+    const usedLower = new Set(
+      allUsed.flatMap((m) => {
+        const s = splitBabAndLingkupMateri(m.essentialMaterial, m.babTitle, 1);
+        return [
+          (m.essentialMaterial || '').toLowerCase().trim(),
+          s.lingkupMateri.toLowerCase().trim(),
+        ].filter(Boolean);
+      })
+    );
+
+    const fromPreset = (list || []).filter((p) => {
+      const s = splitBabAndLingkupMateri(p.essentialMaterial, p.babTitle, 1);
+      return (
+        !usedLower.has((p.essentialMaterial || '').toLowerCase().trim()) &&
+        !usedLower.has(s.lingkupMateri.toLowerCase().trim())
+      );
+    });
+
+    const extraCandidates: Array<{
+      babTitle?: string;
+      essentialMaterial: string;
+      tpCount?: number;
+      allocatedHours?: number;
+      tpCode?: string;
+      tpName?: string;
+      meetingCount?: number;
+      assessmentStrategy?: string;
+      deepLearningMethod?: string;
+    }> = [...fromPreset];
+
+    const seenCandidate = new Set(
+      extraCandidates.map((c) => c.essentialMaterial.toLowerCase().trim())
+    );
+
+    for (const el of cpCtx.elements || []) {
+      for (const mat of el.essentialMaterials || []) {
+        const clean = mat.trim();
+        const key = clean.toLowerCase();
+        if (clean && !usedLower.has(key) && !seenCandidate.has(key)) {
+          seenCandidate.add(key);
+          extraCandidates.push({
+            essentialMaterial: clean,
+            tpCount: 2,
+            allocatedHours: jpPerWeek * 4,
+          });
+        }
+      }
+    }
+
+    if (extraCandidates.length === 0 && cpCtx.cpText) {
+      const proseTopics = extractTopicsFromCPProse(cpCtx.cpText);
+      for (const topic of proseTopics) {
+        const key = topic.toLowerCase().trim();
+        if (topic && !usedLower.has(key) && !seenCandidate.has(key)) {
+          seenCandidate.add(key);
+          extraCandidates.push({
+            essentialMaterial: topic,
+            tpCount: 2,
+            allocatedHours: jpPerWeek * 4,
+          });
+        }
+      }
+    }
+
+    return { currentList, candidates: extraCandidates };
+  };
+
   // Chapter management handlers with automatic TP generation according to taught material
   const openAddChapterModal = (sem: 1 | 2) => {
-    const list = sem === 1 ? materialsSem1 : materialsSem2;
-    const nextIdx = list.length + 1;
-    const preset = getSubjectPresetByGrade(subject, level as EducationLevel, grade);
-    const presetList = sem === 1 ? preset.materialsSem1 : preset.materialsSem2;
-    const presetItem = presetList[list.length];
-
-    const suggested =
-      presetItem?.essentialMaterial ||
-      `Bab ${nextIdx}: Kajian Materi Pokok ${subject}`;
+    const { currentList, candidates } = getRemainingCPTopics(sem);
+    const globalBabIdx = sem === 1 ? currentList.length + 1 : materialsSem1.length + currentList.length + 1;
+    const presetItem = candidates[0];
 
     setAddChapterModalSem(sem);
-    setModalMaterialInput(suggested);
-    setModalTPCount(presetItem?.tpCount || 2);
-    setModalAllocatedHours(presetItem?.allocatedHours || jpPerWeek * 4);
+    if (presetItem) {
+      const splitSuggested = splitBabAndLingkupMateri(
+        presetItem.essentialMaterial,
+        presetItem.babTitle,
+        globalBabIdx
+      );
+      setModalBabInput(splitSuggested.babTitle);
+      setModalMaterialInput(splitSuggested.lingkupMateri);
+      setModalTPCount(presetItem.tpCount || 2);
+      setModalAllocatedHours(presetItem.allocatedHours || jpPerWeek * 4);
+    } else {
+      setModalBabInput(`Bab ${globalBabIdx}`);
+      setModalMaterialInput('');
+      setModalTPCount(2);
+      setModalAllocatedHours(jpPerWeek * 4);
+    }
   };
 
   // Helper to persist and broadcast changes immediately to Distribusi Alokasi Waktu, PROSEM, & seluruh perangkat ajar
@@ -624,12 +807,17 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
     const sem = addChapterModalSem;
     const list = sem === 1 ? materialsSem1 : materialsSem2;
     const nextIdx = list.length + 1;
+    const globalBabNum = sem === 1 ? nextIdx : materialsSem1.length + nextIdx;
     const targetHours = Number(modalAllocatedHours) > 0 ? Number(modalAllocatedHours) : jpPerWeek * 4;
     const targetTPCount = Math.max(1, Number(modalTPCount) || 2);
 
-    const materialName =
-      modalMaterialInput.trim() ||
-      `Bab ${nextIdx}: Materi Pokok ${subject}`;
+    const babName = modalBabInput.trim() || `Bab ${globalBabNum}`;
+    const materialName = modalMaterialInput.trim();
+    if (!materialName) {
+      setSaveToast(`Silakan isi Lingkup Materi dari dokumen CP ${subject} sebelum menambahkan Bab.`);
+      setTimeout(() => setSaveToast(null), 4000);
+      return;
+    }
 
     const autoTPName = generateAutoTPForMaterial(
       materialName,
@@ -644,6 +832,7 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
       orderNumber: nextIdx,
       tpCode: `TP.${grade}.${sem === 1 ? '1' : '2'}.${nextIdx}`,
       tpName: autoTPName,
+      babTitle: babName,
       essentialMaterial: materialName,
       allocatedHours: targetHours,
       meetingCount: Math.max(1, Math.round(targetHours / (jpPerWeek || 1))),
@@ -666,25 +855,34 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
       nextSem1,
       nextSem2,
       jpPerWeek,
-      `Bab "${materialName}" berhasil ditambahkan & otomatis tersinkron ke Menu Distribusi Alokasi Waktu, PROSEM, PROTA, ATP & Modul Ajar!`
+      `${babName} ("${materialName}") berhasil ditambahkan & otomatis tersinkron ke Menu Distribusi Alokasi Waktu, PROSEM, PROTA, ATP & Modul Ajar!`
     );
   };
 
   const handleDirectAddChapter = (sem: 1 | 2) => {
     const list = sem === 1 ? materialsSem1 : materialsSem2;
     const nextIdx = list.length + 1;
+    const globalBabNum = sem === 1 ? nextIdx : materialsSem1.length + nextIdx;
     const defaultHours = jpPerWeek * 4;
 
-    const preset = getSubjectPresetByGrade(subject, level as EducationLevel, grade);
-    const presetList = sem === 1 ? preset.materialsSem1 : preset.materialsSem2;
-    const presetItem = presetList[list.length];
+    const { candidates } = getRemainingCPTopics(sem);
+    const presetItem = candidates[0];
+    if (!presetItem) {
+      openAddChapterModal(sem);
+      return;
+    }
 
-    const materialName =
-      presetItem?.essentialMaterial ||
-      `Bab ${nextIdx}: Materi Pokok & Kajian Terapan ${subject}`;
+    const splitPreset = splitBabAndLingkupMateri(
+      presetItem.essentialMaterial,
+      presetItem.babTitle,
+      globalBabNum
+    );
+
+    const babName = splitPreset.babTitle;
+    const materialName = splitPreset.lingkupMateri;
     const autoTPName =
-      presetItem?.tpName ||
-      generateAutoTPForMaterial(materialName, subject, grade, 2);
+      presetItem.tpName ||
+      generateAutoTPForMaterial(materialName, subject, grade, presetItem.tpCount || 2);
 
     const newChapter: CPMaterialItem = {
       id: `mat-${sem}-${Date.now()}`,
@@ -692,6 +890,7 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
       orderNumber: nextIdx,
       tpCode: presetItem?.tpCode || `TP.${grade}.${sem === 1 ? '1' : '2'}.${nextIdx}`,
       tpName: autoTPName,
+      babTitle: babName,
       essentialMaterial: materialName,
       allocatedHours: presetItem?.allocatedHours || defaultHours,
       meetingCount: presetItem?.meetingCount || 4,
@@ -713,7 +912,7 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
       nextSem1,
       nextSem2,
       jpPerWeek,
-      `Bab ${nextIdx} ("${materialName}") berhasil ditambahkan & otomatis tersinkron ke Distribusi Alokasi Waktu, PROSEM & Perangkat Ajar!`
+      `${babName} ("${materialName}") berhasil ditambahkan & otomatis tersinkron ke Distribusi Alokasi Waktu, PROSEM & Perangkat Ajar!`
     );
   };
 
@@ -1816,6 +2015,7 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                   <div className="space-y-3">
                     {materialsSem1.map((item, idx) => {
                       const calculatedMeetings = Math.max(1, Math.round((item.allocatedHours || 0) / (jpPerWeek || 1)));
+                      const splitMat = splitBabAndLingkupMateri(item.essentialMaterial, item.babTitle, idx + 1);
                       return (
                         <div
                           key={item.id || idx}
@@ -1824,7 +2024,7 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <div className="flex items-center space-x-2">
                               <span className="text-xs font-bold px-2.5 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200">
-                                Bab {idx + 1}
+                                {splitMat.babTitle || `Bab ${idx + 1}`}
                               </span>
                               <input
                                 type="text"
@@ -1899,16 +2099,34 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                           </div>
 
                           <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-                            <div className="sm:col-span-8 md:col-span-9">
+                            <div className="sm:col-span-3 md:col-span-3">
                               <div className="flex items-center justify-between mb-0.5">
                                 <label className="block text-[10px] font-bold text-slate-600">
-                                  Bab / Lingkup Materi Pokok yang Diajarkan:
+                                  BAB:
+                                </label>
+                                <span className="text-[9px] text-blue-600 font-semibold">Unit/Bab</span>
+                              </div>
+                              <input
+                                type="text"
+                                value={item.babTitle ?? splitMat.babTitle}
+                                onChange={(e) =>
+                                  handleDirectUpdateChapter(1, idx, 'babTitle', e.target.value)
+                                }
+                                placeholder={`Misal: Bab ${idx + 1}`}
+                                className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-bold text-blue-800 placeholder-slate-400 focus:outline-none focus:border-blue-600"
+                              />
+                            </div>
+
+                            <div className="sm:col-span-7 md:col-span-7">
+                              <div className="flex items-center justify-between mb-0.5">
+                                <label className="block text-[10px] font-bold text-slate-600">
+                                  Lingkup Materi Pokok yang Diajarkan:
                                 </label>
                                 <button
                                   type="button"
                                   onClick={() => handleAutoGenerateTPForChapter(1, idx)}
                                   className="text-[10px] text-emerald-700 hover:text-emerald-800 font-bold flex items-center space-x-1 px-1.5 py-0.5 bg-emerald-50 hover:bg-emerald-100 rounded border border-emerald-200 transition"
-                                  title="Perbarui rumusan TP otomatis agar sesuai dengan judul materi ini"
+                                  title="Perbarui rumusan TP otomatis agar sesuai dengan lingkup materi ini"
                                 >
                                   <Sparkles className="w-3 h-3 text-emerald-600" />
                                   <span>Auto TP Materi</span>
@@ -1916,7 +2134,7 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                               </div>
                               <input
                                 type="text"
-                                value={item.essentialMaterial}
+                                value={item.babTitle !== undefined ? item.essentialMaterial : splitMat.lingkupMateri}
                                 onChange={(e) =>
                                   handleDirectUpdateChapter(1, idx, 'essentialMaterial', e.target.value)
                                 }
@@ -1936,22 +2154,22 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                                     if (isGeneric) {
                                       const autoTP = generateAutoTPForMaterial(val, subject, grade, item.tpCount || 2);
                                       handleDirectUpdateChapter(1, idx, 'tpName', autoTP);
-                                      setSaveToast(`TP Bab ${idx + 1} otomatis dirumuskan dari materi "${val}" & disinkronkan!`);
+                                      setSaveToast(`TP ${splitMat.babTitle} otomatis dirumuskan dari lingkup materi "${val}" & disinkronkan!`);
                                       setTimeout(() => setSaveToast(null), 3000);
                                     }
                                   }
                                 }}
-                                placeholder={`Misal: Bab ${idx + 1}: ${subject}`}
+                                placeholder={`Misal: Rincian lingkup materi ${subject}`}
                                 className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-600"
                               />
                             </div>
 
-                            <div className="sm:col-span-4 md:col-span-3">
+                            <div className="sm:col-span-2 md:col-span-2">
                               <div className="flex items-center justify-between mb-0.5">
                                 <label className="block text-[10px] font-bold text-slate-600">
                                   Target TP:
                                 </label>
-                                <span className="text-[9px] text-blue-600 font-semibold">Tujuan</span>
+                                <span className="text-[9px] text-blue-600 font-semibold">Jml</span>
                               </div>
                               <div className="flex items-center space-x-1">
                                 <input
@@ -2107,6 +2325,8 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                   <div className="space-y-3">
                     {materialsSem2.map((item, idx) => {
                       const calculatedMeetings = Math.max(1, Math.round((item.allocatedHours || 0) / (jpPerWeek || 1)));
+                      const globalBabNum = materialsSem1.length + idx + 1;
+                      const splitMat = splitBabAndLingkupMateri(item.essentialMaterial, item.babTitle, globalBabNum);
                       return (
                         <div
                           key={item.id || idx}
@@ -2115,7 +2335,7 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <div className="flex items-center space-x-2">
                               <span className="text-xs font-bold px-2.5 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200">
-                                Bab {materialsSem1.length + idx + 1}
+                                {splitMat.babTitle || `Bab ${globalBabNum}`}
                               </span>
                               <input
                                 type="text"
@@ -2190,16 +2410,34 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                           </div>
 
                           <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-                            <div className="sm:col-span-8 md:col-span-9">
+                            <div className="sm:col-span-3 md:col-span-3">
                               <div className="flex items-center justify-between mb-0.5">
                                 <label className="block text-[10px] font-bold text-slate-600">
-                                  Bab / Lingkup Materi Pokok yang Diajarkan:
+                                  BAB:
+                                </label>
+                                <span className="text-[9px] text-blue-600 font-semibold">Unit/Bab</span>
+                              </div>
+                              <input
+                                type="text"
+                                value={item.babTitle ?? splitMat.babTitle}
+                                onChange={(e) =>
+                                  handleDirectUpdateChapter(2, idx, 'babTitle', e.target.value)
+                                }
+                                placeholder={`Misal: Bab ${globalBabNum}`}
+                                className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-bold text-blue-800 placeholder-slate-400 focus:outline-none focus:border-blue-600"
+                              />
+                            </div>
+
+                            <div className="sm:col-span-7 md:col-span-7">
+                              <div className="flex items-center justify-between mb-0.5">
+                                <label className="block text-[10px] font-bold text-slate-600">
+                                  Lingkup Materi Pokok yang Diajarkan:
                                 </label>
                                 <button
                                   type="button"
                                   onClick={() => handleAutoGenerateTPForChapter(2, idx)}
                                   className="text-[10px] text-emerald-700 hover:text-emerald-800 font-bold flex items-center space-x-1 px-1.5 py-0.5 bg-emerald-50 hover:bg-emerald-100 rounded border border-emerald-200 transition"
-                                  title="Perbarui rumusan TP otomatis agar sesuai dengan judul materi ini"
+                                  title="Perbarui rumusan TP otomatis agar sesuai dengan lingkup materi ini"
                                 >
                                   <Sparkles className="w-3 h-3 text-emerald-600" />
                                   <span>Auto TP Materi</span>
@@ -2207,7 +2445,7 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                               </div>
                               <input
                                 type="text"
-                                value={item.essentialMaterial}
+                                value={item.babTitle !== undefined ? item.essentialMaterial : splitMat.lingkupMateri}
                                 onChange={(e) =>
                                   handleDirectUpdateChapter(2, idx, 'essentialMaterial', e.target.value)
                                 }
@@ -2227,22 +2465,22 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                                     if (isGeneric) {
                                       const autoTP = generateAutoTPForMaterial(val, subject, grade, item.tpCount || 2);
                                       handleDirectUpdateChapter(2, idx, 'tpName', autoTP);
-                                      setSaveToast(`TP Bab ${idx + materialsSem1.length + 1} otomatis dirumuskan dari materi "${val}" & disinkronkan!`);
+                                      setSaveToast(`TP ${splitMat.babTitle} otomatis dirumuskan dari lingkup materi "${val}" & disinkronkan!`);
                                       setTimeout(() => setSaveToast(null), 3000);
                                     }
                                   }
                                 }}
-                                placeholder={`Misal: Bab ${idx + materialsSem1.length + 1}: ${subject}`}
+                                placeholder={`Misal: Rincian lingkup materi ${subject}`}
                                 className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-600"
                               />
                             </div>
 
-                            <div className="sm:col-span-4 md:col-span-3">
+                            <div className="sm:col-span-2 md:col-span-2">
                               <div className="flex items-center justify-between mb-0.5">
                                 <label className="block text-[10px] font-bold text-slate-600">
                                   Target TP:
                                 </label>
-                                <span className="text-[9px] text-blue-600 font-semibold">Tujuan</span>
+                                <span className="text-[9px] text-blue-600 font-semibold">Jml</span>
                               </div>
                               <div className="flex items-center space-x-1">
                                 <input
@@ -2467,53 +2705,70 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
 
             {/* Input Form */}
             <div className="space-y-3.5">
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Judul Bab / Lingkup Materi Pokok yang Diajarkan <span className="text-rose-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  value={modalMaterialInput}
-                  onChange={(e) => setModalMaterialInput(e.target.value)}
-                  placeholder={`Misal: Bab ${addChapterModalSem === 1 ? materialsSem1.length + 1 : materialsSem2.length + 1}: Konsep & Kajian ${subject}`}
-                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition"
-                  autoFocus
-                />
-                <p className="text-[10px] text-slate-500 mt-1">
-                  Ketik materi yang akan diajarkan. Rumusan Tujuan Pembelajaran (TP) kurikulum merdeka akan otomatis disintesis sesuai materi ini.
-                </p>
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                <div className="sm:col-span-4">
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    BAB <span className="text-rose-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={modalBabInput}
+                    onChange={(e) => setModalBabInput(e.target.value)}
+                    placeholder={`Misal: Bab ${addChapterModalSem === 1 ? materialsSem1.length + 1 : materialsSem1.length + materialsSem2.length + 1}`}
+                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold text-blue-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition"
+                  />
+                </div>
+                <div className="sm:col-span-8">
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    Lingkup Materi Pokok yang Diajarkan <span className="text-rose-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={modalMaterialInput}
+                    onChange={(e) => setModalMaterialInput(e.target.value)}
+                    placeholder={`Misal: Konsep Dasar & Kajian ${subject}`}
+                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition"
+                    autoFocus
+                  />
+                </div>
               </div>
+              <p className="text-[10px] text-slate-500">
+                BAB dan Lingkup Materi dipisahkan. Rumusan Tujuan Pembelajaran (TP) kurikulum merdeka akan otomatis disintesis sesuai lingkup materi ini.
+              </p>
 
-              {/* Suggested presets if available */}
+              {/* Suggested presets strictly from CP */}
               {(() => {
-                const preset = getSubjectPresetByGrade(subject, level as EducationLevel, grade);
-                const list = addChapterModalSem === 1 ? preset.materialsSem1 : preset.materialsSem2;
-                const currentList = addChapterModalSem === 1 ? materialsSem1 : materialsSem2;
-                const existingNames = new Set(currentList.map((m) => m.essentialMaterial.toLowerCase()));
-                const availableSuggestions = (list || []).filter((p) => !existingNames.has(p.essentialMaterial.toLowerCase()));
+                const { candidates: availableSuggestions } = getRemainingCPTopics(addChapterModalSem || 1);
 
                 if (availableSuggestions.length === 0) return null;
 
                 return (
                   <div>
                     <span className="block text-[10px] font-bold text-slate-500 mb-1">
-                      Pilihan Cepat Materi Standar {subject} Kelas {grade}:
+                      Pilihan Materi dari Dokumen CP {subject} Kelas {grade}:
                     </span>
                     <div className="flex flex-wrap gap-1.5">
-                      {availableSuggestions.slice(0, 4).map((sugg, sIdx) => (
-                        <button
-                          key={sIdx}
-                          type="button"
-                          onClick={() => {
-                            setModalMaterialInput(sugg.essentialMaterial);
-                            setModalTPCount(sugg.tpCount || 2);
-                            setModalAllocatedHours(sugg.allocatedHours || jpPerWeek * 4);
-                          }}
-                          className="px-2.5 py-1 bg-slate-100 hover:bg-blue-50 hover:text-blue-700 hover:border-blue-200 border border-slate-200 text-slate-700 rounded-lg text-[11px] font-medium transition text-left"
-                        >
-                          {sugg.essentialMaterial}
-                        </button>
-                      ))}
+                      {availableSuggestions.slice(0, 4).map((sugg, sIdx) => {
+                        const nextBabNum = addChapterModalSem === 1
+                          ? materialsSem1.length + 1
+                          : materialsSem1.length + materialsSem2.length + 1;
+                        const splitSugg = splitBabAndLingkupMateri(sugg.essentialMaterial, sugg.babTitle, nextBabNum);
+                        return (
+                          <button
+                            key={sIdx}
+                            type="button"
+                            onClick={() => {
+                              setModalBabInput(splitSugg.babTitle);
+                              setModalMaterialInput(splitSugg.lingkupMateri);
+                              setModalTPCount(sugg.tpCount || 2);
+                              setModalAllocatedHours(sugg.allocatedHours || jpPerWeek * 4);
+                            }}
+                            className="px-2.5 py-1 bg-slate-100 hover:bg-blue-50 hover:text-blue-700 hover:border-blue-200 border border-slate-200 text-slate-700 rounded-lg text-[11px] font-medium transition text-left"
+                          >
+                            <span className="font-bold text-blue-700">{splitSugg.babTitle}:</span> {splitSugg.lingkupMateri}
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
                 );
@@ -2627,10 +2882,17 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
             const preset = getSubjectPresetByGrade(
               freshMaster?.subject || 'Fisika',
               (freshMaster?.level as EducationLevel) || 'SMA',
-              Number(freshMaster?.grade) || 10
+              Number(freshMaster?.grade) || 10,
+              freshMaster?.phase,
+              {
+                cpText: freshMaster?.cpText,
+                elements: freshMaster?.elements,
+              }
             );
-            setMaterialsSem1((preset.materialsSem1 || []).map((m, idx) => ({ ...m, id: `mat-1-${idx + 1}` })));
-            setMaterialsSem2((preset.materialsSem2 || []).map((m, idx) => ({ ...m, id: `mat-2-${idx + 1}` })));
+            const nextSem1 = normalizeChapterList((preset.materialsSem1 || []).map((m, idx) => ({ ...m, id: `mat-1-${idx + 1}` })), 0);
+            const nextSem2 = normalizeChapterList((preset.materialsSem2 || []).map((m, idx) => ({ ...m, id: `mat-2-${idx + 1}` })), nextSem1.length);
+            setMaterialsSem1(nextSem1);
+            setMaterialsSem2(nextSem2);
           }}
         />
       )}
@@ -2644,13 +2906,15 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
         initialPhase={phase}
         initialJpPerWeek={jpPerWeek}
         onSyncedComplete={(synced) => {
+          const nextSem1 = normalizeChapterList(synced.materialsSem1 || [], 0);
+          const nextSem2 = normalizeChapterList(synced.materialsSem2 || [], nextSem1.length);
           setSubject(synced.subject);
           setLevel(synced.level);
           setGrade(Number(synced.grade));
           setPhase(synced.phase);
           setJpPerWeek(synced.jpPerWeek || 3);
-          setMaterialsSem1(synced.materialsSem1 || []);
-          setMaterialsSem2(synced.materialsSem2 || []);
+          setMaterialsSem1(nextSem1);
+          setMaterialsSem2(nextSem2);
           setSaveToast(`✅ CP Khusus ${synced.subject} berhasil diunggah & disinkronkan ke seluruh perangkat ajar!`);
           setTimeout(() => setSaveToast(null), 4500);
         }}

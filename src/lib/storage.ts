@@ -40,6 +40,7 @@ import { INITIAL_CLASSES, INITIAL_STUDENTS, INITIAL_CP_REFERENCES } from './curr
 import { getSubjectPresetByGrade } from './subjectMaterialPresets';
 import {
   analyzeCPTextHeuristic,
+  deriveMaterialsFromCPTextAndElements,
   extractSubjectsFromCPText,
   getSchoolLevelGroup,
   splitCPTextBySchoolLevel,
@@ -3019,14 +3020,47 @@ export class StorageService {
       return entry;
     }
 
-    const gradePreset = getSubjectPresetByGrade(
-      entry.subject || subject,
-      level,
-      numGrade,
-      resolvedPhase
+    const subName = entry.subject || subject || 'Mata Pelajaran';
+    const normLevel = normalizeSchoolLevel(level, subName);
+    const slug = subName.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    const effJp = entry.jpPerWeek || (normLevel === 'SD' ? 4 : normLevel === 'SMA' && numGrade >= 11 ? 5 : 3);
+    const effHours = entry.totalHoursPerYear || effJp * 36;
+
+    // 1. If this is a custom uploaded CP document with its own CP text / elements, derive strictly from it first
+    const isCustomUploadedEntry = !String(entry.id || '').startsWith('official-');
+    const hasEntryCP = Boolean(
+      (entry.cpText && entry.cpText.trim().length >= 30) || (entry.elements && entry.elements.length > 0)
     );
-    const slug = (entry.subject || subject || 'mapel').toLowerCase().replace(/[^a-z0-9]+/g, '-');
-    const normLevel = normalizeSchoolLevel(level, entry.subject || subject);
+    if (isCustomUploadedEntry && hasEntryCP) {
+      const derivedFromDoc = deriveMaterialsFromCPTextAndElements({
+        rawText: entry.cpText || '',
+        elements: entry.elements || [],
+        subject: subName,
+        grade: numGrade,
+        phase: resolvedPhase,
+        totalHours: effHours,
+        jpPerWeek: effJp,
+      });
+      if (derivedFromDoc.materialsSem1.length > 0 || derivedFromDoc.materialsSem2.length > 0) {
+        return {
+          ...entry,
+          level: normLevel,
+          subLevelLabel: getSchoolLevelDisplay(normLevel, numGrade).subLabel,
+          grade: numGrade,
+          phase: resolvedPhase,
+          jpPerWeek: effJp,
+          totalHoursPerYear: effHours,
+          materialsSem1: derivedFromDoc.materialsSem1,
+          materialsSem2: derivedFromDoc.materialsSem2,
+        };
+      }
+    }
+
+    // 2. Otherwise consult official BSKAP grade-calibrated preset (passing CP context as fallback)
+    const gradePreset = getSubjectPresetByGrade(subName, level, numGrade, resolvedPhase, {
+      cpText: entry.cpText,
+      elements: entry.elements,
+    });
 
     return {
       ...entry,
@@ -3034,8 +3068,8 @@ export class StorageService {
       subLevelLabel: getSchoolLevelDisplay(normLevel, numGrade).subLabel,
       grade: numGrade,
       phase: resolvedPhase,
-      jpPerWeek: entry.jpPerWeek || gradePreset.jpPerWeek || 3,
-      totalHoursPerYear: gradePreset.totalHoursPerYear || entry.totalHoursPerYear,
+      jpPerWeek: entry.jpPerWeek || gradePreset.jpPerWeek || effJp,
+      totalHoursPerYear: gradePreset.totalHoursPerYear || entry.totalHoursPerYear || effHours,
       cpText: entry.cpText || gradePreset.cpSummary,
       elements:
         entry.elements && entry.elements.length > 0
@@ -4161,7 +4195,10 @@ export class StorageService {
     let cpSummary = effectiveMaster?.cpText || activeMaster?.cpText || schoolProfile?.cpText || '';
 
     if (sem1Materials.length === 0 && sem2Materials.length === 0) {
-      const gradePreset = getSubjectPresetByGrade(targetSub, targetLvl, targetGrade, resolvedPhase);
+      const gradePreset = getSubjectPresetByGrade(targetSub, targetLvl, targetGrade, resolvedPhase, {
+        cpText: cpSummary,
+        elements: effectiveMaster?.elements,
+      });
       sem1Materials = gradePreset.materialsSem1.map((m, idx) => ({ ...m, id: `sem1-mat-${idx + 1}` }));
       sem2Materials = gradePreset.materialsSem2.map((m, idx) => ({ ...m, id: `sem2-mat-${idx + 1}` }));
       cpSummary = cpSummary || gradePreset.cpSummary;

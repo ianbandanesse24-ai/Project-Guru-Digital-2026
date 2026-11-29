@@ -1535,7 +1535,7 @@ function isolateMaterialScopeSections(normalizedText: string): string {
   return withoutTujuan.trim();
 }
 
-function extractTopicsFromCPProse(text: string): string[] {
+export function extractTopicsFromCPProse(text: string): string[] {
   const cleanText = normalizeProseParagraphs(text);
   if (!cleanText) return [];
   const focusedText = isolateMaterialScopeSections(cleanText);
@@ -1970,11 +1970,21 @@ export function extractMaterialsFromRawCPText(
 
   const buildItem = (topic: string, sem: 1 | 2, idx: number, globalOrder: number): CPMaterialItem => {
     const cleanTitle = topic.replace(/^Bab\s*\d+\s*[:\-–.]?\s*/i, '').trim();
-    const label = /^Bab\s*\d+/i.test(topic) ? topic : `Bab ${globalOrder}: ${cleanTitle}`;
+    const colonIdx = cleanTitle.indexOf(':');
+    const emDashIdx = cleanTitle.indexOf(' — ');
+    let label = `Bab ${globalOrder}`;
+    let scopeText = cleanTitle;
+    if (colonIdx > 2 && colonIdx < 60 && cleanTitle.slice(colonIdx + 1).trim().length > 0) {
+      label = `Bab ${globalOrder}: ${cleanTitle.slice(0, colonIdx).trim()}`;
+      scopeText = cleanTitle.slice(colonIdx + 1).trim();
+    } else if (emDashIdx > 2 && emDashIdx < 60 && cleanTitle.slice(emDashIdx + 3).trim().length > 0) {
+      label = `Bab ${globalOrder}: ${cleanTitle.slice(0, emDashIdx).trim()}`;
+      scopeText = cleanTitle.slice(emDashIdx + 3).trim();
+    }
     const itemHours = baseHours + (globalOrder - 1 < remainderHours ? 1 : 0);
     const matchedElement =
       detectedElements.find((el) =>
-        el.essentialMaterials?.some((em) => em.toLowerCase().includes(cleanTitle.toLowerCase().slice(0, 12)))
+        el.essentialMaterials?.some((em) => em.toLowerCase().includes(scopeText.toLowerCase().slice(0, 12)))
       )?.name ||
       detectedElements[(globalOrder - 1) % Math.max(1, detectedElements.length)]?.name ||
       (sem === 1 ? 'Pemahaman Konsep' : 'Keterampilan Proses');
@@ -1986,9 +1996,10 @@ export function extractMaterialsFromRawCPText(
       tpCode: `TP.${grade}.${sem}.${idx + 1}`,
       tpName:
         sem === 1
-          ? `Memahami, menganalisis, dan menerapkan konsep ${cleanTitle} pada mata pelajaran ${subject} secara mindful, meaningful, dan joyful.`
-          : `Mengevaluasi, mengaitkan, dan merancang proyek terapan terkait ${cleanTitle} pada mata pelajaran ${subject} berbasis Deep Learning & 6C.`,
-      essentialMaterial: label,
+          ? `Memahami, menganalisis, dan menerapkan konsep ${scopeText} pada mata pelajaran ${subject} sesuai Capaian Pembelajaran.`
+          : `Mengevaluasi, mengaitkan, dan merancang proyek terapan terkait ${scopeText} pada mata pelajaran ${subject} sesuai Capaian Pembelajaran.`,
+      babTitle: label,
+      essentialMaterial: scopeText,
       elementName: matchedElement,
       allocatedHours: itemHours,
       meetingCount: Math.max(1, Math.round(itemHours / (jpPerWeek || 1))),
@@ -2004,6 +2015,253 @@ export function extractMaterialsFromRawCPText(
   return {
     materialsSem1: finalSem1.map((t, i) => buildItem(t, 1, i, i + 1)),
     materialsSem2: finalSem2.map((t, i) => buildItem(t, 2, i, finalSem1.length + i + 1)),
+  };
+}
+
+/**
+ * Derives Bab & Lingkup Materi for Semester 1 and 2 100% from actual CP text and CP elements.
+ * Zero invented/generic fallback titles ("tidak mengarang").
+ */
+export function deriveMaterialsFromCPTextAndElements(params: {
+  rawText?: string;
+  elements?: ActiveMasterCPData['elements'];
+  subject: string;
+  grade: number;
+  phase?: string;
+  totalHours?: number;
+  jpPerWeek?: number;
+}): {
+  materialsSem1: CPMaterialItem[];
+  materialsSem2: CPMaterialItem[];
+} {
+  const {
+    rawText = '',
+    elements = [],
+    subject,
+    grade,
+    totalHours = 108,
+    jpPerWeek = 3,
+  } = params;
+
+  const isGenericFillerMaterial = (val: string): boolean =>
+    /^(?:materi\s+(?:pokok|esensial|ajar)|proyek\s+inovasi|dasar\s*&\s*konsep|penerapan\s+kontekstual|analisis\s+lanjut|inovasi\s*&\s*proyek|kajian\s+materi\s+pokok)/i.test(
+      (val || '').trim()
+    );
+
+  // 1. Try direct extraction from raw CP text
+  const fromRaw = extractMaterialsFromRawCPText(rawText, subject, grade, totalHours, jpPerWeek);
+  if (fromRaw.materialsSem1.length > 0 && fromRaw.materialsSem2.length > 0) {
+    return fromRaw;
+  }
+
+  // 2. Build topic-element pairs strictly from CP elements & CP prose
+  const pairs: Array<{ topic: string; scope: string; elementName: string; elementDesc: string }> = [];
+  const seenKey = new Set<string>();
+
+  const pushPair = (topicRaw: string, scopeRaw: string, elementName: string, elementDesc: string) => {
+    const cleanTopic = (topicRaw || '')
+      .replace(/^Bab\s*\d+\s*[:\-–.]?\s*/i, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    const cleanScope = (scopeRaw || cleanTopic).replace(/\s+/g, ' ').trim();
+    if (!cleanTopic || cleanTopic.length < 4 || isGenericFillerMaterial(cleanTopic)) return;
+    const key = cleanTopic.toLowerCase();
+    if (seenKey.has(key)) return;
+    seenKey.add(key);
+    pairs.push({
+      topic: cleanTopic.length > 72 ? cleanTopic.slice(0, 69).trim() + '...' : cleanTopic,
+      scope: cleanScope,
+      elementName: elementName || `Elemen ${subject}`,
+      elementDesc: elementDesc || cleanScope,
+    });
+  };
+
+  for (const el of elements || []) {
+    const elName = (el?.name || '').trim();
+    const elDesc = (el?.description || '').trim();
+    for (const mat of el?.essentialMaterials || []) {
+      const cleanMat = (mat || '').trim();
+      if (cleanMat && !isGenericFillerMaterial(cleanMat)) {
+        const shortHeading = cleanMat.split(/[;:]/)[0]?.trim() || cleanMat;
+        pushPair(shortHeading, cleanMat, elName, elDesc);
+      }
+    }
+    if (elDesc) {
+      const descTopics = extractTopicsFromCPProse(elDesc);
+      for (const dt of descTopics) {
+        pushPair(dt, dt, elName, elDesc);
+      }
+    }
+  }
+
+  if (rawText.trim()) {
+    const proseTopics = extractTopicsFromCPProse(rawText);
+    proseTopics.forEach((pt, idx) => {
+      const matchedEl = elements[idx % Math.max(1, elements.length)];
+      pushPair(pt, pt, matchedEl?.name || `Elemen ${subject}`, matchedEl?.description || pt);
+    });
+  }
+
+  // 3. If CP text or element descriptions exist as compact sentences without enumerations, extract clauses verbatim from CP
+  if (pairs.length < 2) {
+    const sentencePool: Array<{ text: string; elName: string }> = [];
+    for (const el of elements || []) {
+      const clauses = (el.description || '')
+        .split(/[;\n]|(?<=\.)\s+/)
+        .map((c) => cleanCandidateTopicPhrase(c))
+        .filter((c) => c.length >= 8);
+      clauses.forEach((c) => sentencePool.push({ text: c, elName: el.name }));
+    }
+    if (sentencePool.length === 0 && rawText.trim()) {
+      const rawClauses = isolateMaterialScopeSections(normalizeProseParagraphs(rawText))
+        .split(/[;\n]|(?<=\.)\s+/)
+        .map((c) => cleanCandidateTopicPhrase(c))
+        .filter((c) => c.length >= 8 && !CP_FILLER_TOPIC_REGEX.test(c));
+      rawClauses.slice(0, 8).forEach((c, idx) => {
+        sentencePool.push({
+          text: c,
+          elName: elements[idx % Math.max(1, elements.length)]?.name || `Elemen ${subject}`,
+        });
+      });
+    }
+    sentencePool.forEach((sp) => pushPair(sp.text, sp.text, sp.elName, sp.text));
+  }
+
+  // Combine partial raw extraction with CP element-derived pairs
+  const seededSem1 = [...fromRaw.materialsSem1];
+  const seededSem2 = [...fromRaw.materialsSem2];
+
+  if (seededSem1.length === 0 && seededSem2.length === 0 && pairs.length > 0) {
+    const capped = pairs.slice(0, 8);
+    const mid = Math.ceil(capped.length / 2);
+    const sem1Slice = capped.slice(0, mid);
+    const sem2Slice = capped.slice(mid);
+    // If only 1 topic existed in very terse CP, split across elements or keep factual single-element grounding
+    const totalCount = Math.max(1, sem1Slice.length + sem2Slice.length);
+    const hoursPerItem = Math.max(2, Math.round(totalHours / totalCount));
+
+    const formatBabAndScope = (topic: string, scope: string, orderNum: number) => {
+      const cleanT = topic.trim();
+      const cleanS = scope.trim();
+      const sameText = cleanT.toLowerCase() === cleanS.toLowerCase() || !cleanS;
+      if (sameText) {
+        return {
+          babTitle: `Bab ${orderNum}`,
+          essentialMaterial: cleanT,
+        };
+      }
+      const prefixStripped = cleanS.startsWith(cleanT)
+        ? cleanS.slice(cleanT.length).replace(/^[\s:;\-–—]+/, '').trim()
+        : cleanS;
+      return {
+        babTitle: `Bab ${orderNum}: ${cleanT}`,
+        essentialMaterial: prefixStripped || cleanS,
+      };
+    };
+
+    const toItem = (
+      p: { topic: string; scope: string; elementName: string },
+      sem: 1 | 2,
+      idx: number,
+      globalOrder: number
+    ): CPMaterialItem => {
+      const splitPair = formatBabAndScope(p.topic, p.scope, globalOrder);
+      return {
+        id: `cp-derived-${sem}-${grade}-${idx + 1}`,
+        semester: sem,
+        orderNumber: globalOrder,
+        tpCode: `TP.${grade}.${sem}.${idx + 1}`,
+        tpName:
+          sem === 1
+            ? `Memahami dan menganalisis ${p.topic} pada mata pelajaran ${subject} sesuai Capaian Pembelajaran.`
+            : `Menerapkan dan mengevaluasi ${p.topic} dalam konteks pemecahan masalah ${subject}.`,
+        babTitle: splitPair.babTitle,
+        essentialMaterial: splitPair.essentialMaterial,
+        elementName: p.elementName,
+        allocatedHours: hoursPerItem,
+        meetingCount: Math.max(1, Math.round(hoursPerItem / (jpPerWeek || 1))),
+        tpCount: 2,
+        assessmentStrategy: sem === 1 ? 'Tes Formatif & Kinerja' : 'Asesmen Sumatif & Portofolio',
+        deepLearningMethod: `Mindful & Meaningful: Mengkaji ${p.topic} berdasarkan Capaian Pembelajaran ${subject}.`,
+      };
+    };
+
+    return {
+      materialsSem1: sem1Slice.map((p, i) => toItem(p, 1, i, i + 1)),
+      materialsSem2: sem2Slice.map((p, i) => toItem(p, 2, i, sem1Slice.length + i + 1)),
+    };
+  }
+
+  // Fill whichever semester was empty from element/prose pairs (only genuine CP items)
+  const existingKeys = new Set(
+    [...seededSem1, ...seededSem2].map((m) => (m.essentialMaterial || '').toLowerCase())
+  );
+  const remainingPairs = pairs.filter((p) => !existingKeys.has(p.topic.toLowerCase()) && !existingKeys.has(p.scope.toLowerCase()));
+
+  if (seededSem1.length === 0 && remainingPairs.length > 0) {
+    const take = remainingPairs.slice(0, Math.min(3, remainingPairs.length));
+    const hrs = Math.max(2, Math.round(totalHours / Math.max(1, take.length + seededSem2.length)));
+    take.forEach((p, i) => {
+      const sameText = p.topic.trim().toLowerCase() === p.scope.trim().toLowerCase();
+      seededSem1.push({
+        id: `cp-derived-1-${grade}-${i + 1}`,
+        semester: 1,
+        orderNumber: i + 1,
+        tpCode: `TP.${grade}.1.${i + 1}`,
+        tpName: `Memahami dan menganalisis ${p.topic} sesuai Capaian Pembelajaran ${subject}.`,
+        babTitle: sameText ? `Bab ${i + 1}` : `Bab ${i + 1}: ${p.topic}`,
+        essentialMaterial: sameText ? p.topic : p.scope,
+        elementName: p.elementName,
+        allocatedHours: hrs,
+        meetingCount: Math.max(1, Math.round(hrs / (jpPerWeek || 1))),
+        tpCount: 2,
+        assessmentStrategy: 'Tes Formatif & Kinerja',
+        deepLearningMethod: `Mindful & Meaningful: Pendalaman ${p.topic}.`,
+      });
+    });
+  }
+
+  if (seededSem2.length === 0 && remainingPairs.length > 0) {
+    const startOrder = seededSem1.length;
+    const take = remainingPairs.slice(0, Math.min(3, remainingPairs.length));
+    const hrs = Math.max(2, Math.round(totalHours / Math.max(1, startOrder + take.length)));
+    take.forEach((p, i) => {
+      const sameText = p.topic.trim().toLowerCase() === p.scope.trim().toLowerCase();
+      seededSem2.push({
+        id: `cp-derived-2-${grade}-${i + 1}`,
+        semester: 2,
+        orderNumber: startOrder + i + 1,
+        tpCode: `TP.${grade}.2.${i + 1}`,
+        tpName: `Menerapkan dan mengevaluasi ${p.topic} sesuai Capaian Pembelajaran ${subject}.`,
+        babTitle: sameText ? `Bab ${startOrder + i + 1}` : `Bab ${startOrder + i + 1}: ${p.topic}`,
+        essentialMaterial: sameText ? p.topic : p.scope,
+        elementName: p.elementName,
+        allocatedHours: hrs,
+        meetingCount: Math.max(1, Math.round(hrs / (jpPerWeek || 1))),
+        tpCount: 2,
+        assessmentStrategy: 'Asesmen Sumatif & Portofolio',
+        deepLearningMethod: `Meaningful & Joyful: Penerapan ${p.topic}.`,
+      });
+    });
+  } else if (seededSem2.length === 0 && seededSem1.length >= 2) {
+    // Rebalance parsed CP materials across Sem 1 and Sem 2 instead of fabricating Sem 2
+    const mid = Math.ceil(seededSem1.length / 2);
+    const moved = seededSem1.splice(mid);
+    moved.forEach((m, i) => {
+      const globalOrder = seededSem1.length + i + 1;
+      seededSem2.push({
+        ...m,
+        id: `cp-derived-2-${grade}-${i + 1}`,
+        semester: 2,
+        orderNumber: globalOrder,
+        tpCode: `TP.${grade}.2.${i + 1}`,
+      });
+    });
+  }
+
+  return {
+    materialsSem1: seededSem1,
+    materialsSem2: seededSem2,
   };
 }
 
@@ -2211,17 +2469,35 @@ export function analyzeCPTextHeuristic(params: {
     let cpSummary = subjectRawText.trim();
     let elements: ActiveMasterCPData['elements'] = parsedElements;
 
-    // Only supplement with preset fallback when NOT in strictDocumentOnly mode AND rawText lacks concrete topics
-    const allowPresetFallback = !params.strictDocumentOnly && (params.rawText || '').trim().length < 200;
-    if (allowPresetFallback && (sem1.length === 0 || sem2.length === 0) && params.getFallbackPreset) {
+    // Derive missing semester items strictly from CP text & CP elements (never invent generic chapters)
+    if (sem1.length === 0 || sem2.length === 0) {
+      const derived = deriveMaterialsFromCPTextAndElements({
+        rawText: subjectRawText || params.rawText || '',
+        elements,
+        subject: subName,
+        grade: targetMeta.grade,
+        phase: targetMeta.phase,
+        totalHours: effHours,
+        jpPerWeek: effJp,
+      });
+      if (sem1.length === 0 && derived.materialsSem1.length > 0) {
+        sem1 = derived.materialsSem1;
+      }
+      if (sem2.length === 0 && derived.materialsSem2.length > 0) {
+        sem2 = derived.materialsSem2;
+      }
+    }
+
+    // Only consult official preset lookup when NOT in strictDocumentOnly mode AND document lacked CP topics
+    if (!params.strictDocumentOnly && (sem1.length === 0 || sem2.length === 0) && params.getFallbackPreset) {
       const preset = params.getFallbackPreset(subName, targetMeta.level, targetMeta.grade, targetMeta.phase);
-      if (sem1.length === 0) {
+      if (sem1.length === 0 && (preset.materialsSem1 || []).length > 0) {
         sem1 = (preset.materialsSem1 || []).map((m, idx) => ({
           ...m,
           id: `sem1-${subName.toLowerCase().replace(/\s+/g, '-')}-${idx + 1}`,
         }));
       }
-      if (sem2.length === 0) {
+      if (sem2.length === 0 && (preset.materialsSem2 || []).length > 0) {
         sem2 = (preset.materialsSem2 || []).map((m, idx) => ({
           ...m,
           id: `sem2-${subName.toLowerCase().replace(/\s+/g, '-')}-${idx + 1}`,
@@ -2236,83 +2512,17 @@ export function analyzeCPTextHeuristic(params: {
     if (!elements || elements.length === 0) {
       elements = [
         {
-          name: 'Pemahaman Konsep',
-          description: `Menguasai konsep esensial dan prinsip inti ${subName} (${targetMeta.subLevelLabel}).`,
-          competencies: ['Menganalisis konsep esensial', 'Mengevaluasi fenomena kontekstual'],
+          name: `Capaian ${subName}`,
+          description: cpSummary || `Capaian Pembelajaran ${subName} (${targetMeta.subLevelLabel}).`,
+          competencies: [],
           essentialMaterials: [
             ...sem1.map((m) => m.essentialMaterial),
             ...sem2.map((m) => m.essentialMaterial),
-          ].slice(0, 6),
+          ]
+            .filter(Boolean)
+            .slice(0, 6),
         },
       ];
-    }
-
-    if (!params.strictDocumentOnly) {
-      if (sem1.length === 0) {
-        sem1 = [
-          {
-            id: `sem1-${subName}-1`,
-            semester: 1,
-            orderNumber: 1,
-            tpCode: `TP.${targetMeta.grade}.1.1`,
-            tpName: `Memahami dan menganalisis konsep dasar serta prinsip inti ${subName} sesuai Capaian Pembelajaran ${targetMeta.phase}.`,
-            essentialMaterial: `Bab 1: Dasar & Konsep Esensial ${subName}`,
-            elementName: elements[0]?.name || 'Pemahaman Konsep',
-            allocatedHours: Math.round(effHours / 4),
-            meetingCount: Math.max(1, Math.round(effHours / 4 / effJp)),
-            tpCount: 2,
-            assessmentStrategy: 'Tes Formatif & Kinerja 6C',
-            deepLearningMethod: 'Mindful & Meaningful Learning',
-          },
-          {
-            id: `sem1-${subName}-2`,
-            semester: 1,
-            orderNumber: 2,
-            tpCode: `TP.${targetMeta.grade}.1.2`,
-            tpName: `Menerapkan pemahaman ${subName} untuk memecahkan persoalan kontekstual kehidupan sehari-hari.`,
-            essentialMaterial: `Bab 2: Penerapan Kontekstual ${subName}`,
-            elementName: elements[0]?.name || 'Keterampilan Proses',
-            allocatedHours: Math.round(effHours / 4),
-            meetingCount: Math.max(1, Math.round(effHours / 4 / effJp)),
-            tpCount: 2,
-            assessmentStrategy: 'Penilaian Unjuk Kerja & STS',
-            deepLearningMethod: 'Meaningful & Joyful Learning',
-          },
-        ];
-      }
-
-      if (sem2.length === 0) {
-        sem2 = [
-          {
-            id: `sem2-${subName}-1`,
-            semester: 2,
-            orderNumber: sem1.length + 1,
-            tpCode: `TP.${targetMeta.grade}.2.1`,
-            tpName: `Mengevaluasi kajian lanjutan dan studi kasus pada ruang lingkup ${subName} (${targetMeta.phase}).`,
-            essentialMaterial: `Bab ${sem1.length + 1}: Analisis Lanjut & Studi Kasus ${subName}`,
-            elementName: elements[1]?.name || elements[0]?.name || 'Pemahaman Konsep',
-            allocatedHours: Math.round(effHours / 4),
-            meetingCount: Math.max(1, Math.round(effHours / 4 / effJp)),
-            tpCount: 2,
-            assessmentStrategy: 'Tes Formatif & Diskusi Analitis',
-            deepLearningMethod: 'Mindful & Meaningful Learning',
-          },
-          {
-            id: `sem2-${subName}-2`,
-            semester: 2,
-            orderNumber: sem1.length + 2,
-            tpCode: `TP.${targetMeta.grade}.2.2`,
-            tpName: `Merancang dan menyajikan proyek inovasi terapan ${subName} berbasis Deep Learning & 6C.`,
-            essentialMaterial: `Bab ${sem1.length + 2}: Inovasi & Proyek Terapan ${subName}`,
-            elementName: elements[1]?.name || elements[0]?.name || 'Keterampilan Proses',
-            allocatedHours: Math.round(effHours / 4),
-            meetingCount: Math.max(1, Math.round(effHours / 4 / effJp)),
-            tpCount: 2,
-            assessmentStrategy: 'Asesmen Sumatif Proyek & Portofolio',
-            deepLearningMethod: 'Meaningful & Joyful Learning',
-          },
-        ];
-      }
     }
 
     const pageMatches = Array.from(subjectRawText.matchAll(/\[\s*Halaman\s+(\d+)\s*\]/gi)).map((m) => Number(m[1]));

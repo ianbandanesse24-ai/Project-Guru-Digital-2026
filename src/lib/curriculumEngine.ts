@@ -1254,6 +1254,11 @@ ${buildOfficialLembarPengesahan({
       allMats.forEach((mat, bIdx) => {
         const babNum = mat.globalIndex;
         const babTitle = mat.essentialMaterial || mat.tpName || `Bab ${babNum}`;
+        const rawBabLabel = (mat.babTitle || '').trim();
+        const hasDetailedBabLabel = rawBabLabel.length > 0 && !/^bab\s*\d+\s*$/i.test(rawBabLabel);
+        const babDisplayHeading = hasDetailedBabLabel
+          ? `${rawBabLabel} (${babTitle})`
+          : `Bab ${babNum} : ${babTitle}`;
         const totalBabJp = Number(mat.allocatedHours) || (level === 'SD' ? 16 : level === 'SMP' ? 18 : 20);
         grandTotalJP += totalBabJp;
 
@@ -1281,7 +1286,7 @@ ${buildOfficialLembarPengesahan({
               ? `Peserta didik mampu mengidentifikasi aplikasi konsep **${subTitle}** dalam rekayasa teknologi dan kehidupan nyata dengan pemahaman mendalam.`
               : `Peserta didik dapat merancang proyek eksperimen/solusi terapan, mengevaluasi data, dan menyajikan hasil analisis terkait **${subTitle}** dengan cermat dan bertanggung jawab.`;
 
-            const babCol = sIdx === 0 ? `**Bab ${babNum} : ${babTitle}**` : '';
+            const babCol = sIdx === 0 ? `**${babDisplayHeading}**` : '';
             protaRows.push(`| ${babCol} | ${tpText} | ${subTitle} | ${subJp} JP |`);
           });
         } else {
@@ -1300,7 +1305,7 @@ ${buildOfficialLembarPengesahan({
           const tp2 = `Peserta didik (**A**) mampu **menerapkan formulasi ilmiah, mengolah data empiris, dan memecahkan permasalahan** (**B**) kontekstual nyata terkait **${babTitle}** melalui inkuiri terbimbing (**C**) dengan akurat, teliti, dan kolaboratif (**D**).`;
           const tp3 = `Peserta didik (**A**) mampu **merancang karya/solusi inovatif, menyajikan laporan pameran karya (*gallery walk*), serta merefleksikan proses belajar** (**B**) materi **${babTitle}** (**C**) secara estetis, komunikatif, dan penuh antusiasme (**D**).`;
 
-          protaRows.push(`| **Bab ${babNum} : ${babTitle}**<br/><span style="font-size: 0.92em; color: #0284c7; font-weight: bold;">(Total: ${totalBabJp} JP • ${babMeetings} Pertemuan)</span> | ${tp1} | ${sub1Title} | ${jp1} JP |`);
+          protaRows.push(`| **${babDisplayHeading}**<br/><span style="font-size: 0.92em; color: #0284c7; font-weight: bold;">(Total: ${totalBabJp} JP • ${babMeetings} Pertemuan)</span> | ${tp1} | ${sub1Title} | ${jp1} JP |`);
           protaRows.push(`| | ${tp2} | ${sub2Title} | ${jp2} JP |`);
           protaRows.push(`| | ${tp3} | ${sub3Title} | ${jp3} JP |`);
         }
@@ -1546,6 +1551,7 @@ Secara spesifik keterampilan proses belajar Sejarah mencakup keterampilan berpik
         return {
           id: m.id || `mat-${idx + 1}`,
           tpCode: m.tpCode || `TP.${idx + 1}`,
+          babTitle: (m.babTitle || '').trim(),
           name: matName,
           jp: rawJP,
           meetingCount,
@@ -1615,10 +1621,14 @@ Secara spesifik keterampilan proses belajar Sejarah mencakup keterampilan berpik
           return `<td style="border: 1px solid #cbd5e1; text-align: center; font-weight: ${val ? 'bold' : 'normal'}; padding: 4px 1px; font-size: 7.5pt; line-height: 1.36; ${val ? 'background-color: #e0f2fe; color: #0284c7;' : ''}">${val || ''}</td>`;
         }).join('');
 
+        const babBannerLabel = m.babTitle && !/^bab\s*\d+\s*$/i.test(m.babTitle)
+          ? `${m.babTitle} — ${babTitle}`
+          : `BAB ${babNum} : ${babTitle}`;
+
         return `<!-- BAB ${babNum} HEADER ROW -->
         <tr style="background-color: #f1f5f9; font-weight: bold;">
           <td colspan="33" style="border: 1px solid #cbd5e1; padding: 4px 6px; text-align: left; font-size: 7.5pt; line-height: 1.36; color: #0f172a; text-transform: uppercase;">
-            BAB ${babNum} : ${babTitle}
+            ${babBannerLabel}
           </td>
         </tr>
         <!-- BAB ${babNum} TP ROW -->
@@ -2107,7 +2117,11 @@ ${buildOfficialLembarPengesahan({
 #### 1. Lembar Aktivitas Penyelidikan Mandiri & Kolaboratif [HOTS]
 * Lakukan observasi/studi literatur bersama tim dan jawab pertanyaan kunci berikut:
   * **Analisis Variabel Inti:** ....................................................................................................
-  * **Prinsip / Formula Utama:** $$\\text{Efektivitas } (${topic}) = f(\\text{Variabel } X, \\text{ Intervensi Solutif})$$
+  * **Prinsip / Formula Utama:**
+\`\`\`
+Efektivitas (${topic}) = f(X, I)
+\`\`\`
+    Keterangan variabel: \`X\` = variabel bebas kondisi awal, \`I\` = intervensi solutif, \`f(...)\` = fungsi ketercapaian tujuan penyelidikan.
 
 #### 2. Tabel Pengumpulan & Pengolahan Data Empiris
 | No | Parameter / Objek yang Diselidiki | Hasil Pengamatan Empiris | Analisis Hubungan Sebab - Akibat |
@@ -2750,7 +2764,14 @@ ${buildOfficialLembarPengesahan({
 
 ### G. FORMULA PENGOLAHAN NILAI AKHIR & INTERVENSI KKTP
 
-$$\text{Nilai Akhir Asesmen (NA)} = \left(\frac{\text{Skor PG (Maks 10)} + \text{Skor Uraian (Maks 12)} + \text{Skor Kinerja LKPD (Maks 12)}}{34}\right) \times 100$$
+\`\`\`
+NA = ((Sₚg + Sᵤᵣ + Sₗₖ) / 34) × 100
+\`\`\`
+Keterangan variabel:
+- \`NA\` = Nilai Akhir Asesmen (skala 0–100)
+- \`Sₚg\` = Skor Pilihan Ganda (maksimal 10)
+- \`Sᵤᵣ\` = Skor Uraian (maksimal 12)
+- \`Sₗₖ\` = Skor Kinerja LKPD (maksimal 12)
 
 | Rentang Nilai Akhir | Predikat Ketuntasan | Rekomendasi Tindak Lanjut Guru |
 | :---: | :---: | :--- |

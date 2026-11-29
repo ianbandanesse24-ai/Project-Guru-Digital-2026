@@ -2,7 +2,7 @@ import { ActiveMasterCPData, AdminUploadedCPItem, CPSubjectEntry, SchoolLevel } 
 import { getSchoolLevelDisplay, resolvePhaseByLevelAndGrade } from './curriculumLevels';
 import { getSubjectPresetByGrade } from './subjectMaterialPresets';
 
-export const OFFICIAL_CP_BASELINE_VERSION = 'bskap-046-2025-and-020-2026-v1';
+export const OFFICIAL_CP_BASELINE_VERSION = 'bskap-046-2025-and-020-2026-v2-cp-strict';
 
 export const CP_046_FILE_NAME = 'Keputusan_Kepala_BSKAP_No_046_Tahun_2025_SD_SMP_SMA.pdf';
 export const CP_020_FILE_NAME = 'Keputusan_Kepala_BSKAP_No_020_Tahun_2026_Agama_DeepLearning.pdf';

@@ -484,3 +484,77 @@ export const generateAutoTPForMaterial = (
   return targetCount === 1 ? tps[0] : tps.map((t, idx) => `${idx + 1}. ${t}`).join('\n');
 };
 
+/**
+ * Memisahkan string materi menjadi dua bagian terpisah: BAB dan Lingkup Materi.
+ * Jika `explicitBabTitle` sudah didefinisikan (hasil pemisahan/edit manual), nilai tersebut dipertahankan apa adanya.
+ */
+export const splitBabAndLingkupMateri = (
+  rawMaterial?: string,
+  explicitBabTitle?: string,
+  fallbackBabNumber: number = 1
+): { babTitle: string; lingkupMateri: string } => {
+  const defaultBab = `Bab ${fallbackBabNumber}`;
+  const raw = (rawMaterial || '').trim();
+
+  if (explicitBabTitle !== undefined) {
+    return {
+      babTitle: explicitBabTitle.trim() || defaultBab,
+      lingkupMateri: raw,
+    };
+  }
+
+  if (!raw) {
+    return { babTitle: defaultBab, lingkupMateri: '' };
+  }
+
+  // Pola 1: Diawali "Bab X : ..." / "BAB X - ..." / "Unit X: ..." / "Tema X: ..."
+  const babPrefixMatch = raw.match(/^(?:bab|unit|tema|topik)\s*(\d+|[ivx]+)\s*[:.\-–—]\s*(.+)$/i);
+  if (babPrefixMatch) {
+    const babNumToken = babPrefixMatch[1].trim();
+    const afterPrefix = babPrefixMatch[2].trim();
+
+    const colonIdx = afterPrefix.indexOf(':');
+    const emDashIdx = afterPrefix.indexOf(' — ');
+    if (colonIdx > 2 && colonIdx < 65 && afterPrefix.slice(colonIdx + 1).trim().length > 0) {
+      return {
+        babTitle: `Bab ${babNumToken}: ${afterPrefix.slice(0, colonIdx).trim()}`,
+        lingkupMateri: afterPrefix.slice(colonIdx + 1).trim(),
+      };
+    }
+    if (emDashIdx > 2 && emDashIdx < 65 && afterPrefix.slice(emDashIdx + 3).trim().length > 0) {
+      return {
+        babTitle: `Bab ${babNumToken}: ${afterPrefix.slice(0, emDashIdx).trim()}`,
+        lingkupMateri: afterPrefix.slice(emDashIdx + 3).trim(),
+      };
+    }
+
+    return {
+      babTitle: `Bab ${babNumToken}`,
+      lingkupMateri: afterPrefix,
+    };
+  }
+
+  // Pola 2: "Judul Bab: Rincian Lingkup Materi"
+  const colonIdx = raw.indexOf(':');
+  if (colonIdx > 2 && colonIdx < 65 && raw.slice(colonIdx + 1).trim().length > 0) {
+    return {
+      babTitle: `Bab ${fallbackBabNumber}: ${raw.slice(0, colonIdx).trim()}`,
+      lingkupMateri: raw.slice(colonIdx + 1).trim(),
+    };
+  }
+
+  // Pola 3: "Judul Bab — Rincian Lingkup Materi"
+  const emDashIdx = raw.indexOf(' — ');
+  if (emDashIdx > 2 && emDashIdx < 65 && raw.slice(emDashIdx + 3).trim().length > 0) {
+    return {
+      babTitle: `Bab ${fallbackBabNumber}: ${raw.slice(0, emDashIdx).trim()}`,
+      lingkupMateri: raw.slice(emDashIdx + 3).trim(),
+    };
+  }
+
+  return {
+    babTitle: defaultBab,
+    lingkupMateri: raw,
+  };
+};
+

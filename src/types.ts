@@ -623,6 +623,7 @@ export interface CPMaterialItem {
   orderNumber: number;
   tpCode: string;
   tpName: string;
+  babTitle?: string;
   essentialMaterial: string;
   elementName?: string;
   allocatedHours: number; // Jumlah Jam Pelajaran (JP)
