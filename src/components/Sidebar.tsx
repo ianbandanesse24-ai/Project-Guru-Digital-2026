@@ -40,6 +40,7 @@ import {
 import { UserAccount, AppTheme } from '../types';
 import { useOfflineSync } from '../lib/offlineManager';
 import { AMDLogo } from './AMDLogo';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface SidebarProps {
   activeView: string;
@@ -622,6 +623,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
             )}
           </nav>
         </div>
+
+        {/* Download / Install PWA */}
+        <PWAInstallButton variant="sidebar" />
 
         {/* Cloud Status */}
         <div className="p-3 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 text-xs space-y-1.5">

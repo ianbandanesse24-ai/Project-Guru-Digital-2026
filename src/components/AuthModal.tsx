@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { UserAccount } from '../types';
 import { StorageService, DEFAULT_ADMIN, DEFAULT_DEMO_USER } from '../lib/storage';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface AuthModalProps {
   isOpen?: boolean;
@@ -502,6 +503,18 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               </button>
             </form>
           )}
+        </div>
+
+        {/* Download PWA Card on Auth Screen */}
+        <div className="mt-4 bg-white p-3.5 rounded-xl border border-slate-200 shadow-xs text-center space-y-2">
+          <p className="text-[11px] font-medium text-slate-600">
+            Ingin akses cepat secara offline &amp; online di Laptop, Android, atau iPhone/iPad?
+          </p>
+          <PWAInstallButton
+            variant="outline"
+            className="w-full justify-center"
+            label="Download Aplikasi PWA (Laptop, Android & iOS)"
+          />
         </div>
 
         {/* Footer Info */}

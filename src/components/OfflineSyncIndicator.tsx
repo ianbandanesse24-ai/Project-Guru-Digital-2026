@@ -4,10 +4,10 @@ import {
   WifiOff,
   RefreshCw,
   HardDrive,
-  Download,
   CheckCircle2,
 } from 'lucide-react';
 import { useOfflineSync } from '../lib/offlineManager';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface OfflineSyncIndicatorProps {
   compact?: boolean;
@@ -17,14 +17,12 @@ export const OfflineSyncIndicator: React.FC<OfflineSyncIndicatorProps> = ({ comp
   const {
     isOnline,
     isSyncing,
-    isPwaInstallable,
     isPwaInstalled,
     pendingCount,
     lastSyncedAt,
     reconnectedToast,
     dismissToast,
     triggerManualSync,
-    promptInstallPwa,
   } = useOfflineSync();
 
   return (
@@ -77,7 +75,7 @@ export const OfflineSyncIndicator: React.FC<OfflineSyncIndicatorProps> = ({ comp
               title="Mode Offline: Data tersimpan di memori perangkat dan akan otomatis sinkron saat ada internet."
               className="flex items-center space-x-1 px-2 py-1 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-medium"
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+              <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
               <WifiOff className="w-3 h-3 text-amber-600" />
               <span>Offline (Lokal)</span>
               {pendingCount > 0 && (
@@ -112,7 +110,7 @@ export const OfflineSyncIndicator: React.FC<OfflineSyncIndicatorProps> = ({ comp
                 <span>{isOnline ? 'Koneksi Online & Siap Sinkron' : 'Mode Offline Aktif'}</span>
                 <span
                   className={`w-2 h-2 rounded-full ${
-                    isOnline ? 'bg-emerald-500' : 'bg-amber-500'
+                    isOnline ? 'bg-emerald-500' : 'bg-amber-500 animate-pulse'
                   }`}
                 />
               </div>
@@ -144,20 +142,30 @@ export const OfflineSyncIndicator: React.FC<OfflineSyncIndicatorProps> = ({ comp
               </div>
             )}
 
-            {!isPwaInstalled && (
-              <button
-                type="button"
-                onClick={promptInstallPwa}
-                className="px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs flex items-center space-x-1.5 transition"
-              >
-                <Download className="w-3.5 h-3.5" />
-                <span>Pasang PWA</span>
-              </button>
-            )}
+            {!isPwaInstalled && <PWAInstallButton variant="compact" label="Pasang PWA" />}
           </div>
         </div>
       )}
     </>
+  );
+};
+
+/**
+ * Floating Offline Banner non-intrusif saat perangkat terputus dari internet
+ */
+export const OfflineFloatingBanner: React.FC = () => {
+  const { isOnline, pendingCount } = useOfflineSync();
+
+  if (isOnline) return null;
+
+  return (
+    <div className="fixed bottom-4 left-4 z-50 flex items-center gap-2 rounded-lg bg-amber-600 px-3.5 py-2 text-xs font-semibold text-white shadow-lg border border-amber-500">
+      <span className="h-2 w-2 rounded-full bg-white animate-pulse shrink-0" />
+      <WifiOff className="w-3.5 h-3.5 shrink-0" />
+      <span>
+        Mode Offline Aktif — Data tersimpan lokal{pendingCount > 0 ? ` (${pendingCount} perubahan)` : ''} &amp; otomatis sinkron saat online.
+      </span>
+    </div>
   );
 };
 
@@ -173,7 +181,7 @@ export const OfflineAdminNotice: React.FC<{ menuTitle: string }> = ({ menuTitle 
         <HardDrive className="w-3.5 h-3.5 text-blue-600 shrink-0" />
         <span>
           <strong className="text-slate-800">{menuTitle}</strong> mendukung{' '}
-          <span className="text-emerald-700 font-semibold">Penyimpanan Offline</span> &{' '}
+          <span className="text-emerald-700 font-semibold">Penyimpanan Offline</span> &amp;{' '}
           <span className="text-blue-700 font-semibold">Sinkronisasi Otomatis</span>.
         </span>
       </div>

@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { registerSW } from 'virtual:pwa-register';
 import { StorageService, addStorageListener } from './storage';
 import { SupabaseService } from './supabase';
 
@@ -7,40 +8,60 @@ export interface OfflineSyncStatus {
   isSyncing: boolean;
   isPwaInstallable: boolean;
   isPwaInstalled: boolean;
+  isOfflineReady: boolean;
   pendingSyncCount: number;
   lastSyncedAt?: string;
   syncMessage?: string;
 }
 
 let deferredPrompt: any = null;
+let offlineReadyFlag = false;
+let swRegistered = false;
 const offlineChangeKey = 'agk_pending_offline_edits';
 
 export class OfflineManager {
+  static isOfflineReady(): boolean {
+    if (offlineReadyFlag) return true;
+    if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator && navigator.serviceWorker.controller) {
+      return true;
+    }
+    return false;
+  }
+
   /**
-   * Daftarkan Service Worker untuk PWA Offline Caching
+   * Daftarkan Service Worker untuk PWA Offline Caching (Dev & Production)
    */
   static registerServiceWorker(): void {
-    if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
-      if (import.meta.env.DEV) {
-        navigator.serviceWorker.getRegistrations().then((registrations) => {
-          for (const registration of registrations) {
-            registration.unregister();
-          }
-        }).catch(() => {});
-        return;
-      }
+    if (typeof window === 'undefined' || !('serviceWorker' in navigator) || swRegistered) {
+      return;
+    }
+    swRegistered = true;
 
-      window.addEventListener('load', () => {
-        const swPath = `${import.meta.env.BASE_URL}sw.js`.replace(/\/+/g, '/');
-        navigator.serviceWorker
-          .register(swPath)
-          .then((registration) => {
-            console.log('[PWA] Service Worker aktif:', registration.scope);
-          })
-          .catch((error) => {
-            console.warn('[PWA] Service Worker registration note:', error);
-          });
+    try {
+      const updateSW = registerSW({
+        immediate: true,
+        onOfflineReady() {
+          offlineReadyFlag = true;
+          window.dispatchEvent(new CustomEvent('agk_pwa_offline_ready'));
+          console.log('[PWA] Cache offline siap digunakan tanpa internet.');
+        },
+        onNeedRefresh() {
+          // autoUpdate aktif: terapkan pembaruan agar cache selalu sinkron
+          updateSW(true).catch(() => {});
+        },
+        onRegisteredSW(swUrl, registration) {
+          if (registration?.active || navigator.serviceWorker.controller) {
+            offlineReadyFlag = true;
+            window.dispatchEvent(new CustomEvent('agk_pwa_offline_ready'));
+          }
+          console.log('[PWA] Service Worker terdaftar:', swUrl, registration?.scope);
+        },
+        onRegisterError(error) {
+          console.warn('[PWA] Service Worker registration note:', error);
+        },
       });
+    } catch (error) {
+      console.warn('[PWA] RegisterSW fallback notice:', error);
     }
   }
 
@@ -148,10 +169,14 @@ export function useOfflineSync() {
     typeof navigator !== 'undefined' ? navigator.onLine : true
   );
   const [isSyncing, setIsSyncing] = useState<boolean>(false);
-  const [isPwaInstallable, setIsPwaInstallable] = useState<boolean>(false);
+  const [isPwaInstallable, setIsPwaInstallable] = useState<boolean>(() =>
+    Boolean(deferredPrompt || (typeof window !== 'undefined' && (window as any).__pwaDeferredPrompt))
+  );
+  const [isOfflineReady, setIsOfflineReady] = useState<boolean>(() => OfflineManager.isOfflineReady());
   const [isPwaInstalled, setIsPwaInstalled] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
     return (
+      Boolean((window as any).__pwaIsInstalled) ||
       window.matchMedia('(display-mode: standalone)').matches ||
       (window.navigator as any).standalone === true
     );
@@ -191,6 +216,10 @@ export function useOfflineSync() {
       setIsPwaInstallable(true);
     };
 
+    const handleOfflineReady = () => {
+      setIsOfflineReady(true);
+    };
+
     const handleAppInstalled = () => {
       setIsPwaInstalled(true);
       setIsPwaInstallable(false);
@@ -200,6 +229,7 @@ export function useOfflineSync() {
     window.addEventListener('online', handleOnline);
     window.addEventListener('offline', handleOffline);
     window.addEventListener('agk_pwa_installable', handleInstallable);
+    window.addEventListener('agk_pwa_offline_ready', handleOfflineReady);
     window.addEventListener('appinstalled', handleAppInstalled);
 
     const unsubscribeStorage = addStorageListener(() => {
@@ -210,6 +240,7 @@ export function useOfflineSync() {
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
       window.removeEventListener('agk_pwa_installable', handleInstallable);
+      window.removeEventListener('agk_pwa_offline_ready', handleOfflineReady);
       window.removeEventListener('appinstalled', handleAppInstalled);
       unsubscribeStorage();
     };
@@ -241,11 +272,13 @@ export function useOfflineSync() {
             (window as any).__pwaIsInstalled = true;
             (window as any).__pwaDeferredPrompt = null;
           }
+          return true;
         }
       } catch (e) {
         console.warn('[PWA] Prompt direct trigger error:', e);
       }
     }
+    return false;
   }, []);
 
   return {
@@ -253,6 +286,7 @@ export function useOfflineSync() {
     isSyncing,
     isPwaInstallable,
     isPwaInstalled,
+    isOfflineReady,
     pendingCount,
     lastSyncedAt,
     reconnectedToast,

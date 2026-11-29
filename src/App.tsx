@@ -22,7 +22,9 @@ import { TopNavbar } from './components/TopNavbar';
 import { ThemeCustomizerModal } from './components/ThemeCustomizerModal';
 import { AuthModal } from './components/AuthModal';
 import { SchoolProfileModal } from './components/SchoolProfileModal';
-import { OfflineSyncIndicator } from './components/OfflineSyncIndicator';
+import { OfflineSyncIndicator, OfflineFloatingBanner } from './components/OfflineSyncIndicator';
+import { PWAInstallButton } from './components/PWAInstallButton';
+import { PWAInstallModal } from './components/PWAInstallModal';
 import { TokenQuotaModal } from './components/TokenQuotaModal';
 import { CurriculumResetModal } from './components/CurriculumResetModal';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -63,11 +65,19 @@ export default function App() {
   const [showTokenModal, setShowTokenModal] = useState<boolean>(false);
   const [showThemeModal, setShowThemeModal] = useState<boolean>(false);
   const [showResetModal, setShowResetModal] = useState<boolean>(false);
+  const [autoOpenInstallModal, setAutoOpenInstallModal] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    try {
+      const params = new URLSearchParams(window.location.search);
+      return params.get('pwa_install') === '1';
+    } catch {
+      return false;
+    }
+  });
   const [tokenQuota, setTokenQuota] = useState<TokenQuotaStatus>(() =>
     StorageService.getTokenQuotaStatus(currentUser)
   );
   const [theme, setTheme] = useState<AppTheme>(() => StorageService.getTheme());
-  const { isPwaInstalled, promptInstallPwa } = useOfflineSync();
 
   // Notification state
   const [notifications, setNotifications] = useState<UserNotification[]>(() =>
@@ -89,6 +99,18 @@ export default function App() {
   useEffect(() => {
     applyThemeToDOM(normalizedTheme);
   }, [theme]);
+
+  // Bersihkan query ?pwa_install=1 setelah dialog instalasi dibuka otomatis di tab penuh
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.get('pwa_install') === '1') {
+        url.searchParams.delete('pwa_install');
+        window.history.replaceState({}, '', url.pathname + url.search + url.hash);
+      }
+    } catch {}
+  }, []);
 
   // Dual Cloud Auto-Sync Runner & Official CP BSKAP 046/2025 + 020/2026 Auto-Hydration
   useEffect(() => {
@@ -484,6 +506,11 @@ export default function App() {
           }}
           onLoginSuccess={handleLoginSuccess}
         />
+        <OfflineFloatingBanner />
+        <PWAInstallModal
+          isOpen={autoOpenInstallModal}
+          onClose={() => setAutoOpenInstallModal(false)}
+        />
       </div>
     );
   }
@@ -604,6 +631,7 @@ export default function App() {
             {/* Right Header Section */}
             <div className="flex items-center space-x-2">
               <OfflineSyncIndicator compact={true} />
+              <PWAInstallButton variant="compact" showIconOnlyOnMobile={true} />
 
               {/* Reset Data 24 Jam Khusus Kurikulum & Perangkat - Only visible for Admin */}
               {currentUser.role === 'admin' && (
@@ -793,6 +821,12 @@ export default function App() {
         isOpen={showResetModal}
         onClose={() => setShowResetModal(false)}
         isAdmin={currentUser.role === 'admin'}
+      />
+
+      <OfflineFloatingBanner />
+      <PWAInstallModal
+        isOpen={autoOpenInstallModal}
+        onClose={() => setAutoOpenInstallModal(false)}
       />
     </div>
   );

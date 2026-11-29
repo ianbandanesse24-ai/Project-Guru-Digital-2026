@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   X,
   Smartphone,
@@ -9,11 +9,13 @@ import {
   Share2,
   PlusSquare,
   Sparkles,
-  Wifi,
   WifiOff,
   ShieldCheck,
   Zap,
-  HardDrive
+  HardDrive,
+  ExternalLink,
+  Info,
+  Loader2,
 } from 'lucide-react';
 import { usePWAInstall, DeviceType } from '../hooks/usePWAInstall';
 
@@ -23,16 +25,48 @@ interface PWAInstallModalProps {
 }
 
 export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({ isOpen, onClose }) => {
-  const { isInstallable, isInstalled, deviceType, isIOS, install } = usePWAInstall();
-  const [activeTab, setActiveTab] = useState<DeviceType>(deviceType || 'android');
+  const {
+    isInstallable,
+    isInstalled,
+    isOfflineReady,
+    isInIframe,
+    deviceType,
+    desktopOS,
+    isIOS,
+    install,
+  } = usePWAInstall();
+  const [activeTab, setActiveTab] = useState<DeviceType>(deviceType || 'desktop');
   const [installSuccess, setInstallSuccess] = useState<boolean>(false);
   const [isPrompting, setIsPrompting] = useState<boolean>(false);
-  const isInIframe = typeof window !== 'undefined' && window.self !== window.top;
+  const [promptNotice, setPromptNotice] = useState<string>('');
+  const [highlightGuide, setHighlightGuide] = useState<boolean>(false);
+  const guideRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (isOpen) {
+      setActiveTab(deviceType || 'desktop');
+      setPromptNotice('');
+      setHighlightGuide(false);
+    }
+  }, [isOpen, deviceType]);
+
+  const autoInstallUrl = useMemo(() => {
+    if (typeof window === 'undefined') return './?pwa_install=1';
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set('pwa_install', '1');
+      return url.toString();
+    } catch {
+      return './?pwa_install=1';
+    }
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
   const handleDirectInstall = async () => {
     setIsPrompting(true);
+    setPromptNotice('');
+    setHighlightGuide(false);
     try {
       const res = await install();
       if (res.success) {
@@ -41,6 +75,24 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({ isOpen, onClos
           onClose();
           setInstallSuccess(false);
         }, 2000);
+      } else if (res.outcome === 'unsupported') {
+        setHighlightGuide(true);
+        guideRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+        if (isIOS) {
+          setActiveTab('ios');
+          setPromptNotice(
+            'Di iPhone/iPad, ketuk ikon Bagikan (Share) lalu pilih "Tambah ke Layar Utama" (Add to Home Screen) pada Safari untuk mengunduh aplikasi ke layar utama.'
+          );
+        } else if (desktopOS === 'mac') {
+          setPromptNotice(
+            'Klik ikon Pasang di ujung kanan URL bar Chrome/Edge, atau pada Safari Mac pilih menu File → Add to Dock untuk langsung memasang aplikasi.'
+          );
+        } else {
+          setPromptNotice(
+            'Klik ikon Pasang (⊕) di ujung kanan bilah alamat URL browser Anda (Chrome/Edge) atau pilih Menu (⋮) → Instal Aplikasi.'
+          );
+        }
       }
     } finally {
       setIsPrompting(false);
@@ -48,16 +100,20 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({ isOpen, onClos
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm animate-in fade-in duration-200">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm animate-in fade-in duration-200"
+      onClick={onClose}
+    >
       <div
         className="relative w-full max-w-2xl rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header with App Identity & Solid Patent Color */}
+        {/* Header */}
         <div className="relative bg-blue-600 p-5 sm:p-6 text-white">
           <button
+            type="button"
             onClick={onClose}
-            className="absolute top-4 right-4 p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition"
+            className="absolute top-4 right-4 p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition cursor-pointer"
             aria-label="Tutup"
           >
             <X className="w-5 h-5" />
@@ -65,20 +121,20 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({ isOpen, onClos
 
           <div className="flex items-center space-x-4">
             <img
-              src="/pwa-192x192.png"
+              src="./pwa-192x192.png"
               alt="Logo E - Project Guru Digital"
-              className="w-14 h-14 rounded-2xl shadow-lg border-2 border-white/30 bg-white/10 p-1"
+              className="w-14 h-14 rounded-2xl shadow-lg border-2 border-white/30 bg-white/10 p-0.5 shrink-0"
             />
             <div>
               <div className="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-full bg-white/20 text-white text-[11px] font-semibold backdrop-blur-sm mb-1">
                 <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-                <span>PWA Siap Pasang • Offline & Online</span>
+                <span>Download PWA • Laptop, Android &amp; iOS</span>
               </div>
               <h2 className="text-xl sm:text-2xl font-black tracking-tight">
                 Pasang E - Project Guru Digital
               </h2>
               <p className="text-xs sm:text-sm text-blue-100 mt-0.5">
-                Akses cepat seperti aplikasi native di HP, Tablet & Laptop tanpa boros memori.
+                Gunakan langsung seperti aplikasi desktop/mobile tanpa browser bar, aktif secara offline &amp; online.
               </p>
             </div>
           </div>
@@ -89,23 +145,25 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({ isOpen, onClos
           <div className="flex flex-col items-center">
             <div className="flex items-center space-x-1 font-bold text-slate-800">
               <WifiOff className="w-3.5 h-3.5 text-amber-600" />
-              <span>100% Bisa Offline</span>
+              <span>Offline &amp; Online</span>
             </div>
-            <span className="text-[10px] text-slate-500 mt-0.5">Absen & Nilai tanpa internet</span>
+            <span className="text-[10px] text-slate-500 mt-0.5">
+              {isOfflineReady ? 'Cache Offline Aktif' : 'Data tersimpan lokal'}
+            </span>
           </div>
           <div className="flex flex-col items-center border-x border-slate-200 px-2">
             <div className="flex items-center space-x-1 font-bold text-slate-800">
               <Zap className="w-3.5 h-3.5 text-blue-600" />
-              <span>Instan & Ringan</span>
+              <span>Instan &amp; Ringan</span>
             </div>
-            <span className="text-[10px] text-slate-500 mt-0.5">Ukuran &lt; 5MB di penyimpanan</span>
+            <span className="text-[10px] text-slate-500 mt-0.5">Langsung tanpa Play/App Store</span>
           </div>
           <div className="flex flex-col items-center">
             <div className="flex items-center space-x-1 font-bold text-slate-800">
               <HardDrive className="w-3.5 h-3.5 text-emerald-600" />
               <span>Auto Sync Cloud</span>
             </div>
-            <span className="text-[10px] text-slate-500 mt-0.5">Tersinkron saat online</span>
+            <span className="text-[10px] text-slate-500 mt-0.5">Sinkron otomatis saat online</span>
           </div>
         </div>
 
@@ -113,41 +171,69 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({ isOpen, onClos
         <div className="p-5 sm:p-6 overflow-y-auto flex-1 space-y-5">
           {/* Direct Install Banner */}
           {!isInstalled && !installSuccess && (
-            <div className="p-4 rounded-xl bg-blue-50 border border-blue-200 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-sm">
-              <div className="flex items-center space-x-3">
-                <div className="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-md">
-                  <Download className="w-5 h-5" />
+            <div className="p-4 rounded-xl bg-blue-50 border border-blue-200 space-y-3 shadow-sm">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                <div className="flex items-center space-x-3">
+                  <div className="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-md">
+                    <Download className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <h4 className="text-sm font-bold text-slate-900">
+                        Download &amp; Pasang Aplikasi Langsung
+                      </h4>
+                      {isInstallable && (
+                        <span className="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-bold">
+                          Siap 1-Klik
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs text-slate-600 mt-0.5">
+                      {isInIframe && !isInstallable
+                        ? 'Klik Pasang Sekarang untuk membuka jendela browser mandiri agar sistem langsung memunculkan unduhan aplikasi.'
+                        : 'Klik tombol Pasang Sekarang untuk langsung mengunduh dan memasang ikon aplikasi ke perangkat Anda.'}
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <h4 className="text-sm font-bold text-slate-900">
-                    Pasang Aplikasi Secara Langsung (1-Klik)
-                  </h4>
-                  <p className="text-xs text-slate-600">
-                    Klik tombol untuk langsung memunculkan dialog instalasi dan menambahkan aplikasi ke perangkat Anda.
-                  </p>
+
+                <div className="w-full sm:w-auto flex flex-col sm:flex-row gap-2 shrink-0">
+                  {isInIframe && !isInstallable ? (
+                    <a
+                      id="btn-pwa-install-now"
+                      href={autoInstallUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white text-xs sm:text-sm font-bold shadow-md shadow-blue-600/30 transition transform active:scale-95 flex items-center justify-center space-x-2 shrink-0 cursor-pointer"
+                    >
+                      <Download className="w-4 h-4" />
+                      <span>Pasang Sekarang</span>
+                      <ExternalLink className="w-3.5 h-3.5 opacity-80" />
+                    </a>
+                  ) : (
+                    <button
+                      id="btn-pwa-install-now"
+                      type="button"
+                      onClick={handleDirectInstall}
+                      disabled={isPrompting}
+                      className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white text-xs sm:text-sm font-bold shadow-md shadow-blue-600/30 transition transform active:scale-95 flex items-center justify-center space-x-2 shrink-0 cursor-pointer disabled:opacity-60"
+                    >
+                      {isPrompting ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : (
+                        <Download className="w-4 h-4" />
+                      )}
+                      <span>{isPrompting ? 'Mengunduh...' : 'Pasang Sekarang'}</span>
+                    </button>
+                  )}
                 </div>
               </div>
-              <div className="w-full sm:w-auto flex flex-col sm:flex-row gap-2">
-                <button
-                  type="button"
-                  onClick={handleDirectInstall}
-                  disabled={isPrompting}
-                  className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white text-xs sm:text-sm font-bold shadow-md shadow-blue-600/30 transition transform active:scale-95 flex items-center justify-center space-x-2 shrink-0 cursor-pointer disabled:opacity-60"
-                >
-                  <Download className="w-4 h-4" />
-                  <span>{isPrompting ? 'Menyiapkan...' : 'Pasang Sekarang'}</span>
-                </button>
-                {isInIframe && (
-                  <a
-                    href={window.location.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-blue-300 text-blue-700 text-xs font-bold transition flex items-center justify-center space-x-1.5 shrink-0 text-center"
-                  >
-                    <span>Buka Tab Penuh</span>
-                  </a>
-                )}
-              </div>
+
+              {promptNotice && (
+                <div className="p-2.5 rounded-lg bg-white border border-blue-200 text-[11px] text-slate-700 flex items-start space-x-2">
+                  <Info className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+                  <span>{promptNotice}</span>
+                </div>
+              )}
             </div>
           )}
 
@@ -157,7 +243,7 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({ isOpen, onClos
               <div>
                 <h4 className="text-sm font-bold">Aplikasi Sudah Terpasang!</h4>
                 <p className="text-xs text-emerald-700">
-                  Anda saat ini sedang membuka E - Project Guru Digital dalam mode PWA Standalone.
+                  Anda sedang menggunakan E - Project Guru Digital dalam mode aplikasi mandiri (Offline &amp; Online siap pakai).
                 </p>
               </div>
             </div>
@@ -169,24 +255,51 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({ isOpen, onClos
               <div>
                 <h4 className="text-sm font-bold">Pemasangan Berhasil!</h4>
                 <p className="text-xs text-emerald-100">
-                  Ikon aplikasi telah ditambahkan ke Layar Utama/Desktop perangkat Anda.
+                  Ikon aplikasi telah ditambahkan ke Laptop / Layar Utama perangkat Anda dan siap digunakan offline maupun online.
                 </p>
               </div>
             </div>
           )}
 
           {/* Device Tabs */}
-          <div>
+          <div ref={guideRef}>
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">
-                Panduan Pemasangan Sesuai Perangkat:
+                Pilih Perangkat Anda:
+              </span>
+              <span className="text-[11px] text-slate-500">
+                Terdeteksi:{' '}
+                <strong className="text-slate-800">
+                  {deviceType === 'ios'
+                    ? 'iPhone / iPad (iOS)'
+                    : deviceType === 'android'
+                    ? 'Android'
+                    : deviceType === 'tablet'
+                    ? 'Tablet / iPad'
+                    : desktopOS === 'mac'
+                    ? 'Laptop Mac (macOS)'
+                    : 'Laptop / PC'}
+                </strong>
               </span>
             </div>
 
             <div className="grid grid-cols-4 gap-1.5 p-1 rounded-xl bg-slate-100 border border-slate-200">
               <button
+                type="button"
+                onClick={() => setActiveTab('desktop')}
+                className={`py-2 px-2 rounded-lg text-xs font-bold flex items-center justify-center space-x-1.5 transition cursor-pointer ${
+                  activeTab === 'desktop'
+                    ? 'bg-white text-slate-900 shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                <Laptop className="w-3.5 h-3.5" />
+                <span>Laptop/PC</span>
+              </button>
+              <button
+                type="button"
                 onClick={() => setActiveTab('android')}
-                className={`py-2 px-2 rounded-lg text-xs font-bold flex items-center justify-center space-x-1.5 transition ${
+                className={`py-2 px-2 rounded-lg text-xs font-bold flex items-center justify-center space-x-1.5 transition cursor-pointer ${
                   activeTab === 'android'
                     ? 'bg-white text-blue-700 shadow-sm'
                     : 'text-slate-600 hover:text-slate-900'
@@ -196,61 +309,81 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({ isOpen, onClos
                 <span>Android</span>
               </button>
               <button
+                type="button"
                 onClick={() => setActiveTab('ios')}
-                className={`py-2 px-2 rounded-lg text-xs font-bold flex items-center justify-center space-x-1.5 transition ${
+                className={`py-2 px-2 rounded-lg text-xs font-bold flex items-center justify-center space-x-1.5 transition cursor-pointer ${
                   activeTab === 'ios'
                     ? 'bg-white text-indigo-700 shadow-sm'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 <Smartphone className="w-3.5 h-3.5" />
-                <span>iPhone/iPad</span>
+                <span>iOS (iPhone)</span>
               </button>
               <button
+                type="button"
                 onClick={() => setActiveTab('tablet')}
-                className={`py-2 px-2 rounded-lg text-xs font-bold flex items-center justify-center space-x-1.5 transition ${
+                className={`py-2 px-2 rounded-lg text-xs font-bold flex items-center justify-center space-x-1.5 transition cursor-pointer ${
                   activeTab === 'tablet'
                     ? 'bg-white text-teal-700 shadow-sm'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 <Tablet className="w-3.5 h-3.5" />
-                <span>Tablet</span>
-              </button>
-              <button
-                onClick={() => setActiveTab('desktop')}
-                className={`py-2 px-2 rounded-lg text-xs font-bold flex items-center justify-center space-x-1.5 transition ${
-                  activeTab === 'desktop'
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                <Laptop className="w-3.5 h-3.5" />
-                <span>Laptop/PC</span>
+                <span>Tablet/iPad</span>
               </button>
             </div>
           </div>
 
           {/* Tab Contents */}
-          <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-4 sm:p-5">
+          <div
+            className={`rounded-xl border bg-slate-50/50 p-4 sm:p-5 transition-all ${
+              highlightGuide
+                ? 'border-blue-400 ring-2 ring-blue-500/20'
+                : 'border-slate-200'
+            }`}
+          >
+            {activeTab === 'desktop' && (
+              <div className="space-y-3.5 text-xs text-slate-700">
+                <div className="flex items-center space-x-2 text-sm font-bold text-slate-900">
+                  <Laptop className="w-4 h-4 text-blue-600" />
+                  <span>Cara Pasang di Laptop &amp; PC (Windows, MacBook, Chromebook):</span>
+                </div>
+                <ol className="space-y-2.5 list-decimal list-inside text-slate-600 pl-1">
+                  <li className="leading-relaxed">
+                    Buka aplikasi di tab browser penuh menggunakan <strong>Google Chrome</strong>, <strong>Microsoft Edge</strong>, atau <strong>Brave</strong>.
+                  </li>
+                  <li className="leading-relaxed">
+                    Klik tombol <strong>Pasang Sekarang</strong> di atas, atau klik ikon <strong>Instal Aplikasi</strong> <Download className="w-3.5 h-3.5 inline text-blue-600" /> di ujung kanan bilah alamat URL.
+                  </li>
+                  <li className="leading-relaxed">
+                    Untuk <strong>Safari di MacBook (macOS Sonoma+)</strong>: klik menu <strong>File</strong> &gt; <strong>Add to Dock (Tambahkan ke Dock)</strong>.
+                  </li>
+                  <li className="leading-relaxed">
+                    Shortcut <strong>E-Project</strong> otomatis muncul di Desktop / Start Menu / Dock dan tetap bisa dibuka saat laptop tidak terhubung internet.
+                  </li>
+                </ol>
+              </div>
+            )}
+
             {activeTab === 'android' && (
               <div className="space-y-3.5 text-xs text-slate-700">
                 <div className="flex items-center space-x-2 text-sm font-bold text-slate-900">
                   <Smartphone className="w-4 h-4 text-emerald-600" />
-                  <span>Cara Pasang di HP Android (Google Chrome, Samsung Internet, Edge):</span>
+                  <span>Cara Pasang di HP Android (Chrome, Samsung Internet, Edge):</span>
                 </div>
                 <ol className="space-y-2.5 list-decimal list-inside text-slate-600 pl-1">
                   <li className="leading-relaxed">
-                    Buka aplikasi ini di <strong>Google Chrome</strong> atau browser bawaan HP Anda.
+                    Buka tautan aplikasi ini di <strong>Google Chrome</strong> atau browser bawaan HP Android Anda.
                   </li>
                   <li className="leading-relaxed">
-                    Ketuk tombol menu <strong>Titik Tiga (⋮)</strong> di pojok kanan atas browser.
+                    Ketuk tombol <strong>Pasang Sekarang</strong> di atas, atau ketuk menu <strong>Titik Tiga (⋮)</strong> di pojok kanan atas browser.
                   </li>
                   <li className="leading-relaxed">
-                    Pilih menu <strong className="text-slate-900">"Pasang Aplikasi"</strong> atau <strong className="text-slate-900">"Tambahkan ke Layar Utama" (Add to Home Screen)</strong>.
+                    Pilih <strong className="text-slate-900">&ldquo;Instal aplikasi&rdquo;</strong> atau <strong className="text-slate-900">&ldquo;Tambahkan ke Layar utama&rdquo;</strong>.
                   </li>
                   <li className="leading-relaxed">
-                    Konfirmasi dengan mengetuk <strong>"Pasang" (Install)</strong>. Ikon AGK akan langsung muncul di beranda HP Anda layaknya aplikasi Play Store.
+                    Ketuk <strong>&ldquo;Instal&rdquo;</strong>. Aplikasi langsung terpasang di laci aplikasi Android Anda dan bisa dipakai offline maupun online.
                   </li>
                 </ol>
               </div>
@@ -260,20 +393,20 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({ isOpen, onClos
               <div className="space-y-3.5 text-xs text-slate-700">
                 <div className="flex items-center space-x-2 text-sm font-bold text-slate-900">
                   <Smartphone className="w-4 h-4 text-indigo-600" />
-                  <span>Cara Pasang di iPhone / iPad (Safari iOS):</span>
+                  <span>Cara Pasang di iPhone / iPad (Safari &amp; Browser iOS 16.4+):</span>
                 </div>
                 <ol className="space-y-2.5 list-decimal list-inside text-slate-600 pl-1">
                   <li className="leading-relaxed">
-                    Buka tautan web ini menggunakan peramban <strong>Safari</strong> di iPhone/iPad Anda.
+                    Buka tautan aplikasi di tab penuh menggunakan <strong>Safari</strong> (atau Chrome/Edge di iOS 16.4+).
                   </li>
                   <li className="leading-relaxed">
-                    Ketuk tombol <strong>Bagikan / Share</strong> (ikon kotak dengan panah ke atas <Share2 className="w-3.5 h-3.5 inline text-blue-600" /> di bilah bawah Safari).
+                    Ketuk ikon <strong>Bagikan / Share</strong> (<Share2 className="w-3.5 h-3.5 inline text-blue-600" /> kotak dengan panah ke atas di bilah bawah/atas).
                   </li>
                   <li className="leading-relaxed">
-                    Gulir ke bawah dan pilih opsi <strong className="text-slate-900">"Tambah ke Layar Utama" (Add to Home Screen <PlusSquare className="w-3.5 h-3.5 inline text-slate-800" />)</strong>.
+                    Gulir menu ke bawah lalu ketuk <strong className="text-slate-900">&ldquo;Tambah ke Layar Utama&rdquo; (Add to Home Screen <PlusSquare className="w-3.5 h-3.5 inline text-slate-800" />)</strong>.
                   </li>
                   <li className="leading-relaxed">
-                    Ketuk <strong>"Tambah" (Add)</strong> di pojok kanan atas. Aplikasi kini siap dibuka layar penuh tanpa bilah URL browser!
+                    Ketuk <strong>&ldquo;Tambah&rdquo; (Add)</strong> di kanan atas. Aplikasi muncul di Layar Utama iPhone Anda dengan tampilan layar penuh dan akses offline!
                   </li>
                 </ol>
               </div>
@@ -283,58 +416,36 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({ isOpen, onClos
               <div className="space-y-3.5 text-xs text-slate-700">
                 <div className="flex items-center space-x-2 text-sm font-bold text-slate-900">
                   <Tablet className="w-4 h-4 text-teal-600" />
-                  <span>Optimal untuk Tablet & iPad (Tampilan Layar Lebar & Split View):</span>
+                  <span>Cara Pasang di Tablet Android &amp; iPadOS:</span>
                 </div>
                 <ul className="space-y-2 text-slate-600 list-disc list-inside pl-1">
                   <li className="leading-relaxed">
-                    <strong>iPad:</strong> Gunakan Safari &gt; Tombol Share &gt; "Add to Home Screen".
+                    <strong>iPad (Safari):</strong> Buka di tab penuh &gt; ketuk tombol <strong>Bagikan (Share)</strong> di kanan atas &gt; pilih <strong>&ldquo;Add to Home Screen&rdquo;</strong>.
                   </li>
                   <li className="leading-relaxed">
-                    <strong>Android Tablet:</strong> Buka Chrome &gt; Menu (⋮) &gt; "Pasang Aplikasi".
+                    <strong>Tablet Android (Chrome):</strong> Ketuk <strong>Pasang Sekarang</strong> atau menu <strong>(⋮)</strong> &gt; <strong>&ldquo;Instal aplikasi&rdquo;</strong>.
                   </li>
                   <li className="leading-relaxed">
-                    Tampilan dashboard, absensi siswa, dan input nilai otomatis menyesuaikan tata letak grid layar lebar tablet.
+                    Seluruh dashboard, absensi, nilai, dan perangkat ajar otomatis beradaptasi dengan layar lebar tablet dan tetap berjalan saat offline.
                   </li>
                 </ul>
-              </div>
-            )}
-
-            {activeTab === 'desktop' && (
-              <div className="space-y-3.5 text-xs text-slate-700">
-                <div className="flex items-center space-x-2 text-sm font-bold text-slate-900">
-                  <Laptop className="w-4 h-4 text-blue-600" />
-                  <span>Cara Pasang di Laptop & Komputer (Windows, Mac, Chromebook):</span>
-                </div>
-                <ol className="space-y-2.5 list-decimal list-inside text-slate-600 pl-1">
-                  <li className="leading-relaxed">
-                    Buka menggunakan <strong>Google Chrome</strong>, <strong>Microsoft Edge</strong>, atau <strong>Brave</strong>.
-                  </li>
-                  <li className="leading-relaxed">
-                    Klik ikon <strong>Pasang (Install App)</strong> <Download className="w-3.5 h-3.5 inline text-blue-600" /> di sisi kanan bilah alamat URL (Omnibox).
-                  </li>
-                  <li className="leading-relaxed">
-                    Atau klik menu titik tiga di kanan atas browser &gt; <strong>"Simpan dan Bagikan"</strong> &gt; <strong>"Pasang E - Project Guru Digital"</strong>.
-                  </li>
-                  <li className="leading-relaxed">
-                    Aplikasi akan berjalan dalam jendela mandiri (standalone window) dengan performa maksimal dan shortcut di Desktop/Taskbar.
-                  </li>
-                </ol>
               </div>
             )}
           </div>
         </div>
 
         {/* Footer */}
-        <div className="bg-slate-100 border-t border-slate-200 px-5 py-3.5 flex items-center justify-between">
+        <div className="bg-slate-100 border-t border-slate-200 px-5 py-3.5 flex items-center justify-between gap-2">
           <div className="flex items-center space-x-1.5 text-xs text-slate-500">
-            <ShieldCheck className="w-4 h-4 text-emerald-600" />
-            <span>PWA Resmi • Data Lokal Tersimpan Aman di Perangkat</span>
+            <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+            <span>PWA Resmi • Offline Ready &amp; Sinkron Otomatis saat Online</span>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition shadow-sm"
+            className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition shadow-sm shrink-0 cursor-pointer"
           >
-            Mengerti & Tutup
+            Tutup
           </button>
         </div>
       </div>

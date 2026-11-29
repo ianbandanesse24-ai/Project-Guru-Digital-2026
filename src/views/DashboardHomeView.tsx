@@ -825,28 +825,32 @@ export const DashboardHomeView: React.FC<DashboardHomeViewProps> = ({
       </div>
 
       {/* PWA & Multi-Device Offline Ready Banner */}
-      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div className="rounded-xl border border-blue-200 bg-gradient-to-r from-blue-50/70 via-white to-slate-50 p-4 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center space-x-3">
-          <div className="w-10 h-10 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 flex items-center justify-center shrink-0">
-            <Download className="w-5 h-5 text-blue-600" />
+          <div className="w-10 h-10 rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+            <Download className="w-5 h-5" />
           </div>
           <div>
-            <div className="flex items-center space-x-2">
-              <span className="font-semibold text-xs text-slate-900">
-                Aplikasi PWA Multi-Perangkat (Offline & Online)
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-bold text-xs text-slate-900">
+                Download Aplikasi PWA (Laptop, Android &amp; iOS)
               </span>
-              <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
-                Offline Ready
+              <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                Offline &amp; Online Ready
               </span>
             </div>
-            <p className="text-[11px] text-slate-500 mt-0.5">
-              Dapat dipasang di HP Android, iPhone/iPad, tablet, dan laptop. Data tersimpan aman di perangkat saat offline.
+            <p className="text-[11px] text-slate-600 mt-0.5">
+              Pasang langsung ke Laptop (Windows/Mac), HP Android, atau iPhone/iPad (iOS). Tetap berjalan lancar tanpa internet dan otomatis sinkron saat online.
             </p>
           </div>
         </div>
 
         <div className="w-full sm:w-auto shrink-0">
-          <PWAInstallButton variant="compact" className="w-full sm:w-auto" />
+          <PWAInstallButton
+            variant="primary"
+            className="w-full sm:w-auto justify-center"
+            label="Download Aplikasi"
+          />
         </div>
       </div>
 

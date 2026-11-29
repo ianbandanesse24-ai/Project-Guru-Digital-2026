@@ -13,6 +13,7 @@ import {
   SchoolProfile,
 } from '../types';
 import { StorageService } from '../lib/storage';
+import { PWAInstallButton } from '../components/PWAInstallButton';
 
 interface WelcomeSyncViewProps {
   currentUser: UserAccount;
@@ -253,7 +254,7 @@ export const WelcomeSyncView: React.FC<WelcomeSyncViewProps> = ({
           )}
         </div>
 
-        {/* Tombol Lanjut ke Aplikasi */}
+        {/* Tombol Lanjut ke Aplikasi & Download PWA */}
         <div className="relative z-10 pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
           <button
             type="button"
@@ -264,6 +265,11 @@ export const WelcomeSyncView: React.FC<WelcomeSyncViewProps> = ({
             <span>Buka Dashboard Utama</span>
             <ArrowRight className="w-4 h-4" />
           </button>
+          <PWAInstallButton
+            variant="outline"
+            className="w-full sm:w-auto justify-center py-3.5 px-5 rounded-2xl"
+            label="Download Aplikasi (Laptop / HP)"
+          />
         </div>
       </div>
     </div>

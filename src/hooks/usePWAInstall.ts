@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { OfflineManager } from '../lib/offlineManager';
 
 export interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -6,6 +7,7 @@ export interface BeforeInstallPromptEvent extends Event {
 }
 
 export type DeviceType = 'android' | 'ios' | 'desktop' | 'tablet';
+export type DesktopOS = 'windows' | 'mac' | 'chromeos' | 'linux';
 
 declare global {
   interface Window {
@@ -39,14 +41,29 @@ export function usePWAInstall() {
   });
 
   const [deviceType, setDeviceType] = useState<DeviceType>('desktop');
+  const [desktopOS, setDesktopOS] = useState<DesktopOS>('windows');
   const [isIOS, setIsIOS] = useState<boolean>(false);
   const [isAndroid, setIsAndroid] = useState<boolean>(false);
   const [isTablet, setIsTablet] = useState<boolean>(false);
+  const [isInIframe, setIsInIframe] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    try {
+      return window.self !== window.top;
+    } catch {
+      return true;
+    }
+  });
+  const [isOfflineReady, setIsOfflineReady] = useState<boolean>(() => OfflineManager.isOfflineReady());
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
-    // Detect standalone mode (already installed as PWA)
+    try {
+      setIsInIframe(window.self !== window.top);
+    } catch {
+      setIsInIframe(true);
+    }
+
     const checkStandalone = () => {
       const isStandalone =
         Boolean(window.__pwaIsInstalled) ||
@@ -57,11 +74,21 @@ export function usePWAInstall() {
     };
     checkStandalone();
 
-    // Detect user agent / device
     const ua = window.navigator.userAgent.toLowerCase();
+    const platform = (window.navigator.platform || '').toLowerCase();
     const isIosDev = /iphone|ipad|ipod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     const isAndroidDev = /android/.test(ua);
     const isTabletDev = /(ipad|tablet|(android(?!.*mobile))|(windows(?!.*phone)(.*touch))|kindle|playbook|silk|(puffin(?!.*(IP|AP|WP))))/.test(ua);
+
+    if (/cros/.test(ua)) {
+      setDesktopOS('chromeos');
+    } else if (/mac/.test(platform) || /macintosh|mac os x/.test(ua)) {
+      setDesktopOS('mac');
+    } else if (/linux/.test(platform) || /linux/.test(ua)) {
+      setDesktopOS('linux');
+    } else {
+      setDesktopOS('windows');
+    }
 
     setIsIOS(isIosDev);
     setIsAndroid(isAndroidDev);
@@ -80,6 +107,8 @@ export function usePWAInstall() {
     if (window.__pwaDeferredPrompt && !deferredPrompt) {
       setDeferredPrompt(window.__pwaDeferredPrompt);
     }
+
+    setIsOfflineReady(OfflineManager.isOfflineReady());
 
     const handleBeforeInstallPrompt = (e: Event) => {
       e.preventDefault();
@@ -103,9 +132,14 @@ export function usePWAInstall() {
       setDeferredPrompt(null);
     };
 
+    const handleOfflineReady = () => {
+      setIsOfflineReady(true);
+    };
+
     window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
     window.addEventListener('pwa_prompt_ready', handlePromptReady);
     window.addEventListener('agk_pwa_installable', checkStandalone);
+    window.addEventListener('agk_pwa_offline_ready', handleOfflineReady);
     window.addEventListener('appinstalled', handleAppInstalled);
     window.addEventListener('pwa_app_installed', handleAppInstalled);
 
@@ -113,6 +147,7 @@ export function usePWAInstall() {
       window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
       window.removeEventListener('pwa_prompt_ready', handlePromptReady);
       window.removeEventListener('agk_pwa_installable', checkStandalone);
+      window.removeEventListener('agk_pwa_offline_ready', handleOfflineReady);
       window.removeEventListener('appinstalled', handleAppInstalled);
       window.removeEventListener('pwa_app_installed', handleAppInstalled);
     };
@@ -128,13 +163,12 @@ export function usePWAInstall() {
       return { success: true, outcome: 'accepted' };
     }
 
-    // 1. Dapatkan event prompt dari state lokal atau global window
     let promptEvent = deferredPrompt || window.__pwaDeferredPrompt;
 
-    // 2. Jika prompt belum siap sesaat setelah klik, tunggu sebentar (maks 800ms)
-    if (!promptEvent) {
+    // Jika bukan iOS dan bukan di dalam iframe, tunggu sebentar jika prompt sedang diinisialisasi oleh Service Worker
+    if (!promptEvent && !isIOS && !isInIframe) {
       promptEvent = await new Promise<BeforeInstallPromptEvent | null>((resolve) => {
-        let timer: any = null;
+        let timer: ReturnType<typeof setTimeout> | null = null;
         const onReady = (e: Event) => {
           cleanup();
           const customEvt = e as CustomEvent<BeforeInstallPromptEvent>;
@@ -148,14 +182,13 @@ export function usePWAInstall() {
         timer = setTimeout(() => {
           cleanup();
           resolve(window.__pwaDeferredPrompt || null);
-        }, 800);
+        }, 1200);
 
         window.addEventListener('pwa_prompt_ready', onReady, { once: true });
         window.addEventListener('beforeinstallprompt', onReady, { once: true });
       });
     }
 
-    // 3. Eksekusi prompt dialog browser secara langsung jika didukung
     if (promptEvent && typeof promptEvent.prompt === 'function') {
       try {
         await promptEvent.prompt();
@@ -166,26 +199,28 @@ export function usePWAInstall() {
           window.__pwaDeferredPrompt = null;
           setDeferredPrompt(null);
           return { success: true, outcome: 'accepted' };
-        } else {
-          return { success: false, outcome: 'dismissed' };
         }
-      } catch (err: any) {
+        return { success: false, outcome: 'dismissed' };
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : undefined;
         console.warn('[PWA] Prompt direct install error:', err);
-        return { success: false, outcome: 'unsupported', error: err?.message };
+        return { success: false, outcome: 'unsupported', error: message };
       }
     }
 
     return { success: false, outcome: 'unsupported' };
-  }, [deferredPrompt, isInstalled]);
+  }, [deferredPrompt, isInstalled, isIOS, isInIframe]);
 
   return {
     isInstallable: Boolean(deferredPrompt || (typeof window !== 'undefined' && window.__pwaDeferredPrompt)),
     isInstalled,
+    isOfflineReady,
+    isInIframe,
     deviceType,
+    desktopOS,
     isIOS,
     isAndroid,
     isTablet,
     install,
   };
 }
-

@@ -33,6 +33,7 @@ import {
 } from 'lucide-react';
 import { AppThemeConfig } from '../types';
 import { AMDLogo } from './AMDLogo';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface TopNavbarProps {
   activeView: string;
@@ -291,6 +292,8 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
             <span>Reset Kurikulum & Perangkat (24 Jam)</span>
           </button>
         )}
+        {/* Download Aplikasi PWA */}
+        <PWAInstallButton variant="compact" label="Download App" />
       </div>
     </div>
   );
