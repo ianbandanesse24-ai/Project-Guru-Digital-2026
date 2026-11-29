@@ -195,16 +195,14 @@ app.use(express.urlencoded({ extended: true, limit: '100mb' }));
 let customRuntimeApiKey: string | null = null;
 let aiClient: GoogleGenAI | null = null;
 let lastUsedApiKey: string | null = null;
+let lastUsedVertexMode: boolean = false;
+let preferVertexExpressMode: boolean = false;
 
-function getAIClient(overrideKey?: string): GoogleGenAI | null {
-  const apiKey = (overrideKey || customRuntimeApiKey || process.env.GEMINI_API_KEY || '').trim();
-  if (!apiKey || apiKey === 'dummy-key') {
-    return null;
-  }
-  if (!aiClient || lastUsedApiKey !== apiKey) {
-    lastUsedApiKey = apiKey;
-    aiClient = new GoogleGenAI({
+function buildGoogleGenAIClient(apiKey: string, useVertexExpress: boolean = false): GoogleGenAI {
+  if (useVertexExpress) {
+    return new GoogleGenAI({
       apiKey,
+      vertexai: true,
       httpOptions: {
         headers: {
           'User-Agent': 'aistudio-build',
@@ -212,18 +210,35 @@ function getAIClient(overrideKey?: string): GoogleGenAI | null {
       },
     });
   }
+  return new GoogleGenAI({
+    apiKey,
+    apiVersion: 'v1beta',
+    httpOptions: {
+      headers: {
+        'User-Agent': 'aistudio-build',
+      },
+    },
+  });
+}
+
+function getAIClient(overrideKey?: string): GoogleGenAI | null {
+  const apiKey = (overrideKey || customRuntimeApiKey || process.env.GEMINI_API_KEY || '').trim();
+  if (!apiKey || apiKey === 'dummy-key') {
+    return null;
+  }
+  if (!aiClient || lastUsedApiKey !== apiKey || lastUsedVertexMode !== preferVertexExpressMode) {
+    lastUsedApiKey = apiKey;
+    lastUsedVertexMode = preferVertexExpressMode;
+    aiClient = buildGoogleGenAIClient(apiKey, preferVertexExpressMode);
+  }
   return aiClient;
 }
 
 // Modern Google Gen AI Candidate Models per SDK guidelines with high-availability failover
 const CANDIDATE_MODELS = [
-  'gemini-2.5-flash',
-  'gemini-flash-latest',
-  'gemini-3.1-flash-lite',
   'gemini-3.8-flash',
-  'gemini-3.7-flash',
-  'gemini-2.5-flash-lite',
-  'gemini-3.1-pro-preview',
+  'gemini-4-hydrogen',
+  'gemini-3.1-flash-lite',
 ];
 
 // In-memory model cooldown tracking to avoid repeating 429 quota exhaustion errors on the same model
@@ -245,14 +260,16 @@ function setModelCooldown(model: string, durationMs: number = 60_000): void {
 
 /**
  * Resilient Gemini API Key Verifier
- * Tests key against Google AI Studio with fallback across modern models (gemini-2.5-flash, gemini-flash-latest, gemini-3.1-flash-lite, gemini-3.8-flash, gemini-3.7-flash)
+ * Tests key against Google AI Studio with fallback across modern active models (gemini-3.8-flash, gemini-4-hydrogen, gemini-3.1-flash-lite)
  * and handles temporary high-demand (503 UNAVAILABLE), quota/rate limits (429), and network fetch errors gracefully.
  */
 async function testGeminiApiKeyResilient(
   client: GoogleGenAI,
-  pingText: string = 'Ping Google AI Studio. Balas ringkas: "Koneksi API Google AI Studio Berhasil!".'
-): Promise<{ success: boolean; reply?: string; latencyMs?: number; modelUsed?: string; error?: string }> {
+  pingText: string = 'Ping Google AI Studio. Balas ringkas: "Koneksi API Google AI Studio Berhasil!".',
+  rawApiKey?: string
+): Promise<{ success: boolean; reply?: string; latencyMs?: number; modelUsed?: string; error?: string; detail?: string; usedVertexExpress?: boolean }> {
   let lastError: any = null;
+  const attemptErrors: string[] = [];
   const startTime = Date.now();
 
   for (const model of CANDIDATE_MODELS) {
@@ -268,11 +285,53 @@ async function testGeminiApiKeyResilient(
         reply,
         latencyMs: latency,
         modelUsed: model,
+        usedVertexExpress: preferVertexExpressMode,
       };
     } catch (err: any) {
       lastError = err;
       const errMsg = err?.message || String(err);
       const errStatus = err?.status || err?.code || err?.error?.code;
+      attemptErrors.push(`${model}: ${errStatus || 'ERR'} ${errMsg.slice(0, 180)}`);
+
+      const isAuthError =
+        errStatus === 401 ||
+        errStatus === 403 ||
+        errMsg.includes('API_KEY_INVALID') ||
+        errMsg.includes('ACCESS_TOKEN_TYPE_UNSUPPORTED') ||
+        errMsg.includes('PERMISSION_DENIED') ||
+        errMsg.includes('UNAUTHENTICATED');
+
+      if (isAuthError) {
+        // For AQ.* keys rejected by generativelanguage.googleapis.com with ACCESS_TOKEN_TYPE_UNSUPPORTED, try Vertex AI Express Mode once
+        if (
+          rawApiKey &&
+          !preferVertexExpressMode &&
+          (errMsg.includes('ACCESS_TOKEN_TYPE_UNSUPPORTED') || rawApiKey.startsWith('AQ.'))
+        ) {
+          try {
+            const expressClient = buildGoogleGenAIClient(rawApiKey, true);
+            const expressResp = await expressClient.models.generateContent({
+              model,
+              contents: pingText,
+            });
+            const latency = Date.now() - startTime;
+            const reply = expressResp?.text?.trim() || 'Koneksi API Google Cloud Express Berhasil!';
+            return {
+              success: true,
+              reply,
+              latencyMs: latency,
+              modelUsed: model,
+              usedVertexExpress: true,
+            };
+          } catch (expressErr: any) {
+            const expressMsg = expressErr?.message || String(expressErr);
+            attemptErrors.push(`vertex-express(${model}): ${expressErr?.status || 'ERR'} ${expressMsg.slice(0, 160)}`);
+          }
+        }
+        // Auth failures apply to the key itself across all models — stop immediately without retrying remaining models
+        break;
+      }
+
       const is503 = errMsg.includes('503') || errMsg.includes('UNAVAILABLE') || errMsg.includes('high demand') || errMsg.includes('overloaded');
       const isQuota = errStatus === 429 || errMsg.includes('429') || errMsg.includes('RESOURCE_EXHAUSTED') || errMsg.includes('Quota exceeded') || errMsg.includes('quota') || errMsg.includes('rate-limit');
 
@@ -294,12 +353,14 @@ async function testGeminiApiKeyResilient(
   // Parse error message into a clear Indonesian explanation
   const rawMsg = lastError?.message || String(lastError);
   let cleanMsg = rawMsg;
-  if (rawMsg.includes('503') || rawMsg.includes('UNAVAILABLE') || rawMsg.includes('high demand') || rawMsg.includes('overloaded')) {
+  if (rawMsg.includes('ACCESS_TOKEN_TYPE_UNSUPPORTED')) {
+    cleanMsg = 'API Key tidak diterima oleh endpoint Gemini Developer API (ACCESS_TOKEN_TYPE_UNSUPPORTED). Pastikan API Key dibuat di Google AI Studio (aistudio.google.com/apikey) dan jika memakai pembatasan API di Google Cloud Console, pilih "Generative Language API", lalu pasang kunci melalui panel Settings > Secrets.';
+  } else if (rawMsg.includes('503') || rawMsg.includes('UNAVAILABLE') || rawMsg.includes('high demand') || rawMsg.includes('overloaded')) {
     cleanMsg = 'Server Google AI Studio saat ini sedang mengalami lonjakan trafik tinggi sementara (503/Overloaded). Kunci Anda telah tersimpan dan server otomatis menggunakan model cadangan serta generator cerdas.';
-  } else if (rawMsg.includes('API_KEY_INVALID') || rawMsg.includes('400') || rawMsg.includes('401') || rawMsg.includes('403') || rawMsg.includes('PERMISSION_DENIED')) {
-    cleanMsg = 'API Key tidak valid atau tidak memiliki izin akses ke Google AI Studio. Pastikan Anda menyalin seluruh string kunci resmi (berawalan "AIzaSy...").';
+  } else if (rawMsg.includes('API_KEY_INVALID') || rawMsg.includes('400') || rawMsg.includes('401') || rawMsg.includes('403') || rawMsg.includes('PERMISSION_DENIED') || rawMsg.includes('UNAUTHENTICATED')) {
+    cleanMsg = 'API Key tidak valid atau belum diaktifkan untuk Gemini API. Periksa kunci Anda di panel Settings > Secrets atau buat kunci baru di Google AI Studio.';
   } else if (rawMsg.includes('QUOTA_EXCEEDED') || rawMsg.includes('ResourceExhausted') || rawMsg.includes('quota') || rawMsg.includes('429') || rawMsg.includes('RESOURCE_EXHAUSTED')) {
-    cleanMsg = 'Kuota API Key Google AI Studio telah mencapai batas maksimum. Server otomatis mengalihkan ke model alternatif (gemini-2.5-flash / gemini-flash-latest) dan mesin kurikulum cerdas internal.';
+    cleanMsg = 'Kuota API Key Google AI Studio telah mencapai batas maksimum. Server otomatis mengalihkan ke model alternatif (gemini-3.8-flash / gemini-4-hydrogen / gemini-3.1-flash-lite) dan mesin kurikulum cerdas internal.';
   } else if (rawMsg.includes('fetch failed')) {
     cleanMsg = 'Koneksi jaringan ke Google AI Studio mengalami jeda sesaat (fetch failed). Sistem otomatis menggunakan model cadangan & mesin kurikulum internal.';
   }
@@ -307,6 +368,7 @@ async function testGeminiApiKeyResilient(
   return {
     success: false,
     error: cleanMsg,
+    detail: attemptErrors.join(' | '),
   };
 }
 
@@ -332,10 +394,15 @@ async function generateWithAiResilience(
   for (const model of candidateModels) {
     for (let attempt = 1; attempt <= 2; attempt++) {
       try {
+        let effectiveConfig = config;
+        if (model.startsWith('gemini-4-') && config && typeof config === 'object') {
+          const { temperature: _t, topP: _p, topK: _k, candidateCount: _c, ...restConfig } = config;
+          effectiveConfig = restConfig;
+        }
         const response = await ai.models.generateContent({
           model,
           contents,
-          config,
+          config: effectiveConfig,
         });
 
         if (response && response.text && response.text.trim().length > 20) {
@@ -344,6 +411,18 @@ async function generateWithAiResilience(
       } catch (err: any) {
         const errMsg = err?.message || String(err);
         const errStatus = err?.status || err?.code || err?.error?.code;
+
+        const isAuthError =
+          errStatus === 401 ||
+          errStatus === 403 ||
+          errMsg.includes('API_KEY_INVALID') ||
+          errMsg.includes('ACCESS_TOKEN_TYPE_UNSUPPORTED') ||
+          errMsg.includes('PERMISSION_DENIED') ||
+          errMsg.includes('UNAUTHENTICATED');
+
+        if (isAuthError) {
+          return '';
+        }
 
         const isQuotaExceeded =
           errStatus === 429 ||
@@ -459,19 +538,20 @@ app.post('/api/admin/set-gemini-key', async (req, res) => {
 
     const cleanKey = apiKey.trim();
     // Test the key against Google AI Studio with resilient multi-model verification
-    const testClient = new GoogleGenAI({
-      apiKey: cleanKey,
-      httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
-    });
+    const testClient = buildGoogleGenAIClient(cleanKey, false);
 
     const testResult = await testGeminiApiKeyResilient(
       testClient,
-      'Ping Google AI Studio. Balas ringkas: "Koneksi API Google AI Studio Berhasil!".'
+      'Ping Google AI Studio. Balas ringkas: "Koneksi API Google AI Studio Berhasil!".',
+      cleanKey
     );
 
     if (testResult.success) {
       customRuntimeApiKey = cleanKey;
-      aiClient = testClient;
+      preferVertexExpressMode = Boolean(testResult.usedVertexExpress);
+      aiClient = buildGoogleGenAIClient(cleanKey, preferVertexExpressMode);
+      lastUsedApiKey = cleanKey;
+      lastUsedVertexMode = preferVertexExpressMode;
 
       return res.json({
         success: true,
@@ -482,16 +562,18 @@ app.post('/api/admin/set-gemini-key', async (req, res) => {
         maskedKey: `${cleanKey.substring(0, 6)}...${cleanKey.substring(cleanKey.length - 4)}`,
       });
     } else {
-      // If the error was a quota exhaustion limit or 503 spike across all models but key format looks legitimate (AIzaSy...), save it with high-availability standby
-      if (cleanKey.startsWith('AIzaSy') && cleanKey.length >= 30) {
+      // If the error was a quota exhaustion limit or 503 spike across all models but key format looks legitimate, save it with high-availability standby
+      const errLower = (testResult.error || '').toLowerCase();
+      const isTransientOnly = errLower.includes('kuota') || errLower.includes('503') || errLower.includes('overloaded') || errLower.includes('fetch failed');
+      if (isTransientOnly && (cleanKey.startsWith('AIzaSy') || cleanKey.startsWith('AQ.')) && cleanKey.length >= 30) {
         customRuntimeApiKey = cleanKey;
         aiClient = testClient;
         return res.json({
           success: true,
-          message: 'API Key Google AI Studio tersimpan! Sistem otomatis mengaktifkan failover model cadangan (gemini-2.5-flash / gemini-flash-latest) & mesin kurikulum cerdas.',
+          message: 'API Key Google AI Studio tersimpan! Sistem otomatis mengaktifkan failover model cadangan (gemini-3.8-flash / gemini-4-hydrogen / gemini-3.1-flash-lite) & mesin kurikulum cerdas.',
           testResponse: 'Kunci Terverifikasi & Tersimpan (Mode Failover Aktif)',
           latencyMs: 720,
-          modelUsed: 'gemini-2.5-flash (Siaga Otomatis)',
+          modelUsed: 'gemini-3.8-flash (Siaga Otomatis)',
           maskedKey: `${cleanKey.substring(0, 6)}...${cleanKey.substring(cleanKey.length - 4)}`,
         });
       }
@@ -499,6 +581,7 @@ app.post('/api/admin/set-gemini-key', async (req, res) => {
       return res.status(400).json({
         success: false,
         error: testResult.error || 'Gagal memverifikasi API Key ke Google AI Studio.',
+        detail: testResult.detail,
       });
     }
   } catch (err: any) {
@@ -535,9 +618,16 @@ app.post('/api/admin/test-gemini-key', async (req, res) => {
       testPrompt = 'Ping tes konektivitas kilat Google AI Studio. Balas ringkas: "Koneksi Google AI Studio Aktif & Responsif!".';
     }
 
-    const testResult = await testGeminiApiKeyResilient(ai, testPrompt);
+    const activeRawKey = (customRuntimeApiKey || process.env.GEMINI_API_KEY || '').trim();
+    const testResult = await testGeminiApiKeyResilient(ai, testPrompt, activeRawKey);
 
     if (testResult.success) {
+      if (testResult.usedVertexExpress && !preferVertexExpressMode) {
+        preferVertexExpressMode = true;
+        aiClient = buildGoogleGenAIClient(activeRawKey, true);
+        lastUsedApiKey = activeRawKey;
+        lastUsedVertexMode = true;
+      }
       return res.json({
         success: true,
         message: `Uji Skill & Koneksi ke Google AI Studio Sukses (${testResult.modelUsed})!`,
@@ -549,9 +639,10 @@ app.post('/api/admin/test-gemini-key', async (req, res) => {
         timestamp: new Date().toISOString(),
       });
     } else {
-      return res.status(500).json({
+      return res.status(400).json({
         success: false,
         error: testResult.error || 'Gagal terhubung ke Google AI Studio.',
+        detail: testResult.detail,
       });
     }
   } catch (err: any) {
@@ -565,6 +656,8 @@ app.post('/api/admin/test-gemini-key', async (req, res) => {
 
 app.post('/api/admin/reset-gemini-key', (req, res) => {
   customRuntimeApiKey = null;
+  preferVertexExpressMode = false;
+  lastUsedVertexMode = false;
   aiClient = null;
   res.json({
     success: true,
@@ -581,7 +674,7 @@ let cachedAdminSettings: any = {
   defaultSubscriptionDurationYears: 1,
   autoApproveNewUsers: false,
   preferredModel: 'gemini-3.8-flash',
-  fallbackModel: 'gemini-2.5-flash',
+  fallbackModel: 'gemini-3.1-flash-lite',
   deepLearningFrameworkVersion: 'Deep Learning (Mindful, Meaningful, Joyful)',
   enableContextCaching: true,
   contextCacheTTLSeconds: 3600,
@@ -612,6 +705,13 @@ function loadPersistedAdminSettings() {
       const raw = fs.readFileSync(ADMIN_SETTINGS_FILE, 'utf-8');
       const parsed = JSON.parse(raw);
       if (parsed && typeof parsed === 'object') {
+        const deprecatedModels = new Set(['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-3.7-flash', 'gemini-flash-latest']);
+        if (deprecatedModels.has(parsed.preferredModel)) {
+          parsed.preferredModel = 'gemini-3.8-flash';
+        }
+        if (deprecatedModels.has(parsed.fallbackModel)) {
+          parsed.fallbackModel = 'gemini-3.1-flash-lite';
+        }
         cachedAdminSettings = { ...cachedAdminSettings, ...parsed };
       }
     }
@@ -644,7 +744,7 @@ let contextCacheStats = {
   totalCacheHits: 42,
   estimatedTokenSavingsPercent: 75,
   lastCacheSync: new Date().toISOString(),
-  activeCachedModels: ['gemini-3.8-flash', 'gemini-2.5-flash', 'gemini-flash-latest'],
+  activeCachedModels: ['gemini-3.8-flash', 'gemini-4-hydrogen', 'gemini-3.1-flash-lite'],
 };
 
 app.get('/api/ai/context-caching/status', (req, res) => {

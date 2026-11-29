@@ -58,7 +58,7 @@ export const AdminApiKeyManager: React.FC = () => {
             source: 'custom',
             maskedKey: localKey.substring(0, 6) + '...' + localKey.substring(localKey.length - 4),
             hasCustomKey: true,
-            preferredModel: 'gemini-2.5-flash',
+            preferredModel: 'gemini-3.8-flash',
           });
         } else {
           setKeyStatus({
@@ -66,7 +66,7 @@ export const AdminApiKeyManager: React.FC = () => {
             source: 'none',
             maskedKey: '',
             hasCustomKey: false,
-            preferredModel: 'gemini-2.5-flash',
+            preferredModel: 'gemini-3.8-flash',
           });
         }
       }
@@ -78,7 +78,7 @@ export const AdminApiKeyManager: React.FC = () => {
           source: 'custom',
           maskedKey: localKey.substring(0, 6) + '...' + localKey.substring(localKey.length - 4),
           hasCustomKey: true,
-          preferredModel: 'gemini-2.5-flash',
+          preferredModel: 'gemini-3.8-flash',
         });
       } else {
         setKeyStatus({
@@ -86,7 +86,7 @@ export const AdminApiKeyManager: React.FC = () => {
           source: 'none',
           maskedKey: '',
           hasCustomKey: false,
-          preferredModel: 'gemini-2.5-flash',
+          preferredModel: 'gemini-3.8-flash',
         });
       }
     } finally {
@@ -115,36 +115,39 @@ export const AdminApiKeyManager: React.FC = () => {
         body: JSON.stringify({ apiKey: apiKeyInput.trim() }),
       });
 
-      if (res.ok) {
-        const data = await res.json();
-        if (data.success) {
-          setFeedback({
-            text: 'API Key Google Cloud Berhasil Diverifikasi dan Tersinkronisasi!',
-            type: 'success',
-          });
-          setTestResult({
-            success: true,
-            message: data.message,
-            reply: data.testResponse,
-            latencyMs: data.latencyMs,
-            modelUsed: data.modelUsed,
-            timestamp: new Date().toLocaleTimeString('id-ID'),
-          });
-          setApiKeyInput('');
-          fetchKeyStatus();
+      const data = await res.json().catch(() => null);
+      if (res.ok && data?.success) {
+        setFeedback({
+          text: 'API Key Google Cloud Berhasil Diverifikasi dan Tersinkronisasi!',
+          type: 'success',
+        });
+        setTestResult({
+          success: true,
+          message: data.message,
+          reply: data.testResponse,
+          latencyMs: data.latencyMs,
+          modelUsed: data.modelUsed,
+          timestamp: new Date().toLocaleTimeString('id-ID'),
+        });
+        setApiKeyInput('');
+        fetchKeyStatus();
 
-          // Audit log
-          StorageService.addAccessLog({
-            userId: DEFAULT_ADMIN.id,
-            userEmail: DEFAULT_ADMIN.email,
-            userName: DEFAULT_ADMIN.name,
-            userRole: 'admin',
-            action: 'Pembaruan API Key Google Cloud Engine',
-            details: `Sinkronisasi API Key Google Cloud sukses (${data.latencyMs}ms, Model: ${data.modelUsed}).`,
-            status: 'success',
-          });
-          return;
-        }
+        // Audit log
+        StorageService.addAccessLog({
+          userId: DEFAULT_ADMIN.id,
+          userEmail: DEFAULT_ADMIN.email,
+          userName: DEFAULT_ADMIN.name,
+          userRole: 'admin',
+          action: 'Pembaruan API Key Google Cloud Engine',
+          details: `Sinkronisasi API Key Google Cloud sukses (${data.latencyMs}ms, Model: ${data.modelUsed}).`,
+          status: 'success',
+        });
+        return;
+      }
+      if (data && data.error) {
+        setFeedback({ text: data.error, type: 'error' });
+        setTestResult({ success: false, message: data.error });
+        return;
       }
       throw new Error('Server API tidak merespons, mencoba verifikasi langsung...');
     } catch {
@@ -152,7 +155,7 @@ export const AdminApiKeyManager: React.FC = () => {
       try {
         const startTime = Date.now();
         const clientRes = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKeyInput.trim()}`,
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${apiKeyInput.trim()}`,
           {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -176,7 +179,7 @@ export const AdminApiKeyManager: React.FC = () => {
             message: 'Koneksi langsung ke Server Cloud terverifikasi aktif!',
             reply: replyText,
             latencyMs: Date.now() - startTime,
-            modelUsed: 'gemini-2.5-flash',
+            modelUsed: 'gemini-3.8-flash',
             timestamp: new Date().toLocaleTimeString('id-ID'),
           });
           setApiKeyInput('');
@@ -222,19 +225,24 @@ export const AdminApiKeyManager: React.FC = () => {
         body: JSON.stringify({ skillType: 'ping' }),
       });
 
-      if (res.ok) {
-        const data = await res.json();
-        if (data.success) {
-          setTestResult({
-            success: true,
-            message: data.message,
-            reply: data.reply,
-            latencyMs: data.latencyMs,
-            modelUsed: data.modelUsed,
-            timestamp: new Date().toLocaleTimeString('id-ID'),
-          });
-          return;
-        }
+      const data = await res.json().catch(() => null);
+      if (res.ok && data?.success) {
+        setTestResult({
+          success: true,
+          message: data.message,
+          reply: data.reply,
+          latencyMs: data.latencyMs,
+          modelUsed: data.modelUsed,
+          timestamp: new Date().toLocaleTimeString('id-ID'),
+        });
+        return;
+      }
+      if (data && data.error) {
+        setTestResult({
+          success: false,
+          message: data.error,
+        });
+        return;
       }
       throw new Error('Server proxy tidak merespons');
     } catch {
@@ -252,7 +260,7 @@ export const AdminApiKeyManager: React.FC = () => {
       try {
         const startTime = Date.now();
         const clientRes = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${localKey}`,
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${localKey}`,
           {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -270,7 +278,7 @@ export const AdminApiKeyManager: React.FC = () => {
             message: 'Koneksi ke Server Cloud berhasil (Mode Langsung Klien)!',
             reply: replyText,
             latencyMs: Date.now() - startTime,
-            modelUsed: 'gemini-2.5-flash',
+            modelUsed: 'gemini-3.8-flash',
             timestamp: new Date().toLocaleTimeString('id-ID'),
           });
         } else {
@@ -526,7 +534,7 @@ export const AdminApiKeyManager: React.FC = () => {
                 </div>
                 <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-0.5">
                   <span className="text-[10px] text-slate-500 block font-semibold">Model Ringan (Fallback)</span>
-                  <span className="font-bold text-slate-800 font-mono">gemini-2.5-flash-lite</span>
+                  <span className="font-bold text-slate-800 font-mono">gemini-3.1-flash-lite</span>
                 </div>
                 <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-0.5">
                   <span className="text-[10px] text-slate-500 block font-semibold">Status Kunci Aktif</span>

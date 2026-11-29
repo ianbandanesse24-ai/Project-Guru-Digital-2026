@@ -134,7 +134,7 @@ export const DEFAULT_ADMIN_SETTINGS: AdminSystemSettings = {
   defaultSubscriptionDurationYears: 1,
   autoApproveNewUsers: false,
   preferredModel: 'gemini-3.8-flash',
-  fallbackModel: 'gemini-2.5-flash',
+  fallbackModel: 'gemini-3.1-flash-lite',
   deepLearningFrameworkVersion: 'Deep Learning (Mindful, Meaningful, Joyful)',
   enableContextCaching: true,
   contextCacheTTLSeconds: 3600,
@@ -779,7 +779,7 @@ export class StorageService {
       totalCacheHits: 18,
       estimatedTokenSavingsPercent: 75,
       lastCacheSync: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB',
-      activeCachedModels: [settings.preferredModel || 'gemini-3.8-flash', 'gemini-2.5-flash', 'gemini-flash-latest'],
+      activeCachedModels: [settings.preferredModel || 'gemini-3.8-flash', 'gemini-4-hydrogen', 'gemini-3.1-flash-lite'],
     };
   }
 

@@ -77,7 +77,7 @@ export interface AdminSystemSettings {
   defaultSubscriptionDurationYears: number; // e.g. 1 year
   autoApproveNewUsers: boolean; // auto-approve registered teachers
   preferredModel: string; // e.g. 'gemini-3.8-flash'
-  fallbackModel: string; // e.g. 'gemini-2.5-flash'
+  fallbackModel: string; // e.g. 'gemini-3.1-flash-lite'
   deepLearningFrameworkVersion: string;
   enableContextCaching: boolean; // Fitur Context Caching aktif
   contextCacheTTLSeconds: number; // Default: 3600 (1 jam)

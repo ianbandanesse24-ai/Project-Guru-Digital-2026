@@ -5,7 +5,7 @@
   "defaultSubscriptionDurationYears": 1,
   "autoApproveNewUsers": false,
   "preferredModel": "gemini-3.8-flash",
-  "fallbackModel": "gemini-2.5-flash",
+  "fallbackModel": "gemini-3.1-flash-lite",
   "deepLearningFrameworkVersion": "Deep Learning (Mindful, Meaningful, Joyful)",
   "enableContextCaching": true,
   "contextCacheTTLSeconds": 3600,

@@ -1557,8 +1557,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                     className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white font-semibold focus:outline-none focus:border-emerald-500"
                   >
                     <option value="gemini-3.8-flash">AMD 3.8 Flash (Direkomendasikan - Paling Cepat & Presisi)</option>
-                    <option value="gemini-3.7-flash">AMD 3.7 Flash</option>
-                    <option value="gemini-2.5-flash">AMD 2.5 Flash</option>
+                    <option value="gemini-4-hydrogen">AMD 4 Hydrogen (Generasi Terbaru)</option>
+                    <option value="gemini-3.1-flash-lite">AMD 3.1 Flash Lite (Ringan & Hemat Kuota)</option>
                   </select>
                 </div>
 
