@@ -16,6 +16,7 @@ import {
 import { UserAccount, UserNotification, SchoolProfile, AppTheme, TokenQuotaStatus } from './types';
 import { StorageService, addStorageListener } from './lib/storage';
 import { useOfflineSync } from './lib/offlineManager';
+import { useDeviceLayout } from './hooks/useDeviceLayout';
 import { normalizeThemeConfig, applyThemeToDOM } from './lib/theme';
 import { Sidebar } from './components/Sidebar';
 import { TopNavbar } from './components/TopNavbar';
@@ -54,6 +55,7 @@ import { AnalisisCPView } from './views/AnalisisCPView';
 import { UploadCPMasterView } from './views/UploadCPMasterView';
 
 export default function App() {
+  const device = useDeviceLayout();
   const [currentUser, setCurrentUser] = useState<UserAccount | null>(() =>
     StorageService.getCurrentUser()
   );
@@ -498,7 +500,7 @@ export default function App() {
   // If not logged in or in auth screen, render only the Auth Page
   if (!currentUser || showAuthModal) {
     return (
-      <div className="min-h-screen bg-slate-50 text-slate-900 antialiased font-sans">
+      <div className="min-h-[100dvh] bg-slate-50 text-slate-900 antialiased font-sans">
         <AuthModal
           isOpen={true}
           onClose={() => {
@@ -519,12 +521,12 @@ export default function App() {
   const isRightNav = normalizedTheme.menuPosition === 'right';
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 font-sans">
-      <div className={`flex h-screen overflow-hidden ${isRightNav ? 'flex-row-reverse' : 'flex-row'}`}>
+    <div className="min-h-[100dvh] flex flex-col bg-slate-50 text-slate-900 font-sans">
+      <div className={`flex h-[100dvh] overflow-hidden ${isRightNav ? 'flex-row-reverse' : 'flex-row'}`}>
         {/* Desktop Collapsible Persistent Sidebar (Hidden if Top Nav is active unless toggled) */}
         {!isTopNav && (
           <div
-            className={`hidden lg:flex flex-col shrink-0 ${isRightNav ? 'border-l' : 'border-r'} border-slate-200 bg-white h-screen transition-all duration-200 ease-in-out z-20 ${
+            className={`hidden lg:flex flex-col shrink-0 ${isRightNav ? 'border-l' : 'border-r'} border-slate-200 bg-white h-[100dvh] transition-all duration-200 ease-in-out z-20 ${
               isDesktopSidebarOpen ? 'w-64' : 'w-0 overflow-hidden border-r-0 border-l-0'
             }`}
           >
@@ -552,30 +554,32 @@ export default function App() {
               onClick={() => setIsMobileSidebarOpen(false)}
             />
             {/* Slide-out Menu Panel */}
-            <div className="relative w-80 max-w-[85vw] flex flex-col z-10 bg-white shadow-2xl border-r border-slate-200">
-              <div className="p-3.5 border-b border-slate-200 flex items-center justify-between bg-white">
+            <div className="relative w-72 max-w-[82vw] h-[100dvh] flex flex-col z-10 bg-white shadow-2xl border-r border-slate-200">
+              <div className="p-3 border-b border-slate-200 flex items-center justify-between bg-white shrink-0">
                 <div className="flex items-center space-x-2.5">
-                  <div className="w-7 h-7 rounded-md bg-blue-600 text-white font-bold flex items-center justify-center shadow-xs">
-                    <Menu className="w-3.5 h-3.5" />
+                  <div className="w-8 h-8 rounded-md bg-blue-600 text-white font-bold flex items-center justify-center shadow-xs">
+                    <Menu className="w-4 h-4" />
                   </div>
                   <div>
                     <div className="font-bold text-xs text-slate-900 tracking-tight">
                       AGK GURU
                     </div>
-                    <div className="text-[10px] text-slate-500 font-medium">Menu Navigasi</div>
+                    <div className="text-[10px] text-slate-500 font-medium">
+                      Menu Navigasi • {device.label}
+                    </div>
                   </div>
                 </div>
                 <button
                   id="btn-close-menu"
                   onClick={() => setIsMobileSidebarOpen(false)}
-                  className="p-1.5 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+                  className="p-2 rounded-md text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition-colors"
                   title="Tutup Menu"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
 
-              <div className="flex-1 overflow-y-auto custom-scrollbar">
+              <div className="flex-1 overflow-y-auto custom-scrollbar safe-pb">
                 <Sidebar
                   activeView={activeView}
                   setActiveView={handleNavigateView}
@@ -596,9 +600,9 @@ export default function App() {
         {/* Main App Container */}
         <div className="flex-1 flex flex-col min-w-0 overflow-hidden bg-slate-50">
           {/* Top Navigation Header */}
-          <header className="h-14 px-4 sm:px-6 border-b border-slate-200 bg-white flex items-center justify-between shrink-0 z-10">
+          <header className="min-h-12 h-12 sm:min-h-14 sm:h-14 px-2 sm:px-4 lg:px-6 border-b border-slate-200 bg-white flex items-center justify-between gap-1.5 sm:gap-3 shrink-0 z-10">
             {/* Left Header Section */}
-            <div className="flex items-center space-x-3">
+            <div className="flex items-center space-x-2 sm:space-x-3 min-w-0">
               {/* Tombol Toggle Menu */}
               <button
                 id="btn-open-menu-garis-3"
@@ -617,19 +621,19 @@ export default function App() {
               </button>
 
               {/* Breadcrumb Info */}
-              <div className="hidden sm:flex items-center space-x-2 text-xs">
-                <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+              <div className="hidden md:flex items-center space-x-2 text-xs min-w-0">
+                <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider shrink-0">
                   {currentViewInfo.category}
                 </span>
                 <span className="text-slate-300">/</span>
-                <span className="font-bold text-slate-900 truncate max-w-xs">
+                <span className="font-bold text-slate-900 truncate max-w-[14rem] lg:max-w-xs">
                   {currentViewInfo.label}
                 </span>
               </div>
             </div>
 
             {/* Right Header Section */}
-            <div className="flex items-center space-x-2">
+            <div className="flex items-center space-x-1 sm:space-x-2 shrink-0">
               <OfflineSyncIndicator compact={true} />
               <PWAInstallButton variant="compact" showIconOnlyOnMobile={true} />
 
@@ -638,7 +642,7 @@ export default function App() {
                 <button
                   id="btn-reset-data-24h"
                   onClick={() => setShowResetModal(true)}
-                  className="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-rose-200/80 bg-rose-50/70 hover:bg-rose-100 text-rose-700 shadow-2xs transition-colors duration-150"
+                  className="flex items-center space-x-1.5 p-2 sm:px-2.5 sm:py-1.5 rounded-lg text-xs font-semibold border border-rose-200/80 bg-rose-50/70 hover:bg-rose-100 text-rose-700 shadow-2xs transition-colors duration-150"
                   title="Pusat Reset Data Kurikulum & Perangkat Saja (24 Jam)"
                 >
                   <RotateCcw className="w-3.5 h-3.5 text-rose-600" />
@@ -650,16 +654,21 @@ export default function App() {
               <button
                 id="btn-ai-token-quota"
                 onClick={() => setShowTokenModal(true)}
-                className="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 shadow-2xs transition-colors duration-150 cursor-pointer"
+                className="flex items-center space-x-1 sm:space-x-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 shadow-2xs transition-colors duration-150 cursor-pointer"
                 title="Status Token & Kuota Sistem (Klik untuk melihat rincian & voucher)"
               >
-                <Zap className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-                <span className="text-[11px] font-semibold text-slate-700">
+                <Zap className="w-3.5 h-3.5 text-amber-500 fill-amber-500 shrink-0" />
+                <span className="text-[11px] font-semibold text-slate-700 whitespace-nowrap">
                   {tokenQuota.isAdmin ? (
-                    <span className="text-purple-700 font-bold">Token: Unlimited (Admin)</span>
+                    <>
+                      <span className="hidden sm:inline text-purple-700 font-bold">Token: Unlimited (Admin)</span>
+                      <span className="sm:hidden text-purple-700 font-bold">∞</span>
+                    </>
                   ) : (
                     <span>
-                      Token: <strong className="text-emerald-700 font-mono font-bold">{(tokenQuota.dailyTokensRemaining ?? 20000).toLocaleString('id-ID')}</strong> / 20.000
+                      <span className="hidden sm:inline">Token: </span>
+                      <strong className="text-emerald-700 font-mono font-bold">{(tokenQuota.dailyTokensRemaining ?? 20000).toLocaleString('id-ID')}</strong>
+                      <span className="hidden md:inline"> / 20.000</span>
                     </span>
                   )}
                 </span>
@@ -679,7 +688,7 @@ export default function App() {
               <button
                 id="btn-open-theme-customizer"
                 onClick={() => setShowThemeModal(true)}
-                className="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 shadow-2xs transition-colors duration-150"
+                className="flex items-center space-x-1.5 p-2 sm:px-2.5 sm:py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 shadow-2xs transition-colors duration-150"
                 title="Pilihan Tema Bebas (Warna, Font, Menu, Kerapatan)"
               >
                 <Palette className="w-3.5 h-3.5 text-blue-600" />
@@ -691,7 +700,7 @@ export default function App() {
                 <button
                   id="btn-notifications"
                   onClick={() => setShowNotificationPopover(!showNotificationPopover)}
-                  className="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 shadow-2xs transition-colors duration-150 relative"
+                  className="p-2 sm:p-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 shadow-2xs transition-colors duration-150 relative"
                   title="Notifikasi"
                 >
                   <Bell className="w-4 h-4 text-slate-600" />
@@ -703,7 +712,7 @@ export default function App() {
                 </button>
 
                 {showNotificationPopover && (
-                  <div className="absolute right-0 mt-2 w-80 bg-white border border-slate-200 rounded-xl shadow-lg z-50 overflow-hidden text-xs">
+                  <div className="fixed sm:absolute right-2 sm:right-0 top-14 sm:top-auto sm:mt-2 w-[min(20rem,calc(100vw-1rem))] bg-white border border-slate-200 rounded-xl shadow-lg z-50 overflow-hidden text-xs">
                     <div className="p-3 border-b border-slate-100 bg-slate-50 flex items-center justify-between">
                       <span className="font-bold text-slate-900 flex items-center">
                         <Bell className="w-3.5 h-3.5 mr-1.5 text-blue-600" />
@@ -725,9 +734,9 @@ export default function App() {
                       ) : (
                         notifications.map((n, idx) => (
                           <div key={n.id ? `${n.id}-${idx}` : `notif-${idx}`} className="p-3 hover:bg-slate-50 transition space-y-0.5">
-                            <div className="flex items-center justify-between">
+                            <div className="flex items-center justify-between gap-2">
                               <span className="font-semibold text-slate-900 text-[11px]">{n.title}</span>
-                              <span className="text-[10px] text-slate-400">{n.timestamp}</span>
+                              <span className="text-[10px] text-slate-400 shrink-0">{n.timestamp}</span>
                             </div>
                             <p className="text-[11px] text-slate-600 leading-tight">{n.message}</p>
                           </div>
@@ -739,9 +748,9 @@ export default function App() {
               </div>
 
               {/* User and Logout */}
-              <div className="flex items-center space-x-2 pl-2 border-l border-slate-200">
+              <div className="flex items-center space-x-1 sm:space-x-2 pl-1.5 sm:pl-2 border-l border-slate-200">
                 <div className="flex items-center space-x-2">
-                  <div className="w-7 h-7 rounded-md bg-blue-600 text-white font-bold text-xs flex items-center justify-center shadow-xs">
+                  <div className="w-7 h-7 rounded-md bg-blue-600 text-white font-bold text-xs flex items-center justify-center shadow-xs shrink-0">
                     {currentUser.name.charAt(0)}
                   </div>
                   <span className="hidden lg:inline text-xs font-bold text-slate-900 truncate max-w-[180px]" title={currentUser.name}>
@@ -751,7 +760,7 @@ export default function App() {
 
                 <button
                   onClick={handleLogout}
-                  className="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors duration-150"
+                  className="p-2 sm:p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors duration-150"
                   title="Keluar"
                 >
                   <LogOut className="w-4 h-4" />
@@ -776,7 +785,7 @@ export default function App() {
           )}
 
           {/* Main Content Area */}
-          <main ref={mainContentRef} className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 custom-scrollbar bg-slate-50 pb-8">
+          <main ref={mainContentRef} className="flex-1 overflow-y-auto p-2 sm:p-4 lg:p-6 custom-scrollbar bg-slate-50 pb-6 sm:pb-10 safe-pb">
             <div className={normalizedTheme.contentWidth === 'wide' ? 'w-full' : 'max-w-7xl mx-auto'}>
               <ErrorBoundary fallbackTitle="Kendala Memuat Halaman" onReset={() => handleNavigateView('dashboard')}>
                 {renderActiveView()}

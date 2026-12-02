@@ -1949,16 +1949,11 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                   </div>
                 </div>
 
-                {/* Auto-Distribute Formula & Quick Tool Bar Sem 1 */}
-                <div className="p-3 bg-gradient-to-r from-indigo-950/40 via-slate-900 to-emerald-950/40 border border-indigo-500/30 rounded-xl flex flex-wrap items-center justify-between gap-3 text-xs">
-                  <div className="space-y-0.5">
-                    <div className="flex items-center space-x-1.5 font-bold text-indigo-300">
-                      <Calculator className="w-3.5 h-3.5 text-indigo-400" />
-                      <span>Formula Alokasi Waktu per Bab (Sesuai JP/Minggu):</span>
-                    </div>
-                    <p className="text-[11px] text-slate-300">
-                      <strong className="text-indigo-200">Alokasi JP/Bab = Total JP ÷ {materialsSem1.length || 1} Bab</strong> • <strong className="text-emerald-400">Pertemuan = Alokasi JP ÷ {jpPerWeek} JP/Mg</strong> (Misal: 50 JP ÷ 2 BAB = 25 JP/Bab $\rightarrow$ 25 : 5 = 5 Pertemuan)
-                    </p>
+                {/* Quick Distribute Bar Sem 1 */}
+                <div className="p-2.5 sm:p-3 bg-slate-950/70 border border-indigo-500/30 rounded-xl flex flex-wrap items-center justify-between gap-2.5 text-xs">
+                  <div className="flex items-center space-x-1.5 font-bold text-indigo-300">
+                    <Calculator className="w-3.5 h-3.5 text-indigo-400" />
+                    <span>Distribusi Alokasi JP per Bab</span>
                   </div>
                   <div className="flex items-center space-x-2">
                     <button

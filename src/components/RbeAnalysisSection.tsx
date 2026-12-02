@@ -234,13 +234,9 @@ export const RbeAnalysisSection: React.FC<RbeAnalysisSectionProps> = ({
               <span className="text-slate-600">4. Cadangan Waktu Asesmen & Remedial:</span>
               <span className="font-bold text-amber-700">{reserveJP} JP</span>
             </div>
-            <div className="flex justify-between py-1 border-b border-slate-200">
+            <div className="flex justify-between py-1">
               <span className="text-slate-600">5. Jam Efektif Tatap Muka KBM:</span>
               <span className="font-black text-emerald-700">{kbmEffJP} JP</span>
-            </div>
-            <div className="flex justify-between py-1 border-b border-slate-200">
-              <span className="text-slate-600">6. Status Keselarasan Kaldik:</span>
-              <span className="font-bold text-emerald-700">Tersinkronisasi Penuh & Siap PROSEM</span>
             </div>
           </div>
         </div>
@@ -276,11 +272,8 @@ export const RbeAnalysisSection: React.FC<RbeAnalysisSectionProps> = ({
             </div>
           </div>
 
-          <div className="text-[11px] text-blue-900 bg-white/70 p-2.5 rounded-lg border border-blue-200/60 flex items-center justify-between flex-wrap gap-2">
-            <span>
-              💡 <strong>Rumus Utama:</strong> Jumlah Pertemuan/Bab = <em>Alokasi Total JP/Bab ÷ Beban JP/Minggu</em> • Alokasi Total JP/Bab = <em>Jumlah Pertemuan × JP/Minggu</em>.
-            </span>
-            {onNavigate && (
+          {onNavigate && (
+            <div className="flex justify-end">
               <button
                 type="button"
                 onClick={() => onNavigate('parameter_kurikulum')}
@@ -288,8 +281,8 @@ export const RbeAnalysisSection: React.FC<RbeAnalysisSectionProps> = ({
               >
                 <span>Atur di Parameter Kurikulum →</span>
               </button>
-            )}
-          </div>
+            </div>
+          )}
         </div>
 
         {/* Action Bar */}

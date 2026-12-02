@@ -101,36 +101,36 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({ isOpen, onClos
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-2.5 sm:p-4 backdrop-blur-sm animate-in fade-in duration-200"
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-2xl rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]"
+        className="relative w-full max-w-2xl rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92dvh]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="relative bg-blue-600 p-5 sm:p-6 text-white">
+        <div className="relative bg-blue-600 p-4 sm:p-6 text-white shrink-0">
           <button
             type="button"
             onClick={onClose}
-            className="absolute top-4 right-4 p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition cursor-pointer"
+            className="absolute top-3 right-3 sm:top-4 sm:right-4 p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition cursor-pointer"
             aria-label="Tutup"
           >
             <X className="w-5 h-5" />
           </button>
 
-          <div className="flex items-center space-x-4">
+          <div className="flex items-start sm:items-center space-x-3 sm:space-x-4 pr-10">
             <img
               src="./pwa-192x192.png"
               alt="Logo E - Project Guru Digital"
-              className="w-14 h-14 rounded-2xl shadow-lg border-2 border-white/30 bg-white/10 p-0.5 shrink-0"
+              className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl shadow-lg border-2 border-white/30 bg-white/10 p-0.5 shrink-0"
             />
-            <div>
+            <div className="min-w-0">
               <div className="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-full bg-white/20 text-white text-[11px] font-semibold backdrop-blur-sm mb-1">
-                <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+                <Sparkles className="w-3.5 h-3.5 text-amber-300 shrink-0" />
                 <span>Download PWA • Laptop, Android &amp; iOS</span>
               </div>
-              <h2 className="text-xl sm:text-2xl font-black tracking-tight">
+              <h2 className="text-lg sm:text-2xl font-black tracking-tight leading-snug">
                 Pasang E - Project Guru Digital
               </h2>
               <p className="text-xs sm:text-sm text-blue-100 mt-0.5">
@@ -141,7 +141,7 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({ isOpen, onClos
         </div>
 
         {/* Benefits Strip */}
-        <div className="bg-slate-50 border-b border-slate-200 px-5 py-3 grid grid-cols-3 gap-2 text-center text-xs">
+        <div className="bg-slate-50 border-b border-slate-200 px-3 sm:px-5 py-2.5 sm:py-3 grid grid-cols-3 gap-1.5 sm:gap-2 text-center text-xs shrink-0">
           <div className="flex flex-col items-center">
             <div className="flex items-center space-x-1 font-bold text-slate-800">
               <WifiOff className="w-3.5 h-3.5 text-amber-600" />
@@ -283,7 +283,7 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({ isOpen, onClos
               </span>
             </div>
 
-            <div className="grid grid-cols-4 gap-1.5 p-1 rounded-xl bg-slate-100 border border-slate-200">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1 rounded-xl bg-slate-100 border border-slate-200">
               <button
                 type="button"
                 onClick={() => setActiveTab('desktop')}

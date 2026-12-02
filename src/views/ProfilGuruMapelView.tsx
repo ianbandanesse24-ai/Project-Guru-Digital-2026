@@ -1482,28 +1482,6 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
         </div>
       )}
 
-      {/* Active Master CP Status Pill */}
-      {activeMasterCP && (
-        <div className="bg-white border border-slate-200 p-4 rounded-xl shadow-sm flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center space-x-3">
-            <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-            <div>
-              <span className="text-xs font-bold text-slate-900">
-                Capaian Pembelajaran (CP) Aktif Terhubung: {activeMasterCP.subject} • {activeMasterCP.phase} (Kelas {activeMasterCP.grade})
-              </span>
-              <p className="text-[11px] text-slate-500">
-                Guru: {activeMasterCP.teacherName || teacherName} • {activeMasterCP.timeAllocationPerWeek || timeAllocationPerWeek || '45 Menit'} ({jpPerWeek} JP/Minggu) • {materialsSem1.length + materialsSem2.length} TP Tersinkronisasi Otomatis
-              </p>
-            </div>
-          </div>
-          <div className="flex items-center space-x-2">
-            <span className="px-2.5 py-1 bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-md text-[11px] font-semibold">
-              ✓ 9 Modul Perangkat Terhubung
-            </span>
-          </div>
-        </div>
-      )}
-
       {/* Navigation Tabs */}
       <div className="flex border-b border-slate-200 space-x-2 overflow-x-auto pb-1 text-xs font-semibold">
         <button
@@ -1905,13 +1883,7 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
                           <div className="flex flex-wrap items-center gap-1.5">
                             <Layers className="w-4 h-4 text-blue-600 shrink-0" />
                             <span className="text-xs font-extrabold text-slate-900">
-                              Direktori Mapel CP #1 (046/2025) &amp; CP #2 (020/2026)
-                            </span>
-                            <span className="px-2 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200 text-[10px] font-bold">
-                              CP #1: {bothCPsDirectory.cp1Meta.uniqueSubjectCount} mapel
-                            </span>
-                            <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-bold">
-                              CP #2: {bothCPsDirectory.cp2Meta.uniqueSubjectCount} mapel
+                              Direktori Mata Pelajaran
                             </span>
                           </div>
                           {showCPDirectory && (bothCPsDirectory.cp1Meta.fileName || bothCPsDirectory.cp2Meta.fileName) && (
@@ -2251,9 +2223,6 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
                         />
                         <span className="text-xs font-bold text-slate-500 shrink-0">JP/Mg</span>
                       </div>
-                      <p className="text-[10px] text-slate-500 mt-1">
-                        Rumus Pertemuan: <strong>Jumlah Pertemuan per Bab = Alokasi Waktu (JP) ÷ {jpPerWeek} JP/Minggu</strong>
-                      </p>
                     </div>
 
                     <div>

@@ -661,7 +661,7 @@ export const KelasSiswaView: React.FC = () => {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-2">
                 <div>
                   <label className="block text-slate-700 font-semibold mb-1">NIS *</label>
                   <input
@@ -685,7 +685,7 @@ export const KelasSiswaView: React.FC = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-2">
                 <div>
                   <label className="block text-slate-700 font-semibold mb-1">Jenis Kelamin *</label>
                   <select
@@ -759,23 +759,23 @@ export const KelasSiswaView: React.FC = () => {
       {/* MODAL: BATCH / IMPORT CEPAT SISWA */}
       {/* ========================================================================= */}
       {isBatchModalOpen && (
-        <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
-          <div className="bg-white border border-slate-200 rounded-xl w-full max-w-lg overflow-hidden shadow-lg">
-            <div className="p-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-slate-900">
+        <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-2.5 sm:p-4">
+          <div className="bg-white border border-slate-200 rounded-xl w-full max-w-lg max-h-[92dvh] flex flex-col overflow-hidden shadow-lg">
+            <div className="p-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-slate-900 shrink-0">
               <div className="flex items-center space-x-2">
                 <Upload className="w-4 h-4 text-blue-600" />
                 <h3 className="font-bold text-xs">Import / Tambah Cepat Siswa</h3>
               </div>
               <button
                 onClick={() => setIsBatchModalOpen(false)}
-                className="p-1 rounded text-slate-400 hover:text-slate-700 transition"
+                className="p-1.5 rounded text-slate-400 hover:text-slate-700 transition"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <form onSubmit={handleBatchImport} className="p-4 space-y-3 text-xs">
-              <div className="grid grid-cols-2 gap-2">
+            <form onSubmit={handleBatchImport} className="p-4 space-y-3 text-xs overflow-y-auto custom-scrollbar flex-1">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-2">
                 <div>
                   <label className="block text-slate-700 font-semibold mb-1">Kelas Sasaran *</label>
                   <select
@@ -839,22 +839,22 @@ export const KelasSiswaView: React.FC = () => {
       {/* MODAL: INPUT / EDIT KELAS MANUAL */}
       {/* ========================================================================= */}
       {isClassModalOpen && (
-        <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
-          <div className="bg-white border border-slate-200 rounded-xl w-full max-w-md overflow-hidden shadow-lg">
-            <div className="p-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-slate-900">
+        <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-2.5 sm:p-4">
+          <div className="bg-white border border-slate-200 rounded-xl w-full max-w-md max-h-[92dvh] flex flex-col overflow-hidden shadow-lg">
+            <div className="p-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-slate-900 shrink-0">
               <div className="flex items-center space-x-2">
                 <Building className="w-4 h-4 text-blue-600" />
                 <h3 className="font-bold text-xs">{editingClass ? 'Edit Rombel Kelas' : 'Tambah Kelas Baru'}</h3>
               </div>
               <button
                 onClick={() => setIsClassModalOpen(false)}
-                className="p-1 rounded text-slate-400 hover:text-slate-700 transition"
+                className="p-1.5 rounded text-slate-400 hover:text-slate-700 transition"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <form onSubmit={handleSaveClass} className="p-4 space-y-3 text-xs">
+            <form onSubmit={handleSaveClass} className="p-4 space-y-3 text-xs overflow-y-auto custom-scrollbar flex-1">
               <div>
                 <label className="block text-slate-700 font-semibold mb-1">Nama Kelas *</label>
                 <input
@@ -867,7 +867,7 @@ export const KelasSiswaView: React.FC = () => {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-2">
                 <div>
                   <label className="block text-slate-700 font-semibold mb-1">Jenjang *</label>
                   <select

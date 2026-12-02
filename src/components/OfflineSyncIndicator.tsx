@@ -29,7 +29,7 @@ export const OfflineSyncIndicator: React.FC<OfflineSyncIndicatorProps> = ({ comp
     <>
       {/* Toast Alert saat internet terhubung kembali */}
       {reconnectedToast && (
-        <div className="fixed bottom-5 right-5 z-50 max-w-md p-4 rounded-lg bg-white border border-emerald-300 shadow-lg text-slate-800 animate-in slide-in-from-bottom-5 duration-200">
+        <div className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-3 sm:right-5 z-50 w-[min(26rem,calc(100vw-1.5rem))] p-3.5 sm:p-4 rounded-lg bg-white border border-emerald-300 shadow-lg text-slate-800 animate-in slide-in-from-bottom-5 duration-200">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-start space-x-3">
               <div className="p-1.5 rounded-md bg-emerald-100 text-emerald-700 shrink-0">
@@ -159,10 +159,10 @@ export const OfflineFloatingBanner: React.FC = () => {
   if (isOnline) return null;
 
   return (
-    <div className="fixed bottom-4 left-4 z-50 flex items-center gap-2 rounded-lg bg-amber-600 px-3.5 py-2 text-xs font-semibold text-white shadow-lg border border-amber-500">
+    <div className="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-3 right-3 sm:left-4 sm:right-auto sm:max-w-md z-50 flex items-center gap-2 rounded-lg bg-amber-600 px-3.5 py-2 text-xs font-semibold text-white shadow-lg border border-amber-500">
       <span className="h-2 w-2 rounded-full bg-white animate-pulse shrink-0" />
       <WifiOff className="w-3.5 h-3.5 shrink-0" />
-      <span>
+      <span className="leading-snug">
         Mode Offline Aktif — Data tersimpan lokal{pendingCount > 0 ? ` (${pendingCount} perubahan)` : ''} &amp; otomatis sinkron saat online.
       </span>
     </div>

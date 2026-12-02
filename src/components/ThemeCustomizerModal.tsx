@@ -12,7 +12,9 @@ import {
   Sidebar as SidebarIcon,
   Columns,
   PanelTop,
+  MonitorSmartphone,
 } from 'lucide-react';
+import { useDeviceLayout } from '../hooks/useDeviceLayout';
 import {
   AppThemeConfig,
   ThemeColorPreset,
@@ -47,6 +49,7 @@ export const ThemeCustomizerModal: React.FC<ThemeCustomizerModalProps> = ({
   currentConfig,
   onSaveConfig,
 }) => {
+  const device = useDeviceLayout();
   const [activeTab, setActiveTab] = useState<'presets' | 'custom'>('presets');
   const [tempConfig, setTempConfig] = useState<AppThemeConfig>(() => ({ ...currentConfig }));
 
@@ -90,7 +93,7 @@ export const ThemeCustomizerModal: React.FC<ThemeCustomizerModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 md:p-6 overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 md:p-6 overflow-y-auto">
       {/* Backdrop */}
       <div
         className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs transition-opacity"
@@ -98,16 +101,16 @@ export const ThemeCustomizerModal: React.FC<ThemeCustomizerModalProps> = ({
       />
 
       {/* Modal Container */}
-      <div className="relative w-full max-w-3xl rounded-xl bg-white border border-slate-200 shadow-xl overflow-hidden flex flex-col max-h-[90vh] z-10">
+      <div className="relative w-full max-w-3xl rounded-xl bg-white border border-slate-200 shadow-xl overflow-hidden flex flex-col max-h-[92dvh] z-10">
         {/* Modal Header */}
-        <div className="px-5 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between shrink-0">
-          <div className="flex items-center space-x-2.5">
-            <div className="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center shadow-xs">
+        <div className="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between gap-2 shrink-0">
+          <div className="flex items-center space-x-2.5 min-w-0">
+            <div className="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center shadow-xs shrink-0">
               <Palette className="w-4 h-4" />
             </div>
-            <div>
+            <div className="min-w-0">
               <h2 className="text-sm font-bold text-slate-900 leading-tight">
-                Pengaturan Tema & Tampilan Antarmuka
+                Pengaturan Tema &amp; Tampilan Antarmuka
               </h2>
               <p className="text-[11px] text-slate-500 leading-tight">
                 Sesuaikan skema warna, jenis font, posisi tata letak menu, dan kepadatan aplikasi.
@@ -116,19 +119,32 @@ export const ThemeCustomizerModal: React.FC<ThemeCustomizerModalProps> = ({
           </div>
           <button
             onClick={handleCancel}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition-colors"
+            className="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition-colors shrink-0"
             title="Tutup"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
+        {/* Auto-Adaptive Device Bar */}
+        <div className="px-4 sm:px-5 py-2 bg-blue-50/70 border-b border-blue-100 flex flex-wrap items-center justify-between gap-2 text-[11px] shrink-0">
+          <div className="flex items-center space-x-2 text-blue-900 font-medium">
+            <MonitorSmartphone className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+            <span>
+              Penyesuaian Layar Otomatis: <strong>{device.label}</strong> ({device.width} × {device.height}px)
+            </span>
+          </div>
+          <span className="px-2 py-0.5 rounded bg-white text-blue-700 border border-blue-200 font-semibold">
+            Font &amp; Tata Letak Responsif Aktif
+          </span>
+        </div>
+
         {/* Segmented Mode Tabs */}
-        <div className="px-5 pt-3.5 pb-2 border-b border-slate-100 flex items-center justify-between shrink-0 bg-white">
-          <div className="inline-flex p-1 bg-slate-100 rounded-lg border border-slate-200/80 text-xs">
+        <div className="px-4 sm:px-5 pt-3 pb-2 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 shrink-0 bg-white">
+          <div className="inline-flex flex-wrap p-1 bg-slate-100 rounded-lg border border-slate-200/80 text-xs">
             <button
               onClick={() => setActiveTab('presets')}
-              className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-md font-medium transition-all duration-150 ${
+              className={`flex items-center space-x-1.5 px-2.5 sm:px-3 py-1.5 rounded-md font-medium transition-all duration-150 ${
                 activeTab === 'presets'
                   ? 'bg-white text-slate-900 shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
@@ -139,14 +155,14 @@ export const ThemeCustomizerModal: React.FC<ThemeCustomizerModalProps> = ({
             </button>
             <button
               onClick={() => setActiveTab('custom')}
-              className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-md font-medium transition-all duration-150 ${
+              className={`flex items-center space-x-1.5 px-2.5 sm:px-3 py-1.5 rounded-md font-medium transition-all duration-150 ${
                 activeTab === 'custom'
                   ? 'bg-white text-slate-900 shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               <Sliders className="w-3.5 h-3.5 text-blue-600" />
-              <span>Kustomisasi Detail (Warna, Font, Menu)</span>
+              <span>Kustomisasi Detail</span>
             </button>
           </div>
 
@@ -161,7 +177,7 @@ export const ThemeCustomizerModal: React.FC<ThemeCustomizerModalProps> = ({
         </div>
 
         {/* Modal Scrollable Content Body */}
-        <div className="flex-1 overflow-y-auto p-5 custom-scrollbar space-y-6">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-5 custom-scrollbar space-y-6">
           {/* TAB 1: PRESETS */}
           {activeTab === 'presets' && (
             <div className="space-y-4">
@@ -260,7 +276,7 @@ export const ThemeCustomizerModal: React.FC<ThemeCustomizerModalProps> = ({
                   <Palette className="w-3.5 h-3.5 text-blue-600" />
                   <span>1. Skema Warna & Nuansa Tampilan</span>
                 </div>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
                   {COLOR_OPTIONS.map((c) => {
                     const isSelected = tempConfig.preset === c.id;
                     return (

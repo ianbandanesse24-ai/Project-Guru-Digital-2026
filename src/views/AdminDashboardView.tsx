@@ -1031,7 +1031,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                   <label className="block text-[11px] font-bold text-slate-300 uppercase mb-1">
                     Jumlah Bonus Klik Generate
                   </label>
-                  <div className="grid grid-cols-4 gap-2">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                     {[10, 20, 50, 100].map((count) => (
                       <button
                         key={count}

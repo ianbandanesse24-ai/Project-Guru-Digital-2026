@@ -83,6 +83,7 @@ export const AnalisisAlokasiWaktuView: React.FC<AnalisisAlokasiWaktuViewProps> =
   const [savedSuccess, setSavedSuccess] = useState<boolean>(false);
   const [copied, setCopied] = useState<boolean>(false);
   const [saveToast, setSaveToast] = useState<string | null>(null);
+  const [hasCompiledDoc, setHasCompiledDoc] = useState<boolean>(false);
 
   // File Upload states for Pilihan 2 (Upload Mandiri)
   const [isUploading, setIsUploading] = useState<boolean>(false);
@@ -174,6 +175,10 @@ export const AnalisisAlokasiWaktuView: React.FC<AnalisisAlokasiWaktuViewProps> =
       window.removeEventListener('master-cp-updated', handleStorageUpdate);
     };
   }, []);
+
+  useEffect(() => {
+    setHasCompiledDoc(false);
+  }, [selectedSemester, subject, academicYear]);
 
   // Derive Semester 1 & 2 plans specifically for Choice 1 (KALDIK) and Choice 2 (Upload Mandiri)
   const kaldikSem1: KalenderSemesterPlan =
@@ -1375,6 +1380,30 @@ export const AnalisisAlokasiWaktuView: React.FC<AnalisisAlokasiWaktuViewProps> =
           {/* Content View */}
           {kaldikViewMode === 'tabel' ? (
             renderUnifiedEditableTableDocument('kaldik')
+          ) : !hasCompiledDoc ? (
+            <div className="bg-white rounded-2xl p-8 border border-slate-200 shadow-xs flex flex-col items-center justify-center text-center space-y-4 min-h-[400px]">
+              <div className="p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-blue-600">
+                <FileText className="w-8 h-8" />
+              </div>
+              <div className="max-w-md space-y-2">
+                <h4 className="text-sm font-bold text-slate-800">
+                  Dokumen Analisis Alokasi Waktu Belum Disusun
+                </h4>
+                <p className="text-xs text-slate-500 leading-relaxed">
+                  Dokumen Analisis Alokasi Waktu (Kaldik) siap disusun sesuai alokasi pekan efektif Semester {selectedSemester === 'Ganjil' ? '1 (Ganjil)' : '2 (Genap)'}. Klik tombol di bawah untuk menyusun perangkat ajar:
+                </p>
+                <div className="pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setHasCompiledDoc(true)}
+                    className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition shadow-xs flex items-center space-x-2 mx-auto cursor-pointer"
+                  >
+                    <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+                    <span>Menyusun Perangkat Ajar</span>
+                  </button>
+                </div>
+              </div>
+            </div>
           ) : (
             <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
               <DocumentPdfPreview
@@ -1598,12 +1627,38 @@ export const AnalisisAlokasiWaktuView: React.FC<AnalisisAlokasiWaktuViewProps> =
               )}
 
               {uploadViewMode === 'pratinjau' && (
-                <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
-                  <DocumentPdfPreview
-                    content={previewMarkdown}
-                    title={`Analisis Alokasi Waktu (Upload Mandiri) - ${subject}`}
-                  />
-                </div>
+                !hasCompiledDoc ? (
+                  <div className="bg-white rounded-2xl p-8 border border-slate-200 shadow-xs flex flex-col items-center justify-center text-center space-y-4 min-h-[400px]">
+                    <div className="p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-blue-600">
+                      <FileText className="w-8 h-8" />
+                    </div>
+                    <div className="max-w-md space-y-2">
+                      <h4 className="text-sm font-bold text-slate-800">
+                        Dokumen Analisis Alokasi Waktu Belum Disusun
+                      </h4>
+                      <p className="text-xs text-slate-500 leading-relaxed">
+                        Dokumen Analisis Alokasi Waktu (Upload Mandiri) siap disusun. Klik tombol di bawah untuk menyusun perangkat ajar:
+                      </p>
+                      <div className="pt-2">
+                        <button
+                          type="button"
+                          onClick={() => setHasCompiledDoc(true)}
+                          className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition shadow-xs flex items-center space-x-2 mx-auto cursor-pointer"
+                        >
+                          <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+                          <span>Menyusun Perangkat Ajar</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
+                    <DocumentPdfPreview
+                      content={previewMarkdown}
+                      title={`Analisis Alokasi Waktu (Upload Mandiri) - ${subject}`}
+                    />
+                  </div>
+                )
               )}
             </div>
           )}

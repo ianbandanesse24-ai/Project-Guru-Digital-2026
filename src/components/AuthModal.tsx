@@ -268,23 +268,23 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
+    <div className="min-h-[100dvh] bg-slate-50 flex flex-col justify-center py-3 sm:py-10 px-2.5 sm:px-6 lg:px-8 safe-pb">
       {/* Header Branding */}
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
-        <div className="inline-flex items-center justify-center w-12 h-12 rounded-lg bg-blue-600 text-white font-bold text-xl mb-3 shadow-sm">
+        <div className="inline-flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-lg bg-blue-600 text-white font-bold text-base sm:text-xl mb-2 sm:mb-3 shadow-sm">
           EP
         </div>
-        <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+        <h2 className="text-lg sm:text-2xl font-bold text-slate-900 tracking-tight">
           E - Project Guru Digital
         </h2>
-        <p className="mt-1 text-xs text-slate-600 max-w-sm mx-auto">
-          Sistem Otomasi Administrasi Guru & Kurikulum Pembelajaran Digital
+        <p className="mt-0.5 sm:mt-1 text-[11px] sm:text-sm text-slate-600 max-w-sm mx-auto">
+          Sistem Otomasi Administrasi Guru &amp; Kurikulum Pembelajaran Digital
         </p>
       </div>
 
       {/* Main Auth Card */}
-      <div className="mt-6 sm:mx-auto sm:w-full sm:max-w-md px-4">
-        <div className="bg-white py-6 px-6 sm:px-8 shadow-sm rounded-xl border border-slate-200 text-slate-900">
+      <div className="mt-3 sm:mt-6 sm:mx-auto sm:w-full sm:max-w-md">
+        <div className="bg-white py-4 px-3.5 sm:py-6 sm:px-8 shadow-sm rounded-xl border border-slate-200 text-slate-900">
           {/* Tab Selector */}
           <div className="flex rounded-lg bg-slate-100 p-1 mb-5 border border-slate-200">
             <button
@@ -464,7 +464,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-2">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">
                     Asal Sekolah

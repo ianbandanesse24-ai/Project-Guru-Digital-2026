@@ -382,10 +382,10 @@ export const DashboardHomeView: React.FC<DashboardHomeViewProps> = ({
   });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3.5 sm:space-y-5">
       {/* Admin Broadcast Announcement */}
       {adminSettings?.systemBroadcastMessage && (
-        <div className="p-3.5 bg-blue-50/70 border border-blue-200/80 rounded-lg flex items-center space-x-3 text-xs text-blue-900">
+        <div className="p-2.5 sm:p-3.5 bg-blue-50/70 border border-blue-200/80 rounded-lg flex items-center space-x-2.5 sm:space-x-3 text-[11px] sm:text-xs text-blue-900">
           <Sparkles className="w-4 h-4 text-blue-600 shrink-0" />
           <div className="flex-1">
             <span className="font-semibold text-blue-950">Pengumuman: </span>
@@ -398,35 +398,26 @@ export const DashboardHomeView: React.FC<DashboardHomeViewProps> = ({
       {/* PEMBERITAHUAN CP MASTER YANG DIUPLOAD OLEH ADMIN                           */}
       {/* ========================================================================= */}
       {hasAdminCP && !dismissCPNotif && (
-        <div className="rounded-2xl border-2 border-emerald-500/60 bg-gradient-to-br from-emerald-950/95 via-slate-900 to-indigo-950/90 text-white p-5 shadow-xl space-y-4 animate-in fade-in slide-in-from-top-2 duration-300 relative overflow-hidden">
+        <div className="rounded-xl sm:rounded-2xl border-2 border-emerald-500/60 bg-gradient-to-br from-emerald-950/95 via-slate-900 to-indigo-950/90 text-white p-3 sm:p-5 shadow-xl space-y-2.5 sm:space-y-4 animate-in fade-in slide-in-from-top-2 duration-300 relative overflow-hidden">
           {/* Subtle Ambient Glow */}
           <div className="absolute top-0 right-0 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
           <div className="absolute bottom-0 left-0 w-64 h-64 bg-indigo-500/10 rounded-full blur-2xl pointer-events-none" />
 
           {/* Banner Header */}
-          <div className="flex items-start justify-between gap-3 relative z-10">
-            <div className="flex items-start space-x-3.5 min-w-0">
-              <div className="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 flex items-center justify-center shrink-0 shadow-lg shadow-emerald-500/20">
-                <FolderSync className="w-5 h-5 text-emerald-300 animate-pulse" />
+          <div className="flex items-start justify-between gap-2 sm:gap-3 relative z-10">
+            <div className="flex items-start space-x-2.5 sm:space-x-3.5 min-w-0">
+              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 flex items-center justify-center shrink-0 shadow-lg shadow-emerald-500/20">
+                <FolderSync className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-300 animate-pulse" />
               </div>
               <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center space-x-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping mr-1" />
-                    <span>CP MASTER UPLOAD ADMIN TERSINKRONISASI</span>
-                  </span>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 flex items-center space-x-1">
+                <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                  <span className="px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 flex items-center space-x-1">
                     <FileText className="w-3 h-3 text-indigo-300 mr-1" />
-                    <span className="truncate max-w-[260px]">File: {bannerFileName}</span>
+                    <span className="truncate max-w-[200px] sm:max-w-[260px]">File: {bannerFileName}</span>
                   </span>
-                  {(activeMasterCP?.lastSyncedAt || latestAdminUpload?.uploadedAt) && (
-                    <span className="text-[10px] text-slate-400 font-mono hidden sm:inline">
-                      Sinkron: {new Date(activeMasterCP?.lastSyncedAt || latestAdminUpload?.uploadedAt || '').toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}
-                    </span>
-                  )}
                 </div>
 
-                <h3 className="text-base sm:text-lg font-black text-white mt-1 leading-snug flex flex-wrap items-center gap-1.5">
+                <h3 className="text-sm sm:text-base lg:text-lg font-black text-white mt-1 leading-snug flex flex-wrap items-center gap-1.5">
                   <span>Capaian Pembelajaran (CP) Upload Admin:</span>
                   <span className="text-emerald-300 underline decoration-emerald-500/50 underline-offset-2">
                     {bannerSubject}
@@ -632,9 +623,8 @@ export const DashboardHomeView: React.FC<DashboardHomeViewProps> = ({
                 <div className="flex items-center justify-between text-[11px]">
                   <span className="font-bold text-slate-300 flex items-center space-x-1.5">
                     <CheckCheck className="w-3.5 h-3.5 text-emerald-400" />
-                    <span>Ekosistem 10 Modul Perangkat Ajar yang Otomatis Tersinkron:</span>
+                    <span>10 Modul Perangkat Ajar:</span>
                   </span>
-                  <span className="text-[10px] text-emerald-400 font-bold hidden sm:inline">Status: Siap Digunakan / Dicetak</span>
                 </div>
                 <div className="flex flex-wrap gap-1.5 text-[10px]">
                   <button
@@ -769,18 +759,18 @@ export const DashboardHomeView: React.FC<DashboardHomeViewProps> = ({
       )}
 
       {/* Modern SaaS Header Hero */}
-      <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-          <div className="space-y-2">
-            <div className="flex items-center space-x-2 text-[11px] font-medium text-slate-500 uppercase tracking-wider">
-              <span>Administrasi Guru & Kurikulum Deep Learning</span>
+      <div className="rounded-xl border border-slate-200 bg-white p-3 sm:p-5 shadow-xs">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-5">
+          <div className="space-y-1.5 sm:space-y-2 min-w-0">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] sm:text-[11px] font-medium text-slate-500 uppercase tracking-wider">
+              <span>Administrasi Guru &amp; Kurikulum Deep Learning</span>
               <span>•</span>
               <span>Tahun Ajaran 2025/2026</span>
             </div>
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+            <h1 className="text-base sm:text-xl lg:text-2xl font-bold tracking-tight text-slate-900 leading-snug">
               {greeting}, {currentUser.name}
             </h1>
-            <p className="text-xs sm:text-sm text-slate-600 max-w-2xl leading-relaxed">
+            <p className="text-[11px] sm:text-xs lg:text-sm text-slate-600 max-w-2xl leading-relaxed">
               Kelola data presensi, jadwal tatap muka, jurnal guru, dan susun perangkat kurikulum secara terpadu dalam satu antarmuka modern.
             </p>
             <div className="flex flex-wrap items-center gap-2 pt-2 text-xs">
@@ -790,7 +780,7 @@ export const DashboardHomeView: React.FC<DashboardHomeViewProps> = ({
                 onClick={onOpenSchoolProfile}
                 className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200/80 border border-slate-200 transition-colors duration-150"
               >
-                <School className="w-3.5 h-3.5 mr-1.5 text-slate-500" />
+                <School className="w-3.5 h-3.5 mr-1.5 text-slate-500 shrink-0" />
                 <span>{schoolProfile.schoolName}</span>
               </button>
               <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 bg-slate-100 border border-slate-200">
@@ -803,11 +793,11 @@ export const DashboardHomeView: React.FC<DashboardHomeViewProps> = ({
           </div>
 
           {/* Quick Primary Actions */}
-          <div className="flex flex-row lg:flex-col gap-2 shrink-0">
+          <div className="flex flex-col sm:flex-row lg:flex-col gap-2 shrink-0 w-full lg:w-auto">
             <button
               id="btn-quick-rpm"
               onClick={() => onNavigate('ai_modul_ajar')}
-              className="inline-flex items-center justify-center space-x-2 px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 active:bg-emerald-900 text-white font-medium text-xs shadow-xs transition-all duration-150"
+              className="inline-flex items-center justify-center space-x-2 px-4 py-2.5 sm:py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 active:bg-emerald-900 text-white font-medium text-xs shadow-xs transition-all duration-150"
             >
               <AMDLogo size="xs" />
               <span>Susun RPM / Modul Ajar</span>
@@ -815,7 +805,7 @@ export const DashboardHomeView: React.FC<DashboardHomeViewProps> = ({
             <button
               id="btn-quick-kaldik"
               onClick={() => onNavigate('kalender_pendidikan')}
-              className="inline-flex items-center justify-center space-x-2 px-4 py-2 rounded-lg bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-700 border border-slate-200 font-medium text-xs shadow-xs transition-all duration-150"
+              className="inline-flex items-center justify-center space-x-2 px-4 py-2.5 sm:py-2 rounded-lg bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-700 border border-slate-200 font-medium text-xs shadow-xs transition-all duration-150"
             >
               <CalendarDays className="w-4 h-4 text-slate-500" />
               <span>Upload Kalender Pendidikan</span>
@@ -825,10 +815,10 @@ export const DashboardHomeView: React.FC<DashboardHomeViewProps> = ({
       </div>
 
       {/* PWA & Multi-Device Offline Ready Banner */}
-      <div className="rounded-xl border border-blue-200 bg-gradient-to-r from-blue-50/70 via-white to-slate-50 p-4 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div className="flex items-center space-x-3">
-          <div className="w-10 h-10 rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-xs">
-            <Download className="w-5 h-5" />
+      <div className="rounded-xl border border-blue-200 bg-gradient-to-r from-blue-50/70 via-white to-slate-50 p-3 sm:p-4 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 sm:gap-4">
+        <div className="flex items-center space-x-2.5 sm:space-x-3">
+          <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+            <Download className="w-4 h-4 sm:w-5 sm:h-5" />
           </div>
           <div>
             <div className="flex flex-wrap items-center gap-2">
@@ -875,56 +865,56 @@ export const DashboardHomeView: React.FC<DashboardHomeViewProps> = ({
       )}
 
       {/* 4 Statistics Metrics (Clean SaaS Style) */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div className="p-4 rounded-xl border border-slate-200 bg-white shadow-xs hover:border-slate-300 transition-all duration-200">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4">
+        <div className="p-2.5 sm:p-4 rounded-xl border border-slate-200 bg-white shadow-xs hover:border-slate-300 transition-all duration-200">
           <div className="flex items-center justify-between text-slate-500">
-            <span className="text-xs font-medium">Total Siswa</span>
-            <Users className="w-4 h-4 text-slate-400" />
+            <span className="text-[11px] sm:text-xs font-medium">Total Siswa</span>
+            <Users className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-400" />
           </div>
-          <div className="text-2xl font-bold tracking-tight text-slate-900 mt-2">
+          <div className="text-lg sm:text-2xl font-bold tracking-tight text-slate-900 mt-1 sm:mt-2">
             {students.length}
           </div>
-          <div className="text-[11px] text-slate-500 mt-0.5">Siswa terdaftar aktif</div>
+          <div className="text-[10px] sm:text-[11px] text-slate-500 mt-0.5">Siswa terdaftar aktif</div>
         </div>
 
-        <div className="p-4 rounded-xl border border-slate-200 bg-white shadow-xs hover:border-slate-300 transition-all duration-200">
+        <div className="p-2.5 sm:p-4 rounded-xl border border-slate-200 bg-white shadow-xs hover:border-slate-300 transition-all duration-200">
           <div className="flex items-center justify-between text-slate-500">
-            <span className="text-xs font-medium">Beban Mengajar</span>
-            <Calendar className="w-4 h-4 text-slate-400" />
+            <span className="text-[11px] sm:text-xs font-medium">Beban Mengajar</span>
+            <Calendar className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-400" />
           </div>
-          <div className="text-2xl font-bold tracking-tight text-blue-600 mt-2">
+          <div className="text-lg sm:text-2xl font-bold tracking-tight text-blue-600 mt-1 sm:mt-2">
             {schedule.length * 2} JP
           </div>
-          <div className="text-[11px] text-slate-500 mt-0.5">{schedule.length} sesi pertemuan/minggu</div>
+          <div className="text-[10px] sm:text-[11px] text-slate-500 mt-0.5">{schedule.length} sesi pertemuan/minggu</div>
         </div>
 
-        <div className="p-4 rounded-xl border border-slate-200 bg-white shadow-xs hover:border-slate-300 transition-all duration-200">
+        <div className="p-2.5 sm:p-4 rounded-xl border border-slate-200 bg-white shadow-xs hover:border-slate-300 transition-all duration-200">
           <div className="flex items-center justify-between text-slate-500">
-            <span className="text-xs font-medium">Perangkat Kurikulum</span>
+            <span className="text-[11px] sm:text-xs font-medium">Perangkat Kurikulum</span>
             <AMDLogo size="xs" />
           </div>
-          <div className="text-2xl font-bold tracking-tight text-slate-900 mt-2">
+          <div className="text-lg sm:text-2xl font-bold tracking-tight text-slate-900 mt-1 sm:mt-2">
             {aiDocs.length} Modul
           </div>
-          <div className="text-[11px] text-slate-500 mt-0.5">Tersimpan di sistem</div>
+          <div className="text-[10px] sm:text-[11px] text-slate-500 mt-0.5">Tersimpan di sistem</div>
         </div>
 
-        <div className="p-4 rounded-xl border border-slate-200 bg-white shadow-xs hover:border-slate-300 transition-all duration-200">
+        <div className="p-2.5 sm:p-4 rounded-xl border border-slate-200 bg-white shadow-xs hover:border-slate-300 transition-all duration-200">
           <div className="flex items-center justify-between text-slate-500">
-            <span className="text-xs font-medium">Pekan Efektif</span>
-            <CalendarDays className="w-4 h-4 text-slate-400" />
+            <span className="text-[11px] sm:text-xs font-medium">Pekan Efektif</span>
+            <CalendarDays className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-400" />
           </div>
-          <div className="text-2xl font-bold tracking-tight text-slate-900 mt-2">
+          <div className="text-lg sm:text-2xl font-bold tracking-tight text-slate-900 mt-1 sm:mt-2">
             {kalender.semester1?.totalEffectiveWeeks || 19} RBE
           </div>
-          <div className="text-[11px] text-slate-500 mt-0.5">Semester Ganjil 2025/2026</div>
+          <div className="text-[10px] sm:text-[11px] text-slate-500 mt-0.5">Semester Ganjil 2025/2026</div>
         </div>
       </div>
 
       {/* Tab Filter & Search */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
         {/* Category Filter Pills */}
-        <div className="inline-flex p-1 bg-slate-100 rounded-lg border border-slate-200/80">
+        <div className="flex flex-wrap sm:inline-flex gap-1 p-1 bg-slate-100 rounded-lg border border-slate-200/80 w-full sm:w-auto">
           <button
             id="tab-filter-all"
             onClick={() => setActiveTab('all')}
@@ -975,7 +965,7 @@ export const DashboardHomeView: React.FC<DashboardHomeViewProps> = ({
       </div>
 
       {/* Grid of All Application Modules */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2 sm:gap-4">
         {filteredItems.map((item) => {
           const Icon = item.icon;
           return (
@@ -983,31 +973,31 @@ export const DashboardHomeView: React.FC<DashboardHomeViewProps> = ({
               key={item.id}
               id={`card-module-${item.id}`}
               onClick={() => onNavigate(item.id)}
-              className="p-4 rounded-xl border border-slate-200 bg-white hover:border-blue-500/40 hover:shadow-xs transition-all duration-200 text-left flex flex-col justify-between space-y-3 group"
+              className="p-2.5 sm:p-4 rounded-xl border border-slate-200 bg-white hover:border-blue-500/40 hover:shadow-xs transition-all duration-200 text-left flex flex-col justify-between space-y-2 sm:space-y-3 group"
             >
-              <div className="flex items-center justify-between">
-                <div className={`w-8 h-8 rounded-lg border flex items-center justify-center transition-transform duration-150 group-hover:scale-105 ${item.iconBg || 'bg-slate-100 border-slate-200/80'}`}>
-                  <Icon className={`w-4 h-4 ${item.iconColor || 'text-slate-600'}`} />
+              <div className="flex items-center justify-between gap-1">
+                <div className={`w-7 h-7 sm:w-8 sm:h-8 rounded-lg border flex items-center justify-center transition-transform duration-150 group-hover:scale-105 shrink-0 ${item.iconBg || 'bg-slate-100 border-slate-200/80'}`}>
+                  <Icon className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${item.iconColor || 'text-slate-600'}`} />
                 </div>
                 {'badge' in item && Boolean(item.badge) && (
-                  <span className="text-[10px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">
+                  <span className="text-[9px] sm:text-[10px] font-medium px-1.5 sm:px-2 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 truncate max-w-[90px] sm:max-w-none">
                     {String(item.badge)}
                   </span>
                 )}
               </div>
 
               <div>
-                <div className="text-xs font-semibold text-slate-900 group-hover:text-blue-600 transition-colors duration-150">
+                <div className="text-[11px] sm:text-xs font-semibold text-slate-900 group-hover:text-blue-600 transition-colors duration-150 leading-snug">
                   {item.title}
                 </div>
-                <div className="text-[11px] text-slate-500 mt-1 line-clamp-2 leading-relaxed">
+                <div className="text-[10px] sm:text-[11px] text-slate-500 mt-0.5 sm:mt-1 line-clamp-2 leading-snug sm:leading-relaxed">
                   {item.desc}
                 </div>
               </div>
 
-              <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] font-medium text-slate-500 group-hover:text-blue-600 transition-colors duration-150">
+              <div className="pt-1.5 sm:pt-2.5 border-t border-slate-100 flex items-center justify-between text-[10px] sm:text-[11px] font-medium text-slate-500 group-hover:text-blue-600 transition-colors duration-150">
                 <span>Buka Modul</span>
-                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform duration-150" />
+                <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 group-hover:translate-x-0.5 transition-transform duration-150" />
               </div>
             </button>
           );

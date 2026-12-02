@@ -81,7 +81,7 @@ export const MathRenderer: React.FC<MathRendererProps> = ({
       if (langLower === 'svg' || (langLower === '' && /^<svg[\s>]/i.test(rawCode))) {
         const safeSvg = sanitizeVisualSvg(rawCode);
         const tokenIndex = codeBlockTokens.length;
-        const html = `<div class="my-4 p-4 rounded-xl bg-white border border-slate-300 shadow-md overflow-x-auto flex justify-center">${safeSvg}</div>`;
+        const html = `<div class="my-4 p-2.5 sm:p-4 rounded-xl bg-white border border-slate-300 shadow-md overflow-x-auto flex justify-center [&>svg]:max-w-full [&>svg]:h-auto">${safeSvg}</div>`;
         codeBlockTokens.push(html);
         return `\n\n__CODE_BLOCK_${tokenIndex}__\n\n`;
       }
@@ -90,11 +90,11 @@ export const MathRenderer: React.FC<MathRendererProps> = ({
         const escapedMermaid = escapeHtml(rawCode);
         const tokenIndex = codeBlockTokens.length;
         const html = `<div class="my-4 rounded-xl overflow-hidden border border-teal-500/40 bg-white shadow-lg">
-          <div class="px-3 py-1.5 bg-teal-950/90 text-teal-200 border-b border-teal-900/60 flex items-center justify-between text-[11px] font-mono font-bold">
+          <div class="px-3 py-1.5 bg-teal-950/90 text-teal-200 border-b border-teal-900/60 flex flex-wrap items-center justify-between gap-1 text-[11px] font-mono font-bold">
             <span>📊 DIAGRAM KONSEP (MERMAID)</span>
             <span class="text-[10px] opacity-75">(Visualisasi Alur & Struktur)</span>
           </div>
-          <div class="mermaid p-4 text-center overflow-x-auto text-slate-900 text-xs font-mono whitespace-pre" data-mermaid-source="${escapedMermaid}">${escapedMermaid}</div>
+          <div class="mermaid p-2.5 sm:p-4 text-center overflow-x-auto text-slate-900 text-xs sm:text-sm font-mono whitespace-pre" data-mermaid-source="${escapedMermaid}">${escapedMermaid}</div>
         </div>`;
         codeBlockTokens.push(html);
         return `\n\n__CODE_BLOCK_${tokenIndex}__\n\n`;
@@ -104,11 +104,11 @@ export const MathRenderer: React.FC<MathRendererProps> = ({
         const escapedSrcDoc = rawCode.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
         const tokenIndex = codeBlockTokens.length;
         const html = `<div class="my-4 rounded-xl overflow-hidden border border-indigo-500/40 bg-white shadow-lg">
-          <div class="px-3 py-1.5 bg-indigo-950/90 text-indigo-200 border-b border-indigo-900/60 flex items-center justify-between text-[11px] font-mono font-bold">
+          <div class="px-3 py-1.5 bg-indigo-950/90 text-indigo-200 border-b border-indigo-900/60 flex flex-wrap items-center justify-between gap-1 text-[11px] font-mono font-bold">
             <span>🧪 VISUALISASI INTERAKTIF (HTML)</span>
             <span class="text-[10px] opacity-75">(Simulasi & Grafik Interaktif)</span>
           </div>
-          <iframe sandbox="allow-scripts" srcdoc="${escapedSrcDoc}" title="Visual Interaktif" class="w-full min-h-[360px] border-0 bg-white"></iframe>
+          <iframe sandbox="allow-scripts" srcdoc="${escapedSrcDoc}" title="Visual Interaktif" class="w-full min-h-[220px] sm:min-h-[340px] lg:min-h-[400px] border-0 bg-white"></iframe>
         </div>`;
         codeBlockTokens.push(html);
         return `\n\n__CODE_BLOCK_${tokenIndex}__\n\n`;
@@ -149,11 +149,11 @@ export const MathRenderer: React.FC<MathRendererProps> = ({
 
       const tokenIndex = codeBlockTokens.length;
       const html = `<div class="my-4 rounded-xl overflow-hidden border ${borderColor}">
-        <div class="px-3 py-1.5 ${headerBg} border-b flex items-center justify-between text-[11px] font-mono font-bold">
+        <div class="px-3 py-1.5 ${headerBg} border-b flex flex-wrap items-center justify-between gap-1 text-[11px] font-mono font-bold">
           <span>${blockTitle}</span>
           <span class="text-[10px] opacity-75">${isCanvas ? '(Ruang Gambar Siswa)' : '(Notasi & Visualisasi)'}</span>
         </div>
-        <pre class="p-3.5 text-xs font-mono overflow-x-auto text-emerald-300 leading-relaxed custom-scrollbar bg-slate-950/95"><code>${escapeHtml(
+        <pre class="p-2.5 sm:p-3.5 text-[11px] sm:text-xs font-mono overflow-x-auto text-emerald-300 leading-relaxed custom-scrollbar bg-slate-950/95"><code>${escapeHtml(
           rawCode
         )}</code></pre>
       </div>`;
@@ -377,25 +377,25 @@ export const MathRenderer: React.FC<MathRendererProps> = ({
       if (trimmed.startsWith('# ')) {
         flushList();
         const hText = formatBadges(trimmed.replace(/^#\s+/, '').replace(/\*\*/g, ''));
-        htmlBlocks.push(`<h1 class="text-lg sm:text-xl font-black text-indigo-200 mt-6 mb-4 pb-2 border-b border-indigo-500/30 tracking-wide">${hText}</h1>`);
+        htmlBlocks.push(`<h1 class="text-base sm:text-lg lg:text-xl font-black text-indigo-200 mt-4 sm:mt-6 mb-2.5 sm:mb-4 pb-1.5 sm:pb-2 border-b border-indigo-500/30 tracking-wide">${hText}</h1>`);
         continue;
       }
       if (trimmed.startsWith('## ')) {
         flushList();
         const hText = formatBadges(trimmed.replace(/^##\s+/, '').replace(/\*\*/g, ''));
-        htmlBlocks.push(`<h2 class="text-base sm:text-lg font-black text-white mt-6 mb-3 pb-1.5 border-b border-slate-800 flex items-center space-x-2"><span class="w-2 h-4 rounded-full bg-teal-400 inline-block"></span><span>${hText}</span></h2>`);
+        htmlBlocks.push(`<h2 class="text-sm sm:text-base lg:text-lg font-black text-white mt-4 sm:mt-6 mb-2 sm:mb-3 pb-1 border-b border-slate-800 flex items-center space-x-2"><span class="w-1.5 sm:w-2 h-3.5 sm:h-4 rounded-full bg-teal-400 inline-block shrink-0"></span><span>${hText}</span></h2>`);
         continue;
       }
       if (trimmed.startsWith('### ')) {
         flushList();
         const hText = formatBadges(trimmed.replace(/^###\s+/, '').replace(/\*\*/g, ''));
-        htmlBlocks.push(`<h3 class="text-sm sm:text-base font-bold text-indigo-300 mt-5 mb-2 flex items-center space-x-2"><span class="w-1.5 h-3.5 rounded-full bg-indigo-500 inline-block"></span><span>${hText}</span></h3>`);
+        htmlBlocks.push(`<h3 class="text-xs sm:text-sm lg:text-base font-bold text-indigo-300 mt-3.5 sm:mt-5 mb-1.5 sm:mb-2 flex items-center space-x-2"><span class="w-1.5 h-3 sm:h-3.5 rounded-full bg-indigo-500 inline-block shrink-0"></span><span>${hText}</span></h3>`);
         continue;
       }
       if (trimmed.startsWith('#### ')) {
         flushList();
         const hText = formatBadges(trimmed.replace(/^####\s+/, '').replace(/\*\*/g, ''));
-        htmlBlocks.push(`<h4 class="text-xs sm:text-sm font-bold text-slate-200 mt-4 mb-1.5 pl-2 border-l-2 border-indigo-400">${hText}</h4>`);
+        htmlBlocks.push(`<h4 class="text-[11px] sm:text-xs lg:text-sm font-bold text-slate-200 mt-3 mb-1 pl-2 border-l-2 border-indigo-400">${hText}</h4>`);
         continue;
       }
 
@@ -414,9 +414,9 @@ export const MathRenderer: React.FC<MathRendererProps> = ({
             .replace(/\*(.*?)\*/g, '<em class="italic text-slate-300">$1</em>')
             .replace(/`([^`]+)`/g, '<code class="px-1.5 py-0.5 rounded bg-slate-900 text-cyan-300 font-mono text-xs border border-slate-700">$1</code>')
         );
-        htmlBlocks.push(`<div class="my-3.5 p-3.5 rounded-xl bg-indigo-950/30 border-l-4 border-indigo-500 text-xs text-indigo-100/90 shadow-sm flex items-start space-x-2.5">
-          <span class="text-base leading-none">${icon}</span>
-          <div class="flex-1 font-medium leading-relaxed">${text}</div>
+        htmlBlocks.push(`<div class="my-2.5 sm:my-3.5 p-2.5 sm:p-3.5 rounded-xl bg-indigo-950/30 border-l-4 border-indigo-500 text-[11px] sm:text-xs text-indigo-100/90 shadow-sm flex items-start space-x-2">
+          <span class="text-sm sm:text-base leading-none shrink-0">${icon}</span>
+          <div class="flex-1 font-medium leading-relaxed min-w-0">${text}</div>
         </div>`);
         continue;
       }
@@ -432,11 +432,11 @@ export const MathRenderer: React.FC<MathRendererProps> = ({
             .replace(/\*(.*?)\*/g, '<em class="italic text-slate-300">$1</em>')
             .replace(/`([^`]+)`/g, '<code class="px-1.5 py-0.5 rounded bg-slate-900 text-cyan-300 font-mono text-xs border border-slate-700">$1</code>')
         );
-        htmlBlocks.push(`<div class="flex items-center space-x-2 my-1.5 text-xs text-slate-200">
-          <span class="w-4 h-4 rounded flex items-center justify-center font-bold text-[10px] ${
+        htmlBlocks.push(`<div class="flex items-start space-x-2 my-1 text-[11px] sm:text-xs text-slate-200">
+          <span class="w-4 h-4 mt-0.5 rounded flex items-center justify-center font-bold text-[10px] shrink-0 ${
             isChecked ? 'bg-indigo-600 text-white' : 'border border-slate-700 bg-slate-900 text-transparent'
           }">${isChecked ? '✓' : ''}</span>
-          <span>${itemText}</span>
+          <span class="min-w-0">${itemText}</span>
         </div>`);
         continue;
       }
@@ -484,7 +484,7 @@ export const MathRenderer: React.FC<MathRendererProps> = ({
           .replace(/\*(.*?)\*/g, '<em class="italic text-slate-300">$1</em>')
           .replace(/`([^`]+)`/g, '<code class="px-1.5 py-0.5 rounded bg-slate-900 text-cyan-300 font-mono text-xs border border-slate-700">$1</code>')
       );
-      htmlBlocks.push(`<p class="my-2 leading-relaxed text-xs sm:text-sm text-slate-200">${pText}</p>`);
+      htmlBlocks.push(`<p class="my-1.5 sm:my-2 leading-relaxed text-[11px] sm:text-xs lg:text-sm text-slate-200">${pText}</p>`);
     }
 
     flushList();
@@ -571,30 +571,30 @@ export const MathRenderer: React.FC<MathRendererProps> = ({
       {/* Image Lightbox Modal */}
       {selectedImage && (
         <div
-          className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex flex-col items-center justify-center p-4 animate-fadeIn"
+          className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex flex-col items-center justify-center p-2.5 sm:p-4 animate-fadeIn"
           onClick={() => setSelectedImage(null)}
         >
           <div
-            className="relative max-w-4xl max-h-[90vh] bg-slate-900 border border-slate-700 rounded-2xl overflow-hidden flex flex-col shadow-2xl"
+            className="relative w-full max-w-[95vw] sm:max-w-4xl max-h-[92dvh] bg-slate-900 border border-slate-700 rounded-2xl overflow-hidden flex flex-col shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
-            <div className="p-3 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
-              <div className="flex items-center space-x-2 text-xs text-slate-300 font-bold">
-                <ImageIcon className="w-4 h-4 text-indigo-400" />
-                <span className="truncate max-w-md">{selectedImage.alt}</span>
+            <div className="p-3 bg-slate-950 border-b border-slate-800 flex items-center justify-between gap-2">
+              <div className="flex items-center space-x-2 text-xs text-slate-300 font-bold min-w-0">
+                <ImageIcon className="w-4 h-4 text-indigo-400 shrink-0" />
+                <span className="truncate">{selectedImage.alt}</span>
               </div>
               <button
                 type="button"
                 onClick={() => setSelectedImage(null)}
-                className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition"
+                className="p-2 sm:p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {/* Modal Image View */}
-            <div className="p-4 flex items-center justify-center overflow-auto max-h-[75vh]">
+            <div className="p-3 sm:p-4 flex items-center justify-center overflow-auto max-h-[75dvh]">
               <img
                 src={selectedImage.src}
                 alt={selectedImage.alt}
@@ -603,7 +603,7 @@ export const MathRenderer: React.FC<MathRendererProps> = ({
             </div>
 
             {/* Modal Footer */}
-            <div className="p-2.5 bg-slate-950 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+            <div className="p-2.5 bg-slate-950 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
               <span>Klik di luar gambar atau tombol silang untuk menutup</span>
               <a
                 href={selectedImage.src}

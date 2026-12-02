@@ -177,41 +177,10 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
   });
   const [showAgamaIslamCPModal, setShowAgamaIslamCPModal] = useState<boolean>(false);
 
-  // Generated content state
-  const [generatedMarkdown, setGeneratedMarkdown] = useState<string>(() => {
-    try {
-      let targetDoc = initialDocType.startsWith('ai_') ? initialDocType.replace('ai_', '') : initialDocType;
-      if (targetDoc === 'asesmen') targetDoc = 'rubrik_penilaian';
-      const prof = StorageService.getSchoolProfile();
-      const master = StorageService.getActiveMasterCP();
-      const targetSub = prof?.subject || master?.subject || 'Fisika';
-      const targetGrade = Number(prof?.grade || master?.grade || 10);
-      const targetLvl = (prof?.level || master?.level || 'SMA') as EducationLevel;
-      const targetSem = (prof?.semester || 'Ganjil') as SemesterType;
-
-      const existing = StorageService.getAIDocuments().find(
-        (d) => (d.type === targetDoc || d.type === `ai_${targetDoc}`) &&
-               d.subject.toLowerCase() === targetSub.toLowerCase() &&
-               d.grade === targetGrade
-      );
-      if (targetDoc !== 'prosem' && existing && existing.content && existing.content.trim().length > 100) {
-        return existing.content;
-      }
-      return generateExpertCurriculumDocument({
-        toolType: targetDoc,
-        docType: targetDoc,
-        subject: targetSub,
-        level: targetLvl,
-        grade: targetGrade,
-        phase: targetLvl === 'SMA' ? (targetGrade === 10 ? 'Fase E' : 'Fase F') : 'Fase D',
-        semester: targetSem,
-        kalenderData: StorageService.getKalenderPendidikan(),
-      });
-    } catch {
-      return '';
-    }
-  });
-  const [viewLayout, setViewLayout] = useState<'split' | 'fullscreen'>('split');
+  // Generated content state (Kosong secara default; dokumen hasil menyusun hanya muncul setelah tombol Menyusun Perangkat diklik)
+  const [generatedMarkdown, setGeneratedMarkdown] = useState<string>('');
+  const [viewLayout, setViewLayout] = useState<'1_kolom' | '2_kolom'>('2_kolom');
+  const [singleColumnFocus, setSingleColumnFocus] = useState<'both' | 'form' | 'doc'>('both');
   const [loading, setLoading] = useState<boolean>(false);
   const [copied, setCopied] = useState<boolean>(false);
   const [savedSuccess, setSavedSuccess] = useState<boolean>(false);
@@ -390,16 +359,18 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
     const handleCPEvent = () => {
       setHasManuallyModified(false);
       updateUserData();
-      // Auto-regenerate active document so manual changes to Bab, JP & meetings immediately update on screen
+      // Only re-generate if a document was already compiled by user clicking Menyusun Perangkat
       setTimeout(() => {
-        try {
-          const freshDoc = buildInstantDocument(docType);
-          if (freshDoc) {
-            setGeneratedMarkdown(freshDoc);
+        setGeneratedMarkdown((current) => {
+          if (!current) return '';
+          try {
+            const freshDoc = buildInstantDocument(docType);
+            return freshDoc || current;
+          } catch (err) {
+            console.error('Failed auto-syncing active document:', err);
+            return current;
           }
-        } catch (err) {
-          console.error('Failed auto-syncing active document:', err);
-        }
+        });
       }, 50);
     };
 
@@ -811,49 +782,19 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
     let cleanType = newType.startsWith('ai_') ? newType.replace('ai_', '') : newType;
     if (cleanType === 'asesmen') cleanType = 'rubrik_penilaian';
     setDocType(cleanType);
-
-    const existing = StorageService.getAIDocuments().find(
-      (d) => (d.type === cleanType || d.type === `ai_${cleanType}`) &&
-             d.subject.toLowerCase() === subject.toLowerCase() &&
-             d.grade === grade
-    );
-    if (cleanType !== 'prosem' && existing && existing.content && existing.content.trim().length > 100) {
-      setGeneratedMarkdown(existing.content);
-    } else {
-      const generated = buildInstantDocument(cleanType);
-      if (generated) {
-        setGeneratedMarkdown(generated);
-      }
-    }
+    setGeneratedMarkdown('');
 
     if (onNavigate) {
       onNavigate(`ai_${cleanType}`);
     }
   };
 
-  // Instant Synchronization effect: When initialDocType changes or parameters update, immediately load or generate document
+  // Reset generatedMarkdown so document only appears after user explicitly clicks "Menyusun Perangkat"
   useEffect(() => {
     let targetDoc = initialDocType.startsWith('ai_') ? initialDocType.replace('ai_', '') : initialDocType;
     if (targetDoc === 'asesmen') targetDoc = 'rubrik_penilaian';
     setDocType(targetDoc);
-
-    const existing = StorageService.getAIDocuments().find(
-      (d) => (d.type === targetDoc || d.type === `ai_${targetDoc}`) &&
-             d.subject.toLowerCase() === subject.toLowerCase() &&
-             d.grade === grade
-    );
-    if (targetDoc !== 'prosem' && existing && existing.content && existing.content.trim().length > 100) {
-      setGeneratedMarkdown(existing.content);
-    } else {
-      try {
-        const generated = buildInstantDocument(targetDoc);
-        if (generated) {
-          setGeneratedMarkdown(generated);
-        }
-      } catch (e) {
-        console.warn('Instant document build note:', e);
-      }
-    }
+    setGeneratedMarkdown('');
   }, [initialDocType, subject, grade, level, semester]);
 
   const handleGenerate = async (customTypeArg?: string | unknown) => {
@@ -1189,33 +1130,35 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
               </button>
             )}
 
-            {/* Layout Switcher */}
+            {/* Layout Switcher: Pilihan 1 Kolom dan 2 Kolom */}
             <div className="flex items-center p-1 bg-slate-100 rounded-lg border border-slate-200">
               <button
                 type="button"
-                onClick={() => setViewLayout('split')}
-                className={`px-3 py-1 rounded-md text-xs font-semibold flex items-center space-x-1.5 transition ${
-                  viewLayout === 'split'
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
+                id="btn-layout-1-kolom"
+                onClick={() => setViewLayout('1_kolom')}
+                className={`px-3 py-1 rounded-md text-xs font-semibold flex items-center space-x-1.5 transition cursor-pointer ${
+                  viewLayout === '1_kolom'
+                    ? 'bg-blue-600 text-white shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
                 }`}
-                title="Tampilan 2 Kolom (Formulir & Dokumen Berdampingan)"
+                title="Tampilan 1 Kolom (Formulir & Dokumen Tersusun Vertikal Penuh)"
               >
-                <Columns className="w-3.5 h-3.5" />
-                <span>2 Kolom</span>
+                <Square className="w-3.5 h-3.5" />
+                <span>1 Kolom</span>
               </button>
               <button
                 type="button"
-                onClick={() => setViewLayout('fullscreen')}
-                className={`px-3 py-1 rounded-md text-xs font-semibold flex items-center space-x-1.5 transition ${
-                  viewLayout === 'fullscreen'
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
+                id="btn-layout-2-kolom"
+                onClick={() => setViewLayout('2_kolom')}
+                className={`px-3 py-1 rounded-md text-xs font-semibold flex items-center space-x-1.5 transition cursor-pointer ${
+                  viewLayout === '2_kolom'
+                    ? 'bg-blue-600 text-white shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
                 }`}
-                title="Tampilan Penuh (Dokumen Lebar Maksimal)"
+                title="Tampilan 2 Kolom (Formulir di Kiri & Dokumen di Kanan Berdampingan)"
               >
-                <Maximize2 className="w-3.5 h-3.5" />
-                <span>Tampilan Penuh</span>
+                <Columns className="w-3.5 h-3.5" />
+                <span>2 Kolom</span>
               </button>
             </div>
 
@@ -1298,13 +1241,13 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                 Tersinkron Acuan Profil & Parameter
               </span>
             </div>
-            <p className="text-xs text-slate-700 mt-0.5 leading-relaxed truncate">
+            <p className="text-xs text-slate-700 mt-0.5 leading-relaxed line-clamp-3 sm:line-clamp-none">
               Acuan Guru: <strong className="text-slate-900">{schoolProfile.teacherName || 'Guru Pengampu'}</strong> {schoolProfile.teacherNip ? `(NIP: ${schoolProfile.teacherNip})` : ''} • <span className="font-semibold text-blue-900">{schoolProfile.schoolName || 'Satuan Pendidikan'}</span> • Mapel: <strong className="text-indigo-900">{subject}</strong> • Kelas: <span className="font-medium text-slate-900">{level} {grade} ({currentPhase})</span> • Beban: <span className="font-medium text-emerald-800">{hoursPerMeeting} JP/Mgg ({minutesPerJP} mnt/JP)</span> • <span className="text-indigo-700 font-semibold">Deep Learning</span>
             </p>
           </div>
         </div>
 
-        <div className="flex items-center space-x-2 shrink-0 self-end md:self-auto">
+        <div className="flex flex-wrap items-center gap-2 shrink-0 w-full md:w-auto justify-end">
           {onNavigate && (
             <button
               type="button"
@@ -1348,50 +1291,60 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
 
       {/* Main Grid: Parameter Formulation Left & AI Document Preview Right */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Fullscreen Quick Controls Banner */}
-        {viewLayout === 'fullscreen' && (
-          <div className="lg:col-span-12 bg-white border border-slate-200 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3 shadow-sm">
-            <div className="flex items-center space-x-3 min-w-0">
-              <div className="w-8 h-8 rounded-lg bg-blue-50 border border-blue-200 text-blue-700 font-bold text-xs flex items-center justify-center shrink-0">
-                {grade}
-              </div>
-              <div className="truncate">
-                <div className="text-xs font-bold text-slate-900 flex items-center gap-2 truncate">
-                  <span>{subject} • Kelas {grade} ({level}) • Semester {semester}</span>
-                  <span className="text-[10px] px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">
-                    {docTypesList.find((d) => d.id === docType)?.label || docType}
-                  </span>
-                </div>
-                <div className="text-[11px] text-slate-500 truncate">
-                  Topik: <span className="text-slate-800 font-medium">{topic}</span> • {meetingCount} Pertemuan
-                </div>
-              </div>
-            </div>
+        {/* Banner Navigasi saat Mode 1 Kolom Aktif */}
+        {viewLayout === '1_kolom' && (
+          <div className="lg:col-span-12 bg-white border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2.5 shadow-xs">
             <div className="flex items-center space-x-2">
+              <span className="w-2 h-2 rounded-full bg-blue-600 shrink-0" />
+              <span className="text-xs font-bold text-slate-800">
+                Mode 1 Kolom Aktif:
+              </span>
+              <span className="text-[11px] text-slate-500 hidden sm:inline">
+                Tampilan melebar penuh (100% lebar layar).
+              </span>
+            </div>
+
+            <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg border border-slate-200 text-xs">
               <button
                 type="button"
-                onClick={() => setViewLayout('split')}
-                className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold border border-slate-300 flex items-center space-x-1.5 transition"
+                onClick={() => setSingleColumnFocus('both')}
+                className={`px-2.5 py-1 rounded-md font-semibold transition cursor-pointer ${
+                  singleColumnFocus === 'both'
+                    ? 'bg-blue-600 text-white shadow-2xs font-bold'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
               >
-                <Columns className="w-3.5 h-3.5 text-slate-600" />
-                <span>Ubah Parameter (2 Kolom)</span>
+                Formulir &amp; Dokumen (Bertumpuk)
               </button>
               <button
                 type="button"
-                onClick={handleGenerate}
-                disabled={loading}
-                className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center space-x-1.5 transition shadow-sm disabled:opacity-50"
+                onClick={() => setSingleColumnFocus('form')}
+                className={`px-2.5 py-1 rounded-md font-semibold transition cursor-pointer ${
+                  singleColumnFocus === 'form'
+                    ? 'bg-blue-600 text-white shadow-2xs font-bold'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
               >
-                <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-                <span>Susun Ulang Perangkat</span>
+                Formulir Saja
+              </button>
+              <button
+                type="button"
+                onClick={() => setSingleColumnFocus('doc')}
+                className={`px-2.5 py-1 rounded-md font-semibold transition cursor-pointer ${
+                  singleColumnFocus === 'doc'
+                    ? 'bg-blue-600 text-white shadow-2xs font-bold'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Pratinjau Dokumen
               </button>
             </div>
           </div>
         )}
 
         {/* Left Column: Parameter Formulation */}
-        {viewLayout === 'split' && (
-          <div className="lg:col-span-5 space-y-3.5">
+        {(viewLayout === '2_kolom' || (viewLayout === '1_kolom' && singleColumnFocus !== 'doc')) && (
+          <div className={`${viewLayout === '2_kolom' ? 'lg:col-span-5' : 'lg:col-span-12'} space-y-3.5`}>
           {/* Active Master CP Status Banner */}
           {activeMasterCP ? (
             <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2 shadow-sm">
@@ -1409,13 +1362,13 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
               <div className="text-xs text-slate-800 font-semibold truncate">
                 📄 {activeMasterCP.fileName}
               </div>
-              <div className="flex items-center space-x-1.5 pt-0.5">
+              <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
                 <button
                   type="button"
                   onClick={handleApplyMasterCP}
-                  className="flex-1 py-1.5 bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 rounded-lg text-xs font-semibold transition flex items-center justify-center space-x-1"
+                  className="flex-1 min-w-[170px] py-1.5 px-2.5 bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 rounded-lg text-xs font-semibold transition flex items-center justify-center space-x-1"
                 >
-                  <Sparkles className="w-3.5 h-3.5 text-blue-600" />
+                  <Sparkles className="w-3.5 h-3.5 text-blue-600 shrink-0" />
                   <span>Terapkan Parameter CP Master</span>
                 </button>
                 {onNavigate && (
@@ -1425,7 +1378,7 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                     className="py-1.5 px-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 rounded-lg text-xs font-semibold transition flex items-center space-x-1"
                     title="Atur Parameter Kurikulum & Bab TP"
                   >
-                    <Sliders className="w-3.5 h-3.5 text-slate-600" />
+                    <Sliders className="w-3.5 h-3.5 text-slate-600 shrink-0" />
                     <span>Parameter Kurikulum</span>
                   </button>
                 )}
@@ -3026,7 +2979,8 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
         )}
 
         {/* Right Column: Output Viewer & PDF Document View */}
-        <div className={`${viewLayout === 'fullscreen' ? 'lg:col-span-12' : 'lg:col-span-7'} flex flex-col space-y-4`}>
+        {(viewLayout === '2_kolom' || (viewLayout === '1_kolom' && singleColumnFocus !== 'form')) && (
+          <div className={`${viewLayout === '2_kolom' ? 'lg:col-span-7' : 'lg:col-span-12'} flex flex-col space-y-4`}>
           {/* Quick Notice for Analisis CP */}
           {(docType === 'analisis_cp' || docType === 'ai_analisis_cp') && onNavigate && (
             <div className="bg-gradient-to-r from-indigo-50 to-blue-50 border border-indigo-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 shadow-2xs">
@@ -3089,25 +3043,23 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                   {currentDocInfo.label}
                 </h4>
                 <p className="text-xs text-slate-500 leading-relaxed">
-                  Dokumen kurikulum siap disusun secara otomatis sesuai parameter profil guru. Klik tombol di bawah untuk menampilkan dokumen resmi:
+                  Dokumen kurikulum siap disusun secara otomatis sesuai parameter profil guru. Klik tombol di bawah untuk menyusun perangkat ajar:
                 </p>
                 <div className="pt-2">
                   <button
                     type="button"
-                    onClick={() => {
-                      const built = buildInstantDocument(docType);
-                      if (built) setGeneratedMarkdown(built);
-                    }}
-                    className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition shadow-xs flex items-center space-x-1.5 mx-auto cursor-pointer"
+                    onClick={() => handleGenerate()}
+                    className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition shadow-xs flex items-center space-x-2 mx-auto cursor-pointer"
                   >
-                    <Sparkles className="w-3.5 h-3.5" />
-                    <span>Tampilkan Dokumen Resmi Sekarang</span>
+                    <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+                    <span>Menyusun Perangkat Ajar</span>
                   </button>
                 </div>
               </div>
             </div>
           )}
         </div>
+        )}
       </div>
 
       {/* User-facing Token Quota & Voucher Redemption Modal */}

@@ -91,39 +91,39 @@ export const TokenQuotaModal: React.FC<TokenQuotaModalProps> = ({
   const sampleVouchers = StorageService.getTokenVouchers().filter(v => !v.isRedeemed);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
-      <div className="relative w-full max-w-lg bg-white border border-slate-200 rounded-xl shadow-xl overflow-hidden flex flex-col text-slate-900 max-h-[92vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-900/50 backdrop-blur-sm">
+      <div className="relative w-full max-w-lg bg-white border border-slate-200 rounded-xl shadow-xl overflow-hidden flex flex-col text-slate-900 max-h-[92dvh]">
         {/* Header */}
-        <div className="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-          <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 rounded-xl bg-slate-900 border border-emerald-900/40 flex items-center justify-center p-1 text-white shrink-0 shadow-xs">
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2 shrink-0">
+          <div className="flex items-center space-x-3 min-w-0">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-900 border border-emerald-900/40 flex items-center justify-center p-1 text-white shrink-0 shadow-xs">
               <AMDLogo size="xs" />
             </div>
-            <div>
-              <h3 className="font-bold text-base text-slate-900 flex items-center gap-2">
-                Status Kuota Sistem & Lisensi
+            <div className="min-w-0">
+              <h3 className="font-bold text-sm sm:text-base text-slate-900 flex flex-wrap items-center gap-1.5">
+                <span>Status Kuota Sistem &amp; Lisensi</span>
                 {quotaStatus.isAdmin && (
                   <span className="px-2 py-0.5 text-[10px] font-bold bg-emerald-100 text-emerald-800 rounded-full">
                     Super Admin
                   </span>
                 )}
               </h3>
-              <p className="text-xs text-slate-500 flex items-center gap-2">
-                <span>20.000 Token/Hari (Reset Otomatis 00:00 WIB)</span>
-                <span className="px-1.5 py-0.2 bg-emerald-100 text-emerald-700 text-[9px] font-bold rounded">Context Caching Aktif</span>
+              <p className="text-xs text-slate-500 flex flex-wrap items-center gap-1.5 mt-0.5">
+                <span>20.000 Token/Hari (Reset 00:00 WIB)</span>
+                <span className="px-1.5 py-0.5 bg-emerald-100 text-emerald-700 text-[9px] font-bold rounded">Context Caching Aktif</span>
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"
+            className="p-2 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Content Body */}
-        <div className="p-6 overflow-y-auto space-y-4 text-xs">
+        <div className="p-4 sm:p-6 overflow-y-auto custom-scrollbar space-y-4 text-xs flex-1">
           {/* Security & Features Banner */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div className="p-2.5 bg-emerald-50 border border-emerald-200 rounded-lg flex items-center space-x-2">
@@ -479,13 +479,13 @@ export const TokenQuotaModal: React.FC<TokenQuotaModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs">
+        <div className="px-4 sm:px-6 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
           <span className="text-slate-500 text-[10px]">
             Sistem Kuota 35x Generate &bull; 1 Tahun
           </span>
           <button
             onClick={onClose}
-            className="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 font-medium rounded-md border border-slate-300 transition text-xs"
+            className="px-3.5 py-1.5 bg-white hover:bg-slate-100 text-slate-700 font-medium rounded-md border border-slate-300 transition text-xs"
           >
             Tutup
           </button>

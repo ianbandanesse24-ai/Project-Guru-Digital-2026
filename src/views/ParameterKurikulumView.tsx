@@ -1167,24 +1167,6 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
         </div>
       </div>
 
-      {/* Real-time Auto-Sync Ecosystem Notice */}
-      <div className="bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-blue-500/10 border border-emerald-500/30 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs shadow-2xs">
-        <div className="flex items-center space-x-2.5 text-emerald-900">
-          <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-          <span className="font-bold">
-            ⚡ Sinkronisasi Otomatis Aktif:
-          </span>
-          <span className="text-slate-700">
-            Setiap perubahan manual pada <strong>Alokasi Waktu (JP)/BAB</strong>, <strong>Jumlah Pertemuan</strong>, atau <strong>Penambahan BAB Baru</strong> langsung disinkronkan secara otomatis ke <strong>Menu Distribusi Alokasi Waktu</strong>, <strong>PROSEM</strong>, <strong>PROTA</strong>, <strong>ATP</strong>, dan <strong>Modul Ajar (RPM)</strong>.
-          </span>
-        </div>
-        <div className="flex items-center space-x-2 shrink-0">
-          <span className="px-2.5 py-1 bg-emerald-100 text-emerald-800 rounded-lg text-[11px] font-bold border border-emerald-300">
-            {totalJPYear} Total JP • {totalPertemuanSem1 + totalPertemuanSem2} Pertemuan
-          </span>
-        </div>
-      </div>
-
       {/* Main Tabs Navigation - Strictly 3 Steps */}
       <div className="flex flex-wrap gap-2 p-1.5 bg-slate-100 border border-slate-200 rounded-2xl shadow-2xs">
         <button
@@ -1500,20 +1482,6 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                           )}
                         <option value="__MANUAL__">+ Tulis Mapel Manual Lainnya...</option>
                       </select>
-
-                      <div className="flex flex-wrap items-center justify-between gap-1 text-[10px]">
-                        {activeCPSubjectMatch ? (
-                          <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">
-                            Tersinkron CP 046/2025 &amp; 020/2026 ({levelDisplay.shortLabel} &bull; Wajib: {cp1WajibEntries.length}, Pilihan: {cp1PilihanEntries.length}, Agama: {cp2LevelEntries.length})
-                          </span>
-                        ) : (
-                          <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 font-medium">
-                            {activeLevelEntries.length > 0
-                              ? `Tersedia ${activeLevelEntries.length} mapel dari CP 046/2025 & 020/2026 (${levelDisplay.shortLabel})`
-                              : `Menunggu upload CP #1 / CP #2 Admin untuk ${levelDisplay.shortLabel}`}
-                          </span>
-                        )}
-                      </div>
                     </>
                   );
                 })()}
@@ -1601,18 +1569,6 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
               </div>
             </div>
 
-            <div className="p-2.5 bg-blue-50/80 border border-blue-200 rounded-xl text-[11px] text-blue-800 flex items-center justify-between gap-2">
-              <div className="flex items-center space-x-1.5">
-                <Calculator className="w-3.5 h-3.5 text-blue-600 shrink-0" />
-                <span>
-                  Rumus Hitung Otomatis: <strong>Alokasi JP per Bab = Total JP ÷ Jumlah Bab</strong> &bull; <strong>Jumlah Pertemuan = Alokasi JP ÷ {jpPerWeek} JP/Minggu</strong>
-                </span>
-              </div>
-              <span className="font-bold text-blue-900 bg-white px-2 py-0.5 rounded border border-blue-200 shrink-0">
-                1 Pertemuan = {jpPerWeek} JP
-              </span>
-            </div>
-
             <AgamaIslamCPBanner
               subject={subject}
               onOpenModal={() => setShowAgamaIslamCPModal(true)}
@@ -1626,14 +1582,8 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                   <div className="flex flex-wrap items-center gap-2">
                     <Layers className="w-4 h-4 text-indigo-600 shrink-0" />
                     <h3 className="text-xs sm:text-sm font-extrabold text-slate-900">
-                      Direktori Mapel CP #1 (046/2025) &amp; CP #2 (020/2026)
+                      Direktori Mata Pelajaran
                     </h3>
-                    <span className="px-2 py-0.5 rounded-md bg-blue-50 text-blue-800 border border-blue-200 text-[10px] font-bold">
-                      CP #1: {bothCPsDirectory.cp1Meta.uniqueSubjectCount} mapel
-                    </span>
-                    <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-bold">
-                      CP #2: {bothCPsDirectory.cp2Meta.uniqueSubjectCount} mapel
-                    </span>
                   </div>
                   {showCPDirectory && (bothCPsDirectory.cp1Meta.fileName || bothCPsDirectory.cp2Meta.fileName) && (
                     <p className="text-[10px] text-slate-500">
@@ -1932,12 +1882,8 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
               <div>
                 <h2 className="text-sm font-bold text-slate-900 flex items-center space-x-2">
                   <BookOpen className="w-4 h-4 text-blue-600" />
-                  <span>Bab Materi Pokok & Rumusan TP (Semester 1 & 2)</span>
+                  <span>Bab Materi Pokok &amp; Rumusan TP (Semester 1 &amp; 2)</span>
                 </h2>
-                <p className="text-[11px] text-slate-500">
-                  Bab &amp; lingkup materi pokok otomatis disesuaikan untuk{' '}
-                  <strong className="text-blue-700">Kelas {grade} ({phase})</strong> &bull; {subject}.
-                </p>
               </div>
 
               {/* Semester Switcher Tabs */}
@@ -2732,9 +2678,6 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                   />
                 </div>
               </div>
-              <p className="text-[10px] text-slate-500">
-                BAB dan Lingkup Materi dipisahkan. Rumusan Tujuan Pembelajaran (TP) kurikulum merdeka akan otomatis disintesis sesuai lingkup materi ini.
-              </p>
 
               {/* Suggested presets strictly from CP */}
               {(() => {

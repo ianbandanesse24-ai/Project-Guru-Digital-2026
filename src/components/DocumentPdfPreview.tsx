@@ -19,6 +19,8 @@ import {
   ArrowDownToLine,
   FileDown,
   LayoutGrid,
+  Square,
+  Columns,
 } from 'lucide-react';
 import { StorageService, SchoolProfile } from '../lib/storage';
 import { ExportService } from '../lib/exportUtils';
@@ -50,6 +52,7 @@ export const DocumentPdfPreview: React.FC<DocumentPdfPreviewProps> = ({
 }) => {
   const [viewMode, setViewMode] = useState<'pdf' | 'raw'>('pdf');
   const [widthMode, setWidthMode] = useState<'standard' | 'full'>('full');
+  const [columnMode, setColumnMode] = useState<'1_kolom' | '2_kolom'>('1_kolom');
   const [zoom, setZoom] = useState<number>(100);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [copied, setCopied] = useState<boolean>(false);
@@ -335,6 +338,39 @@ export const DocumentPdfPreview: React.FC<DocumentPdfPreviewProps> = ({
 
         {/* Right: Quick actions */}
         <div className="flex items-center space-x-2 text-xs">
+          {viewMode === 'pdf' && (
+            <div className="flex items-center p-0.5 bg-slate-100 rounded-lg border border-slate-200">
+              <button
+                type="button"
+                id="btn-doc-1-kolom"
+                onClick={() => setColumnMode('1_kolom')}
+                className={`px-2 py-1 rounded text-xs font-semibold flex items-center space-x-1 transition cursor-pointer ${
+                  columnMode === '1_kolom'
+                    ? 'bg-blue-600 text-white shadow-2xs font-bold'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+                title="Format Dokumen 1 Kolom"
+              >
+                <Square className="w-3.5 h-3.5" />
+                <span>1 Kolom</span>
+              </button>
+              <button
+                type="button"
+                id="btn-doc-2-kolom"
+                onClick={() => setColumnMode('2_kolom')}
+                className={`px-2 py-1 rounded text-xs font-semibold flex items-center space-x-1 transition cursor-pointer ${
+                  columnMode === '2_kolom'
+                    ? 'bg-blue-600 text-white shadow-2xs font-bold'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+                title="Format Dokumen 2 Kolom"
+              >
+                <Columns className="w-3.5 h-3.5" />
+                <span>2 Kolom</span>
+              </button>
+            </div>
+          )}
+
           {viewMode === 'pdf' && (
             <button
               onClick={() => setWidthMode((w) => (w === 'full' ? 'standard' : 'full'))}
@@ -664,6 +700,18 @@ export const DocumentPdfPreview: React.FC<DocumentPdfPreviewProps> = ({
                 .pdf-document-sheet .ttd-space {
                   height: 60px;
                 }
+                .pdf-document-sheet .content.content-2-col table,
+                .pdf-document-sheet .content.content-2-col .curriculum-table-container,
+                .pdf-document-sheet .content.content-2-col .wide-curriculum-table-container,
+                .pdf-document-sheet .content.content-2-col .prosem-matrix-container,
+                .pdf-document-sheet .content.content-2-col .atp-10-col-container,
+                .pdf-document-sheet .content.content-2-col .ttd-box,
+                .pdf-document-sheet .content.content-2-col h1,
+                .pdf-document-sheet .content.content-2-col h2,
+                .pdf-document-sheet .content.content-2-col .identitas-table {
+                  break-inside: avoid;
+                  column-span: all;
+                }
               `}</style>
 
               {/* Official Kop Surat */}
@@ -683,7 +731,7 @@ export const DocumentPdfPreview: React.FC<DocumentPdfPreviewProps> = ({
               {/* Rendered HTML Document Content (Menggunakan Identitas & Lembar Pengesahan Resmi yang Dibuat Langsung Oleh Aplikasi) */}
               <div
                 ref={contentContainerRef}
-                className="content"
+                className={`content ${columnMode === '2_kolom' ? 'content-2-col md:columns-2 md:gap-8 [column-rule:1px_solid_#e2e8f0]' : ''}`}
                 dangerouslySetInnerHTML={{ __html: renderedHtml }}
               />
             </div>

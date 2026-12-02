@@ -1,7 +1,53 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+}
+
+/* Device-Adaptive Root Fluid Typography (rem-based layout & UI scales automatically by device) */
+html {
+  font-size: 16px;
+  max-width: 100%;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+@media (max-width: 639px) {
+  html {
+    font-size: clamp(12.25px, 3.2vw, 13.5px);
+  }
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  html {
+    font-size: clamp(13.5px, 1.65vw, 15px);
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1439px) {
+  html {
+    font-size: clamp(14.75px, 1.05vw, 15.75px);
+  }
+}
+
+@media (min-width: 1440px) {
+  html {
+    font-size: clamp(15.5px, 1vw, 16.5px);
+  }
+}
 
 @layer utilities {
   /* Clean lightweight scrollbar */
+  .custom-scrollbar {
+    scrollbar-width: thin;
+    -webkit-overflow-scrolling: touch;
+  }
   .custom-scrollbar::-webkit-scrollbar {
     width: 6px;
     height: 6px;
@@ -15,6 +61,14 @@
   }
   .custom-scrollbar::-webkit-scrollbar-thumb:hover {
     background: #94a3b8;
+  }
+
+  /* Safe-area padding utilities for notched mobile devices */
+  .safe-pt {
+    padding-top: max(0.5rem, env(safe-area-inset-top));
+  }
+  .safe-pb {
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
   }
 
   /* Clean SaaS card & surface styles */
@@ -34,9 +88,9 @@
     background-color: #ffffff;
     border: 1px solid #e2e8f0;
     border-radius: 0.5rem;
-    padding: 0.5rem 0.75rem;
-    font-size: 0.75rem;
-    line-height: 1rem;
+    padding: 0.42rem 0.65rem;
+    font-size: clamp(0.75rem, 0.72rem + 0.14vw, 0.875rem);
+    line-height: 1.35;
     color: #0f172a;
     transition: all 0.15s ease-in-out;
     outline: none;
@@ -71,8 +125,73 @@ body {
   font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
   background-color: #f8fafc;
   color: #0f172a;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  max-width: 100%;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Compact Mobile Ergonomics: Keep forms, inputs, and buttons proportional on Android/mobile screens */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+  select,
+  textarea,
+  .saas-input {
+    font-size: 0.8125rem;
+    line-height: 1.35;
+    min-height: 34px;
+  }
+
+  textarea {
+    min-height: 72px;
+  }
+
+  form button[type="submit"],
+  button.w-full {
+    min-height: 36px;
+  }
+
+  .overflow-x-auto {
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+@media (pointer: coarse) {
+  .overflow-x-auto {
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* Device-Adaptive Rendered AI / Scientific Content */
+.math-rendered-content {
+  font-size: clamp(0.75rem, 0.72rem + 0.18vw, 0.9375rem);
+  line-height: 1.55;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+.math-rendered-content svg {
+  max-width: 100%;
+  height: auto;
+}
+.math-rendered-content .mermaid svg {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin-inline: auto;
+}
+.math-rendered-content pre,
+.math-rendered-content code {
+  max-width: 100%;
+}
+@media (max-width: 639px) {
+  .math-rendered-content table th,
+  .math-rendered-content table td {
+    padding: 0.35rem 0.45rem;
+    font-size: 0.72rem;
+  }
 }
 
 /* Dynamic Typography Classes */
@@ -479,7 +598,12 @@ body {
 
 /* Dynamic Density */
 .density-compact main {
-  padding: 1rem !important;
+  padding: 0.75rem !important;
+}
+@media (min-width: 640px) {
+  .density-compact main {
+    padding: 1rem !important;
+  }
 }
 .density-compact .space-y-6 {
   margin-top: 0.75rem !important;
@@ -591,14 +715,21 @@ body {
 }
 
 @media (max-width: 767px) {
-  .curriculum-table-container table {
-    font-size: 9.5px !important;
+  .curriculum-table-container {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
   }
-  .curriculum-table-container th {
+  .curriculum-table-container table {
+    min-width: 460px;
     font-size: 9px !important;
   }
+  .curriculum-table-container th {
+    font-size: 8.5px !important;
+    padding: 3.5px 3px !important;
+  }
   .curriculum-table-container td {
-    font-size: 9.5px !important;
+    font-size: 9px !important;
+    padding: 3.5px 4px !important;
   }
 }
 
@@ -607,6 +738,7 @@ body {
   width: 100%;
   max-width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   border-radius: 6px;
   container-type: inline-size;
 }
@@ -621,14 +753,16 @@ body {
 
 @media (max-width: 767px) {
   .wide-curriculum-table-container table {
-    min-width: 640px;
-    font-size: 9.5px !important;
-  }
-  .wide-curriculum-table-container th {
+    min-width: 580px;
     font-size: 9px !important;
   }
+  .wide-curriculum-table-container th {
+    font-size: 8.5px !important;
+    padding: 3.5px 3px !important;
+  }
   .wide-curriculum-table-container td {
-    font-size: 9.5px !important;
+    font-size: 9px !important;
+    padding: 3.5px 4px !important;
   }
 }
 
@@ -713,15 +847,20 @@ body {
 }
 
 @media (max-width: 767px) {
-  .atp-10-col-container table {
-    min-width: 740px;
-    font-size: 9.5px !important;
+  .atp-10-col-container {
+    -webkit-overflow-scrolling: touch;
   }
-  .atp-10-col-container th {
+  .atp-10-col-container table {
+    min-width: 660px;
     font-size: 9px !important;
   }
+  .atp-10-col-container th {
+    font-size: 8.5px !important;
+    padding: 3.5px 3px !important;
+  }
   .atp-10-col-container td {
-    font-size: 9.5px !important;
+    font-size: 9px !important;
+    padding: 3.5px 4px !important;
   }
 }
 

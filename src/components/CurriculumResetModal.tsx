@@ -106,20 +106,20 @@ export const CurriculumResetModal: React.FC<CurriculumResetModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/70 backdrop-blur-xs animate-in fade-in duration-150">
-      <div className="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh] animate-in zoom-in-95 duration-150">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-900/70 backdrop-blur-xs animate-in fade-in duration-150">
+      <div className="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92dvh] animate-in zoom-in-95 duration-150">
         {/* Header Modal */}
-        <div className="p-4 sm:p-5 border-b border-slate-200 bg-gradient-to-r from-slate-900 via-slate-800 to-indigo-950 text-white flex items-center justify-between">
-          <div className="flex items-center space-x-3">
-            <div className="p-2.5 rounded-xl bg-rose-500/20 text-rose-400 border border-rose-400/30">
+        <div className="p-4 sm:p-5 border-b border-slate-200 bg-gradient-to-r from-slate-900 via-slate-800 to-indigo-950 text-white flex items-start sm:items-center justify-between gap-2 shrink-0">
+          <div className="flex items-start sm:items-center space-x-3 min-w-0">
+            <div className="p-2 sm:p-2.5 rounded-xl bg-rose-500/20 text-rose-400 border border-rose-400/30 shrink-0">
               <RotateCcw className="w-5 h-5" />
             </div>
-            <div>
-              <div className="flex items-center space-x-2">
-                <h3 className="text-base font-bold text-white">Reset Data Kurikulum & Perangkat (24 Jam)</h3>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <h3 className="text-sm sm:text-base font-bold text-white">Reset Data Kurikulum &amp; Perangkat (24 Jam)</h3>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center space-x-1">
-                  <ShieldCheck className="w-3 h-3" />
-                  <span>Khusus Kurikulum & Perangkat Saja</span>
+                  <ShieldCheck className="w-3 h-3 shrink-0" />
+                  <span>Khusus Kurikulum &amp; Perangkat Saja</span>
                 </span>
               </div>
               <p className="text-xs text-slate-300 mt-0.5">
@@ -129,7 +129,7 @@ export const CurriculumResetModal: React.FC<CurriculumResetModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition"
+            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition shrink-0"
             title="Tutup"
           >
             <X className="w-5 h-5" />
@@ -170,11 +170,11 @@ export const CurriculumResetModal: React.FC<CurriculumResetModalProps> = ({
               </span>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-center">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-center">
               <div className="p-2.5 bg-white rounded-lg border border-slate-200">
                 <div className="text-[10px] text-slate-500 font-semibold">Objek Reset 24 Jam</div>
                 <div className="text-xs font-bold font-mono text-rose-600 mt-0.5">
-                  Kurikulum & Perangkat
+                  Kurikulum &amp; Perangkat
                 </div>
                 <div className="text-[9px] text-slate-400">RPM, Modul, LKPD, CP</div>
               </div>
@@ -187,8 +187,8 @@ export const CurriculumResetModal: React.FC<CurriculumResetModalProps> = ({
                 <div className="text-[9px] text-slate-400">Jurnal, Agenda, Nilai, Absensi</div>
               </div>
 
-              <div className="p-2.5 bg-white rounded-lg border border-slate-200 col-span-2 sm:col-span-1">
-                <div className="text-[10px] text-slate-500 font-semibold">Akun & Profil Sekolah</div>
+              <div className="p-2.5 bg-white rounded-lg border border-slate-200">
+                <div className="text-[10px] text-slate-500 font-semibold">Akun &amp; Profil Sekolah</div>
                 <div className="text-xs font-bold font-mono text-emerald-600 mt-0.5">
                   Permanen Aman
                 </div>
@@ -313,14 +313,14 @@ export const CurriculumResetModal: React.FC<CurriculumResetModalProps> = ({
         </div>
 
         {/* Modal Footer */}
-        <div className="p-4 border-t border-slate-200 bg-slate-50 flex items-center justify-between">
+        <div className="p-3.5 sm:p-4 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2 shrink-0">
           <div className="text-[11px] text-slate-500 flex items-center space-x-1.5">
-            <Info className="w-3.5 h-3.5 text-slate-400" />
+            <Info className="w-3.5 h-3.5 text-slate-400 shrink-0" />
             <span>Reset data 24 jam hanya berlaku pada kurikulum dan perangkat saja</span>
           </div>
           <button
             onClick={onClose}
-            className="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold text-xs transition"
+            className="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold text-xs transition shrink-0"
           >
             Tutup
           </button>

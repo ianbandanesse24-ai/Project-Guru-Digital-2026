@@ -30,6 +30,8 @@ import {
   Table,
   Filter,
   FileCheck,
+  Square,
+  Columns,
 } from 'lucide-react';
 import {
   ActiveMasterCPData,
@@ -195,6 +197,12 @@ export const AnalisisCPView: React.FC<AnalisisCPViewProps> = ({
   const [catalogFilterLevel, setCatalogFilterLevel] = useState<string>('ALL');
   const [catalogFilterCategory, setCatalogFilterCategory] = useState<'ALL' | 'WAJIB' | 'PILIHAN'>('ALL');
   const [showAgamaIslamCPModal, setShowAgamaIslamCPModal] = useState<boolean>(false);
+  const [hasCompiledDoc, setHasCompiledDoc] = useState<boolean>(false);
+  const [cpMaterialsColumnMode, setCpMaterialsColumnMode] = useState<'1_kolom' | '2_kolom'>('2_kolom');
+
+  useEffect(() => {
+    setHasCompiledDoc(false);
+  }, [subject, grade, level]);
 
   // Direct Format Upload Input
   const formatFileInputRef = useRef<HTMLInputElement>(null);
@@ -1369,12 +1377,42 @@ export const AnalisisCPView: React.FC<AnalisisCPViewProps> = ({
                     Ditujukan langsung dari rumusan CP dan elemen pembelajaran untuk {subject} ({level} Kelas {grade} • {phase}).
                   </p>
                 </div>
-                <span className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 border border-blue-200">
-                  Total: {materialsSem1.length + materialsSem2.length} Bab
-                </span>
+                <div className="flex items-center gap-2">
+                  <div className="flex items-center p-0.5 bg-white rounded-lg border border-slate-200">
+                    <button
+                      type="button"
+                      onClick={() => setCpMaterialsColumnMode('1_kolom')}
+                      className={`px-2 py-1 rounded text-xs font-semibold flex items-center space-x-1 transition cursor-pointer ${
+                        cpMaterialsColumnMode === '1_kolom'
+                          ? 'bg-blue-600 text-white shadow-2xs font-bold'
+                          : 'text-slate-600 hover:text-slate-900'
+                      }`}
+                      title="Tampilan 1 Kolom (Bertumpuk Penuh)"
+                    >
+                      <Square className="w-3.5 h-3.5" />
+                      <span>1 Kolom</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setCpMaterialsColumnMode('2_kolom')}
+                      className={`px-2 py-1 rounded text-xs font-semibold flex items-center space-x-1 transition cursor-pointer ${
+                        cpMaterialsColumnMode === '2_kolom'
+                          ? 'bg-blue-600 text-white shadow-2xs font-bold'
+                          : 'text-slate-600 hover:text-slate-900'
+                      }`}
+                      title="Tampilan 2 Kolom (Berdampingan)"
+                    >
+                      <Columns className="w-3.5 h-3.5" />
+                      <span>2 Kolom</span>
+                    </button>
+                  </div>
+                  <span className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 border border-blue-200">
+                    Total: {materialsSem1.length + materialsSem2.length} Bab
+                  </span>
+                </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+              <div className={`grid ${cpMaterialsColumnMode === '1_kolom' ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-2'} gap-3 text-xs`}>
                 <div className="bg-white p-3 rounded-xl border border-slate-200 space-y-2">
                   <div className="font-bold text-blue-800 text-[11px] border-b border-slate-100 pb-1.5">
                     Semester 1 (Ganjil) — {materialsSem1.length} Bab
@@ -1430,11 +1468,14 @@ export const AnalisisCPView: React.FC<AnalisisCPViewProps> = ({
 
               <button
                 type="button"
-                onClick={() => setActiveTab('pratinjau_dokumen')}
-                className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-xs flex items-center space-x-1.5 transition cursor-pointer"
+                onClick={() => {
+                  setHasCompiledDoc(true);
+                  setActiveTab('pratinjau_dokumen');
+                }}
+                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow-xs flex items-center space-x-1.5 transition cursor-pointer"
               >
-                <Eye className="w-3.5 h-3.5" />
-                <span>Lihat Dokumen Jadi</span>
+                <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+                <span>Menyusun Perangkat Ajar</span>
                 <ChevronRight className="w-3.5 h-3.5" />
               </button>
             </div>
@@ -1447,105 +1488,133 @@ export const AnalisisCPView: React.FC<AnalisisCPViewProps> = ({
       {/* ========================================================================= */}
       {activeTab === 'pratinjau_dokumen' && (
         <div className="space-y-5 animate-in fade-in">
-          {/* Header Action Bar */}
-          <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center space-x-3">
-              <span className="text-xs font-bold text-slate-700">Lingkup Semester:</span>
-              <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-xl border border-slate-200">
-                <button
-                  type="button"
-                  onClick={() => setSelectedSemester('Ganjil')}
-                  className={`px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
-                    selectedSemester === 'Ganjil'
-                      ? 'bg-blue-600 text-white shadow-2xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  Semester Ganjil
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSelectedSemester('Genap')}
-                  className={`px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
-                    selectedSemester === 'Genap'
-                      ? 'bg-blue-600 text-white shadow-2xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  Semester Genap
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSelectedSemester('1 Tahun')}
-                  className={`px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
-                    selectedSemester === '1 Tahun'
-                      ? 'bg-blue-600 text-white shadow-2xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  1 Tahun Pelajaran Penuh
-                </button>
+          {!hasCompiledDoc ? (
+            <div className="bg-white rounded-2xl border border-slate-200 p-8 flex flex-col items-center justify-center text-center space-y-4 min-h-[400px]">
+              <div className="p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-blue-600">
+                <FileText className="w-8 h-8" />
+              </div>
+              <div className="max-w-md space-y-2">
+                <h4 className="text-sm font-bold text-slate-800">
+                  Dokumen Analisis CP Belum Disusun
+                </h4>
+                <p className="text-xs text-slate-500 leading-relaxed">
+                  Dokumen Analisis Capaian Pembelajaran (CP) siap disusun sesuai elemen dan pembagian materi per semester. Klik tombol di bawah untuk menyusun perangkat ajar:
+                </p>
+                <div className="pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setHasCompiledDoc(true)}
+                    className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition shadow-xs flex items-center space-x-2 mx-auto cursor-pointer"
+                  >
+                    <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+                    <span>Menyusun Perangkat Ajar</span>
+                  </button>
+                </div>
               </div>
             </div>
+          ) : (
+            <>
+              {/* Header Action Bar */}
+              <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center space-x-3">
+                  <span className="text-xs font-bold text-slate-700">Lingkup Semester:</span>
+                  <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-xl border border-slate-200">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedSemester('Ganjil')}
+                      className={`px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
+                        selectedSemester === 'Ganjil'
+                          ? 'bg-blue-600 text-white shadow-2xs'
+                          : 'text-slate-600 hover:text-slate-900'
+                      }`}
+                    >
+                      Semester Ganjil
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedSemester('Genap')}
+                      className={`px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
+                        selectedSemester === 'Genap'
+                          ? 'bg-blue-600 text-white shadow-2xs'
+                          : 'text-slate-600 hover:text-slate-900'
+                      }`}
+                    >
+                      Semester Genap
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedSemester('1 Tahun')}
+                      className={`px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
+                        selectedSemester === '1 Tahun'
+                          ? 'bg-blue-600 text-white shadow-2xs'
+                          : 'text-slate-600 hover:text-slate-900'
+                      }`}
+                    >
+                      1 Tahun Pelajaran Penuh
+                    </button>
+                  </div>
+                </div>
 
-            {/* Document Export Buttons */}
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={handleExportWord}
-                className="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold flex items-center space-x-1.5 transition cursor-pointer"
-                title="Ekspor ke Microsoft Word (.docx)"
-              >
-                <FileText className="w-3.5 h-3.5 text-blue-600" />
-                <span>Word (.docx)</span>
-              </button>
+                {/* Document Export Buttons */}
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleExportWord}
+                    className="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold flex items-center space-x-1.5 transition cursor-pointer"
+                    title="Ekspor ke Microsoft Word (.docx)"
+                  >
+                    <FileText className="w-3.5 h-3.5 text-blue-600" />
+                    <span>Word (.docx)</span>
+                  </button>
 
-              <button
-                type="button"
-                onClick={handleExportExcel}
-                className="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold flex items-center space-x-1.5 transition cursor-pointer"
-                title="Ekspor ke Microsoft Excel (.xlsx)"
-              >
-                <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600" />
-                <span>Excel (.xlsx)</span>
-              </button>
+                  <button
+                    type="button"
+                    onClick={handleExportExcel}
+                    className="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold flex items-center space-x-1.5 transition cursor-pointer"
+                    title="Ekspor ke Microsoft Excel (.xlsx)"
+                  >
+                    <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600" />
+                    <span>Excel (.xlsx)</span>
+                  </button>
 
-              <button
-                type="button"
-                onClick={() => window.print()}
-                className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs font-bold flex items-center space-x-1.5 transition cursor-pointer"
-                title="Cetak Dokumen & Lembar Pengesahan"
-              >
-                <Printer className="w-3.5 h-3.5 text-slate-600" />
-                <span>Cetak / PDF</span>
-              </button>
+                  <button
+                    type="button"
+                    onClick={() => window.print()}
+                    className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs font-bold flex items-center space-x-1.5 transition cursor-pointer"
+                    title="Cetak Dokumen & Lembar Pengesahan"
+                  >
+                    <Printer className="w-3.5 h-3.5 text-slate-600" />
+                    <span>Cetak / PDF</span>
+                  </button>
 
-              <button
-                type="button"
-                onClick={handleCopyMarkdown}
-                className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs font-semibold flex items-center space-x-1 transition cursor-pointer"
-                title="Salin Isi Dokumen"
-              >
-                {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-                <span>{copied ? 'Tersalin' : 'Salin'}</span>
-              </button>
-            </div>
-          </div>
+                  <button
+                    type="button"
+                    onClick={handleCopyMarkdown}
+                    className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs font-semibold flex items-center space-x-1 transition cursor-pointer"
+                    title="Salin Isi Dokumen"
+                  >
+                    {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                    <span>{copied ? 'Tersalin' : 'Salin'}</span>
+                  </button>
+                </div>
+              </div>
 
-          {/* Document Renderer */}
-          <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs">
-            <DocumentPdfPreview
-              title={`ANALISIS CAPAIAN PEMBELAJARAN (CP) - ${subject.toUpperCase()}`}
-              markdownContent={previewMarkdown}
-              subject={subject}
-              grade={grade}
-              level={level}
-              semester={selectedSemester}
-              docType="analisis_cp"
-              teacherName={schoolProfile.teacherName}
-              fileNamePrefix={`Analisis_CP_${subject.replace(/\s+/g, '_')}`}
-            />
-          </div>
+              {/* Document Renderer */}
+              <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs">
+                <DocumentPdfPreview
+                  title={`ANALISIS CAPAIAN PEMBELAJARAN (CP) - ${subject.toUpperCase()}`}
+                  markdownContent={previewMarkdown}
+                  subject={subject}
+                  grade={grade}
+                  level={level}
+                  semester={selectedSemester}
+                  docType="analisis_cp"
+                  teacherName={schoolProfile.teacherName}
+                  fileNamePrefix={`Analisis_CP_${subject.replace(/\s+/g, '_')}`}
+                />
+              </div>
+            </>
+          )}
         </div>
       )}
 
