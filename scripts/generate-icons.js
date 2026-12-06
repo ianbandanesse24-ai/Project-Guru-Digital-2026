@@ -89,7 +89,7 @@ async function generate() {
   await sharp(svgBuffer).resize(180, 180).png().toFile(path.join(publicDir, 'apple-touch-icon.png'));
   await sharp(svgBuffer).resize(64, 64).png().toFile(path.join(publicDir, 'favicon.png'));
 
-  console.log('Successfully generated all PWA icon assets (192, 512, maskable, apple-touch-icon, favicon)');
+  console.log('Successfully generated all PWA icon assets');
 }
 
 generate().catch(console.error);

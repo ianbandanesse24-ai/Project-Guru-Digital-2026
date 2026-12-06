@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   Users,
   Calendar,
+  ClipboardList,
   Sparkles,
   Printer,
   Clock,
@@ -17,35 +18,32 @@ import {
   FileSpreadsheet,
   CheckSquare,
   HelpCircle,
-  HeartHandshake,
   BookMarked,
   CalendarDays,
   Search,
   Table,
   UserCheck,
-  Download,
-  ShieldCheck,
   Sliders,
   FolderSync,
   CheckCheck,
-  Zap,
   ChevronDown,
   ChevronUp,
   X,
-  FileCheck,
-  Layers,
-  Compass,
-  UploadCloud,
-  Calculator,
-  ClipboardList,
   BookOpen,
+  Smartphone,
 } from 'lucide-react';
-import { UserAccount, SchoolProfile, AppTheme, ActiveMasterCPData, AdminUploadedCPItem, CPSubjectEntry } from '../types';
+import {
+  UserAccount,
+  SchoolProfile,
+  AppTheme,
+  ActiveMasterCPData,
+  AdminUploadedCPItem,
+  CPSubjectEntry,
+} from '../types';
 import { StorageService } from '../lib/storage';
-import { TIERED_SCHOOL_LEVEL_CARDS, type SchoolLevelGroup } from '../lib/curriculumLevels';
-import { PWAInstallButton } from '../components/PWAInstallButton';
-import { AMDLogo } from '../components/AMDLogo';
+import { TIERED_SCHOOL_LEVEL_CARDS } from '../lib/curriculumLevels';
 import { NAV_COLOR_STYLES, NavColorKey } from '../lib/navColors';
+import { PWAInstallButton } from '../components/PWAInstallButton';
 
 interface DashboardHomeViewProps {
   currentUser: UserAccount;
@@ -54,16 +52,32 @@ interface DashboardHomeViewProps {
   theme?: AppTheme;
 }
 
+interface DashboardModuleShortcut {
+  id: string;
+  label: string;
+  desc: string;
+  icon: React.ElementType;
+  category: 'admin' | 'ai' | 'kaldik';
+  colorKey: NavColorKey;
+  badge?: string;
+}
+
 export const DashboardHomeView: React.FC<DashboardHomeViewProps> = ({
   currentUser,
   onNavigate,
   onOpenSchoolProfile,
 }) => {
-  const [schoolProfile, setSchoolProfile] = useState<SchoolProfile>(() => StorageService.getSchoolProfile());
+  const [schoolProfile, setSchoolProfile] = useState<SchoolProfile>(() =>
+    StorageService.getSchoolProfile()
+  );
   const [activeTab, setActiveTab] = useState<'all' | 'ai' | 'admin' | 'kaldik'>('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [activeMasterCP, setActiveMasterCP] = useState<ActiveMasterCPData | null>(() => StorageService.getAdminMasterCP());
-  const [adminUploadedCPs, setAdminUploadedCPs] = useState<AdminUploadedCPItem[]>(() => StorageService.getAdminUploadedCPs());
+  const [activeMasterCP, setActiveMasterCP] = useState<ActiveMasterCPData | null>(() =>
+    StorageService.getAdminMasterCP()
+  );
+  const [adminUploadedCPs, setAdminUploadedCPs] = useState<AdminUploadedCPItem[]>(() =>
+    StorageService.getAdminUploadedCPs()
+  );
   const [cpRefreshTick, setCpRefreshTick] = useState<number>(0);
   const [isCPNotifExpanded, setIsCPNotifExpanded] = useState<boolean>(true);
   const [isAllSubjectsExpanded, setIsAllSubjectsExpanded] = useState<boolean>(false);
@@ -100,20 +114,21 @@ export const DashboardHomeView: React.FC<DashboardHomeViewProps> = ({
     };
   }, []);
 
+  // Data asli aplikasi
   const students = StorageService.getStudents();
   const schedule = StorageService.getSchedule();
   const aiDocs = StorageService.getAIDocuments();
   const users = StorageService.getUsers();
   const kalender = StorageService.getKalenderPendidikan();
   const adminSettings = StorageService.getAdminSettings();
-
   const pendingApprovals = users.filter((u) => u.status === 'pending');
 
   // Strict Admin-only CP summary statistics
   const validAdminUploads = adminUploadedCPs.filter(
     (item) => item.fileName?.trim() && item.uploadedByRole === 'admin'
   );
-  const latestAdminUpload = validAdminUploads.length > 0 ? validAdminUploads[validAdminUploads.length - 1] : null;
+  const latestAdminUpload =
+    validAdminUploads.length > 0 ? validAdminUploads[validAdminUploads.length - 1] : null;
   const hasAdminCP = Boolean(
     (activeMasterCP && activeMasterCP.uploadedByRole === 'admin' && activeMasterCP.fileName?.trim()) ||
       validAdminUploads.length > 0
@@ -128,11 +143,15 @@ export const DashboardHomeView: React.FC<DashboardHomeViewProps> = ({
   const sem2Materials = activeMasterCP?.materialsSem2 || [];
   const totalBab = sem1Materials.length + sem2Materials.length;
   let totalTP = 0;
-  sem1Materials.forEach((m) => { totalTP += (m.tpCount || 2); });
-  sem2Materials.forEach((m) => { totalTP += (m.tpCount || 2); });
+  sem1Materials.forEach((m) => {
+    totalTP += m.tpCount || 2;
+  });
+  sem2Materials.forEach((m) => {
+    totalTP += m.tpCount || 2;
+  });
   if (totalTP === 0 && totalBab > 0) totalTP = totalBab * 2;
 
-  const adminSubjectsGrouped = React.useMemo(() => {
+  const adminSubjectsGrouped = useMemo(() => {
     if (!hasAdminCP) {
       return {
         totalUnique: 0,
@@ -162,7 +181,6 @@ export const DashboardHomeView: React.FC<DashboardHomeViewProps> = ({
     onNavigate('parameter_kurikulum');
   };
 
-  // Greeting based on time
   const hour = new Date().getHours();
   const greeting =
     hour < 11
@@ -173,193 +191,177 @@ export const DashboardHomeView: React.FC<DashboardHomeViewProps> = ({
       ? 'Selamat Sore'
       : 'Selamat Malam';
 
-  const mainShortcuts: Array<{
-    id: string;
-    title: string;
-    desc: string;
-    icon: any;
-    colorKey: NavColorKey;
-    category: string;
-    badge?: string;
-  }> = [
+  const mainShortcuts: DashboardModuleShortcut[] = [
     {
       id: 'kelas_siswa',
-      title: 'Kelola Kelas & Siswa',
-      desc: 'Manajemen data rombongan belajar, NISN, dan biodata siswa terpusat',
-      icon: Users,
-      colorKey: 'sky',
+      label: 'Kelola Kelas & Siswa',
+      desc: 'Data rombongan belajar & daftar nama siswa',
+      icon: UserCheck,
       category: 'admin',
+      colorKey: 'sky',
     },
     {
       id: 'absensi',
-      title: 'Absensi Siswa',
-      desc: 'Presensi harian, rekapitulasi sakit, izin, dan alpa secara otomatis',
-      icon: CheckCircle2,
-      colorKey: 'emerald',
+      label: 'Absensi Siswa',
+      desc: 'Presensi kehadiran harian & rekapitulasi semester',
+      icon: Users,
       category: 'admin',
+      colorKey: 'emerald',
     },
     {
       id: 'jadwal',
-      title: 'Jadwal Mengajar',
-      desc: 'Matriks jam tatap muka mingguan dan alokasi jam pelajaran',
+      label: 'Jadwal Mengajar',
+      desc: 'Pengaturan jam tatap muka & ruang kelas guru',
       icon: Calendar,
-      colorKey: 'violet',
       category: 'admin',
+      colorKey: 'violet',
     },
     {
       id: 'agenda',
-      title: 'Agenda Harian Mengajar',
-      desc: 'Catatan kegiatan pembelajaran, tanggal pertemuan, dan keterlaksanaan',
+      label: 'Agenda Harian Mengajar',
+      desc: 'Catatan agenda, materi, & aktivitas pertemuan',
       icon: ClipboardList,
-      colorKey: 'amber',
       category: 'admin',
+      colorKey: 'amber',
     },
     {
       id: 'jurnal',
-      title: 'Jurnal Mengajar',
-      desc: 'Refleksi pedagogis harian, catatan supervisi, dan tindak lanjut',
+      label: 'Jurnal Mengajar',
+      desc: 'Refleksi pembelajaran guru & verifikasi supervisi',
       icon: BookMarked,
-      colorKey: 'rose',
       category: 'admin',
+      colorKey: 'rose',
     },
     {
       id: 'guru_wali',
-      title: 'Buku Wali Kelas & Rekap',
-      desc: 'Rekapitulasi nilai, catatan kepribadian, dan biodata siswa asuh',
+      label: 'Buku Wali Kelas & Rekap',
+      desc: 'Rekap nilai harian, PTS, PAS, & catatan binaan',
       icon: BookOpen,
-      colorKey: 'indigo',
       category: 'admin',
+      colorKey: 'indigo',
     },
     {
       id: 'cetak_laporan',
-      title: 'Cetak Laporan Lengkap',
-      desc: 'Pusat ekspor dokumen format resmi siap cetak ke format PDF atau Word',
+      label: 'Cetak Laporan Lengkap',
+      desc: 'Ekspor seluruh dokumen siap cetak PDF & Word',
       icon: Printer,
-      colorKey: 'teal',
       category: 'admin',
-      badge: 'PDF / Word',
+      colorKey: 'teal',
+      badge: 'PDF/Word',
     },
   ];
 
-  const aiShortcuts: Array<{
-    id: string;
-    title: string;
-    desc: string;
-    icon: any;
-    colorKey: NavColorKey;
-    category: string;
-    badge?: string;
-  }> = [
+  const aiShortcuts: DashboardModuleShortcut[] = [
     {
       id: 'profil_guru_mapel',
-      title: 'Profil Guru Mata Pelajaran',
-      desc: 'Biodata guru & kepala sekolah serta rujukan dokumen Capaian Pembelajaran',
+      label: 'Profil Guru Mata Pelajaran',
+      desc: 'Biodata pengampu, NIP, mata pelajaran & kepala sekolah',
       icon: UserCheck,
-      colorKey: 'blue',
       category: 'ai',
+      colorKey: 'blue',
       badge: 'Acuan Utama',
     },
     {
       id: 'kalender_pendidikan',
-      title: 'Upload Kalender Pendidikan',
-      desc: 'Upload berkas dokumen Kalender Pendidikan resmi sekolah (PDF, Excel, Word, Scan)',
+      label: 'Upload Kalender Pendidikan',
+      desc: 'Unggah kalender resmi sekolah & hitung pekan efektif',
       icon: CalendarDays,
-      colorKey: 'orange',
       category: 'kaldik',
+      colorKey: 'orange',
       badge: 'Kaldik',
     },
     {
       id: 'parameter_kurikulum',
-      title: 'Parameter Kurikulum & Bab TP',
-      desc: 'Konfigurasi terpadu mapel, JP/minggu, Bab materi & rumusan TP',
+      label: 'Parameter Kurikulum & Bab TP',
+      desc: 'Atur struktur bab, materi esensial, & alokasi JP',
       icon: Sliders,
+      category: 'ai',
       colorKey: 'purple',
-      category: 'kaldik',
       badge: 'Deep Learning',
     },
     {
       id: 'analisis_alokasi_waktu',
-      title: '1. Analisis Alokasi Waktu',
-      desc: 'Analisis RBE dari Kalender Pendidikan & unggah format mandiri sinkron PROSEM',
+      label: '1. Analisis Alokasi Waktu',
+      desc: 'Hitung pekan efektif & sinkronkan ke PROSEM otomatis',
       icon: Table,
+      category: 'ai',
       colorKey: 'cyan',
-      category: 'kaldik',
       badge: 'Sinkron PROSEM',
     },
     {
       id: 'ai_analisis_cp',
-      title: '2. Analisis Capaian Pembelajaran (CP)',
-      desc: 'Dekomposisi elemen CP, pemetaan kompetensi HOTS & 3 pilar Deep Learning',
+      label: '2. Analisis Capaian Pembelajaran (CP)',
+      desc: 'Pemetaan elemen, kompetensi & konten materi esensial',
       icon: FileSearch,
-      colorKey: 'indigo',
       category: 'ai',
+      colorKey: 'indigo',
       badge: 'Format Sendiri',
     },
     {
       id: 'ai_tp',
-      title: '3. Tujuan Pembelajaran (TP)',
-      desc: 'Perumusan kompetensi dan indikator ketercapaian Taksonomi Bloom',
+      label: '3. Tujuan Pembelajaran (TP)',
+      desc: 'Rumusan kompetensi dengan KKO terukur lintas domain',
       icon: Target,
-      colorKey: 'teal',
       category: 'ai',
+      colorKey: 'teal',
     },
     {
       id: 'ai_atp',
-      title: '4. Alur TP (ATP)',
-      desc: 'Penyusunan alur pembelajaran bertahap beserta alokasi jam pelajaran',
+      label: '4. Alur Tujuan Pembelajaran (ATP)',
+      desc: 'Urutan pembelajaran logis beserta estimasi JP per TP',
       icon: GitMerge,
-      colorKey: 'emerald',
       category: 'ai',
+      colorKey: 'emerald',
     },
     {
       id: 'ai_prota',
-      title: '5. Program Tahunan (PROTA)',
-      desc: 'Distribusi dan pembagian materi pembelajaran untuk satu tahun ajaran',
+      label: '5. Program Tahunan (PROTA)',
+      desc: 'Distribusi total JP & materi semester Ganjil - Genap',
       icon: CalendarRange,
-      colorKey: 'sky',
       category: 'ai',
+      colorKey: 'sky',
     },
     {
       id: 'ai_prosem',
-      title: '6. Program Semester (PROSEM)',
-      desc: 'Matriks alokasi jadwal pekan efektif dan rencana bulanan semester',
+      label: '6. Program Semester (PROSEM)',
+      desc: 'Matriks distribusi pekan efektif & jadwal materi bulanan',
       icon: CalendarCheck,
-      colorKey: 'green',
       category: 'ai',
+      colorKey: 'green',
     },
     {
       id: 'ai_kktp',
-      title: '7. Kriteria Ketuntasan (KKTP)',
-      desc: 'Interval nilai, rubrik asesmen, dan deskripsi kriteria mutu belajar',
+      label: '7. Kriteria Ketuntasan (KKTP)',
+      desc: 'Rubrik deskripsi, skala interval nilai & tindak lanjut',
       icon: CheckSquare,
-      colorKey: 'amber',
       category: 'ai',
+      colorKey: 'amber',
       badge: 'Standar Mutu',
     },
     {
       id: 'ai_modul_ajar',
-      title: '8. RPM (Rencana Pelaksanaan Modul)',
-      desc: 'Penyusunan Rencana Pelaksanaan Modul dengan sintaks Deep Learning',
+      label: '8. RPM (Rencana Pelaksanaan Modul)',
+      desc: 'Modul ajar Deep Learning lengkap siap ajar & cetak',
       icon: FileText,
-      colorKey: 'rose',
       category: 'ai',
-      badge: 'RPM Terpadu',
+      colorKey: 'rose',
+      badge: 'RPM',
     },
     {
       id: 'ai_lkpd',
-      title: '9. Lembar Kerja Siswa (LKPD)',
-      desc: 'Aktivitas pembelajaran berdiferensiasi dan penyelidikan terstruktur',
+      label: '9. Lembar Kerja Siswa (LKPD)',
+      desc: 'Aktivitas belajar siswa terstruktur & berdiferensiasi',
       icon: FileSpreadsheet,
-      colorKey: 'fuchsia',
       category: 'ai',
+      colorKey: 'fuchsia',
     },
     {
       id: 'ai_rubrik_penilaian',
-      title: '10. Rubrik Penilaian Terpadu',
-      desc: 'Rubrik asesmen autentik formatif dan sumatif yang selaras dengan modul',
+      label: '10. Rubrik Penilaian Terpadu',
+      desc: 'Instrumen asesmen formatif, sumatif, proyek & sikap',
       icon: HelpCircle,
-      colorKey: 'pink',
       category: 'ai',
+      colorKey: 'pink',
     },
   ];
 
@@ -371,383 +373,262 @@ export const DashboardHomeView: React.FC<DashboardHomeViewProps> = ({
       (activeTab === 'ai' && (item.category === 'ai' || item.category === 'kaldik')) ||
       (activeTab === 'admin' && item.category === 'admin') ||
       (activeTab === 'kaldik' && item.category === 'kaldik');
-
+    const q = searchQuery.trim().toLowerCase();
     const matchQuery =
-      item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.desc.toLowerCase().includes(searchQuery.toLowerCase());
+      !q ||
+      item.label.toLowerCase().includes(q) ||
+      item.desc.toLowerCase().includes(q);
     return matchTab && matchQuery;
   });
 
+  const pipelineStepButtons = [
+    { id: 'analisis_alokasi_waktu', label: '1. Alokasi Waktu' },
+    { id: 'ai_analisis_cp', label: '2. Analisis CP' },
+    { id: 'ai_tp', label: '3. Rumusan TP' },
+    { id: 'ai_atp', label: '4. Alur TP (ATP)' },
+    { id: 'ai_prota', label: '5. PROTA' },
+    { id: 'ai_prosem', label: '6. PROSEM' },
+    { id: 'ai_kktp', label: '7. KKTP' },
+    { id: 'ai_modul_ajar', label: '8. RPM / Modul' },
+    { id: 'ai_lkpd', label: '9. LKPD' },
+    { id: 'ai_rubrik_penilaian', label: '10. Rubrik Penilaian' },
+  ];
+
   return (
-    <div className="space-y-3.5 sm:space-y-5">
-      {/* Admin Broadcast Announcement */}
+    <div className="space-y-5">
+      {/* 1. Admin Broadcast Announcement */}
       {adminSettings?.systemBroadcastMessage && (
-        <div className="p-2.5 sm:p-3.5 bg-blue-50/70 border border-blue-200/80 rounded-lg flex items-center space-x-2.5 sm:space-x-3 text-[11px] sm:text-xs text-blue-900">
+        <div className="p-3.5 bg-blue-50/70 border border-blue-200/80 rounded-2xl flex items-center space-x-3 text-xs text-blue-950 shadow-2xs">
           <Sparkles className="w-4 h-4 text-blue-600 shrink-0" />
           <div className="flex-1">
-            <span className="font-semibold text-blue-950">Pengumuman: </span>
+            <span className="font-bold">Pengumuman Sistem: </span>
             <span>{adminSettings.systemBroadcastMessage}</span>
           </div>
         </div>
       )}
 
-      {/* ========================================================================= */}
-      {/* PEMBERITAHUAN CP MASTER YANG DIUPLOAD OLEH ADMIN                           */}
-      {/* ========================================================================= */}
+      {/* 2. Dark Emerald-Slate-Indigo Admin Master CP Banner */}
       {hasAdminCP && !dismissCPNotif && (
-        <div className="rounded-xl sm:rounded-2xl border-2 border-emerald-500/60 bg-gradient-to-br from-emerald-950/95 via-slate-900 to-indigo-950/90 text-white p-3 sm:p-5 shadow-xl space-y-2.5 sm:space-y-4 animate-in fade-in slide-in-from-top-2 duration-300 relative overflow-hidden">
-          {/* Subtle Ambient Glow */}
-          <div className="absolute top-0 right-0 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute bottom-0 left-0 w-64 h-64 bg-indigo-500/10 rounded-full blur-2xl pointer-events-none" />
-
-          {/* Banner Header */}
-          <div className="flex items-start justify-between gap-2 sm:gap-3 relative z-10">
-            <div className="flex items-start space-x-2.5 sm:space-x-3.5 min-w-0">
-              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 flex items-center justify-center shrink-0 shadow-lg shadow-emerald-500/20">
-                <FolderSync className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-300 animate-pulse" />
+        <div className="rounded-2xl bg-gradient-to-br from-emerald-950/95 via-slate-900 to-indigo-950/90 border border-emerald-500/30 text-white p-4 sm:p-5 shadow-xl space-y-4">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-start space-x-3 min-w-0">
+              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 flex items-center justify-center shrink-0">
+                <FolderSync className="w-5 h-5 animate-pulse" />
               </div>
               <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                  <span className="px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 flex items-center space-x-1">
-                    <FileText className="w-3 h-3 text-indigo-300 mr-1" />
-                    <span className="truncate max-w-[200px] sm:max-w-[260px]">File: {bannerFileName}</span>
+                <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold text-emerald-300">
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/30">
+                    <CheckCheck className="w-3 h-3" />
+                    CP MASTER ADMIN TERSINKRON
                   </span>
+                  <span className="text-slate-300 truncate max-w-[240px]">{bannerFileName}</span>
                 </div>
-
-                <h3 className="text-sm sm:text-base lg:text-lg font-black text-white mt-1 leading-snug flex flex-wrap items-center gap-1.5">
-                  <span>Capaian Pembelajaran (CP) Upload Admin:</span>
-                  <span className="text-emerald-300 underline decoration-emerald-500/50 underline-offset-2">
-                    {bannerSubject}
-                  </span>
-                  <span className="text-slate-300 font-normal text-xs sm:text-sm">
-                    ({bannerLevel} Kelas {bannerGrade} • {bannerPhase})
-                  </span>
-                  <span className="text-indigo-300 font-mono text-[11px] bg-indigo-950/80 px-2 py-0.5 rounded-md border border-indigo-500/30">
-                    {bannerFileName}
-                  </span>
-                </h3>
-
-                <p className="text-xs text-slate-300 mt-0.5 leading-relaxed">
-                  Dokumen CP master <strong className="text-emerald-300">"{bannerFileName}"</strong> yang diupload oleh Admin telah tersimpan paten dan tersinkronisasi penuh ke <strong>Profil Guru</strong> dan <strong>Parameter Kurikulum</strong>.
+                <h2 className="text-sm sm:text-base font-extrabold text-white mt-1 leading-snug">
+                  {bannerSubject} ({bannerLevel} Kelas {bannerGrade} • {bannerPhase})
+                </h2>
+                <p className="text-xs text-slate-300 mt-0.5">
+                  Dokumen Capaian Pembelajaran resmi dari Administrator aktif dan siap digunakan oleh seluruh menu penyusunan perangkat ajar.
                 </p>
               </div>
             </div>
 
-            {/* Header Control Buttons */}
-            <div className="flex items-center space-x-1 shrink-0 relative z-10">
+            <div className="flex items-center space-x-1.5 shrink-0">
               <button
                 type="button"
                 onClick={() => setIsCPNotifExpanded(!isCPNotifExpanded)}
-                className="p-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white transition text-xs flex items-center space-x-1 border border-slate-700"
-                title={isCPNotifExpanded ? 'Ciutkan Detail' : 'Buka Detail Lengkap'}
+                className="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15 text-xs font-semibold flex items-center space-x-1 cursor-pointer transition"
               >
-                {isCPNotifExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-                <span className="text-[10px] font-bold hidden md:inline">{isCPNotifExpanded ? 'Ringkas' : 'Rincian'}</span>
+                {isCPNotifExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                <span className="hidden sm:inline">{isCPNotifExpanded ? 'Ringkas' : 'Detail'}</span>
               </button>
               <button
                 type="button"
                 onClick={() => setDismissCPNotif(true)}
-                className="p-1.5 rounded-lg bg-slate-800/80 hover:bg-rose-900/60 text-slate-400 hover:text-rose-200 transition border border-slate-700 hover:border-rose-700/60"
-                title="Sembunyikan Pemberitahuan dari Beranda"
+                className="p-1.5 rounded-xl bg-white/10 hover:bg-rose-500/30 text-slate-300 hover:text-white border border-white/15 cursor-pointer transition"
+                title="Sembunyikan banner CP"
               >
-                <X className="w-4 h-4" />
+                <X className="w-3.5 h-3.5" />
               </button>
             </div>
           </div>
 
-          {/* Expanded CP Synchronization Details */}
           {isCPNotifExpanded && (
-            <div className="space-y-4 pt-2 border-t border-slate-800/80 relative z-10">
-              {/* Daftar File CP yang Diupload Admin */}
+            <div className="space-y-3.5 pt-3 border-t border-white/10">
+              {/* File List */}
               {validAdminUploads.length > 0 && (
-                <div className="p-3 rounded-xl bg-slate-950/75 border border-emerald-500/30 space-y-2">
-                  <div className="flex items-center justify-between text-[11px] font-bold text-emerald-300">
-                    <span>Daftar File CP Resmi Upload Admin ({validAdminUploads.length} Dokumen)</span>
-                    <span className="text-[10px] text-slate-400">Hanya CP Upload Admin</span>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    {validAdminUploads.map((item) => (
-                      <div
-                        key={item.id || `${item.no}-${item.fileName}`}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs"
-                      >
-                        <span className="px-1.5 py-0.5 rounded bg-emerald-600 text-white font-mono font-bold text-[10px]">
-                          No. {item.no}
-                        </span>
-                        {item.slot === 'agama' && (
-                          <span className="px-1.5 py-0.5 rounded bg-teal-500/20 text-teal-300 border border-teal-500/40 font-bold text-[10px]">
-                            CP #2 Agama
-                          </span>
-                        )}
-                        <span className="font-semibold text-white truncate max-w-[220px]" title={item.fileName}>
-                          {item.fileName}
-                        </span>
-                        {item.subject && (
-                          <span className="text-[10px] text-slate-400">• {item.subject}</span>
-                        )}
-                      </div>
-                    ))}
-                  </div>
+                <div className="flex flex-wrap gap-2">
+                  {validAdminUploads.map((item) => (
+                    <div
+                      key={item.id || `${item.no}-${item.fileName}`}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white/10 border border-white/15 text-xs"
+                    >
+                      <span className="px-1.5 py-0.5 rounded-md bg-emerald-500 text-slate-950 font-extrabold text-[10px] tabular-nums">
+                        No. {item.no}
+                      </span>
+                      <span className="font-medium text-slate-100 truncate max-w-[220px]">
+                        {item.fileName}
+                      </span>
+                    </div>
+                  ))}
                 </div>
               )}
 
-              {/* Parameter Metrics Grid */}
+              {/* 6-Box Metrics Grid */}
               {activeMasterCP && (
-                <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2 sm:gap-2.5 text-xs">
-                  <div className="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800 space-y-0.5">
-                    <span className="text-[10px] text-slate-400 font-bold uppercase block">Mata Pelajaran</span>
-                    <p className="font-extrabold text-white text-xs truncate">{activeMasterCP.subject}</p>
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-xs">
+                  <div className="p-2.5 rounded-xl bg-white/5 border border-white/10">
+                    <span className="text-[10px] text-slate-400 font-semibold uppercase block">Mata Pelajaran</span>
+                    <p className="font-bold text-white truncate mt-0.5">{activeMasterCP.subject}</p>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800 space-y-0.5">
-                    <span className="text-[10px] text-slate-400 font-bold uppercase block">Jenjang &amp; Kelas</span>
-                    <p className="font-extrabold text-indigo-300 text-xs truncate">{activeMasterCP.level} Kelas {activeMasterCP.grade}</p>
-                  </div>
-                  <div className="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800 space-y-0.5">
-                    <span className="text-[10px] text-slate-400 font-bold uppercase block">Fase Kurikulum</span>
-                    <p className="font-extrabold text-teal-300 text-xs">{activeMasterCP.phase}</p>
-                  </div>
-                  <div className="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800 space-y-0.5">
-                    <span className="text-[10px] text-slate-400 font-bold uppercase block">Beban Belajar</span>
-                    <p className="font-extrabold text-emerald-400 text-xs font-mono">{activeMasterCP.totalHoursPerYear} JP ({activeMasterCP.jpPerWeek} JP/Mgg)</p>
-                  </div>
-                  <div className="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800 space-y-0.5">
-                    <span className="text-[10px] text-slate-400 font-bold uppercase block">BAB / Ruang Lingkup</span>
-                    <p className="font-extrabold text-amber-300 text-xs font-mono">
-                      {totalBab} Bab ({sem1Materials.length} Sem 1, {sem2Materials.length} Sem 2)
+                  <div className="p-2.5 rounded-xl bg-white/5 border border-white/10">
+                    <span className="text-[10px] text-slate-400 font-semibold uppercase block">Jenjang &amp; Kelas</span>
+                    <p className="font-bold text-emerald-300 truncate mt-0.5">
+                      {activeMasterCP.level} Kls {activeMasterCP.grade}
                     </p>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800 space-y-0.5 col-span-2 sm:col-span-4 lg:col-span-1">
-                    <span className="text-[10px] text-slate-400 font-bold uppercase block">Target TP &amp; ATP</span>
-                    <p className="font-extrabold text-purple-300 text-xs font-mono">{totalTP} Tujuan Pembelajaran</p>
+                  <div className="p-2.5 rounded-xl bg-white/5 border border-white/10">
+                    <span className="text-[10px] text-slate-400 font-semibold uppercase block">Fase CP</span>
+                    <p className="font-bold text-sky-300 mt-0.5">{activeMasterCP.phase}</p>
+                  </div>
+                  <div className="p-2.5 rounded-xl bg-white/5 border border-white/10">
+                    <span className="text-[10px] text-slate-400 font-semibold uppercase block">Alokasi JP</span>
+                    <p className="font-bold text-amber-300 tabular-nums mt-0.5">
+                      {activeMasterCP.totalHoursPerYear} JP ({activeMasterCP.jpPerWeek}/mg)
+                    </p>
+                  </div>
+                  <div className="p-2.5 rounded-xl bg-white/5 border border-white/10">
+                    <span className="text-[10px] text-slate-400 font-semibold uppercase block">Total Bab</span>
+                    <p className="font-bold text-indigo-300 tabular-nums mt-0.5">{totalBab} Bab</p>
+                  </div>
+                  <div className="p-2.5 rounded-xl bg-white/5 border border-white/10">
+                    <span className="text-[10px] text-slate-400 font-semibold uppercase block">Target TP</span>
+                    <p className="font-bold text-teal-300 tabular-nums mt-0.5">{totalTP} TP</p>
                   </div>
                 </div>
               )}
 
-              {/* Seluruh Mata Pelajaran yang Diambil dari CP Admin (Dikelompokkan per Jenjang, Kelas & Fase - tersembunyi secara default) */}
+              {/* Collapsible Directory */}
               {adminSubjectsGrouped.totalUnique > 0 && (
-                <div className="p-3 rounded-xl bg-slate-950/80 border border-slate-800 space-y-3">
-                  <div className={`flex flex-wrap items-center justify-between gap-2 ${isAllSubjectsExpanded ? 'border-b border-slate-800 pb-2' : ''}`}>
-                    <span className="text-xs font-bold text-white flex items-center gap-2">
+                <div className="p-3 rounded-xl bg-white/5 border border-white/10 space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-emerald-200 flex items-center gap-2">
                       <BookOpen className="w-4 h-4 text-emerald-400" />
-                      <span>Direktori Mapel CP No. 046/2025 &amp; No. 020/2026 ({adminSubjectsGrouped.totalUnique} Mapel)</span>
+                      <span>Direktori Mapel CP Master ({adminSubjectsGrouped.totalUnique} Mapel)</span>
                     </span>
                     <button
                       type="button"
                       onClick={() => setIsAllSubjectsExpanded((prev) => !prev)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-emerald-300 text-[11px] font-bold transition cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/30 text-emerald-200 text-[11px] font-bold cursor-pointer transition"
                     >
-                      {isAllSubjectsExpanded ? (
-                        <>
-                          <ChevronUp className="w-3.5 h-3.5" />
-                          <span>Sembunyikan Daftar</span>
-                        </>
-                      ) : (
-                        <>
-                          <ChevronDown className="w-3.5 h-3.5" />
-                          <span>Tampilkan Daftar Mapel</span>
-                        </>
-                      )}
+                      {isAllSubjectsExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                      <span>{isAllSubjectsExpanded ? 'Tutup Daftar' : 'Pilih Mapel'}</span>
                     </button>
                   </div>
+
                   {isAllSubjectsExpanded && (
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                    {TIERED_SCHOOL_LEVEL_CARDS.map((card) => {
-                      const phaseBuckets = adminSubjectsGrouped.byLevelPhase[card.group] || [];
-                      const activeBuckets = phaseBuckets.filter((pb) => pb.items.length > 0);
-                      const levelUniqueCount = new Set(
-                        activeBuckets.flatMap((pb) =>
-                          pb.items.map((e) => e.subject.trim().toLowerCase().replace(/\s+&\s+/g, ' dan '))
-                        )
-                      ).size;
-                      return (
-                        <div
-                          key={`dash-tier-${card.group}`}
-                          className="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800 space-y-2.5"
-                        >
-                          <div className="flex items-center justify-between text-[11px] font-bold border-b border-slate-800 pb-1.5">
-                            <span className="text-slate-200">{card.aliases}</span>
-                            <span className="text-emerald-400 tabular-nums">{levelUniqueCount} Mapel</span>
-                          </div>
-                          {activeBuckets.length === 0 ? (
-                            <p className="text-[11px] text-slate-500">Belum ada mapel pada jenjang ini.</p>
-                          ) : (
-                            <div className="space-y-2.5">
-                              {activeBuckets.map((pb) => (
-                                <div key={`dash-phase-${card.group}-${pb.phase}`} className="space-y-1">
-                                  <div className="flex items-center justify-between text-[10px] font-semibold text-sky-300">
-                                    <span>{pb.label}</span>
-                                    <span className="text-slate-400 tabular-nums">{pb.items.length}</span>
-                                  </div>
-                                  <div className="flex flex-wrap gap-1">
-                                    {pb.items.map((entry, idx) => {
-                                      const isPilihan = entry.categoryTag === 'Pilihan/Tingkat Lanjut';
-                                      return (
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                      {TIERED_SCHOOL_LEVEL_CARDS.map((card) => {
+                        const phaseBuckets = adminSubjectsGrouped.byLevelPhase[card.group] || [];
+                        const activeBuckets = phaseBuckets.filter((pb) => pb.items.length > 0);
+                        return (
+                          <div
+                            key={`dash-tier-${card.group}`}
+                            className="p-2.5 rounded-xl bg-slate-900/70 border border-white/10 space-y-2"
+                          >
+                            <div className="text-[11px] font-bold text-emerald-300 border-b border-white/10 pb-1">
+                              {card.aliases}
+                            </div>
+                            {activeBuckets.length === 0 ? (
+                              <p className="text-[11px] text-slate-400">Belum ada mapel.</p>
+                            ) : (
+                              <div className="space-y-2">
+                                {activeBuckets.map((pb) => (
+                                  <div key={`dash-phase-${card.group}-${pb.phase}`} className="space-y-1">
+                                    <div className="text-[10px] font-semibold text-sky-300">{pb.label}</div>
+                                    <div className="flex flex-wrap gap-1">
+                                      {pb.items.map((entry, idx) => (
                                         <button
                                           key={`dash-sub-${card.group}-${pb.phase}-${entry.subject}-${idx}`}
                                           type="button"
                                           onClick={() => handleOpenSubjectFromBanner(entry)}
-                                          className={`px-2 py-1 rounded-md border text-[11px] font-medium transition text-left cursor-pointer inline-flex items-center gap-1 ${
-                                            isPilihan
-                                              ? 'bg-amber-950/40 hover:bg-amber-900/50 border-amber-500/40 hover:border-amber-400 text-amber-200'
-                                              : 'bg-slate-950 hover:bg-emerald-950/60 border-slate-700 hover:border-emerald-500/60 text-slate-200 hover:text-emerald-200'
-                                          }`}
-                                          title={`Buka ${entry.subject} (${pb.label}) di Parameter Kurikulum`}
+                                          className="px-2 py-1 rounded-lg border border-white/15 bg-white/10 hover:bg-emerald-500/30 hover:border-emerald-400/50 text-[11px] font-medium text-white cursor-pointer transition"
                                         >
-                                          <span>{entry.subject}</span>
-                                          {isPilihan && (
-                                            <span className="text-[9px] font-bold text-amber-300 bg-amber-500/20 px-1 rounded">
-                                              Pilihan
-                                            </span>
-                                          )}
+                                          {entry.subject}
                                         </button>
-                                      );
-                                    })}
+                                      ))}
+                                    </div>
                                   </div>
-                                </div>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
                   )}
                 </div>
               )}
 
-              {/* Connected Modules Ecosystem Pipeline */}
-              <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80 space-y-2">
-                <div className="flex items-center justify-between text-[11px]">
-                  <span className="font-bold text-slate-300 flex items-center space-x-1.5">
-                    <CheckCheck className="w-3.5 h-3.5 text-emerald-400" />
-                    <span>10 Modul Perangkat Ajar:</span>
-                  </span>
+              {/* 10 Modul Perangkat Ajar Pipeline */}
+              <div className="space-y-1.5">
+                <div className="text-[11px] font-bold text-slate-300 uppercase tracking-wider">
+                  10 Modul Perangkat Ajar Terhubung
                 </div>
-                <div className="flex flex-wrap gap-1.5 text-[10px]">
-                  <button
-                    onClick={() => onNavigate('analisis_alokasi_waktu')}
-                    className="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-semibold transition flex items-center space-x-1"
-                  >
-                    <span>1. Analisis Alokasi Waktu</span>
-                    <ArrowRight className="w-2.5 h-2.5 text-slate-400" />
-                  </button>
-                  <button
-                    onClick={() => onNavigate('ai_analisis_cp')}
-                    className="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-semibold transition flex items-center space-x-1"
-                  >
-                    <span>2. Analisis CP</span>
-                    <ArrowRight className="w-2.5 h-2.5 text-slate-400" />
-                  </button>
-                  <button
-                    onClick={() => onNavigate('ai_tp')}
-                    className="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-semibold transition flex items-center space-x-1"
-                  >
-                    <span>3. TP</span>
-                    <ArrowRight className="w-2.5 h-2.5 text-slate-400" />
-                  </button>
-                  <button
-                    onClick={() => onNavigate('ai_atp')}
-                    className="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-semibold transition flex items-center space-x-1"
-                  >
-                    <span>4. ATP</span>
-                    <ArrowRight className="w-2.5 h-2.5 text-slate-400" />
-                  </button>
-                  <button
-                    onClick={() => onNavigate('ai_prota')}
-                    className="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-semibold transition flex items-center space-x-1"
-                  >
-                    <span>5. PROTA</span>
-                    <ArrowRight className="w-2.5 h-2.5 text-slate-400" />
-                  </button>
-                  <button
-                    onClick={() => onNavigate('ai_prosem')}
-                    className="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-semibold transition flex items-center space-x-1"
-                  >
-                    <span>6. PROSEM</span>
-                    <ArrowRight className="w-2.5 h-2.5 text-slate-400" />
-                  </button>
-                  <button
-                    onClick={() => onNavigate('ai_kktp')}
-                    className="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-semibold transition flex items-center space-x-1"
-                  >
-                    <span>7. KKTP</span>
-                    <ArrowRight className="w-2.5 h-2.5 text-slate-400" />
-                  </button>
-                  <button
-                    onClick={() => onNavigate('ai_modul_ajar')}
-                    className="px-2 py-1 rounded-lg bg-emerald-900/60 hover:bg-emerald-800/80 border border-emerald-500/50 text-emerald-200 font-bold transition flex items-center space-x-1 shadow-xs"
-                  >
-                    <AMDLogo size="xs" />
-                    <span>8. RPM Deep Learning</span>
-                    <ArrowRight className="w-2.5 h-2.5 text-emerald-300" />
-                  </button>
-                  <button
-                    onClick={() => onNavigate('ai_lkpd')}
-                    className="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-semibold transition flex items-center space-x-1"
-                  >
-                    <span>9. LKPD</span>
-                    <ArrowRight className="w-2.5 h-2.5 text-slate-400" />
-                  </button>
-                  <button
-                    onClick={() => onNavigate('ai_rubrik_penilaian')}
-                    className="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-semibold transition flex items-center space-x-1"
-                  >
-                    <span>10. Rubrik Penilaian</span>
-                    <ArrowRight className="w-2.5 h-2.5 text-slate-400" />
-                  </button>
+                <div className="flex flex-wrap gap-1.5">
+                  {pipelineStepButtons.map((step) => (
+                    <button
+                      key={step.id}
+                      type="button"
+                      onClick={() => onNavigate(step.id)}
+                      className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-emerald-500/25 border border-white/15 hover:border-emerald-400/40 text-[11px] font-semibold text-slate-100 cursor-pointer transition"
+                    >
+                      {step.label}
+                    </button>
+                  ))}
                 </div>
               </div>
 
-              {/* Main Quick Actions Bar */}
+              {/* Main Action Buttons Bar */}
               <div className="flex flex-wrap items-center gap-2 pt-1">
                 <button
                   type="button"
                   id="btn-banner-param-kurikulum"
                   onClick={() => onNavigate('parameter_kurikulum')}
-                  className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-xs transition shadow-lg shadow-emerald-500/20 flex items-center space-x-1.5 cursor-pointer"
+                  className="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition cursor-pointer"
                 >
-                  <Sliders className="w-3.5 h-3.5 text-slate-950" />
-                  <span>Parameter Kurikulum</span>
+                  Atur Parameter Kurikulum
                 </button>
-
                 <button
                   type="button"
                   id="btn-banner-analisis-cp"
                   onClick={() => onNavigate('ai_analisis_cp')}
-                  className="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs transition shadow-md shadow-blue-600/30 flex items-center space-x-1.5 cursor-pointer"
+                  className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-semibold text-xs transition cursor-pointer"
                 >
-                  <FileSearch className="w-3.5 h-3.5 text-white" />
-                  <span>Analisis CP</span>
+                  Analisis CP
                 </button>
-
                 <button
                   type="button"
                   id="btn-banner-alokasi-waktu"
                   onClick={() => onNavigate('analisis_alokasi_waktu')}
-                  className="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs transition shadow-md shadow-teal-600/30 flex items-center space-x-1.5 cursor-pointer"
+                  className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-semibold text-xs transition cursor-pointer"
                 >
-                  <Table className="w-3.5 h-3.5 text-white" />
-                  <span>Analisis Alokasi Waktu (Sinkron PROSEM)</span>
+                  Analisis Alokasi Waktu
                 </button>
-
                 <button
                   type="button"
                   id="btn-banner-rpm-modul"
                   onClick={() => onNavigate('ai_modul_ajar')}
-                  className="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs transition shadow-md shadow-indigo-600/30 flex items-center space-x-1.5 cursor-pointer"
+                  className="px-3.5 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-bold text-xs transition cursor-pointer"
                 >
-                  <AMDLogo size="xs" />
-                  <span>Susun RPM / Modul Ajar</span>
+                  Susun Modul Ajar (RPM)
                 </button>
-
                 <button
                   type="button"
                   id="btn-banner-profil-guru"
                   onClick={() => onNavigate('profil_guru_mapel')}
-                  className="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white font-semibold text-xs transition border border-slate-800 flex items-center space-x-1.5 cursor-pointer ml-auto"
+                  className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 border border-white/15 font-semibold text-xs transition cursor-pointer ml-auto"
                 >
-                  <UserCheck className="w-3.5 h-3.5 text-emerald-400" />
-                  <span>Profil Guru & Mapel</span>
+                  Profil Guru &amp; Mapel
                 </button>
               </div>
             </div>
@@ -755,254 +636,267 @@ export const DashboardHomeView: React.FC<DashboardHomeViewProps> = ({
         </div>
       )}
 
-      {/* Modern SaaS Header Hero */}
-      <div className="rounded-2xl border border-indigo-200/80 bg-gradient-to-br from-white via-blue-50/40 to-indigo-50/50 p-3 sm:p-5 shadow-xs">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-5">
-          <div className="space-y-1.5 sm:space-y-2 min-w-0">
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] sm:text-[11px] font-bold text-indigo-700 uppercase tracking-wider">
-              <span>Administrasi Guru &amp; Kurikulum Deep Learning</span>
-              <span>•</span>
-              <span>Tahun Ajaran 2025/2026</span>
-            </div>
-            <h1 className="text-base sm:text-xl lg:text-2xl font-bold tracking-tight text-slate-900 leading-snug">
-              {greeting}, {currentUser.name}
-            </h1>
-            <p className="text-[11px] sm:text-xs lg:text-sm text-slate-600 max-w-2xl leading-relaxed">
-              Kelola data presensi, jadwal tatap muka, jurnal guru, dan susun perangkat kurikulum secara terpadu dalam satu antarmuka modern.
-            </p>
-            <div className="flex flex-wrap items-center gap-2 pt-2 text-xs">
+      {/* 3. Modern SaaS Header Hero */}
+      <section className="rounded-2xl border border-blue-200/80 bg-gradient-to-br from-white via-blue-50/40 to-indigo-50/50 p-4 sm:p-6 shadow-xs">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center gap-2 text-xs">
               <button
                 type="button"
                 id="btn-dashboard-school-profile"
                 onClick={onOpenSchoolProfile}
-                className="group nav-living-btn inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold text-indigo-900 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 hover:border-indigo-400 hover:shadow-sm cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 font-semibold cursor-pointer transition"
               >
-                <School className="w-3.5 h-3.5 mr-1.5 text-indigo-600 shrink-0 transition-transform duration-200 group-hover:scale-110" />
-                <span>{schoolProfile.schoolName}</span>
+                <School className="w-3.5 h-3.5" />
+                <span>{schoolProfile.schoolName || 'Atur Identitas Sekolah'}</span>
               </button>
-              <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold text-teal-800 bg-teal-50 border border-teal-200">
-                TA {schoolProfile.academicYear} ({schoolProfile.semester})
+              <span className="px-2.5 py-1 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-700 font-semibold">
+                {schoolProfile.level || 'SMA'} Kelas {schoolProfile.grade || 10} ({schoolProfile.phase || 'Fase E'})
               </span>
-              <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold text-blue-800 bg-blue-50 border border-blue-200">
-                {currentUser.role === 'admin' ? 'Administrator' : 'Guru Mapel / Wali'}
+              <span className="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 font-semibold">
+                Semester {schoolProfile.semester || 'Ganjil'} • {schoolProfile.academicYear || '2025/2026'}
+              </span>
+              <span className="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 font-semibold uppercase text-[11px]">
+                {currentUser.role === 'admin' ? 'Administrator' : 'Guru'}
               </span>
             </div>
+
+            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+              {greeting}, <span className="text-blue-600">{currentUser.name}</span>
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-600 max-w-2xl">
+              Kelola administrasi kelas, absensi, jurnal mengajar, dan penyusunan perangkat ajar Kurikulum Deep Learning dalam satu ruang kerja terintegrasi.
+            </p>
           </div>
 
-          {/* Quick Primary Actions */}
-          <div className="flex flex-col sm:flex-row lg:flex-col gap-2 shrink-0 w-full lg:w-auto">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
             <button
+              type="button"
               id="btn-quick-rpm"
               onClick={() => onNavigate('ai_modul_ajar')}
-              className="group nav-living-btn inline-flex items-center justify-center space-x-2 px-4 py-2.5 sm:py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 border border-emerald-600 border-b-2 border-b-emerald-800 text-white font-bold text-xs shadow-md shadow-emerald-600/20 hover:shadow-lg hover:shadow-emerald-600/30 cursor-pointer"
+              className="nav-living-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-xs shadow-md shadow-blue-500/25 cursor-pointer"
             >
-              <AMDLogo size="xs" />
-              <span>Susun RPM / Modul Ajar</span>
+              <Sparkles className="w-4 h-4 text-amber-300" />
+              <span>Susun Modul Ajar (RPM)</span>
+              <ArrowRight className="w-3.5 h-3.5" />
             </button>
             <button
+              type="button"
               id="btn-quick-kaldik"
               onClick={() => onNavigate('kalender_pendidikan')}
-              className={`group nav-living-btn inline-flex items-center justify-center space-x-2 px-4 py-2.5 sm:py-2 rounded-xl font-bold text-xs cursor-pointer ${NAV_COLOR_STYLES.orange.idle} ${NAV_COLOR_STYLES.orange.hover}`}
+              className="nav-living-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-orange-50 border border-orange-200 text-orange-700 font-bold text-xs shadow-xs cursor-pointer"
             >
-              <CalendarDays className="w-4 h-4 text-orange-600 transition-transform duration-200 group-hover:scale-110" />
-              <span>Upload Kalender Pendidikan</span>
+              <CalendarDays className="w-4 h-4 text-orange-600" />
+              <span>Kalender Pendidikan</span>
             </button>
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* PWA & Multi-Device Offline Ready Banner */}
-      <div className="rounded-xl border border-blue-200 bg-gradient-to-r from-blue-50/70 via-white to-slate-50 p-3 sm:p-4 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 sm:gap-4">
-        <div className="flex items-center space-x-2.5 sm:space-x-3">
-          <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-xs">
-            <Download className="w-4 h-4 sm:w-5 sm:h-5" />
+      {/* 4. PWA & Multi-Device Offline Ready Banner */}
+      <section className="rounded-2xl border border-indigo-200/80 bg-gradient-to-r from-indigo-50/80 via-blue-50/70 to-emerald-50/70 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
+        <div className="flex items-start sm:items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+            <Smartphone className="w-5 h-5" />
           </div>
           <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="font-bold text-xs text-slate-900">
-                Download Aplikasi PWA (Laptop, Android &amp; iOS)
-              </span>
-              <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                Offline &amp; Online Ready
-              </span>
-            </div>
-            <p className="text-[11px] text-slate-600 mt-0.5">
-              Pasang langsung ke Laptop (Windows/Mac), HP Android, atau iPhone/iPad (iOS). Tetap berjalan lancar tanpa internet dan otomatis sinkron saat online.
+            <h2 className="text-xs sm:text-sm font-extrabold text-slate-900">
+              Download Aplikasi PWA (Laptop, Android &amp; iOS)
+            </h2>
+            <p className="text-xs text-slate-600">
+              Pasang aplikasi langsung ke layar utama HP Android atau desktop untuk akses cepat dan dukungan mode offline.
             </p>
           </div>
         </div>
-
-        <div className="w-full sm:w-auto shrink-0">
-          <PWAInstallButton
-            variant="primary"
-            className="w-full sm:w-auto justify-center"
-            label="Download Aplikasi"
-          />
+        <div className="shrink-0">
+          <PWAInstallButton variant="primary" />
         </div>
-      </div>
+      </section>
 
-      {/* Admin Approval Notice Banner */}
+      {/* 5. Admin Approval Notice Banner */}
       {currentUser.role === 'admin' && pendingApprovals.length > 0 && (
-        <div className="p-4 rounded-xl bg-amber-50/80 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-amber-900">
+        <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-amber-950">
           <div className="flex items-center space-x-2.5">
             <Clock className="w-4 h-4 text-amber-600 shrink-0" />
             <div>
-              <span className="font-semibold">Ada {pendingApprovals.length} Pengajuan Akun Guru.</span>
-              <span className="text-amber-800 ml-1">Menunggu persetujuan dan otorisasi dari administrator.</span>
+              <span className="font-bold">Ada {pendingApprovals.length} pengajuan akun guru</span>
+              <span className="text-amber-800 ml-1">yang menunggu persetujuan administrator.</span>
             </div>
           </div>
           <button
             id="btn-review-approval"
             onClick={() => onNavigate('admin_access')}
-            className="px-3.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-medium text-xs transition-colors duration-150 shrink-0 shadow-xs"
+            className="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs transition-colors shrink-0 cursor-pointer"
           >
             Tinjau Otorisasi
           </button>
         </div>
       )}
 
-      {/* 4 Statistics Metrics (Clean SaaS Style) */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4">
-        <div className="p-2.5 sm:p-4 rounded-xl border border-slate-200 bg-white shadow-xs hover:border-slate-300 transition-all duration-200">
-          <div className="flex items-center justify-between text-slate-500">
-            <span className="text-[11px] sm:text-xs font-medium">Total Siswa</span>
-            <Users className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-400" />
+      {/* 6. 4 Statistics Metrics */}
+      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div className="saas-card p-4 flex items-center justify-between">
+          <div>
+            <span className="text-xs font-semibold text-slate-500">Total Siswa</span>
+            <div className="text-2xl font-extrabold text-slate-900 tabular-nums mt-0.5">
+              {students.length}
+            </div>
+            <p className="text-[11px] text-sky-600 font-medium mt-0.5">Terdaftar di rombel</p>
           </div>
-          <div className="text-lg sm:text-2xl font-bold tracking-tight text-slate-900 mt-1 sm:mt-2">
-            {students.length}
+          <div className="w-11 h-11 rounded-xl bg-sky-50 border border-sky-200 text-sky-600 flex items-center justify-center shrink-0">
+            <Users className="w-5 h-5" />
           </div>
-          <div className="text-[10px] sm:text-[11px] text-slate-500 mt-0.5">Siswa terdaftar aktif</div>
         </div>
 
-        <div className="p-2.5 sm:p-4 rounded-xl border border-slate-200 bg-white shadow-xs hover:border-slate-300 transition-all duration-200">
-          <div className="flex items-center justify-between text-slate-500">
-            <span className="text-[11px] sm:text-xs font-medium">Beban Mengajar</span>
-            <Calendar className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-400" />
+        <div className="saas-card p-4 flex items-center justify-between">
+          <div>
+            <span className="text-xs font-semibold text-slate-500">Beban Mengajar</span>
+            <div className="text-2xl font-extrabold text-slate-900 tabular-nums mt-0.5">
+              {schedule.length} Sesi
+            </div>
+            <p className="text-[11px] text-violet-600 font-medium mt-0.5">
+              {schoolProfile.jpPerWeek || 3} JP/minggu ({schoolProfile.subject || 'Mapel'})
+            </p>
           </div>
-          <div className="text-lg sm:text-2xl font-bold tracking-tight text-blue-600 mt-1 sm:mt-2">
-            {schedule.length * 2} JP
+          <div className="w-11 h-11 rounded-xl bg-violet-50 border border-violet-200 text-violet-600 flex items-center justify-center shrink-0">
+            <Calendar className="w-5 h-5" />
           </div>
-          <div className="text-[10px] sm:text-[11px] text-slate-500 mt-0.5">{schedule.length} sesi pertemuan/minggu</div>
         </div>
 
-        <div className="p-2.5 sm:p-4 rounded-xl border border-slate-200 bg-white shadow-xs hover:border-slate-300 transition-all duration-200">
-          <div className="flex items-center justify-between text-slate-500">
-            <span className="text-[11px] sm:text-xs font-medium">Perangkat Kurikulum</span>
-            <AMDLogo size="xs" />
+        <div className="saas-card p-4 flex items-center justify-between">
+          <div>
+            <span className="text-xs font-semibold text-slate-500">Perangkat Kurikulum</span>
+            <div className="text-2xl font-extrabold text-slate-900 tabular-nums mt-0.5">
+              {aiDocs.length} Dokumen
+            </div>
+            <p className="text-[11px] text-emerald-600 font-medium mt-0.5">CP, TP, ATP, PROTA &amp; RPM</p>
           </div>
-          <div className="text-lg sm:text-2xl font-bold tracking-tight text-slate-900 mt-1 sm:mt-2">
-            {aiDocs.length} Modul
+          <div className="w-11 h-11 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center shrink-0">
+            <CheckCircle2 className="w-5 h-5" />
           </div>
-          <div className="text-[10px] sm:text-[11px] text-slate-500 mt-0.5">Tersimpan di sistem</div>
         </div>
 
-        <div className="p-2.5 sm:p-4 rounded-xl border border-slate-200 bg-white shadow-xs hover:border-slate-300 transition-all duration-200">
-          <div className="flex items-center justify-between text-slate-500">
-            <span className="text-[11px] sm:text-xs font-medium">Pekan Efektif</span>
-            <CalendarDays className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-400" />
+        <div className="saas-card p-4 flex items-center justify-between">
+          <div>
+            <span className="text-xs font-semibold text-slate-500">Pekan Efektif</span>
+            <div className="text-2xl font-extrabold text-slate-900 tabular-nums mt-0.5">
+              {kalender.semester1?.totalEffectiveWeeks || 19} RBE
+            </div>
+            <p className="text-[11px] text-amber-600 font-medium mt-0.5">
+              Sem 2: {kalender.semester2?.totalEffectiveWeeks || 18} pekan efektif
+            </p>
           </div>
-          <div className="text-lg sm:text-2xl font-bold tracking-tight text-slate-900 mt-1 sm:mt-2">
-            {kalender.semester1?.totalEffectiveWeeks || 19} RBE
+          <div className="w-11 h-11 rounded-xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center shrink-0">
+            <CalendarDays className="w-5 h-5" />
           </div>
-          <div className="text-[10px] sm:text-[11px] text-slate-500 mt-0.5">Semester Ganjil 2025/2026</div>
         </div>
-      </div>
+      </section>
 
-      {/* Tab Filter & Search */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-        {/* Category Filter Tabs */}
-        <div className="flex flex-wrap sm:inline-flex gap-1.5 p-1.5 bg-indigo-50/70 rounded-xl border border-indigo-200/80 w-full sm:w-auto">
-          <button
-            id="tab-filter-all"
-            onClick={() => setActiveTab('all')}
-            className={`nav-living-btn px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
-              activeTab === 'all'
-                ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm'
-                : 'text-blue-900 bg-white/80 hover:bg-white border border-blue-200/60'
-            }`}
-          >
-            Semua Modul ({allItems.length})
-          </button>
-          <button
-            id="tab-filter-ai"
-            onClick={() => setActiveTab('ai')}
-            className={`nav-living-btn px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
-              activeTab === 'ai'
-                ? 'bg-gradient-to-r from-teal-600 to-emerald-600 text-white shadow-sm'
-                : 'text-teal-900 bg-white/80 hover:bg-white border border-teal-200/60'
-            }`}
-          >
-            Kurikulum &amp; Perangkat ({aiShortcuts.length})
-          </button>
-          <button
-            id="tab-filter-admin"
-            onClick={() => setActiveTab('admin')}
-            className={`nav-living-btn px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
-              activeTab === 'admin'
-                ? 'bg-gradient-to-r from-sky-600 to-blue-600 text-white shadow-sm'
-                : 'text-sky-900 bg-white/80 hover:bg-white border border-sky-200/60'
-            }`}
-          >
-            Administrasi Pokok ({mainShortcuts.length})
-          </button>
-        </div>
-
-        {/* Search Input */}
-        <div className="relative w-full sm:w-64">
-          <Search className="w-4 h-4 absolute left-2.5 top-1/2 -translate-y-1/2 text-indigo-500 pointer-events-none" />
-          <input
-            id="input-search-modules"
-            type="text"
-            placeholder="Cari modul atau administrasi..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-8 pr-3 py-1.5 rounded-xl text-xs bg-white text-slate-900 border border-indigo-200 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20 transition-all shadow-2xs"
-          />
-        </div>
-      </div>
-
-      {/* Grid of All Application Modules */}
-      <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-4">
-        {filteredItems.map((item) => {
-          const Icon = item.icon;
-          const styles = NAV_COLOR_STYLES[item.colorKey];
-          return (
+      {/* 7. Tab Filter & Search */}
+      <section className="saas-card p-4 sm:p-5 space-y-4">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-1.5">
             <button
-              key={item.id}
-              id={`card-module-${item.id}`}
-              onClick={() => onNavigate(item.id)}
-              className={`group nav-living-btn p-2.5 sm:p-4 rounded-2xl text-left flex flex-col justify-between space-y-2 sm:space-y-3 cursor-pointer ${styles.idle} ${styles.hover}`}
+              id="tab-filter-all"
+              type="button"
+              onClick={() => setActiveTab('all')}
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+                activeTab === 'all'
+                  ? 'bg-blue-600 text-white shadow-sm'
+                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+              }`}
             >
-              <div className="flex items-center justify-between gap-1">
-                <div
-                  className={`w-8 h-8 sm:w-9 sm:h-9 rounded-xl border flex items-center justify-center transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-3 shrink-0 shadow-2xs ${styles.iconIdle}`}
-                >
-                  <Icon className="w-4 h-4" />
-                </div>
-                {'badge' in item && Boolean(item.badge) && (
-                  <span className={`text-[9px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5 rounded-md truncate max-w-[90px] sm:max-w-none ${styles.badgeIdle}`}>
-                    {String(item.badge)}
-                  </span>
-                )}
-              </div>
-
-              <div>
-                <div className="text-[11px] sm:text-xs font-extrabold leading-snug">
-                  {item.title}
-                </div>
-                <div className="text-[10px] sm:text-[11px] opacity-80 mt-0.5 sm:mt-1 line-clamp-2 leading-snug sm:leading-relaxed">
-                  {item.desc}
-                </div>
-              </div>
-
-              <div className="pt-1.5 sm:pt-2.5 border-t border-current/15 flex items-center justify-between text-[10px] sm:text-[11px] font-bold opacity-90 group-hover:opacity-100 transition-opacity duration-150">
-                <span>Buka Modul</span>
-                <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 group-hover:translate-x-1 transition-transform duration-200" />
-              </div>
+              Semua Modul ({allItems.length})
             </button>
-          );
-        })}
-      </div>
+            <button
+              id="tab-filter-ai"
+              type="button"
+              onClick={() => setActiveTab('ai')}
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+                activeTab === 'ai'
+                  ? 'bg-teal-600 text-white shadow-sm'
+                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+              }`}
+            >
+              Kurikulum &amp; Perangkat ({aiShortcuts.length})
+            </button>
+            <button
+              id="tab-filter-admin"
+              type="button"
+              onClick={() => setActiveTab('admin')}
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+                activeTab === 'admin'
+                  ? 'bg-indigo-600 text-white shadow-sm'
+                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+              }`}
+            >
+              Administrasi Pokok ({mainShortcuts.length})
+            </button>
+          </div>
+
+          <div className="relative w-full md:w-64">
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+            <input
+              id="input-search-modules"
+              type="text"
+              placeholder="Cari modul atau fitur..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="saas-input w-full pl-9 pr-3"
+            />
+          </div>
+        </div>
+
+        {/* 8. Grid of All Application Modules */}
+        {filteredItems.length === 0 ? (
+          <div className="p-8 rounded-xl bg-slate-50 border border-dashed border-slate-200 text-center text-xs text-slate-500">
+            Tidak ada modul yang sesuai dengan pencarian &ldquo;{searchQuery}&rdquo;.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+            {filteredItems.map((item) => {
+              const Icon = item.icon;
+              const styles = NAV_COLOR_STYLES[item.colorKey];
+              return (
+                <button
+                  key={item.id}
+                  id={`card-module-${item.id}`}
+                  type="button"
+                  onClick={() => onNavigate(item.id)}
+                  className={`group nav-living-btn p-4 rounded-2xl text-left flex flex-col justify-between space-y-3 cursor-pointer ${styles.idle} ${styles.hover}`}
+                >
+                  <div className="flex items-start justify-between gap-2 w-full">
+                    <span
+                      className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-3 ${styles.iconIdle}`}
+                    >
+                      <Icon className="w-5 h-5" />
+                    </span>
+                    {item.badge && (
+                      <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold shrink-0 ${styles.badgeIdle}`}>
+                        {item.badge}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="space-y-1">
+                    <h3 className="text-xs sm:text-sm font-extrabold text-slate-900 leading-snug">
+                      {item.label}
+                    </h3>
+                    <p className="text-[11px] text-slate-600 leading-relaxed line-clamp-2">
+                      {item.desc}
+                    </p>
+                  </div>
+
+                  <div className="pt-2 border-t border-black/5 flex items-center justify-between text-[11px] font-bold">
+                    <span>Buka Modul</span>
+                    <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1" />
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </section>
     </div>
   );
 };

@@ -243,9 +243,6 @@ export const KalenderPendidikanView: React.FC<KalenderPendidikanViewProps> = ({
                   TP {academicYear}
                 </span>
               </div>
-              <p className="text-xs text-slate-500 mt-1 max-w-3xl leading-relaxed">
-                Unggah dokumen Kalender Pendidikan resmi sekolah Anda (PDF, Excel, Word, atau Foto Scan) atau gunakan kalender pendidikan standar resmi Kemendikdasmen untuk memetakan jadwal kegiatan, pekan kalender, dan agenda libur semester.
-              </p>
             </div>
           </div>
 
@@ -256,7 +253,7 @@ export const KalenderPendidikanView: React.FC<KalenderPendidikanViewProps> = ({
               id="btn-sinkron-ke-alokasi-waktu"
               onClick={handleSaveAndSyncToAlokasiWaktu}
               disabled={isSyncing}
-              className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center space-x-1.5 shadow-xs transition active:scale-95 cursor-pointer disabled:opacity-50"
+              className="nav-living-btn px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 border border-emerald-600 border-b-2 border-b-emerald-800 text-white font-bold text-xs flex items-center space-x-1.5 shadow-sm hover:shadow-md hover:shadow-emerald-500/25 cursor-pointer disabled:opacity-50"
               title="Simpan dan sinkronkan data kalender ke Analisis Alokasi Waktu"
             >
               {isSyncing ? (
@@ -323,9 +320,6 @@ export const KalenderPendidikanView: React.FC<KalenderPendidikanViewProps> = ({
               <UploadCloud className="w-5 h-5 text-blue-600" />
               <span>Unggah Berkas Kalender Pendidikan Satuan Pendidikan</span>
             </h2>
-            <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-              Unggah berkas kalender pendidikan resmi sekolah Anda dalam format PDF, Excel (.xlsx/.xls), Word (.docx), CSV, atau Gambar Scan (.jpg/.png).
-            </p>
           </div>
           <div className="flex items-center space-x-2">
             <label className="text-xs font-bold text-slate-600">Tahun Ajaran:</label>
@@ -376,9 +370,6 @@ export const KalenderPendidikanView: React.FC<KalenderPendidikanViewProps> = ({
             <div>
               <p className="text-sm font-bold text-slate-800">
                 <span className="text-blue-600 underline">Klik untuk memilih berkas</span> atau seret &amp; lepas berkas di sini
-              </p>
-              <p className="text-xs text-slate-400 mt-1">
-                Mendukung format PDF, Excel (.xlsx, .xls), Word (.docx), CSV, dan Gambar Scan (JPG, PNG) hingga 20 MB
               </p>
             </div>
           </div>

@@ -16,6 +16,8 @@ import {
   ExternalLink,
   Info,
   Loader2,
+  Copy,
+  Check,
 } from 'lucide-react';
 import { usePWAInstall, DeviceType } from '../hooks/usePWAInstall';
 
@@ -40,6 +42,7 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({ isOpen, onClos
   const [isPrompting, setIsPrompting] = useState<boolean>(false);
   const [promptNotice, setPromptNotice] = useState<string>('');
   const [highlightGuide, setHighlightGuide] = useState<boolean>(false);
+  const [copiedLink, setCopiedLink] = useState<boolean>(false);
   const guideRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -47,6 +50,7 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({ isOpen, onClos
       setActiveTab(deviceType || 'desktop');
       setPromptNotice('');
       setHighlightGuide(false);
+      setCopiedLink(false);
     }
   }, [isOpen, deviceType]);
 
@@ -60,6 +64,26 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({ isOpen, onClos
       return './?pwa_install=1';
     }
   }, [isOpen]);
+
+  const cleanAppUrl = useMemo(() => {
+    if (typeof window === 'undefined') return '';
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('pwa_install');
+      return url.toString();
+    } catch {
+      return window.location.href;
+    }
+  }, [isOpen]);
+
+  const handleCopyAndroidLink = async () => {
+    if (!cleanAppUrl || typeof navigator === 'undefined' || !navigator.clipboard) return;
+    try {
+      await navigator.clipboard.writeText(cleanAppUrl);
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 2500);
+    } catch {}
+  };
 
   if (!isOpen) return null;
 
@@ -368,22 +392,42 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({ isOpen, onClos
 
             {activeTab === 'android' && (
               <div className="space-y-3.5 text-xs text-slate-700">
-                <div className="flex items-center space-x-2 text-sm font-bold text-slate-900">
-                  <Smartphone className="w-4 h-4 text-emerald-600" />
-                  <span>Cara Pasang di HP Android (Chrome, Samsung Internet, Edge):</span>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center space-x-2 text-sm font-bold text-slate-900">
+                    <Smartphone className="w-4 h-4 text-emerald-600" />
+                    <span>Cara Pasang di HP Android (Google Chrome / Edge / Samsung):</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleCopyAndroidLink}
+                    className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-[11px] font-bold transition cursor-pointer"
+                  >
+                    {copiedLink ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-emerald-600" />
+                        <span>Tautan Disalin!</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5 text-emerald-600" />
+                        <span>Salin Link untuk HP Android</span>
+                      </>
+                    )}
+                  </button>
                 </div>
+
                 <ol className="space-y-2.5 list-decimal list-inside text-slate-600 pl-1">
                   <li className="leading-relaxed">
-                    Buka tautan aplikasi ini di <strong>Google Chrome</strong> atau browser bawaan HP Android Anda.
+                    Buka tautan aplikasi ini di <strong>Google Chrome</strong> (atau Samsung Internet / Edge) pada HP Android Anda.
                   </li>
                   <li className="leading-relaxed">
                     Ketuk tombol <strong>Pasang Sekarang</strong> di atas, atau ketuk menu <strong>Titik Tiga (⋮)</strong> di pojok kanan atas browser.
                   </li>
                   <li className="leading-relaxed">
-                    Pilih <strong className="text-slate-900">&ldquo;Instal aplikasi&rdquo;</strong> atau <strong className="text-slate-900">&ldquo;Tambahkan ke Layar utama&rdquo;</strong>.
+                    Pilih <strong className="text-slate-900">&ldquo;Instal aplikasi&rdquo;</strong> (atau <em>&ldquo;Tambahkan ke Layar Utama&rdquo;</em>) lalu ketuk <strong>&ldquo;Instal&rdquo;</strong>.
                   </li>
                   <li className="leading-relaxed">
-                    Ketuk <strong>&ldquo;Instal&rdquo;</strong>. Aplikasi langsung terpasang di laci aplikasi Android Anda dan bisa dipakai offline maupun online.
+                    Ikon aplikasi otomatis muncul di laci aplikasi Android Anda, berjalan layar penuh, dan tetap dapat dipakai saat offline.
                   </li>
                 </ol>
               </div>
