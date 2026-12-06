@@ -45,6 +45,7 @@ import { StorageService } from '../lib/storage';
 import { TIERED_SCHOOL_LEVEL_CARDS, type SchoolLevelGroup } from '../lib/curriculumLevels';
 import { PWAInstallButton } from '../components/PWAInstallButton';
 import { AMDLogo } from '../components/AMDLogo';
+import { NAV_COLOR_STYLES, NavColorKey } from '../lib/navColors';
 
 interface DashboardHomeViewProps {
   currentUser: UserAccount;
@@ -172,14 +173,21 @@ export const DashboardHomeView: React.FC<DashboardHomeViewProps> = ({
       ? 'Selamat Sore'
       : 'Selamat Malam';
 
-  const mainShortcuts = [
+  const mainShortcuts: Array<{
+    id: string;
+    title: string;
+    desc: string;
+    icon: any;
+    colorKey: NavColorKey;
+    category: string;
+    badge?: string;
+  }> = [
     {
       id: 'kelas_siswa',
       title: 'Kelola Kelas & Siswa',
       desc: 'Manajemen data rombongan belajar, NISN, dan biodata siswa terpusat',
       icon: Users,
-      iconColor: 'text-sky-600',
-      iconBg: 'bg-sky-50 border-sky-200/80',
+      colorKey: 'sky',
       category: 'admin',
     },
     {
@@ -187,8 +195,7 @@ export const DashboardHomeView: React.FC<DashboardHomeViewProps> = ({
       title: 'Absensi Siswa',
       desc: 'Presensi harian, rekapitulasi sakit, izin, dan alpa secara otomatis',
       icon: CheckCircle2,
-      iconColor: 'text-emerald-600',
-      iconBg: 'bg-emerald-50 border-emerald-200/80',
+      colorKey: 'emerald',
       category: 'admin',
     },
     {
@@ -196,8 +203,7 @@ export const DashboardHomeView: React.FC<DashboardHomeViewProps> = ({
       title: 'Jadwal Mengajar',
       desc: 'Matriks jam tatap muka mingguan dan alokasi jam pelajaran',
       icon: Calendar,
-      iconColor: 'text-violet-600',
-      iconBg: 'bg-violet-50 border-violet-200/80',
+      colorKey: 'violet',
       category: 'admin',
     },
     {
@@ -205,8 +211,7 @@ export const DashboardHomeView: React.FC<DashboardHomeViewProps> = ({
       title: 'Agenda Harian Mengajar',
       desc: 'Catatan kegiatan pembelajaran, tanggal pertemuan, dan keterlaksanaan',
       icon: ClipboardList,
-      iconColor: 'text-amber-600',
-      iconBg: 'bg-amber-50 border-amber-200/80',
+      colorKey: 'amber',
       category: 'admin',
     },
     {
@@ -214,8 +219,7 @@ export const DashboardHomeView: React.FC<DashboardHomeViewProps> = ({
       title: 'Jurnal Mengajar',
       desc: 'Refleksi pedagogis harian, catatan supervisi, dan tindak lanjut',
       icon: BookMarked,
-      iconColor: 'text-rose-600',
-      iconBg: 'bg-rose-50 border-rose-200/80',
+      colorKey: 'rose',
       category: 'admin',
     },
     {
@@ -223,8 +227,7 @@ export const DashboardHomeView: React.FC<DashboardHomeViewProps> = ({
       title: 'Buku Wali Kelas & Rekap',
       desc: 'Rekapitulasi nilai, catatan kepribadian, dan biodata siswa asuh',
       icon: BookOpen,
-      iconColor: 'text-indigo-600',
-      iconBg: 'bg-indigo-50 border-indigo-200/80',
+      colorKey: 'indigo',
       category: 'admin',
     },
     {
@@ -232,21 +235,27 @@ export const DashboardHomeView: React.FC<DashboardHomeViewProps> = ({
       title: 'Cetak Laporan Lengkap',
       desc: 'Pusat ekspor dokumen format resmi siap cetak ke format PDF atau Word',
       icon: Printer,
-      iconColor: 'text-teal-600',
-      iconBg: 'bg-teal-50 border-teal-200/80',
+      colorKey: 'teal',
       category: 'admin',
       badge: 'PDF / Word',
     },
   ];
 
-  const aiShortcuts = [
+  const aiShortcuts: Array<{
+    id: string;
+    title: string;
+    desc: string;
+    icon: any;
+    colorKey: NavColorKey;
+    category: string;
+    badge?: string;
+  }> = [
     {
       id: 'profil_guru_mapel',
       title: 'Profil Guru Mata Pelajaran',
       desc: 'Biodata guru & kepala sekolah serta rujukan dokumen Capaian Pembelajaran',
       icon: UserCheck,
-      iconColor: 'text-blue-600',
-      iconBg: 'bg-blue-50 border-blue-200/80',
+      colorKey: 'blue',
       category: 'ai',
       badge: 'Acuan Utama',
     },
@@ -255,8 +264,7 @@ export const DashboardHomeView: React.FC<DashboardHomeViewProps> = ({
       title: 'Upload Kalender Pendidikan',
       desc: 'Upload berkas dokumen Kalender Pendidikan resmi sekolah (PDF, Excel, Word, Scan)',
       icon: CalendarDays,
-      iconColor: 'text-orange-600',
-      iconBg: 'bg-orange-50 border-orange-200/80',
+      colorKey: 'orange',
       category: 'kaldik',
       badge: 'Kaldik',
     },
@@ -265,8 +273,7 @@ export const DashboardHomeView: React.FC<DashboardHomeViewProps> = ({
       title: 'Parameter Kurikulum & Bab TP',
       desc: 'Konfigurasi terpadu mapel, JP/minggu, Bab materi & rumusan TP',
       icon: Sliders,
-      iconColor: 'text-purple-600',
-      iconBg: 'bg-purple-50 border-purple-200/80',
+      colorKey: 'purple',
       category: 'kaldik',
       badge: 'Deep Learning',
     },
@@ -275,8 +282,7 @@ export const DashboardHomeView: React.FC<DashboardHomeViewProps> = ({
       title: '1. Analisis Alokasi Waktu',
       desc: 'Analisis RBE dari Kalender Pendidikan & unggah format mandiri sinkron PROSEM',
       icon: Table,
-      iconColor: 'text-cyan-600',
-      iconBg: 'bg-cyan-50 border-cyan-200/80',
+      colorKey: 'cyan',
       category: 'kaldik',
       badge: 'Sinkron PROSEM',
     },
@@ -285,8 +291,7 @@ export const DashboardHomeView: React.FC<DashboardHomeViewProps> = ({
       title: '2. Analisis Capaian Pembelajaran (CP)',
       desc: 'Dekomposisi elemen CP, pemetaan kompetensi HOTS & 3 pilar Deep Learning',
       icon: FileSearch,
-      iconColor: 'text-indigo-600',
-      iconBg: 'bg-indigo-50 border-indigo-200/80',
+      colorKey: 'indigo',
       category: 'ai',
       badge: 'Format Sendiri',
     },
@@ -295,8 +300,7 @@ export const DashboardHomeView: React.FC<DashboardHomeViewProps> = ({
       title: '3. Tujuan Pembelajaran (TP)',
       desc: 'Perumusan kompetensi dan indikator ketercapaian Taksonomi Bloom',
       icon: Target,
-      iconColor: 'text-teal-600',
-      iconBg: 'bg-teal-50 border-teal-200/80',
+      colorKey: 'teal',
       category: 'ai',
     },
     {
@@ -304,8 +308,7 @@ export const DashboardHomeView: React.FC<DashboardHomeViewProps> = ({
       title: '4. Alur TP (ATP)',
       desc: 'Penyusunan alur pembelajaran bertahap beserta alokasi jam pelajaran',
       icon: GitMerge,
-      iconColor: 'text-emerald-600',
-      iconBg: 'bg-emerald-50 border-emerald-200/80',
+      colorKey: 'emerald',
       category: 'ai',
     },
     {
@@ -313,8 +316,7 @@ export const DashboardHomeView: React.FC<DashboardHomeViewProps> = ({
       title: '5. Program Tahunan (PROTA)',
       desc: 'Distribusi dan pembagian materi pembelajaran untuk satu tahun ajaran',
       icon: CalendarRange,
-      iconColor: 'text-sky-600',
-      iconBg: 'bg-sky-50 border-sky-200/80',
+      colorKey: 'sky',
       category: 'ai',
     },
     {
@@ -322,8 +324,7 @@ export const DashboardHomeView: React.FC<DashboardHomeViewProps> = ({
       title: '6. Program Semester (PROSEM)',
       desc: 'Matriks alokasi jadwal pekan efektif dan rencana bulanan semester',
       icon: CalendarCheck,
-      iconColor: 'text-green-600',
-      iconBg: 'bg-green-50 border-green-200/80',
+      colorKey: 'green',
       category: 'ai',
     },
     {
@@ -331,8 +332,7 @@ export const DashboardHomeView: React.FC<DashboardHomeViewProps> = ({
       title: '7. Kriteria Ketuntasan (KKTP)',
       desc: 'Interval nilai, rubrik asesmen, dan deskripsi kriteria mutu belajar',
       icon: CheckSquare,
-      iconColor: 'text-amber-600',
-      iconBg: 'bg-amber-50 border-amber-200/80',
+      colorKey: 'amber',
       category: 'ai',
       badge: 'Standar Mutu',
     },
@@ -341,8 +341,7 @@ export const DashboardHomeView: React.FC<DashboardHomeViewProps> = ({
       title: '8. RPM (Rencana Pelaksanaan Modul)',
       desc: 'Penyusunan Rencana Pelaksanaan Modul dengan sintaks Deep Learning',
       icon: FileText,
-      iconColor: 'text-rose-600',
-      iconBg: 'bg-rose-50 border-rose-200/80',
+      colorKey: 'rose',
       category: 'ai',
       badge: 'RPM Terpadu',
     },
@@ -351,8 +350,7 @@ export const DashboardHomeView: React.FC<DashboardHomeViewProps> = ({
       title: '9. Lembar Kerja Siswa (LKPD)',
       desc: 'Aktivitas pembelajaran berdiferensiasi dan penyelidikan terstruktur',
       icon: FileSpreadsheet,
-      iconColor: 'text-fuchsia-600',
-      iconBg: 'bg-fuchsia-50 border-fuchsia-200/80',
+      colorKey: 'fuchsia',
       category: 'ai',
     },
     {
@@ -360,8 +358,7 @@ export const DashboardHomeView: React.FC<DashboardHomeViewProps> = ({
       title: '10. Rubrik Penilaian Terpadu',
       desc: 'Rubrik asesmen autentik formatif dan sumatif yang selaras dengan modul',
       icon: HelpCircle,
-      iconColor: 'text-pink-600',
-      iconBg: 'bg-pink-50 border-pink-200/80',
+      colorKey: 'pink',
       category: 'ai',
     },
   ];
@@ -759,10 +756,10 @@ export const DashboardHomeView: React.FC<DashboardHomeViewProps> = ({
       )}
 
       {/* Modern SaaS Header Hero */}
-      <div className="rounded-xl border border-slate-200 bg-white p-3 sm:p-5 shadow-xs">
+      <div className="rounded-2xl border border-indigo-200/80 bg-gradient-to-br from-white via-blue-50/40 to-indigo-50/50 p-3 sm:p-5 shadow-xs">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-5">
           <div className="space-y-1.5 sm:space-y-2 min-w-0">
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] sm:text-[11px] font-medium text-slate-500 uppercase tracking-wider">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] sm:text-[11px] font-bold text-indigo-700 uppercase tracking-wider">
               <span>Administrasi Guru &amp; Kurikulum Deep Learning</span>
               <span>•</span>
               <span>Tahun Ajaran 2025/2026</span>
@@ -778,15 +775,15 @@ export const DashboardHomeView: React.FC<DashboardHomeViewProps> = ({
                 type="button"
                 id="btn-dashboard-school-profile"
                 onClick={onOpenSchoolProfile}
-                className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200/80 border border-slate-200 transition-colors duration-150"
+                className="group nav-living-btn inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold text-indigo-900 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 hover:border-indigo-400 hover:shadow-sm cursor-pointer"
               >
-                <School className="w-3.5 h-3.5 mr-1.5 text-slate-500 shrink-0" />
+                <School className="w-3.5 h-3.5 mr-1.5 text-indigo-600 shrink-0 transition-transform duration-200 group-hover:scale-110" />
                 <span>{schoolProfile.schoolName}</span>
               </button>
-              <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 bg-slate-100 border border-slate-200">
+              <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold text-teal-800 bg-teal-50 border border-teal-200">
                 TA {schoolProfile.academicYear} ({schoolProfile.semester})
               </span>
-              <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium text-blue-700 bg-blue-50 border border-blue-200/70">
+              <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold text-blue-800 bg-blue-50 border border-blue-200">
                 {currentUser.role === 'admin' ? 'Administrator' : 'Guru Mapel / Wali'}
               </span>
             </div>
@@ -797,7 +794,7 @@ export const DashboardHomeView: React.FC<DashboardHomeViewProps> = ({
             <button
               id="btn-quick-rpm"
               onClick={() => onNavigate('ai_modul_ajar')}
-              className="inline-flex items-center justify-center space-x-2 px-4 py-2.5 sm:py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 active:bg-emerald-900 text-white font-medium text-xs shadow-xs transition-all duration-150"
+              className="group nav-living-btn inline-flex items-center justify-center space-x-2 px-4 py-2.5 sm:py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 border border-emerald-600 border-b-2 border-b-emerald-800 text-white font-bold text-xs shadow-md shadow-emerald-600/20 hover:shadow-lg hover:shadow-emerald-600/30 cursor-pointer"
             >
               <AMDLogo size="xs" />
               <span>Susun RPM / Modul Ajar</span>
@@ -805,9 +802,9 @@ export const DashboardHomeView: React.FC<DashboardHomeViewProps> = ({
             <button
               id="btn-quick-kaldik"
               onClick={() => onNavigate('kalender_pendidikan')}
-              className="inline-flex items-center justify-center space-x-2 px-4 py-2.5 sm:py-2 rounded-lg bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-700 border border-slate-200 font-medium text-xs shadow-xs transition-all duration-150"
+              className={`group nav-living-btn inline-flex items-center justify-center space-x-2 px-4 py-2.5 sm:py-2 rounded-xl font-bold text-xs cursor-pointer ${NAV_COLOR_STYLES.orange.idle} ${NAV_COLOR_STYLES.orange.hover}`}
             >
-              <CalendarDays className="w-4 h-4 text-slate-500" />
+              <CalendarDays className="w-4 h-4 text-orange-600 transition-transform duration-200 group-hover:scale-110" />
               <span>Upload Kalender Pendidikan</span>
             </button>
           </div>
@@ -913,15 +910,15 @@ export const DashboardHomeView: React.FC<DashboardHomeViewProps> = ({
 
       {/* Tab Filter & Search */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-        {/* Category Filter Pills */}
-        <div className="flex flex-wrap sm:inline-flex gap-1 p-1 bg-slate-100 rounded-lg border border-slate-200/80 w-full sm:w-auto">
+        {/* Category Filter Tabs */}
+        <div className="flex flex-wrap sm:inline-flex gap-1.5 p-1.5 bg-indigo-50/70 rounded-xl border border-indigo-200/80 w-full sm:w-auto">
           <button
             id="tab-filter-all"
             onClick={() => setActiveTab('all')}
-            className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all duration-150 ${
+            className={`nav-living-btn px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
               activeTab === 'all'
-                ? 'bg-white text-slate-900 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm'
+                : 'text-blue-900 bg-white/80 hover:bg-white border border-blue-200/60'
             }`}
           >
             Semua Modul ({allItems.length})
@@ -929,21 +926,21 @@ export const DashboardHomeView: React.FC<DashboardHomeViewProps> = ({
           <button
             id="tab-filter-ai"
             onClick={() => setActiveTab('ai')}
-            className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all duration-150 ${
+            className={`nav-living-btn px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
               activeTab === 'ai'
-                ? 'bg-white text-slate-900 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-gradient-to-r from-teal-600 to-emerald-600 text-white shadow-sm'
+                : 'text-teal-900 bg-white/80 hover:bg-white border border-teal-200/60'
             }`}
           >
-            Kurikulum & Perangkat ({aiShortcuts.length})
+            Kurikulum &amp; Perangkat ({aiShortcuts.length})
           </button>
           <button
             id="tab-filter-admin"
             onClick={() => setActiveTab('admin')}
-            className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all duration-150 ${
+            className={`nav-living-btn px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
               activeTab === 'admin'
-                ? 'bg-white text-slate-900 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-gradient-to-r from-sky-600 to-blue-600 text-white shadow-sm'
+                : 'text-sky-900 bg-white/80 hover:bg-white border border-sky-200/60'
             }`}
           >
             Administrasi Pokok ({mainShortcuts.length})
@@ -952,52 +949,55 @@ export const DashboardHomeView: React.FC<DashboardHomeViewProps> = ({
 
         {/* Search Input */}
         <div className="relative w-full sm:w-64">
-          <Search className="w-4 h-4 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+          <Search className="w-4 h-4 absolute left-2.5 top-1/2 -translate-y-1/2 text-indigo-500 pointer-events-none" />
           <input
             id="input-search-modules"
             type="text"
             placeholder="Cari modul atau administrasi..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-8 pr-3 py-1.5 rounded-lg text-xs bg-white text-slate-900 border border-slate-300 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 transition-colors"
+            className="w-full pl-8 pr-3 py-1.5 rounded-xl text-xs bg-white text-slate-900 border border-indigo-200 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20 transition-all shadow-2xs"
           />
         </div>
       </div>
 
       {/* Grid of All Application Modules */}
-      <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2 sm:gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-4">
         {filteredItems.map((item) => {
           const Icon = item.icon;
+          const styles = NAV_COLOR_STYLES[item.colorKey];
           return (
             <button
               key={item.id}
               id={`card-module-${item.id}`}
               onClick={() => onNavigate(item.id)}
-              className="p-2.5 sm:p-4 rounded-xl border border-slate-200 bg-white hover:border-blue-500/40 hover:shadow-xs transition-all duration-200 text-left flex flex-col justify-between space-y-2 sm:space-y-3 group"
+              className={`group nav-living-btn p-2.5 sm:p-4 rounded-2xl text-left flex flex-col justify-between space-y-2 sm:space-y-3 cursor-pointer ${styles.idle} ${styles.hover}`}
             >
               <div className="flex items-center justify-between gap-1">
-                <div className={`w-7 h-7 sm:w-8 sm:h-8 rounded-lg border flex items-center justify-center transition-transform duration-150 group-hover:scale-105 shrink-0 ${item.iconBg || 'bg-slate-100 border-slate-200/80'}`}>
-                  <Icon className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${item.iconColor || 'text-slate-600'}`} />
+                <div
+                  className={`w-8 h-8 sm:w-9 sm:h-9 rounded-xl border flex items-center justify-center transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-3 shrink-0 shadow-2xs ${styles.iconIdle}`}
+                >
+                  <Icon className="w-4 h-4" />
                 </div>
                 {'badge' in item && Boolean(item.badge) && (
-                  <span className="text-[9px] sm:text-[10px] font-medium px-1.5 sm:px-2 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 truncate max-w-[90px] sm:max-w-none">
+                  <span className={`text-[9px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5 rounded-md truncate max-w-[90px] sm:max-w-none ${styles.badgeIdle}`}>
                     {String(item.badge)}
                   </span>
                 )}
               </div>
 
               <div>
-                <div className="text-[11px] sm:text-xs font-semibold text-slate-900 group-hover:text-blue-600 transition-colors duration-150 leading-snug">
+                <div className="text-[11px] sm:text-xs font-extrabold leading-snug">
                   {item.title}
                 </div>
-                <div className="text-[10px] sm:text-[11px] text-slate-500 mt-0.5 sm:mt-1 line-clamp-2 leading-snug sm:leading-relaxed">
+                <div className="text-[10px] sm:text-[11px] opacity-80 mt-0.5 sm:mt-1 line-clamp-2 leading-snug sm:leading-relaxed">
                   {item.desc}
                 </div>
               </div>
 
-              <div className="pt-1.5 sm:pt-2.5 border-t border-slate-100 flex items-center justify-between text-[10px] sm:text-[11px] font-medium text-slate-500 group-hover:text-blue-600 transition-colors duration-150">
+              <div className="pt-1.5 sm:pt-2.5 border-t border-current/15 flex items-center justify-between text-[10px] sm:text-[11px] font-bold opacity-90 group-hover:opacity-100 transition-opacity duration-150">
                 <span>Buka Modul</span>
-                <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 group-hover:translate-x-0.5 transition-transform duration-150" />
+                <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 group-hover:translate-x-1 transition-transform duration-200" />
               </div>
             </button>
           );

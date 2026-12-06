@@ -21,6 +21,8 @@ import {
   LayoutGrid,
   Square,
   Columns,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 import { StorageService, SchoolProfile } from '../lib/storage';
 import { ExportService } from '../lib/exportUtils';
@@ -51,6 +53,7 @@ export const DocumentPdfPreview: React.FC<DocumentPdfPreviewProps> = ({
   fileNamePrefix,
 }) => {
   const [viewMode, setViewMode] = useState<'pdf' | 'raw'>('pdf');
+  const [showDocumentPreview, setShowDocumentPreview] = useState<boolean>(false);
   const [widthMode, setWidthMode] = useState<'standard' | 'full'>('full');
   const [columnMode, setColumnMode] = useState<'1_kolom' | '2_kolom'>('1_kolom');
   const [zoom, setZoom] = useState<number>(100);
@@ -280,34 +283,51 @@ export const DocumentPdfPreview: React.FC<DocumentPdfPreviewProps> = ({
 
       {/* Secondary Controls & View Mode Selector */}
       <div className="bg-white border-b border-slate-200 p-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
-        {/* Left: View Mode Tabs */}
-        <div className="flex items-center space-x-2">
-          <div className="bg-slate-100 p-0.5 rounded-lg border border-slate-200 flex items-center">
-            <button
-              onClick={() => setViewMode('pdf')}
-              className={`px-2.5 py-1 rounded text-xs font-medium transition flex items-center space-x-1 ${
-                viewMode === 'pdf'
-                  ? 'bg-white text-slate-900 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              <School className="w-3.5 h-3.5" />
-              <span>Tata Letak Cetak A4</span>
-            </button>
-            <button
-              onClick={() => setViewMode('raw')}
-              className={`px-2.5 py-1 rounded text-xs font-medium transition flex items-center space-x-1 ${
-                viewMode === 'raw'
-                  ? 'bg-white text-slate-900 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              <Code className="w-3.5 h-3.5" />
-              <span>Teks Mentah</span>
-            </button>
-          </div>
+        {/* Left: Preview Visibility & View Mode Tabs */}
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            id="btn-toggle-doc-preview"
+            onClick={() => setShowDocumentPreview((prev) => !prev)}
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center space-x-1.5 transition-all duration-150 border cursor-pointer shadow-2xs ${
+              showDocumentPreview
+                ? 'bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-300'
+                : 'bg-blue-600 hover:bg-blue-700 text-white border-blue-700'
+            }`}
+            title={showDocumentPreview ? 'Sembunyikan Tampilan Preview Dokumen' : 'Tampilkan Preview Dokumen'}
+          >
+            {showDocumentPreview ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+            <span>{showDocumentPreview ? 'Sembunyikan Preview' : 'Tampilkan Preview Dokumen'}</span>
+          </button>
 
-          {viewMode === 'pdf' && (
+          {showDocumentPreview && (
+            <div className="bg-slate-100 p-0.5 rounded-lg border border-slate-200 flex items-center">
+              <button
+                onClick={() => setViewMode('pdf')}
+                className={`px-2.5 py-1 rounded text-xs font-medium transition flex items-center space-x-1 ${
+                  viewMode === 'pdf'
+                    ? 'bg-white text-slate-900 shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                <School className="w-3.5 h-3.5" />
+                <span>Tata Letak Cetak A4</span>
+              </button>
+              <button
+                onClick={() => setViewMode('raw')}
+                className={`px-2.5 py-1 rounded text-xs font-medium transition flex items-center space-x-1 ${
+                  viewMode === 'raw'
+                    ? 'bg-white text-slate-900 shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                <Code className="w-3.5 h-3.5" />
+                <span>Teks Mentah</span>
+              </button>
+            </div>
+          )}
+
+          {showDocumentPreview && viewMode === 'pdf' && (
             <div className="hidden sm:flex items-center space-x-1 bg-slate-100 px-2 py-0.5 rounded border border-slate-200 text-xs text-slate-700">
               <button
                 onClick={() => setZoom((z) => Math.max(70, z - 10))}
@@ -338,7 +358,7 @@ export const DocumentPdfPreview: React.FC<DocumentPdfPreviewProps> = ({
 
         {/* Right: Quick actions */}
         <div className="flex items-center space-x-2 text-xs">
-          {viewMode === 'pdf' && (
+          {showDocumentPreview && viewMode === 'pdf' && (
             <div className="flex items-center p-0.5 bg-slate-100 rounded-lg border border-slate-200">
               <button
                 type="button"
@@ -371,7 +391,7 @@ export const DocumentPdfPreview: React.FC<DocumentPdfPreviewProps> = ({
             </div>
           )}
 
-          {viewMode === 'pdf' && (
+          {showDocumentPreview && viewMode === 'pdf' && (
             <button
               onClick={() => setWidthMode((w) => (w === 'full' ? 'standard' : 'full'))}
               className={`px-2.5 py-1 rounded border transition flex items-center space-x-1 font-medium ${
@@ -405,8 +425,9 @@ export const DocumentPdfPreview: React.FC<DocumentPdfPreviewProps> = ({
         </div>
       </div>
 
-      {/* Main Document Body */}
-      <div className={`flex-1 overflow-y-auto custom-scrollbar ${isAtp10Doc ? 'p-2 sm:p-4' : 'p-3 sm:p-6'} bg-slate-100`}>
+      {/* Main Document Body (Disembunyikan kecuali pengguna menekan Tampilkan Preview Dokumen) */}
+      {showDocumentPreview && (
+        <div className={`flex-1 overflow-y-auto custom-scrollbar ${isAtp10Doc ? 'p-2 sm:p-4' : 'p-3 sm:p-6'} bg-slate-100`}>
         {viewMode === 'pdf' ? (
           /* A4 Sheet Print Preview Container */
           <div className="flex justify-center">
@@ -743,6 +764,7 @@ export const DocumentPdfPreview: React.FC<DocumentPdfPreviewProps> = ({
           </div>
         )}
       </div>
+      )}
     </div>
   );
 

@@ -600,7 +600,7 @@ export default function App() {
         {/* Main App Container */}
         <div className="flex-1 flex flex-col min-w-0 overflow-hidden bg-slate-50">
           {/* Top Navigation Header */}
-          <header className="min-h-12 h-12 sm:min-h-14 sm:h-14 px-2 sm:px-4 lg:px-6 border-b border-slate-200 bg-white flex items-center justify-between gap-1.5 sm:gap-3 shrink-0 z-10">
+          <header className="min-h-12 h-12 sm:min-h-14 sm:h-14 px-2 sm:px-4 lg:px-6 border-b border-indigo-200/70 bg-gradient-to-r from-white via-blue-50/40 to-indigo-50/40 flex items-center justify-between gap-1.5 sm:gap-3 shrink-0 z-10 shadow-2xs">
             {/* Left Header Section */}
             <div className="flex items-center space-x-2 sm:space-x-3 min-w-0">
               {/* Tombol Toggle Menu */}
@@ -613,19 +613,19 @@ export default function App() {
                     setIsMobileSidebarOpen(!isMobileSidebarOpen);
                   }
                 }}
-                className="p-1.5 px-2.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-700 font-semibold text-xs transition-all duration-150 flex items-center space-x-1.5 shadow-2xs"
+                className="group nav-living-btn p-1.5 px-2.5 rounded-xl border border-sky-300 border-b-2 border-b-sky-400 bg-sky-50/90 hover:bg-sky-100 hover:border-sky-500 hover:shadow-md hover:shadow-sky-500/20 text-sky-900 font-bold text-xs flex items-center space-x-1.5 shadow-2xs cursor-pointer"
                 title="Buka / Sembunyikan Menu"
               >
-                <Menu className="w-4 h-4 text-slate-600" />
-                <span className="hidden sm:inline font-semibold text-slate-700">Menu</span>
+                <Menu className="w-4 h-4 text-sky-600 transition-transform duration-200 group-hover:scale-110" />
+                <span className="hidden sm:inline font-bold text-sky-900">Menu</span>
               </button>
 
               {/* Breadcrumb Info */}
               <div className="hidden md:flex items-center space-x-2 text-xs min-w-0">
-                <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider shrink-0">
+                <span className="px-2 py-0.5 rounded-md text-[10px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 uppercase tracking-wider shrink-0">
                   {currentViewInfo.category}
                 </span>
-                <span className="text-slate-300">/</span>
+                <span className="text-indigo-300">/</span>
                 <span className="font-bold text-slate-900 truncate max-w-[14rem] lg:max-w-xs">
                   {currentViewInfo.label}
                 </span>
@@ -633,7 +633,7 @@ export default function App() {
             </div>
 
             {/* Right Header Section */}
-            <div className="flex items-center space-x-1 sm:space-x-2 shrink-0">
+            <div className="flex items-center space-x-1.5 sm:space-x-2 shrink-0">
               <OfflineSyncIndicator compact={true} />
               <PWAInstallButton variant="compact" showIconOnlyOnMobile={true} />
 
@@ -642,11 +642,11 @@ export default function App() {
                 <button
                   id="btn-reset-data-24h"
                   onClick={() => setShowResetModal(true)}
-                  className="flex items-center space-x-1.5 p-2 sm:px-2.5 sm:py-1.5 rounded-lg text-xs font-semibold border border-rose-200/80 bg-rose-50/70 hover:bg-rose-100 text-rose-700 shadow-2xs transition-colors duration-150"
+                  className="group nav-living-btn flex items-center space-x-1.5 p-2 sm:px-2.5 sm:py-1.5 rounded-xl text-xs font-bold border border-rose-300 border-b-2 border-b-rose-400 bg-rose-50/90 hover:bg-rose-100 hover:border-rose-500 hover:shadow-md hover:shadow-rose-500/20 text-rose-800 shadow-2xs cursor-pointer"
                   title="Pusat Reset Data Kurikulum & Perangkat Saja (24 Jam)"
                 >
-                  <RotateCcw className="w-3.5 h-3.5 text-rose-600" />
-                  <span className="hidden xl:inline text-[11px] font-bold text-rose-700">Reset Kurikulum & Perangkat (24 Jam)</span>
+                  <RotateCcw className="w-3.5 h-3.5 text-rose-600 transition-transform duration-200 group-hover:-rotate-45 group-hover:scale-110" />
+                  <span className="hidden xl:inline text-[11px] font-bold text-rose-800">Reset Kurikulum &amp; Perangkat (24 Jam)</span>
                 </button>
               )}
 
@@ -654,15 +654,15 @@ export default function App() {
               <button
                 id="btn-ai-token-quota"
                 onClick={() => setShowTokenModal(true)}
-                className="flex items-center space-x-1 sm:space-x-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 shadow-2xs transition-colors duration-150 cursor-pointer"
+                className="group nav-living-btn flex items-center space-x-1 sm:space-x-1.5 px-2 sm:px-2.5 py-1.5 rounded-xl text-xs font-bold border border-amber-300 border-b-2 border-b-amber-400 bg-amber-50/90 hover:bg-amber-100 hover:border-amber-500 hover:shadow-md hover:shadow-amber-500/20 text-amber-950 shadow-2xs cursor-pointer"
                 title="Status Token & Kuota Sistem (Klik untuk melihat rincian & voucher)"
               >
-                <Zap className="w-3.5 h-3.5 text-amber-500 fill-amber-500 shrink-0" />
-                <span className="text-[11px] font-semibold text-slate-700 whitespace-nowrap">
+                <Zap className="w-3.5 h-3.5 text-amber-500 fill-amber-500 shrink-0 transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-6" />
+                <span className="text-[11px] font-bold text-amber-950 whitespace-nowrap">
                   {tokenQuota.isAdmin ? (
                     <>
-                      <span className="hidden sm:inline text-purple-700 font-bold">Token: Unlimited (Admin)</span>
-                      <span className="sm:hidden text-purple-700 font-bold">∞</span>
+                      <span className="hidden sm:inline text-purple-800 font-bold">Token: Unlimited (Admin)</span>
+                      <span className="sm:hidden text-purple-800 font-bold">∞</span>
                     </>
                   ) : (
                     <span>
@@ -677,22 +677,22 @@ export default function App() {
               {/* Kop Sekolah */}
               <button
                 onClick={() => setShowSchoolModal(true)}
-                className="hidden md:flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 shadow-2xs transition-colors duration-150"
+                className="group nav-living-btn hidden md:flex items-center space-x-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold border border-indigo-300 border-b-2 border-b-indigo-400 bg-indigo-50/90 hover:bg-indigo-100 hover:border-indigo-500 hover:shadow-md hover:shadow-indigo-500/20 text-indigo-950 shadow-2xs cursor-pointer"
                 title="Kop Sekolah"
               >
-                <School className="w-3.5 h-3.5 text-blue-600" />
-                <span className="text-[11px] font-semibold text-slate-700">Kop Sekolah</span>
+                <School className="w-3.5 h-3.5 text-indigo-600 transition-transform duration-200 group-hover:scale-110" />
+                <span className="text-[11px] font-bold text-indigo-950">Kop Sekolah</span>
               </button>
 
               {/* Pilihan Tema Bebas */}
               <button
                 id="btn-open-theme-customizer"
                 onClick={() => setShowThemeModal(true)}
-                className="flex items-center space-x-1.5 p-2 sm:px-2.5 sm:py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 shadow-2xs transition-colors duration-150"
+                className="group nav-living-btn flex items-center space-x-1.5 p-2 sm:px-2.5 sm:py-1.5 rounded-xl text-xs font-bold border border-purple-300 border-b-2 border-b-purple-400 bg-purple-50/90 hover:bg-purple-100 hover:border-purple-500 hover:shadow-md hover:shadow-purple-500/20 text-purple-950 shadow-2xs cursor-pointer"
                 title="Pilihan Tema Bebas (Warna, Font, Menu, Kerapatan)"
               >
-                <Palette className="w-3.5 h-3.5 text-blue-600" />
-                <span className="hidden sm:inline text-[11px] font-semibold text-slate-700">Tema Tampilan</span>
+                <Palette className="w-3.5 h-3.5 text-purple-600 transition-transform duration-200 group-hover:scale-110 group-hover:rotate-12" />
+                <span className="hidden sm:inline text-[11px] font-bold text-purple-950">Tema Tampilan</span>
               </button>
 
               {/* Notifications */}
@@ -700,12 +700,12 @@ export default function App() {
                 <button
                   id="btn-notifications"
                   onClick={() => setShowNotificationPopover(!showNotificationPopover)}
-                  className="p-2 sm:p-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 shadow-2xs transition-colors duration-150 relative"
+                  className="group nav-living-btn p-2 sm:p-1.5 rounded-xl border border-teal-300 border-b-2 border-b-teal-400 bg-teal-50/90 text-teal-800 hover:bg-teal-100 hover:border-teal-500 hover:shadow-md hover:shadow-teal-500/20 shadow-2xs relative cursor-pointer"
                   title="Notifikasi"
                 >
-                  <Bell className="w-4 h-4 text-slate-600" />
+                  <Bell className="w-4 h-4 text-teal-600 transition-transform duration-200 group-hover:scale-110 group-hover:rotate-6" />
                   {unreadCount > 0 && (
-                    <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-blue-600 text-white font-bold text-[9px] flex items-center justify-center shadow-xs">
+                    <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-600 text-white font-bold text-[9px] flex items-center justify-center shadow-xs">
                       {unreadCount}
                     </span>
                   )}
@@ -748,9 +748,9 @@ export default function App() {
               </div>
 
               {/* User and Logout */}
-              <div className="flex items-center space-x-1 sm:space-x-2 pl-1.5 sm:pl-2 border-l border-slate-200">
+              <div className="flex items-center space-x-1 sm:space-x-2 pl-1.5 sm:pl-2 border-l border-indigo-200">
                 <div className="flex items-center space-x-2">
-                  <div className="w-7 h-7 rounded-md bg-blue-600 text-white font-bold text-xs flex items-center justify-center shadow-xs shrink-0">
+                  <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-blue-600 to-indigo-600 text-white font-bold text-xs flex items-center justify-center shadow-xs shrink-0">
                     {currentUser.name.charAt(0)}
                   </div>
                   <span className="hidden lg:inline text-xs font-bold text-slate-900 truncate max-w-[180px]" title={currentUser.name}>
@@ -760,10 +760,10 @@ export default function App() {
 
                 <button
                   onClick={handleLogout}
-                  className="p-2 sm:p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors duration-150"
+                  className="group nav-living-btn p-2 sm:p-1.5 rounded-xl border border-rose-200 border-b-2 border-b-rose-300 bg-rose-50/80 text-rose-600 hover:text-white hover:bg-rose-600 hover:border-rose-600 hover:shadow-md hover:shadow-rose-500/20 cursor-pointer"
                   title="Keluar"
                 >
-                  <LogOut className="w-4 h-4" />
+                  <LogOut className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
                 </button>
               </div>
             </div>

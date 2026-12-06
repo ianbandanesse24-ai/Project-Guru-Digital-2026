@@ -993,8 +993,9 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
     }
 
     setGeneratedMarkdown(content);
-    // Switch to full width layout so user can review the complete document comfortably
-    setViewLayout('fullscreen');
+    // Tampilkan hasil dokumen pada tata letak 1 kolom penuh atau sesuai pilihan pengguna
+    setViewLayout('1_kolom');
+    setSingleColumnFocus('doc');
 
     // Save to AI Docs History
     const foundDoc = docTypesList.find((d) => d.id === activeDocType);
@@ -1292,7 +1293,7 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
       {/* Main Grid: Parameter Formulation Left & AI Document Preview Right */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Banner Navigasi saat Mode 1 Kolom Aktif */}
-        {viewLayout === '1_kolom' && (
+        {viewLayout === '1_kolom' && (loading || generatedMarkdown) && (
           <div className="lg:col-span-12 bg-white border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2.5 shadow-xs">
             <div className="flex items-center space-x-2">
               <span className="w-2 h-2 rounded-full bg-blue-600 shrink-0" />
@@ -1343,8 +1344,18 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
         )}
 
         {/* Left Column: Parameter Formulation */}
-        {(viewLayout === '2_kolom' || (viewLayout === '1_kolom' && singleColumnFocus !== 'doc')) && (
-          <div className={`${viewLayout === '2_kolom' ? 'lg:col-span-5' : 'lg:col-span-12'} space-y-3.5`}>
+        {(viewLayout === '2_kolom' || !generatedMarkdown || singleColumnFocus !== 'doc') && (
+          <div
+            className={`${
+              !(loading || generatedMarkdown)
+                ? viewLayout === '1_kolom'
+                  ? 'lg:col-span-12 max-w-3xl mx-auto w-full'
+                  : 'lg:col-span-12 max-w-6xl mx-auto w-full'
+                : viewLayout === '2_kolom'
+                  ? 'lg:col-span-5'
+                  : 'lg:col-span-12'
+            } space-y-3.5`}
+          >
           {/* Active Master CP Status Banner */}
           {activeMasterCP ? (
             <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2 shadow-sm">
@@ -2978,35 +2989,9 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
           </div>
         )}
 
-        {/* Right Column: Output Viewer & PDF Document View */}
-        {(viewLayout === '2_kolom' || (viewLayout === '1_kolom' && singleColumnFocus !== 'form')) && (
+        {/* Right Column: Output Viewer & PDF Document View (Disembunyikan sebelum tombol Menyusun Perangkat diklik) */}
+        {(loading || generatedMarkdown) && (viewLayout === '2_kolom' || (viewLayout === '1_kolom' && singleColumnFocus !== 'form')) && (
           <div className={`${viewLayout === '2_kolom' ? 'lg:col-span-7' : 'lg:col-span-12'} flex flex-col space-y-4`}>
-          {/* Quick Notice for Analisis CP */}
-          {(docType === 'analisis_cp' || docType === 'ai_analisis_cp') && onNavigate && (
-            <div className="bg-gradient-to-r from-indigo-50 to-blue-50 border border-indigo-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 shadow-2xs">
-              <div className="flex items-center space-x-2">
-                <Sliders className="w-4 h-4 text-indigo-700 shrink-0" />
-                <div>
-                  <div className="text-xs font-bold text-indigo-950">
-                    Parameter Kurikulum &amp; Bab TP
-                  </div>
-                  <p className="text-[11px] text-indigo-700">
-                    Kelola pembagian bab materi pokok, rincian TP, dan alokasi jam pembelajaran di Parameter Kurikulum.
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => onNavigate('ai_analisis_cp')}
-                className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-lg transition shadow-xs flex items-center space-x-1.5 shrink-0 cursor-pointer"
-              >
-                <FileSearch className="w-3.5 h-3.5" />
-                <span>Buka Analisis CP</span>
-                <ChevronRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          )}
-
           {loading ? (
             <div className="bg-white rounded-lg border border-slate-200 p-10 flex flex-col items-center justify-center text-center space-y-3 min-h-[450px]">
               <div className="w-12 h-12 rounded-lg bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600">
@@ -3019,7 +3004,7 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                 </p>
               </div>
             </div>
-          ) : generatedMarkdown ? (
+          ) : (
             <div className="min-h-[500px]">
               <DocumentPdfPreview
                 title={`${docTypesList.find((d) => d.id === docType)?.label || (typeof docType === 'string' ? docType.toUpperCase() : 'DOKUMEN')} - ${subject}`}
@@ -3032,30 +3017,6 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                 teacherName={currentUser?.name}
                 fileNamePrefix={`Perangkat_Ajar_${docType}_${subject}_Kls${grade}`}
               />
-            </div>
-          ) : (
-            <div className="bg-white rounded-lg border border-slate-200 p-10 flex flex-col items-center justify-center text-center space-y-4 min-h-[450px] text-slate-500">
-              <div className="p-4 rounded-lg bg-blue-50 border border-blue-200 text-blue-600">
-                <FileText className="w-8 h-8" />
-              </div>
-              <div className="max-w-md space-y-2">
-                <h4 className="text-sm font-bold text-slate-800">
-                  {currentDocInfo.label}
-                </h4>
-                <p className="text-xs text-slate-500 leading-relaxed">
-                  Dokumen kurikulum siap disusun secara otomatis sesuai parameter profil guru. Klik tombol di bawah untuk menyusun perangkat ajar:
-                </p>
-                <div className="pt-2">
-                  <button
-                    type="button"
-                    onClick={() => handleGenerate()}
-                    className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition shadow-xs flex items-center space-x-2 mx-auto cursor-pointer"
-                  >
-                    <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-                    <span>Menyusun Perangkat Ajar</span>
-                  </button>
-                </div>
-              </div>
             </div>
           )}
         </div>
@@ -3335,7 +3296,8 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                             if (doc.subject) setSubject(doc.subject);
                             if (doc.grade) setGrade(Number(doc.grade));
                             if (doc.semester) setSemester(doc.semester as SemesterType);
-                            setViewLayout('fullscreen');
+                            setViewLayout('1_kolom');
+                            setSingleColumnFocus('doc');
                             setShowHistoryModal(false);
                           }}
                           className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition"
