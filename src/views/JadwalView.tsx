@@ -216,14 +216,14 @@ export const JadwalView: React.FC = () => {
       <OfflineAdminNotice menuTitle="Jadwal Mengajar Guru" />
 
       {/* Header Bar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-[var(--app-surface)] p-5 rounded-2xl border border-[var(--app-border)] shadow-sm">
         <div className="flex items-center space-x-3">
-          <div className="p-2.5 rounded-lg bg-blue-50 border border-blue-200 text-blue-600">
+          <div className="p-2.5 rounded-xl bg-[var(--app-accent-soft)] border border-[var(--app-border-strong)] text-[#2B4D5F] dark:text-[#7EB3CC]">
             <Calendar className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-lg font-bold text-slate-900">Jadwal Mengajar Guru</h1>
-            <p className="text-xs text-slate-500">
+            <h1 className="text-lg font-bold text-[var(--app-text)]">Jadwal Mengajar Guru</h1>
+            <p className="text-xs text-[var(--app-text-muted)]">
               Penataan jam pelajaran mingguan, alokasi kelas, ruangan, dan pembagian beban mengajar tatap muka.
             </p>
           </div>
@@ -232,29 +232,29 @@ export const JadwalView: React.FC = () => {
         <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={handleExportExcel}
-            className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-300 transition"
+            className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[var(--app-surface-muted)] text-[var(--app-text)] hover:bg-[var(--app-accent-soft)] border border-[var(--app-border)] transition cursor-pointer"
           >
-            <FileSpreadsheet className="w-3.5 h-3.5 text-slate-600" />
+            <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
             <span>Excel</span>
           </button>
           <button
             onClick={handleExportWord}
-            className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-300 transition"
+            className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[var(--app-surface-muted)] text-[var(--app-text)] hover:bg-[var(--app-accent-soft)] border border-[var(--app-border)] transition cursor-pointer"
           >
-            <FileText className="w-3.5 h-3.5 text-slate-600" />
+            <FileText className="w-3.5 h-3.5 text-[#2B4D5F] dark:text-[#7EB3CC]" />
             <span>Word</span>
           </button>
           <button
             onClick={handlePrintPdf}
-            className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-300 transition"
+            className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[var(--app-surface-muted)] text-[var(--app-text)] hover:bg-[var(--app-accent-soft)] border border-[var(--app-border)] transition cursor-pointer"
           >
-            <Printer className="w-3.5 h-3.5 text-slate-600" />
+            <Printer className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
             <span>Cetak / PDF</span>
           </button>
           <button
             id="btn-add-schedule"
             onClick={handleOpenAdd}
-            className="flex items-center space-x-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition"
+            className="flex items-center space-x-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white shadow-sm transition cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>+ Tambah Jadwal</span>
@@ -262,16 +262,16 @@ export const JadwalView: React.FC = () => {
         </div>
       </div>
 
-      {/* Day Filter Pills */}
+      {/* Day Filter Tabs */}
       <div className="flex items-center space-x-1.5 overflow-x-auto pb-1 text-xs">
         {['Semua', ...days].map((d) => (
           <button
             key={d}
             onClick={() => setSelectedDay(d)}
-            className={`px-3.5 py-1.5 rounded-lg font-semibold transition whitespace-nowrap ${
+            className={`px-3.5 py-1.5 rounded-xl font-semibold transition whitespace-nowrap cursor-pointer ${
               selectedDay === d
-                ? 'bg-blue-600 text-white shadow-xs'
-                : 'bg-white text-slate-600 hover:text-slate-900 border border-slate-200'
+                ? 'bg-[#2B4D5F] text-white shadow-sm'
+                : 'bg-[var(--app-surface)] text-[var(--app-text-muted)] hover:text-[var(--app-text)] border border-[var(--app-border)]'
             }`}
           >
             {d}
@@ -282,33 +282,33 @@ export const JadwalView: React.FC = () => {
       {/* Schedule Cards Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {filteredSchedules.length === 0 ? (
-          <div className="col-span-full p-12 text-center bg-white rounded-xl border border-slate-200 text-slate-400 text-xs shadow-sm">
+          <div className="col-span-full p-12 text-center bg-[var(--app-surface)] rounded-2xl border border-[var(--app-border)] text-[var(--app-text-muted)] text-xs shadow-sm">
             Belum ada jadwal mengajar yang terdaftar pada hari ini.
           </div>
         ) : (
           filteredSchedules.map((s) => (
             <div
               key={s.id}
-              className="bg-white p-4 rounded-xl border border-slate-200 hover:border-slate-300 hover:shadow-md transition space-y-3 relative group shadow-sm"
+              className="bg-[var(--app-surface)] p-4 rounded-2xl border border-[var(--app-border)] hover:border-[var(--app-border-strong)] hover:shadow-md transition space-y-3 relative group shadow-sm"
             >
               <div className="flex items-start justify-between">
                 <div>
-                  <span className="px-2.5 py-0.5 rounded-md text-[11px] font-bold uppercase bg-blue-50 text-blue-700 border border-blue-200">
+                  <span className="px-2.5 py-0.5 rounded-lg text-[11px] font-bold uppercase bg-[var(--app-accent-soft)] text-[#2B4D5F] dark:text-[#7EB3CC] border border-[var(--app-border-strong)]">
                     {s.day} • Jam {s.period}
                   </span>
-                  <h3 className="text-sm font-bold text-slate-900 mt-2">{s.subject}</h3>
+                  <h3 className="text-sm font-bold text-[var(--app-text)] mt-2">{s.subject}</h3>
                 </div>
                 <div className="flex space-x-1">
                   <button
                     onClick={() => handleOpenEdit(s)}
-                    className="p-1.5 rounded-md text-slate-400 hover:text-blue-600 hover:bg-blue-50 transition"
+                    className="p-1.5 rounded-lg text-[var(--app-text-muted)] hover:text-[#2B4D5F] dark:hover:text-[#7EB3CC] hover:bg-[var(--app-accent-soft)] transition cursor-pointer"
                     title="Edit"
                   >
                     <Edit2 className="w-3.5 h-3.5" />
                   </button>
                   <button
                     onClick={() => handleDelete(s.id)}
-                    className="p-1.5 rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
+                    className="p-1.5 rounded-lg text-[var(--app-text-muted)] hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition cursor-pointer"
                     title="Hapus"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -316,23 +316,23 @@ export const JadwalView: React.FC = () => {
                 </div>
               </div>
 
-              <div className="space-y-1.5 text-xs text-slate-600">
+              <div className="space-y-1.5 text-xs text-[var(--app-text-muted)]">
                 <div className="flex items-center">
-                  <Clock className="w-3.5 h-3.5 mr-1.5 text-blue-600" />
-                  <span>{s.startTime} - {s.endTime} WITA</span>
+                  <Clock className="w-3.5 h-3.5 mr-1.5 text-[#2B4D5F] dark:text-[#7EB3CC]" />
+                  <span className="tabular-nums">{s.startTime} - {s.endTime} WITA</span>
                 </div>
-                <div className="flex items-center text-slate-800 font-medium">
-                  <BookOpen className="w-3.5 h-3.5 mr-1.5 text-indigo-600" />
+                <div className="flex items-center text-[var(--app-text)] font-medium">
+                  <BookOpen className="w-3.5 h-3.5 mr-1.5 text-amber-600 dark:text-amber-400" />
                   <span>Kelas: {s.className}</span>
                 </div>
-                <div className="flex items-center text-slate-600">
-                  <MapPin className="w-3.5 h-3.5 mr-1.5 text-emerald-600" />
+                <div className="flex items-center text-[var(--app-text-muted)]">
+                  <MapPin className="w-3.5 h-3.5 mr-1.5 text-emerald-600 dark:text-emerald-400" />
                   <span>Ruangan: {s.room}</span>
                 </div>
               </div>
 
               {s.notes && (
-                <p className="text-[11px] text-slate-600 italic bg-slate-50 p-2 rounded-lg border border-slate-200">
+                <p className="text-[11px] text-[var(--app-text-muted)] italic bg-[var(--app-surface-muted)] p-2.5 rounded-xl border border-[var(--app-border)]">
                   "{s.notes}"
                 </p>
               )}
@@ -343,20 +343,20 @@ export const JadwalView: React.FC = () => {
 
       {/* Add/Edit Modal */}
       {showModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white border border-slate-200 rounded-xl max-w-md w-full p-6 space-y-4 shadow-xl">
-            <h3 className="text-sm font-bold text-slate-900">
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-[var(--app-surface)] border border-[var(--app-border)] rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+            <h3 className="text-sm font-bold text-[var(--app-text)]">
               {editingItem ? 'Edit Jadwal Mengajar' : 'Tambah Jadwal Mengajar Baru'}
             </h3>
 
             <form onSubmit={handleSave} className="space-y-3 text-xs">
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-slate-700 font-semibold mb-1">Hari</label>
+                  <label className="block text-[var(--app-text)] font-semibold mb-1">Hari</label>
                   <select
                     value={day}
                     onChange={(e) => setDay(e.target.value as any)}
-                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
+                    className="saas-input w-full px-3 py-2"
                   >
                     {days.map((d) => (
                       <option key={d} value={d}>
@@ -366,44 +366,44 @@ export const JadwalView: React.FC = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-slate-700 font-semibold mb-1">Jam Ke-</label>
+                  <label className="block text-[var(--app-text)] font-semibold mb-1">Jam Ke-</label>
                   <input
                     type="text"
                     value={period}
                     onChange={(e) => setPeriod(e.target.value)}
                     placeholder="1 - 2"
-                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
+                    className="saas-input w-full px-3 py-2"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-slate-700 font-semibold mb-1">Waktu Mulai</label>
+                  <label className="block text-[var(--app-text)] font-semibold mb-1">Waktu Mulai</label>
                   <input
                     type="time"
                     value={startTime}
                     onChange={(e) => setStartTime(e.target.value)}
-                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
+                    className="saas-input w-full px-3 py-2"
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-700 font-semibold mb-1">Waktu Selesai</label>
+                  <label className="block text-[var(--app-text)] font-semibold mb-1">Waktu Selesai</label>
                   <input
                     type="time"
                     value={endTime}
                     onChange={(e) => setEndTime(e.target.value)}
-                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
+                    className="saas-input w-full px-3 py-2"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-slate-700 font-semibold mb-1">Pilih Kelas / Rombel</label>
+                <label className="block text-[var(--app-text)] font-semibold mb-1">Pilih Kelas / Rombel</label>
                 <select
                   value={className}
                   onChange={(e) => setClassName(e.target.value)}
-                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
+                  className="saas-input w-full px-3 py-2"
                 >
                   {classes.map((cls) => (
                     <option key={cls.id} value={cls.name}>
@@ -417,11 +417,11 @@ export const JadwalView: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-slate-700 font-semibold mb-1">Mata Pelajaran</label>
+                <label className="block text-[var(--app-text)] font-semibold mb-1">Mata Pelajaran</label>
                 <select
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
-                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
+                  className="saas-input w-full px-3 py-2"
                 >
                   {SUBJECT_LIST.map((subj) => (
                     <option key={subj} value={subj}>
@@ -433,38 +433,38 @@ export const JadwalView: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-slate-700 font-semibold mb-1">Ruangan / Tempat</label>
+                <label className="block text-[var(--app-text)] font-semibold mb-1">Ruangan / Tempat</label>
                 <input
                   type="text"
                   value={room}
                   onChange={(e) => setRoom(e.target.value)}
                   placeholder="R. 101 / Lab Komputer"
-                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
+                  className="saas-input w-full px-3 py-2"
                 />
               </div>
 
               <div>
-                <label className="block text-slate-700 font-semibold mb-1">Catatan Tambahan</label>
+                <label className="block text-[var(--app-text)] font-semibold mb-1">Catatan Tambahan</label>
                 <input
                   type="text"
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Materi pokok atau catatan..."
-                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
+                  className="saas-input w-full px-3 py-2"
                 />
               </div>
 
-              <div className="flex justify-end space-x-2 pt-3">
+              <div className="flex justify-end space-x-2 pt-3 border-t border-[var(--app-border)]">
                 <button
                   type="button"
                   onClick={() => setShowModal(false)}
-                  className="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition"
+                  className="px-4 py-2 rounded-xl bg-[var(--app-surface-muted)] hover:bg-[var(--app-accent-soft)] text-[var(--app-text)] border border-[var(--app-border)] font-semibold transition cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold flex items-center space-x-1.5 shadow-sm transition"
+                  className="px-4 py-2 rounded-xl bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white font-semibold flex items-center space-x-1.5 shadow-sm transition cursor-pointer"
                 >
                   <Save className="w-4 h-4" />
                   <span>Simpan Jadwal</span>

@@ -636,7 +636,7 @@ export default function App() {
         {isMobileSidebarOpen && (
           <div className="fixed inset-0 z-50 flex lg:hidden">
             <div
-              className="fixed inset-0 bg-slate-950/55 backdrop-blur-xs transition-opacity"
+              className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm transition-opacity"
               onClick={() => setIsMobileSidebarOpen(false)}
             />
             <div className="relative w-72 max-w-[84vw] h-[100dvh] flex flex-col z-10 bg-[var(--app-sidebar)] shadow-2xl">

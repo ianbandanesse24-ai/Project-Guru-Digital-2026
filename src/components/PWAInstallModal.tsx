@@ -129,11 +129,11 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({ isOpen, onClos
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-2xl rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92dvh]"
+        className="relative w-full max-w-2xl rounded-2xl bg-[var(--app-surface)] shadow-2xl border border-[var(--app-border)] overflow-hidden flex flex-col max-h-[92dvh] text-[var(--app-text)]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="relative bg-blue-600 p-4 sm:p-6 text-white shrink-0">
+        <div className="relative bg-gradient-to-r from-[#2B4D5F] to-[#223E4D] p-4 sm:p-6 text-white shrink-0">
           <button
             type="button"
             onClick={onClose}
@@ -150,14 +150,14 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({ isOpen, onClos
               className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl shadow-lg border-2 border-white/30 bg-white/10 p-0.5 shrink-0"
             />
             <div className="min-w-0">
-              <div className="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-full bg-white/20 text-white text-[11px] font-semibold backdrop-blur-sm mb-1">
-                <Sparkles className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+              <div className="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-md bg-white/15 text-white text-[11px] font-semibold backdrop-blur-sm mb-1">
+                <Sparkles className="w-3.5 h-3.5 text-[#DDF3E8] shrink-0" />
                 <span>Download PWA • Laptop, Android &amp; iOS</span>
               </div>
               <h2 className="text-lg sm:text-2xl font-black tracking-tight leading-snug">
                 Pasang E - Project Guru Digital
               </h2>
-              <p className="text-xs sm:text-sm text-blue-100 mt-0.5">
+              <p className="text-xs sm:text-sm text-[#C8DCE6] mt-0.5">
                 Gunakan langsung seperti aplikasi desktop/mobile tanpa browser bar, aktif secara offline &amp; online.
               </p>
             </div>
@@ -165,29 +165,29 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({ isOpen, onClos
         </div>
 
         {/* Benefits Strip */}
-        <div className="bg-slate-50 border-b border-slate-200 px-3 sm:px-5 py-2.5 sm:py-3 grid grid-cols-3 gap-1.5 sm:gap-2 text-center text-xs shrink-0">
+        <div className="bg-[var(--app-surface-muted)] border-b border-[var(--app-border)] px-3 sm:px-5 py-2.5 sm:py-3 grid grid-cols-3 gap-1.5 sm:gap-2 text-center text-xs shrink-0">
           <div className="flex flex-col items-center">
-            <div className="flex items-center space-x-1 font-bold text-slate-800">
+            <div className="flex items-center space-x-1 font-bold text-[var(--app-text)]">
               <WifiOff className="w-3.5 h-3.5 text-amber-600" />
               <span>Offline &amp; Online</span>
             </div>
-            <span className="text-[10px] text-slate-500 mt-0.5">
+            <span className="text-[10px] text-[var(--app-text-muted)] mt-0.5">
               {isOfflineReady ? 'Cache Offline Aktif' : 'Data tersimpan lokal'}
             </span>
           </div>
-          <div className="flex flex-col items-center border-x border-slate-200 px-2">
-            <div className="flex items-center space-x-1 font-bold text-slate-800">
-              <Zap className="w-3.5 h-3.5 text-blue-600" />
+          <div className="flex flex-col items-center border-x border-[var(--app-border)] px-2">
+            <div className="flex items-center space-x-1 font-bold text-[var(--app-text)]">
+              <Zap className="w-3.5 h-3.5 text-[#2B4D5F] dark:text-[#8FB9CE]" />
               <span>Instan &amp; Ringan</span>
             </div>
-            <span className="text-[10px] text-slate-500 mt-0.5">Langsung tanpa Play/App Store</span>
+            <span className="text-[10px] text-[var(--app-text-muted)] mt-0.5">Langsung tanpa Play/App Store</span>
           </div>
           <div className="flex flex-col items-center">
-            <div className="flex items-center space-x-1 font-bold text-slate-800">
+            <div className="flex items-center space-x-1 font-bold text-[var(--app-text)]">
               <HardDrive className="w-3.5 h-3.5 text-emerald-600" />
               <span>Auto Sync Cloud</span>
             </div>
-            <span className="text-[10px] text-slate-500 mt-0.5">Sinkron otomatis saat online</span>
+            <span className="text-[10px] text-[var(--app-text-muted)] mt-0.5">Sinkron otomatis saat online</span>
           </div>
         </div>
 
@@ -195,24 +195,24 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({ isOpen, onClos
         <div className="p-5 sm:p-6 overflow-y-auto flex-1 space-y-5">
           {/* Direct Install Banner */}
           {!isInstalled && !installSuccess && (
-            <div className="p-4 rounded-xl bg-blue-50 border border-blue-200 space-y-3 shadow-sm">
+            <div className="p-4 rounded-xl bg-[var(--app-surface-muted)] border border-[var(--app-border)] space-y-3 shadow-xs">
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                 <div className="flex items-center space-x-3">
-                  <div className="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-md">
+                  <div className="w-10 h-10 rounded-xl bg-[#2B4D5F] text-white flex items-center justify-center shrink-0 shadow-xs">
                     <Download className="w-5 h-5" />
                   </div>
                   <div>
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <h4 className="text-sm font-bold text-slate-900">
+                      <h4 className="text-sm font-bold text-[var(--app-text)]">
                         Download &amp; Pasang Aplikasi Langsung
                       </h4>
                       {isInstallable && (
-                        <span className="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-bold">
+                        <span className="px-1.5 py-0.5 rounded bg-[#DDF3E8] text-[#1E4B3B] text-[10px] font-bold">
                           Siap 1-Klik
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-slate-600 mt-0.5">
+                    <p className="text-xs text-[var(--app-text-muted)] mt-0.5">
                       {isInIframe && !isInstallable
                         ? 'Klik Pasang Sekarang untuk membuka jendela browser mandiri agar sistem langsung memunculkan unduhan aplikasi.'
                         : 'Klik tombol Pasang Sekarang untuk langsung mengunduh dan memasang ikon aplikasi ke perangkat Anda.'}
@@ -227,7 +227,7 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({ isOpen, onClos
                       href={autoInstallUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white text-xs sm:text-sm font-bold shadow-md shadow-blue-600/30 transition transform active:scale-95 flex items-center justify-center space-x-2 shrink-0 cursor-pointer"
+                      className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#2B4D5F] hover:bg-[#1F3A48] text-white text-xs sm:text-sm font-bold shadow-xs transition transform active:scale-95 flex items-center justify-center space-x-2 shrink-0 cursor-pointer"
                     >
                       <Download className="w-4 h-4" />
                       <span>Pasang Sekarang</span>
@@ -239,7 +239,7 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({ isOpen, onClos
                       type="button"
                       onClick={handleDirectInstall}
                       disabled={isPrompting}
-                      className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white text-xs sm:text-sm font-bold shadow-md shadow-blue-600/30 transition transform active:scale-95 flex items-center justify-center space-x-2 shrink-0 cursor-pointer disabled:opacity-60"
+                      className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#2B4D5F] hover:bg-[#1F3A48] text-white text-xs sm:text-sm font-bold shadow-xs transition transform active:scale-95 flex items-center justify-center space-x-2 shrink-0 cursor-pointer disabled:opacity-60"
                     >
                       {isPrompting ? (
                         <Loader2 className="w-4 h-4 animate-spin" />
@@ -253,8 +253,8 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({ isOpen, onClos
               </div>
 
               {promptNotice && (
-                <div className="p-2.5 rounded-lg bg-white border border-blue-200 text-[11px] text-slate-700 flex items-start space-x-2">
-                  <Info className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+                <div className="p-2.5 rounded-lg bg-[var(--app-surface)] border border-[var(--app-border)] text-[11px] text-[var(--app-text)] flex items-start space-x-2">
+                  <Info className="w-4 h-4 text-[#2B4D5F] dark:text-[#8FB9CE] shrink-0 mt-0.5" />
                   <span>{promptNotice}</span>
                 </div>
               )}
@@ -479,15 +479,15 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({ isOpen, onClos
         </div>
 
         {/* Footer */}
-        <div className="bg-slate-100 border-t border-slate-200 px-5 py-3.5 flex items-center justify-between gap-2">
-          <div className="flex items-center space-x-1.5 text-xs text-slate-500">
+        <div className="bg-[var(--app-surface-muted)] border-t border-[var(--app-border)] px-5 py-3.5 flex items-center justify-between gap-2">
+          <div className="flex items-center space-x-1.5 text-xs text-[var(--app-text-muted)]">
             <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
             <span>PWA Resmi • Offline Ready &amp; Sinkron Otomatis saat Online</span>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition shadow-sm shrink-0 cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-[#2B4D5F] hover:bg-[#1F3A48] text-white text-xs font-bold transition shadow-xs shrink-0 cursor-pointer"
           >
             Tutup
           </button>

@@ -478,27 +478,27 @@ export const AgamaIslamCPUploadModal: React.FC<AgamaIslamCPUploadModalProps> = (
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/65 backdrop-blur-xs animate-fadeIn">
-      <div className="bg-white border border-emerald-200 rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 backdrop-blur-sm animate-fadeIn">
+      <div className="bg-[var(--app-surface)] border border-[var(--app-border)] rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
         {/* Header */}
-        <div className="p-5 bg-gradient-to-r from-emerald-700 via-teal-700 to-emerald-800 text-white flex items-start justify-between gap-3 shrink-0">
+        <div className="p-5 bg-gradient-to-r from-[#2B4D5F] to-[#223E4D] text-white flex items-start justify-between gap-3 shrink-0">
           <div className="flex items-start space-x-3">
             <div className="p-2.5 bg-white/15 rounded-xl border border-white/20 shrink-0">
-              <BookOpen className="w-6 h-6 text-emerald-100" />
+              <BookOpen className="w-6 h-6 text-[#DDF3E8]" />
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-1.5 mb-1">
-                <span className="px-2 py-0.5 rounded-md bg-amber-400/20 text-amber-200 border border-amber-300/30 text-[10px] font-black uppercase tracking-wider">
+                <span className="px-2 py-0.5 rounded-md bg-white/15 text-[#DDF3E8] border border-white/20 text-[10px] font-bold uppercase tracking-wider">
                   Khusus Semua Mapel Agama &amp; Budi Pekerti
                 </span>
-                <span className="px-2 py-0.5 rounded-md bg-white/15 text-emerald-100 text-[10px] font-bold">
+                <span className="px-2 py-0.5 rounded-md bg-white/10 text-white/90 text-[10px] font-semibold">
                   Sinkron 9 Perangkat Ajar
                 </span>
               </div>
-              <h2 className="text-base sm:text-lg font-black tracking-tight">
+              <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-white">
                 Upload CP Khusus {subjectName}
               </h2>
-              <p className="text-xs text-emerald-100/90 mt-0.5">
+              <p className="text-xs text-white/80 mt-0.5">
                 Unggah dokumen CP resmi Mata Pelajaran Agama untuk langsung disinkronkan ke seluruh 9 perangkat ajar.
               </p>
             </div>
@@ -507,7 +507,7 @@ export const AgamaIslamCPUploadModal: React.FC<AgamaIslamCPUploadModalProps> = (
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 text-emerald-100 hover:text-white hover:bg-white/15 rounded-lg transition cursor-pointer shrink-0"
+            className="p-1.5 text-white/80 hover:text-white hover:bg-white/15 rounded-lg transition cursor-pointer shrink-0"
             title="Tutup"
           >
             <X className="w-5 h-5" />
@@ -515,16 +515,16 @@ export const AgamaIslamCPUploadModal: React.FC<AgamaIslamCPUploadModalProps> = (
         </div>
 
         {/* Body */}
-        <div className="p-5 overflow-y-auto space-y-4 text-xs flex-1">
+        <div className="p-5 overflow-y-auto space-y-4 text-xs flex-1 text-[var(--app-text)]">
           {syncedMaster ? (
             <div className="space-y-4 animate-in fade-in">
-              <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-300 flex items-start space-x-3">
-                <CheckCircle2 className="w-6 h-6 text-emerald-600 shrink-0 mt-0.5" />
+              <div className="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/35 border border-emerald-200 dark:border-emerald-800/60 flex items-start space-x-3">
+                <CheckCircle2 className="w-6 h-6 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                 <div className="space-y-1">
-                  <h3 className="text-sm font-black text-emerald-900">
+                  <h3 className="text-sm font-extrabold text-emerald-900 dark:text-emerald-200">
                     CP {subjectName} Berhasil Diunggah &amp; Disinkronkan!
                   </h3>
-                  <p className="text-xs text-emerald-800 leading-relaxed">
+                  <p className="text-xs text-emerald-800 dark:text-emerald-300 leading-relaxed">
                     Dokumen <strong>{syncedMaster.fileName}</strong> untuk{' '}
                     <strong>
                       {syncedMaster.subject} ({syncedMaster.level} Kelas {syncedMaster.grade} • {syncedMaster.phase})
@@ -554,27 +554,27 @@ export const AgamaIslamCPUploadModal: React.FC<AgamaIslamCPUploadModalProps> = (
                       onClose();
                       if (onNavigate) onNavigate(tool.id);
                     }}
-                    className="p-2.5 rounded-xl bg-slate-50 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 text-left flex items-center justify-between transition cursor-pointer group"
+                    className="p-2.5 rounded-xl bg-[var(--app-surface-muted)] hover:bg-[var(--app-accent-soft)] border border-[var(--app-border)] hover:border-[var(--app-border-strong)] text-left flex items-center justify-between transition cursor-pointer group"
                   >
-                    <span className="font-bold text-slate-800 group-hover:text-emerald-800 text-[11px] flex items-center gap-1.5">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                    <span className="font-bold text-[var(--app-text)] text-[11px] flex items-center gap-1.5">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                       <span>{tool.label}</span>
                     </span>
-                    <ArrowRight className="w-3 h-3 text-slate-400 group-hover:text-emerald-600 shrink-0" />
+                    <ArrowRight className="w-3 h-3 text-[var(--app-text-muted)] group-hover:text-[var(--app-accent)] shrink-0" />
                   </button>
                 ))}
               </div>
 
-              <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
+              <div className="p-3 bg-[var(--app-surface-muted)] border border-[var(--app-border)] rounded-xl flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--app-text-muted)]">
                 <span>
-                  Terpetakan: <strong>{syncedMaster.elements?.length || 5} Elemen Agama</strong> •{' '}
-                  <strong>{syncedMaster.materialsSem1.length} Bab Sem 1</strong> •{' '}
-                  <strong>{syncedMaster.materialsSem2.length} Bab Sem 2</strong> ({syncedMaster.totalHoursPerYear} JP/Thn)
+                  Terpetakan: <strong className="text-[var(--app-text)]">{syncedMaster.elements?.length || 5} Elemen Agama</strong> •{' '}
+                  <strong className="text-[var(--app-text)]">{syncedMaster.materialsSem1.length} Bab Sem 1</strong> •{' '}
+                  <strong className="text-[var(--app-text)]">{syncedMaster.materialsSem2.length} Bab Sem 2</strong> ({syncedMaster.totalHoursPerYear} JP/Thn)
                 </span>
                 <button
                   type="button"
                   onClick={() => setSyncedMaster(null)}
-                  className="text-emerald-700 hover:text-emerald-900 font-bold flex items-center gap-1 cursor-pointer"
+                  className="text-[#2B4D5F] dark:text-[#7EB3CC] hover:underline font-bold flex items-center gap-1 cursor-pointer"
                 >
                   <RefreshCw className="w-3 h-3" />
                   <span>Unggah Ulang File Lain</span>
@@ -584,32 +584,32 @@ export const AgamaIslamCPUploadModal: React.FC<AgamaIslamCPUploadModalProps> = (
           ) : (
             <>
               {errorMsg && (
-                <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 flex items-center space-x-2">
-                  <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/35 border border-rose-200 dark:border-rose-800/60 text-rose-800 dark:text-rose-200 flex items-center space-x-2">
+                  <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
                   <span className="font-semibold">{errorMsg}</span>
                 </div>
               )}
 
               {/* Subject Title Input */}
               <div>
-                <label className="block text-[11px] font-bold text-slate-700 mb-1">Mata Pelajaran Agama</label>
+                <label className="block text-[11px] font-bold text-[var(--app-text)] mb-1">Mata Pelajaran Agama</label>
                 <input
                   type="text"
                   value={subjectName}
                   onChange={(e) => setSubjectName(e.target.value)}
-                  className="w-full p-2 bg-white border border-slate-300 rounded-lg font-bold text-emerald-900 focus:outline-none focus:border-emerald-600"
+                  className="saas-input w-full font-bold"
                   placeholder="Contoh: Pendidikan Agama & Budi Pekerti, Pendidikan Agama Islam, dll..."
                 />
               </div>
 
               {/* Metadata */}
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 bg-[var(--app-surface-muted)] p-3.5 rounded-xl border border-[var(--app-border)]">
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-700 mb-1">Jenjang</label>
+                  <label className="block text-[11px] font-bold text-[var(--app-text)] mb-1">Jenjang</label>
                   <select
                     value={level}
                     onChange={(e) => handleLevelChange(e.target.value as SchoolLevel)}
-                    className="w-full p-2 bg-white border border-slate-300 rounded-lg font-semibold text-slate-900 focus:outline-none focus:border-emerald-600"
+                    className="saas-input w-full font-semibold"
                   >
                     <option value="SD">SD</option>
                     <option value="SMP">SMP</option>
@@ -618,11 +618,11 @@ export const AgamaIslamCPUploadModal: React.FC<AgamaIslamCPUploadModalProps> = (
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-700 mb-1">Kelas</label>
+                  <label className="block text-[11px] font-bold text-[var(--app-text)] mb-1">Kelas</label>
                   <select
                     value={grade}
                     onChange={(e) => handleGradeChange(Number(e.target.value))}
-                    className="w-full p-2 bg-white border border-slate-300 rounded-lg font-semibold text-slate-900 focus:outline-none focus:border-emerald-600"
+                    className="saas-input w-full font-semibold"
                   >
                     {availableGrades.map((g) => (
                       <option key={g} value={g}>
@@ -633,21 +633,21 @@ export const AgamaIslamCPUploadModal: React.FC<AgamaIslamCPUploadModalProps> = (
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-700 mb-1">JP / Minggu</label>
+                  <label className="block text-[11px] font-bold text-[var(--app-text)] mb-1">JP / Minggu</label>
                   <input
                     type="number"
                     min={1}
                     max={12}
                     value={jpPerWeek}
                     onChange={(e) => setJpPerWeek(Math.max(1, Number(e.target.value) || 3))}
-                    className="w-full p-2 bg-white border border-slate-300 rounded-lg font-bold text-slate-900 text-center focus:outline-none focus:border-emerald-600"
+                    className="saas-input w-full font-bold text-center tabular-nums"
                   />
                 </div>
               </div>
 
               {/* Dropzone */}
               <div>
-                <label className="block font-bold text-slate-800 mb-1.5">
+                <label className="block font-bold text-[var(--app-text)] mb-1.5">
                   1. Unggah File Dokumen CP {subjectName} (PDF, Word, Excel, Teks, Foto/Scan)
                 </label>
                 <input
@@ -663,12 +663,12 @@ export const AgamaIslamCPUploadModal: React.FC<AgamaIslamCPUploadModalProps> = (
                 />
 
                 {selectedFile ? (
-                  <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-300 flex items-center justify-between gap-3">
+                  <div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 flex items-center justify-between gap-3">
                     <div className="flex items-center space-x-2.5 min-w-0">
-                      <FileText className="w-5 h-5 text-emerald-600 shrink-0" />
+                      <FileText className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                       <div className="min-w-0">
-                        <p className="font-bold text-slate-900 truncate">{selectedFile.name}</p>
-                        <p className="text-[11px] text-emerald-700">
+                        <p className="font-bold text-[var(--app-text)] truncate">{selectedFile.name}</p>
+                        <p className="text-[11px] text-emerald-700 dark:text-emerald-300">
                           {(selectedFile.size / 1024).toFixed(1)} KB •{' '}
                           {isParsingFile ? 'Mengekstrak isi dokumen...' : 'Siap dianalisis & disinkronkan'}
                         </p>
@@ -680,7 +680,7 @@ export const AgamaIslamCPUploadModal: React.FC<AgamaIslamCPUploadModalProps> = (
                         setSelectedFile(null);
                         setFileBase64('');
                       }}
-                      className="p-1.5 text-rose-600 hover:bg-rose-100 rounded-lg transition cursor-pointer shrink-0"
+                      className="p-1.5 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-950/40 rounded-lg transition cursor-pointer shrink-0"
                       title="Hapus file"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -695,13 +695,13 @@ export const AgamaIslamCPUploadModal: React.FC<AgamaIslamCPUploadModalProps> = (
                       const f = e.dataTransfer.files?.[0];
                       if (f) handleProcessFile(f);
                     }}
-                    className="p-5 border-2 border-dashed border-emerald-300 hover:border-emerald-500 bg-emerald-50/40 hover:bg-emerald-50 rounded-xl cursor-pointer text-center transition space-y-1.5"
+                    className="p-5 border-2 border-dashed border-[var(--app-border-strong)] hover:border-[#2B4D5F] bg-[var(--app-surface-muted)] hover:bg-[var(--app-accent-soft)] rounded-xl cursor-pointer text-center transition space-y-1.5"
                   >
-                    <UploadCloud className="w-8 h-8 text-emerald-600 mx-auto" />
-                    <p className="font-bold text-slate-800">
+                    <UploadCloud className="w-8 h-8 text-[#2B4D5F] dark:text-[#7EB3CC] mx-auto" />
+                    <p className="font-bold text-[var(--app-text)]">
                       Klik atau Tarik File CP {subjectName} ke Sini
                     </p>
-                    <p className="text-[11px] text-slate-500">
+                    <p className="text-[11px] text-[var(--app-text-muted)]">
                       Mendukung PDF, Microsoft Word (.docx), Excel (.xlsx), TXT, maupun Foto/Scan CP Keagamaan
                     </p>
                   </div>
@@ -711,10 +711,10 @@ export const AgamaIslamCPUploadModal: React.FC<AgamaIslamCPUploadModalProps> = (
               {/* CP Text Input / Preview */}
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="font-bold text-slate-800">
+                  <label className="font-bold text-[var(--app-text)]">
                     2. Teks / Isi Capaian Pembelajaran (CP) {subjectName}
                   </label>
-                  <span className="text-[10px] text-emerald-700 font-semibold">
+                  <span className="text-[10px] text-[#2B4D5F] dark:text-[#7EB3CC] font-semibold">
                     Otomatis terisi dari file atau tempel manual
                   </span>
                 </div>
@@ -723,13 +723,13 @@ export const AgamaIslamCPUploadModal: React.FC<AgamaIslamCPUploadModalProps> = (
                   value={cpTextInput}
                   onChange={(e) => setCpTextInput(e.target.value)}
                   placeholder={`Tempelkan atau tinjau isi Capaian Pembelajaran ${subjectName} di sini...`}
-                  className="w-full p-3 bg-white border border-slate-300 rounded-xl text-slate-800 focus:outline-none focus:border-emerald-600 leading-relaxed"
+                  className="saas-input w-full leading-relaxed"
                 />
               </div>
 
               {/* 5 Elements Info */}
-              <div className="p-3 rounded-xl bg-teal-50/70 border border-teal-200 flex items-start space-x-2 text-[11px] text-teal-900">
-                <Layers className="w-4 h-4 text-teal-700 shrink-0 mt-0.5" />
+              <div className="p-3 rounded-xl bg-[var(--app-accent-soft)] border border-[var(--app-border)] flex items-start space-x-2 text-[11px] text-[var(--app-text)]">
+                <Layers className="w-4 h-4 text-[#2B4D5F] dark:text-[#7EB3CC] shrink-0 mt-0.5" />
                 <div>
                   <strong>Pemetaan Otomatis 5 Elemen Pendidikan Agama:</strong> Sumber Ajaran/Kitab Suci, Keimanan/Akidah, Akhlak &amp; Budi Pekerti, Ibadah/Ritual, serta Sejarah/Perkembangan Agama — otomatis tersinkron ke{' '}
                   <strong>Analisis CP, TP, ATP, PROTA, PROSEM, KKTP, RPM, LKPD, &amp; Rubrik Penilaian</strong>.
@@ -740,11 +740,11 @@ export const AgamaIslamCPUploadModal: React.FC<AgamaIslamCPUploadModalProps> = (
         </div>
 
         {/* Footer */}
-        <div className="p-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-end gap-2 shrink-0">
+        <div className="p-4 bg-[var(--app-surface-muted)] border-t border-[var(--app-border)] flex flex-wrap items-center justify-end gap-2 shrink-0">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold transition cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-[var(--app-surface)] hover:bg-[var(--app-accent-soft)] text-[var(--app-text)] border border-[var(--app-border)] text-xs font-bold transition cursor-pointer"
           >
             {syncedMaster ? 'Selesai & Tutup' : 'Batal'}
           </button>
@@ -754,7 +754,7 @@ export const AgamaIslamCPUploadModal: React.FC<AgamaIslamCPUploadModalProps> = (
               type="button"
               onClick={handleUploadAndSync}
               disabled={isSyncing || isParsingFile}
-              className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-xs font-bold flex items-center space-x-2 shadow-sm transition cursor-pointer"
+              className="px-5 py-2 rounded-xl bg-[#2B4D5F] hover:bg-[#1F3B4A] dark:bg-[var(--app-accent)] dark:hover:bg-[var(--app-accent-hover)] disabled:opacity-60 text-white text-xs font-bold flex items-center space-x-2 shadow-sm transition cursor-pointer"
             >
               {isSyncing ? (
                 <>
@@ -763,7 +763,7 @@ export const AgamaIslamCPUploadModal: React.FC<AgamaIslamCPUploadModalProps> = (
                 </>
               ) : (
                 <>
-                  <Sparkles className="w-4 h-4 text-amber-200" />
+                  <Sparkles className="w-4 h-4 text-[#DDF3E8]" />
                   <span>Upload &amp; Sinkronkan ke Semua Perangkat Ajar</span>
                 </>
               )}
@@ -789,21 +789,21 @@ export const AgamaIslamCPBanner: React.FC<AgamaIslamCPBannerProps> = ({
   if (!isAgamaSubject(subject)) return null;
 
   return (
-    <div className="p-3.5 rounded-2xl bg-gradient-to-r from-emerald-50 via-teal-50 to-emerald-50 border border-emerald-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
+    <div className="p-3.5 rounded-xl bg-[var(--app-surface)] border border-[var(--app-border-strong)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
       <div className="flex items-start space-x-2.5">
-        <div className="p-2 bg-emerald-600 text-white rounded-xl shrink-0">
+        <div className="p-2 bg-[#2B4D5F] text-white rounded-xl shrink-0">
           <UploadCloud className="w-4 h-4" />
         </div>
         <div className="text-xs">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="font-black text-emerald-950">
+            <span className="font-extrabold text-[var(--app-text)]">
               Upload CP Khusus {subject}
             </span>
-            <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 text-[10px] font-bold">
+            <span className="px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 text-[10px] font-bold">
               Sinkron Otomatis 9 Perangkat Ajar
             </span>
           </div>
-          <p className="text-[11px] text-emerald-800 mt-0.5">
+          <p className="text-[11px] text-[var(--app-text-muted)] mt-0.5">
             {activeFileName
               ? `Dokumen CP ${subject} aktif: "${activeFileName}". Klik tombol di kanan untuk mengunggah atau memperbarui berkas CP.`
               : `Unggah dokumen CP resmi ${subject} agar seluruh perangkat ajar otomatis mengikuti CP Agama Anda.`}
@@ -814,7 +814,7 @@ export const AgamaIslamCPBanner: React.FC<AgamaIslamCPBannerProps> = ({
       <button
         type="button"
         onClick={onOpenModal}
-        className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center space-x-1.5 shadow-xs transition shrink-0 cursor-pointer self-start sm:self-center"
+        className="px-4 py-2 rounded-xl bg-[#2B4D5F] hover:bg-[#1F3B4A] dark:bg-[var(--app-accent)] dark:hover:bg-[var(--app-accent-hover)] text-white text-xs font-bold flex items-center space-x-1.5 shadow-xs transition shrink-0 cursor-pointer self-start sm:self-center"
       >
         <UploadCloud className="w-3.5 h-3.5" />
         <span>Upload CP Agama</span>

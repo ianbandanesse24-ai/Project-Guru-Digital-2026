@@ -301,13 +301,15 @@ export const AbsensiView: React.FC = () => {
   return (
     <div className="space-y-5">
       {/* Header & Title */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-[var(--app-surface)] p-5 rounded-2xl border border-[var(--app-border)] shadow-sm">
         <div>
-          <div className="flex items-center space-x-2">
-            <Users className="w-5 h-5 text-blue-600" />
+          <div className="flex items-center space-x-3">
+            <div className="p-2.5 rounded-xl bg-[var(--app-accent-soft)] text-[#2B4D5F] dark:text-[#7EB3CC] border border-[var(--app-border-strong)]">
+              <Users className="w-5 h-5" />
+            </div>
             <div>
-              <h1 className="text-lg font-bold text-slate-900">Presensi & Absensi Siswa</h1>
-              <p className="text-xs text-slate-500">
+              <h1 className="text-lg font-bold text-[var(--app-text)]">Presensi & Absensi Siswa</h1>
+              <p className="text-xs text-[var(--app-text-muted)]">
                 Pencatatan kehadiran harian siswa dan ekspor rekapitulasi (Excel, Word, Cetak).
               </p>
             </div>
@@ -319,16 +321,16 @@ export const AbsensiView: React.FC = () => {
           <button
             type="button"
             onClick={() => StudentExcelUtils.downloadTemplate(selectedClassId)}
-            className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-300 transition"
+            className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[var(--app-surface-muted)] text-[var(--app-text)] hover:bg-[var(--app-accent-soft)] border border-[var(--app-border)] transition cursor-pointer"
             title="Unduh Template Excel Siswa"
           >
-            <Download className="w-3.5 h-3.5 text-slate-600" />
+            <Download className="w-3.5 h-3.5 text-[var(--app-text-muted)]" />
             <span>Template</span>
           </button>
           <button
             type="button"
             onClick={() => setIsExcelImportModalOpen(true)}
-            className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white transition shadow-sm"
+            className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white transition shadow-sm cursor-pointer"
             title="Import data siswa dari template Excel (.xlsx)"
           >
             <Upload className="w-3.5 h-3.5" />
@@ -336,42 +338,42 @@ export const AbsensiView: React.FC = () => {
           </button>
           <button
             onClick={handleExportExcel}
-            className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-300 transition"
+            className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[var(--app-surface-muted)] text-[var(--app-text)] hover:bg-[var(--app-accent-soft)] border border-[var(--app-border)] transition cursor-pointer"
             title="Ekspor ke Excel"
           >
-            <FileSpreadsheet className="w-3.5 h-3.5 text-slate-600" />
+            <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
             <span>Excel</span>
           </button>
           <button
             onClick={handleExportWord}
-            className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-300 transition"
+            className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[var(--app-surface-muted)] text-[var(--app-text)] hover:bg-[var(--app-accent-soft)] border border-[var(--app-border)] transition cursor-pointer"
             title="Ekspor ke Word"
           >
-            <FileText className="w-3.5 h-3.5 text-slate-600" />
+            <FileText className="w-3.5 h-3.5 text-[#2B4D5F] dark:text-[#7EB3CC]" />
             <span>Word</span>
           </button>
           <button
             onClick={handlePrintPdf}
-            className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-300 transition"
+            className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[var(--app-surface-muted)] text-[var(--app-text)] hover:bg-[var(--app-accent-soft)] border border-[var(--app-border)] transition cursor-pointer"
             title="Cetak Presensi"
           >
-            <Printer className="w-3.5 h-3.5 text-slate-600" />
+            <Printer className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
             <span>Cetak</span>
           </button>
         </div>
       </div>
 
       {/* Filter & Controls Bar */}
-      <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-4">
+      <div className="bg-[var(--app-surface)] p-4 rounded-2xl border border-[var(--app-border)] shadow-sm space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
           <div>
-            <label className="block text-slate-700 font-semibold mb-1">Pilih Kelas</label>
+            <label className="block text-[var(--app-text)] font-semibold mb-1">Pilih Kelas</label>
             <div className="flex space-x-1.5">
               <select
                 id="select-class-absensi"
                 value={selectedClassId}
                 onChange={(e) => setSelectedClassId(e.target.value)}
-                className="flex-1 px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-blue-600 font-medium"
+                className="saas-input flex-1 px-3 py-1.5 font-medium"
               >
                 {classes.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -383,25 +385,25 @@ export const AbsensiView: React.FC = () => {
                 type="button"
                 onClick={() => setShowManualClassModal(true)}
                 title="Tambah Kelas Manual"
-                className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300"
+                className="p-1.5 rounded-xl bg-[var(--app-surface-muted)] hover:bg-[var(--app-accent-soft)] text-[var(--app-text)] border border-[var(--app-border)] cursor-pointer"
               >
-                <Plus className="w-4 h-4 text-blue-600" />
+                <Plus className="w-4 h-4 text-[#2B4D5F] dark:text-[#7EB3CC]" />
               </button>
             </div>
           </div>
 
           <div>
-            <label className="block text-slate-700 font-semibold mb-1">Tanggal Pertemuan</label>
+            <label className="block text-[var(--app-text)] font-semibold mb-1">Tanggal Pertemuan</label>
             <input
               type="date"
               value={selectedDate}
               onChange={(e) => setSelectedDate(e.target.value)}
-              className="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-blue-600"
+              className="saas-input w-full px-3 py-1.5"
             />
           </div>
 
           <div>
-            <label className="block text-slate-700 font-semibold mb-1">Pertemuan Ke-</label>
+            <label className="block text-[var(--app-text)] font-semibold mb-1">Pertemuan Ke-</label>
             <input
               type="number"
               min="1"
@@ -409,16 +411,16 @@ export const AbsensiView: React.FC = () => {
               value={meetingNumber}
               onFocus={handleNumberInputFocus}
               onChange={(e) => setMeetingNumber(parseNumberInput(e.target.value, 1, 1, 40))}
-              className="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-blue-600 font-mono"
+              className="saas-input w-full px-3 py-1.5 font-mono tabular-nums"
             />
           </div>
 
           <div>
-            <label className="block text-slate-700 font-semibold mb-1">Mata Pelajaran</label>
+            <label className="block text-[var(--app-text)] font-semibold mb-1">Mata Pelajaran</label>
             <select
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
-              className="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-blue-600"
+              className="saas-input w-full px-3 py-1.5"
             >
               {SUBJECT_LIST.map((subj) => (
                 <option key={subj} value={subj}>
@@ -431,74 +433,74 @@ export const AbsensiView: React.FC = () => {
         </div>
 
         {/* Live Stat Badges */}
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-3 border-t border-slate-200">
-          <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-between">
-            <span className="text-xs font-semibold text-emerald-800 flex items-center">
-              <CheckCircle2 className="w-3.5 h-3.5 mr-1 text-emerald-600" /> Hadir (H)
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 pt-3 border-t border-[var(--app-border)]">
+          <div className="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/35 border border-emerald-200 dark:border-emerald-800/60 flex items-center justify-between">
+            <span className="text-xs font-semibold text-emerald-800 dark:text-emerald-200 flex items-center">
+              <CheckCircle2 className="w-3.5 h-3.5 mr-1 text-emerald-600 dark:text-emerald-400" /> Hadir (H)
             </span>
-            <span className="text-sm font-bold text-emerald-900">{summary.hadir}</span>
+            <span className="text-sm font-bold text-emerald-900 dark:text-emerald-100 tabular-nums">{summary.hadir}</span>
           </div>
 
-          <div className="p-2.5 rounded-lg bg-blue-50 border border-blue-200 flex items-center justify-between">
-            <span className="text-xs font-semibold text-blue-800 flex items-center">
-              <AlertCircle className="w-3.5 h-3.5 mr-1 text-blue-600" /> Sakit (S)
+          <div className="p-2.5 rounded-xl bg-[var(--app-accent-soft)] border border-[var(--app-border-strong)] flex items-center justify-between">
+            <span className="text-xs font-semibold text-[#2B4D5F] dark:text-[#7EB3CC] flex items-center">
+              <AlertCircle className="w-3.5 h-3.5 mr-1" /> Sakit (S)
             </span>
-            <span className="text-sm font-bold text-blue-900">{summary.sakit}</span>
+            <span className="text-sm font-bold text-[var(--app-text)] tabular-nums">{summary.sakit}</span>
           </div>
 
-          <div className="p-2.5 rounded-lg bg-amber-50 border border-amber-200 flex items-center justify-between">
-            <span className="text-xs font-semibold text-amber-800 flex items-center">
-              <Clock className="w-3.5 h-3.5 mr-1 text-amber-600" /> Izin (I)
+          <div className="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/35 border border-amber-200 dark:border-amber-800/60 flex items-center justify-between">
+            <span className="text-xs font-semibold text-amber-800 dark:text-amber-200 flex items-center">
+              <Clock className="w-3.5 h-3.5 mr-1 text-amber-600 dark:text-amber-400" /> Izin (I)
             </span>
-            <span className="text-sm font-bold text-amber-900">{summary.izin}</span>
+            <span className="text-sm font-bold text-amber-900 dark:text-amber-100 tabular-nums">{summary.izin}</span>
           </div>
 
-          <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 flex items-center justify-between">
-            <span className="text-xs font-semibold text-rose-800 flex items-center">
-              <UserX className="w-3.5 h-3.5 mr-1 text-rose-600" /> Alpa (A)
+          <div className="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/35 border border-rose-200 dark:border-rose-800/60 flex items-center justify-between">
+            <span className="text-xs font-semibold text-rose-800 dark:text-rose-200 flex items-center">
+              <UserX className="w-3.5 h-3.5 mr-1 text-rose-600 dark:text-rose-400" /> Alpa (A)
             </span>
-            <span className="text-sm font-bold text-rose-900">{summary.alpa}</span>
+            <span className="text-sm font-bold text-rose-900 dark:text-rose-100 tabular-nums">{summary.alpa}</span>
           </div>
 
-          <div className="col-span-2 sm:col-span-1 p-2.5 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-700">Kehadiran</span>
-            <span className="text-sm font-bold text-blue-600">{presentPct}%</span>
+          <div className="col-span-2 sm:col-span-1 p-2.5 rounded-xl bg-[var(--app-surface-muted)] border border-[var(--app-border)] flex items-center justify-between">
+            <span className="text-xs font-semibold text-[var(--app-text-muted)]">Kehadiran</span>
+            <span className="text-sm font-bold text-[#2B4D5F] dark:text-[#7EB3CC] tabular-nums">{presentPct}%</span>
           </div>
         </div>
       </div>
 
       {/* Student List Table */}
-      <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
-        <div className="p-3 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="bg-[var(--app-surface)] rounded-2xl border border-[var(--app-border)] overflow-hidden shadow-sm">
+        <div className="p-3.5 bg-[var(--app-surface-muted)] border-b border-[var(--app-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="relative flex-1 max-w-sm">
-            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--app-text-muted)]" />
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Cari nama atau NIS siswa..."
-              className="w-full pl-9 pr-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-600"
+              className="saas-input w-full pl-9 pr-3 py-1.5 text-xs"
             />
           </div>
 
-          <div className="flex items-center space-x-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={() => setShowAddStudentModal(true)}
-              className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 flex items-center space-x-1.5 transition"
+              className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-[var(--app-surface)] hover:bg-[var(--app-accent-soft)] text-[var(--app-text)] border border-[var(--app-border)] flex items-center space-x-1.5 transition cursor-pointer"
             >
-              <UserPlus className="w-3.5 h-3.5 text-blue-600" />
+              <UserPlus className="w-3.5 h-3.5 text-[#2B4D5F] dark:text-[#7EB3CC]" />
               <span>+ Siswa</span>
             </button>
             <button
               onClick={handleSetAllPresent}
-              className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition"
+              className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-[var(--app-surface)] hover:bg-[var(--app-accent-soft)] text-[var(--app-text)] border border-[var(--app-border)] transition cursor-pointer"
             >
               Set Semua Hadir
             </button>
             <button
               id="btn-save-attendance"
               onClick={handleSaveAttendance}
-              className="px-4 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white flex items-center space-x-1.5 shadow-sm transition"
+              className="px-4 py-1.5 rounded-xl text-xs font-semibold bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white flex items-center space-x-1.5 shadow-sm transition cursor-pointer"
             >
               {saveSuccess ? (
                 <>
@@ -517,7 +519,7 @@ export const AbsensiView: React.FC = () => {
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
+            <thead className="bg-[var(--app-surface-muted)] text-[var(--app-text-muted)] font-semibold border-b border-[var(--app-border)]">
               <tr>
                 <th className="py-2.5 px-3.5 w-12 text-center">No</th>
                 <th className="py-2.5 px-3.5 w-28">NIS</th>
@@ -527,19 +529,19 @@ export const AbsensiView: React.FC = () => {
                 <th className="py-2.5 px-3.5">Catatan</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 text-slate-700">
+            <tbody className="divide-y divide-[var(--app-border)] text-[var(--app-text)]">
               {filteredStudents.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-8 text-center text-slate-400">
+                  <td colSpan={6} className="py-8 text-center text-[var(--app-text-muted)]">
                     <div className="max-w-md mx-auto space-y-2">
-                      <p className="text-xs text-slate-500 font-semibold">
+                      <p className="text-xs text-[var(--app-text-muted)] font-semibold">
                         Belum ada data siswa pada {selectedClass?.name || 'kelas ini'}.
                       </p>
                       <div className="flex items-center justify-center gap-2 pt-1">
                         <button
                           type="button"
                           onClick={() => StudentExcelUtils.downloadTemplate(selectedClassId)}
-                          className="px-3 py-1 bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 rounded-lg text-xs font-semibold flex items-center space-x-1"
+                          className="px-3 py-1 bg-[var(--app-surface-muted)] hover:bg-[var(--app-accent-soft)] border border-[var(--app-border)] text-[var(--app-text)] rounded-xl text-xs font-semibold flex items-center space-x-1 cursor-pointer"
                         >
                           <Download className="w-3.5 h-3.5" />
                           <span>Unduh Template</span>
@@ -547,7 +549,7 @@ export const AbsensiView: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => setIsExcelImportModalOpen(true)}
-                          className="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold flex items-center space-x-1 shadow-sm"
+                          className="px-3 py-1 bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white rounded-xl text-xs font-semibold flex items-center space-x-1 shadow-sm cursor-pointer"
                         >
                           <Upload className="w-3.5 h-3.5" />
                           <span>Import Excel</span>
@@ -560,11 +562,11 @@ export const AbsensiView: React.FC = () => {
                 filteredStudents.map((s, idx) => {
                   const currentStatus = statuses[s.id] || 'H';
                   return (
-                    <tr key={s.id} className="hover:bg-slate-50 transition">
-                      <td className="py-2.5 px-3.5 text-center font-mono text-slate-500">{idx + 1}</td>
-                      <td className="py-2.5 px-3.5 font-mono text-slate-500">{s.nis}</td>
-                      <td className="py-2.5 px-3.5 font-semibold text-slate-900">{s.name}</td>
-                      <td className="py-2.5 px-3.5 text-center text-slate-500">{s.gender}</td>
+                    <tr key={s.id} className="hover:bg-[var(--app-surface-muted)]/70 transition">
+                      <td className="py-2.5 px-3.5 text-center font-mono tabular-nums text-[var(--app-text-muted)]">{idx + 1}</td>
+                      <td className="py-2.5 px-3.5 font-mono text-[var(--app-text-muted)]">{s.nis}</td>
+                      <td className="py-2.5 px-3.5 font-semibold text-[var(--app-text)]">{s.name}</td>
+                      <td className="py-2.5 px-3.5 text-center text-[var(--app-text-muted)]">{s.gender}</td>
                       <td className="py-2.5 px-3.5">
                         <div className="flex items-center justify-center space-x-1">
                           {(['H', 'S', 'I', 'A'] as AttendanceStatus[]).map((st) => (
@@ -572,16 +574,16 @@ export const AbsensiView: React.FC = () => {
                               key={st}
                               type="button"
                               onClick={() => handleStatusChange(s.id, st)}
-                              className={`w-7 h-7 rounded text-xs font-bold transition ${
+                              className={`w-7 h-7 rounded-lg text-xs font-bold transition cursor-pointer ${
                                 currentStatus === st
                                   ? st === 'H'
-                                    ? 'bg-emerald-600 text-white'
+                                    ? 'bg-emerald-600 text-white shadow-xs'
                                     : st === 'S'
-                                    ? 'bg-blue-600 text-white'
+                                    ? 'bg-[#2B4D5F] text-white shadow-xs'
                                     : st === 'I'
-                                    ? 'bg-amber-600 text-white'
-                                    : 'bg-rose-600 text-white'
-                                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                                    ? 'bg-amber-600 text-white shadow-xs'
+                                    : 'bg-rose-600 text-white shadow-xs'
+                                  : 'bg-[var(--app-surface-muted)] text-[var(--app-text-muted)] hover:bg-[var(--app-accent-soft)] border border-[var(--app-border)]'
                               }`}
                             >
                               {st}
@@ -595,7 +597,7 @@ export const AbsensiView: React.FC = () => {
                           value={notes[s.id] || ''}
                           onChange={(e) => setNotes({ ...notes, [s.id]: e.target.value })}
                           placeholder="Keterangan..."
-                          className="w-full px-2.5 py-1 bg-white border border-slate-300 rounded text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-600 text-xs"
+                          className="saas-input w-full px-2.5 py-1 text-xs"
                         />
                       </td>
                     </tr>
@@ -609,21 +611,21 @@ export const AbsensiView: React.FC = () => {
 
       {/* Quick Add Student Modal */}
       {showAddStudentModal && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-          <div className="bg-white border border-slate-200 rounded-xl max-w-md w-full p-4 space-y-3 shadow-lg">
-            <div className="flex items-center justify-between border-b border-slate-200 pb-2">
-              <h3 className="text-xs font-bold text-slate-900 flex items-center space-x-1.5">
-                <UserPlus className="w-4 h-4 text-blue-600" />
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-[var(--app-surface)] border border-[var(--app-border)] rounded-2xl max-w-md w-full p-5 space-y-3 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[var(--app-border)] pb-2.5">
+              <h3 className="text-xs font-bold text-[var(--app-text)] flex items-center space-x-1.5">
+                <UserPlus className="w-4 h-4 text-[#2B4D5F] dark:text-[#7EB3CC]" />
                 <span>Tambah Siswa ke {selectedClass?.name}</span>
               </h3>
-              <button onClick={() => setShowAddStudentModal(false)} className="text-slate-400 hover:text-slate-700 text-xs">
+              <button onClick={() => setShowAddStudentModal(false)} className="text-[var(--app-text-muted)] hover:text-[var(--app-text)] text-xs cursor-pointer">
                 ✕
               </button>
             </div>
 
             <form onSubmit={handleQuickAddStudent} className="space-y-3 text-xs">
               <div>
-                <label className="block text-slate-700 font-semibold mb-1">Nama Siswa *</label>
+                <label className="block text-[var(--app-text)] font-semibold mb-1">Nama Siswa *</label>
                 <input
                   type="text"
                   required
@@ -631,70 +633,70 @@ export const AbsensiView: React.FC = () => {
                   value={newStudentName}
                   onChange={(e) => setNewStudentName(e.target.value)}
                   placeholder="Contoh: Muhammad Rizky"
-                  className="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-blue-600"
+                  className="saas-input w-full px-3 py-1.5"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-slate-700 font-semibold mb-1">NIS</label>
+                  <label className="block text-[var(--app-text)] font-semibold mb-1">NIS</label>
                   <input
                     type="text"
                     value={newStudentNis}
                     onChange={(e) => setNewStudentNis(e.target.value)}
                     placeholder={`Contoh: ${2025000 + students.length + 1}`}
-                    className="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-blue-600 font-mono"
+                    className="saas-input w-full px-3 py-1.5 font-mono"
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-700 font-semibold mb-1">NISN</label>
+                  <label className="block text-[var(--app-text)] font-semibold mb-1">NISN</label>
                   <input
                     type="text"
                     value={newStudentNisn}
                     onChange={(e) => setNewStudentNisn(e.target.value)}
                     placeholder="Contoh: 0089123456"
-                    className="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-blue-600 font-mono"
+                    className="saas-input w-full px-3 py-1.5 font-mono"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-slate-700 font-semibold mb-1">Jenis Kelamin</label>
+                <label className="block text-[var(--app-text)] font-semibold mb-1">Jenis Kelamin</label>
                 <div className="flex space-x-3">
-                  <label className="flex items-center space-x-1.5 cursor-pointer text-slate-700">
+                  <label className="flex items-center space-x-1.5 cursor-pointer text-[var(--app-text)]">
                     <input
                       type="radio"
                       name="quick-gender"
                       checked={newStudentGender === 'L'}
                       onChange={() => setNewStudentGender('L')}
-                      className="text-blue-600 focus:ring-blue-500"
+                      className="accent-[#2B4D5F]"
                     />
                     <span>Laki-Laki (L)</span>
                   </label>
-                  <label className="flex items-center space-x-1.5 cursor-pointer text-slate-700">
+                  <label className="flex items-center space-x-1.5 cursor-pointer text-[var(--app-text)]">
                     <input
                       type="radio"
                       name="quick-gender"
                       checked={newStudentGender === 'P'}
                       onChange={() => setNewStudentGender('P')}
-                      className="text-blue-600 focus:ring-blue-500"
+                      className="accent-[#2B4D5F]"
                     />
                     <span>Perempuan (P)</span>
                   </label>
                 </div>
               </div>
 
-              <div className="flex justify-end space-x-2 pt-2 border-t border-slate-200">
+              <div className="flex justify-end space-x-2 pt-2 border-t border-[var(--app-border)]">
                 <button
                   type="button"
                   onClick={() => setShowAddStudentModal(false)}
-                  className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold"
+                  className="px-3 py-1.5 rounded-xl bg-[var(--app-surface-muted)] hover:bg-[var(--app-accent-soft)] text-[var(--app-text)] border border-[var(--app-border)] text-xs font-semibold cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs flex items-center space-x-1.5 shadow-sm"
+                  className="px-4 py-1.5 rounded-xl bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white font-semibold text-xs flex items-center space-x-1.5 shadow-sm cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Simpan</span>
@@ -707,30 +709,30 @@ export const AbsensiView: React.FC = () => {
 
       {/* Manual Class Creation Modal */}
       {showManualClassModal && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-          <div className="bg-white border border-slate-200 rounded-xl max-w-sm w-full p-4 space-y-3 shadow-lg">
-            <h3 className="text-xs font-bold text-slate-900">Tambah Kelas Manual</h3>
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-[var(--app-surface)] border border-[var(--app-border)] rounded-2xl max-w-sm w-full p-5 space-y-3 shadow-2xl">
+            <h3 className="text-xs font-bold text-[var(--app-text)]">Tambah Kelas Manual</h3>
             <div>
-              <label className="block text-xs text-slate-600 mb-1">Nama Kelas (Contoh: X MIPA 3)</label>
+              <label className="block text-xs text-[var(--app-text-muted)] mb-1">Nama Kelas (Contoh: X MIPA 3)</label>
               <input
                 type="text"
                 autoFocus
                 value={manualClassName}
                 onChange={(e) => setManualClassName(e.target.value)}
                 placeholder="X MIPA 3..."
-                className="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:border-blue-600"
+                className="saas-input w-full px-3 py-1.5 text-xs"
               />
             </div>
             <div className="flex justify-end space-x-2 pt-2">
               <button
                 onClick={() => setShowManualClassModal(false)}
-                className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold"
+                className="px-3 py-1.5 rounded-xl bg-[var(--app-surface-muted)] hover:bg-[var(--app-accent-soft)] text-[var(--app-text)] border border-[var(--app-border)] text-xs font-semibold cursor-pointer"
               >
                 Batal
               </button>
               <button
                 onClick={handleAddManualClass}
-                className="px-4 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs shadow-sm"
+                className="px-4 py-1.5 rounded-xl bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white font-semibold text-xs shadow-sm cursor-pointer"
               >
                 Tambah
               </button>

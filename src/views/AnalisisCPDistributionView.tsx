@@ -1275,29 +1275,29 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <div className="bg-slate-900 border border-indigo-900/40 p-6 rounded-2xl shadow-xl text-white flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+      <div className="bg-[var(--app-surface)] border border-[var(--app-border)] p-5 sm:p-6 rounded-2xl flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
         <div>
           <div className="flex items-center space-x-2.5 mb-1">
-            <div className="p-2 bg-indigo-600/30 border border-indigo-500/40 rounded-xl text-indigo-300">
-              <Layers className="w-6 h-6" />
+            <div className="p-2 bg-[var(--app-accent-soft)] border border-[var(--app-border-strong)] rounded-xl text-[#2B4D5F] dark:text-[#7EB3CC] shrink-0">
+              <Layers className="w-5 h-5" />
             </div>
-            <h1 className="text-xl font-bold text-white tracking-wide">
-              Penginputan Guru, Mapel & Analisis Distribusi Materi CP (Sem 1 & 2)
+            <h1 className="text-lg sm:text-xl font-bold text-[var(--app-text)] tracking-tight">
+              Penginputan Guru, Mapel &amp; Analisis Distribusi Materi CP (Sem 1 &amp; 2)
             </h1>
           </div>
-          <p className="text-xs text-slate-300 ml-10">
-            Formulir manual & generator otomatis untuk Nama Guru, Mapel, Jumlah TP, Jumlah Jam (JP), serta Pembagian Materi Capaian Pembelajaran secara presisi untuk Semester 1 (Ganjil) dan Semester 2 (Genap).
+          <p className="text-xs text-[var(--app-text-muted)] ml-10">
+            Formulir manual &amp; generator otomatis untuk Nama Guru, Mapel, Jumlah TP, Jumlah Jam (JP), serta Pembagian Materi Capaian Pembelajaran secara presisi untuk Semester 1 (Ganjil) dan Semester 2 (Genap).
           </p>
         </div>
 
         {/* Action Controls */}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           {onNavigate && (
             <>
               <button
                 type="button"
                 onClick={() => onNavigate('ai_analisis_cp')}
-                className="px-3.5 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold flex items-center space-x-1.5 transition shadow cursor-pointer"
+                className="px-3.5 py-2 bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition cursor-pointer"
                 title="Buka format dokumen hasil analisis CP resmi siap cetak"
               >
                 <FileText className="w-3.5 h-3.5" />
@@ -1306,10 +1306,10 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
               <button
                 type="button"
                 onClick={() => onNavigate('upload_cp_master')}
-                className="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-xl text-xs font-bold flex items-center space-x-1.5 transition cursor-pointer"
+                className="px-3.5 py-2 bg-[var(--app-surface-muted)] hover:bg-[var(--app-accent-soft)] text-[var(--app-text)] border border-[var(--app-border)] rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition cursor-pointer"
                 title="Buka upload dokumen CP master terpusat"
               >
-                <FolderSync className="w-3.5 h-3.5 text-slate-400" />
+                <FolderSync className="w-3.5 h-3.5 text-[#2B4D5F] dark:text-[#7EB3CC]" />
                 <span>Master CP</span>
               </button>
             </>
@@ -1317,16 +1317,16 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
           <button
             onClick={handleSavePlan}
             disabled={isSaving}
-            className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold flex items-center space-x-1.5 transition shadow"
+            className="px-4 py-2 bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition cursor-pointer disabled:opacity-50"
           >
             <Save className="w-3.5 h-3.5" />
             <span>{isSaving ? 'Menyimpan...' : 'Simpan & Sinkronkan'}</span>
           </button>
           <button
             onClick={handleCreateNewManual}
-            className="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-xl text-xs font-bold flex items-center space-x-1.5 transition"
+            className="px-3.5 py-2 bg-[var(--app-surface)] hover:bg-[var(--app-surface-muted)] text-[var(--app-text)] border border-[var(--app-border)] rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition cursor-pointer"
           >
-            <Plus className="w-3.5 h-3.5" />
+            <Plus className="w-3.5 h-3.5 text-[#2B4D5F] dark:text-[#7EB3CC]" />
             <span>Buat Mapel Baru</span>
           </button>
         </div>
@@ -1335,14 +1335,14 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
       {/* Floating Notification */}
       {notification && (
         <div
-          className={`p-3 rounded-xl text-xs flex items-center justify-between animate-fadeIn ${
+          className={`p-3 rounded-xl text-xs flex items-center justify-between border ${
             notification.type === 'error'
-              ? 'bg-rose-500/10 border border-rose-500/30 text-rose-300'
-              : 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-400'
+              ? 'bg-rose-500/10 border-rose-400/50 text-rose-700 dark:text-rose-300'
+              : 'bg-[var(--app-mint)] border-emerald-300/60 dark:border-emerald-700/60 text-[var(--app-mint-ink)]'
           }`}
         >
-          <div className="flex items-center space-x-2">
-            <CheckCircle2 className="w-4 h-4" />
+          <div className="flex items-center space-x-2 font-medium">
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
             <span>{notification.message}</span>
           </div>
         </div>
@@ -1356,23 +1356,23 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
         <div className="lg:col-span-4 space-y-4">
           {/* Active Master CP Status & Quick Sync Card */}
           {activeMasterCP ? (
-            <div className="bg-slate-900 p-4 rounded-2xl border border-indigo-500/40 space-y-2.5 shadow-lg">
+            <div className="bg-[var(--app-surface)] p-4 rounded-2xl border border-[var(--app-border-strong)] space-y-2.5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-2">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                  <span className="text-[10px] font-extrabold text-emerald-400 uppercase tracking-wide">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                  <span className="text-[10px] font-bold text-[var(--app-mint-ink)] uppercase tracking-wide">
                     Master CP Aktif
                   </span>
                 </div>
-                <span className="text-[9px] text-slate-400 font-mono">
+                <span className="text-[10px] text-[var(--app-text-muted)] font-mono tabular-nums">
                   {activeMasterCP.materialsSem1.length + activeMasterCP.materialsSem2.length} TP • {activeMasterCP.totalHoursPerYear} JP
                 </span>
               </div>
               <div>
-                <div className="text-xs font-bold text-white">
+                <div className="text-xs font-bold text-[var(--app-text)]">
                   {activeMasterCP.subject} ({activeMasterCP.phase})
                 </div>
-                <div className="text-[10px] text-slate-400 truncate">
+                <div className="text-[11px] text-[var(--app-text-muted)] truncate">
                   Dokumen: {activeMasterCP.fileName}
                 </div>
               </div>
@@ -1380,7 +1380,7 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                 <button
                   type="button"
                   onClick={handleApplyMasterCPToState}
-                  className="flex-1 py-1.5 bg-indigo-600/30 hover:bg-indigo-600/50 border border-indigo-500/40 text-indigo-200 rounded-lg text-[10px] font-bold transition flex items-center justify-center space-x-1"
+                  className="flex-1 py-1.5 bg-[var(--app-accent-soft)] hover:bg-[#2B4D5F] text-[#2B4D5F] dark:text-[#7EB3CC] hover:text-white border border-[var(--app-border-strong)] rounded-lg text-[11px] font-semibold transition flex items-center justify-center space-x-1 cursor-pointer"
                 >
                   <RefreshCw className="w-3 h-3" />
                   <span>Terapkan ke Form</span>
@@ -1388,34 +1388,34 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                 <button
                   type="button"
                   onClick={() => setActiveTab('upload')}
-                  className="py-1.5 px-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-[10px] font-bold transition flex items-center space-x-1"
+                  className="py-1.5 px-2.5 bg-[var(--app-surface-muted)] hover:bg-[var(--app-accent-soft)] text-[var(--app-text)] border border-[var(--app-border)] rounded-lg text-[11px] font-semibold transition flex items-center space-x-1 cursor-pointer"
                   title="Upload Dokumen Baru"
                 >
-                  <UploadCloud className="w-3 h-3 text-amber-300" />
+                  <UploadCloud className="w-3 h-3 text-[#2B4D5F] dark:text-[#7EB3CC]" />
                   <span>Upload CP Baru</span>
                 </button>
               </div>
             </div>
           ) : (
-            <div className="bg-slate-900 p-3.5 rounded-2xl border border-dashed border-indigo-500/30 text-center space-y-2">
-              <p className="text-[11px] text-slate-300 font-semibold">
+            <div className="bg-[var(--app-surface)] p-3.5 rounded-2xl border border-dashed border-[var(--app-border-strong)] text-center space-y-2">
+              <p className="text-[11px] text-[var(--app-text-muted)] font-semibold">
                 Punya dokumen resmi CP (PDF/Word)?
               </p>
               <button
                 type="button"
                 onClick={() => setActiveTab('upload')}
-                className="w-full py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold flex items-center justify-center space-x-1.5 transition shadow"
+                className="w-full py-2 bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white rounded-xl text-xs font-semibold flex items-center justify-center space-x-1.5 transition cursor-pointer"
               >
-                <UploadCloud className="w-3.5 h-3.5 text-amber-300" />
-                <span>Upload & Analisis CP (PDF/Word)</span>
+                <UploadCloud className="w-3.5 h-3.5" />
+                <span>Upload &amp; Analisis CP (PDF/Word)</span>
               </button>
             </div>
           )}
 
           {/* Saved Plans Selector */}
           {plans.length > 0 && (
-            <div className="bg-slate-900 p-4 rounded-2xl border border-slate-800 space-y-2">
-              <label className="block text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+            <div className="bg-[var(--app-surface)] p-4 rounded-2xl border border-[var(--app-border)] space-y-2">
+              <label className="block text-[11px] font-bold text-[var(--app-text-muted)] uppercase tracking-wider">
                 Pilih Draf Dokumen Tersimpan
               </label>
               <select
@@ -1424,7 +1424,7 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                   const found = plans.find((p) => p.id === e.target.value);
                   if (found) loadPlanIntoState(found);
                 }}
-                className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-indigo-500"
+                className="saas-input w-full p-2.5 rounded-xl text-xs font-semibold cursor-pointer"
               >
                 {plans.map((p) => (
                   <option key={p.id} value={p.id}>
@@ -1436,43 +1436,43 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
           )}
 
           {/* Form Card */}
-          <div className="bg-slate-900 p-5 rounded-2xl border border-slate-800 space-y-4 text-xs">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-              <h2 className="font-bold text-white text-sm flex items-center space-x-2">
-                <Edit3 className="w-4 h-4 text-indigo-400" />
-                <span>Penginputan Identitas & Beban Belajar</span>
+          <div className="bg-[var(--app-surface)] p-5 rounded-2xl border border-[var(--app-border)] space-y-4 text-xs">
+            <div className="flex items-center justify-between border-b border-[var(--app-border)] pb-3">
+              <h2 className="font-bold text-[var(--app-text)] text-sm flex items-center space-x-2">
+                <Edit3 className="w-4 h-4 text-[#2B4D5F] dark:text-[#7EB3CC]" />
+                <span>Penginputan Identitas &amp; Beban Belajar</span>
               </h2>
             </div>
 
             {/* Nama Guru & NIP */}
             <div className="space-y-3">
               <div>
-                <label className="block text-slate-300 font-bold mb-1">Nama Guru Pengampu *</label>
+                <label className="block text-[var(--app-text)] font-semibold mb-1">Nama Guru Pengampu *</label>
                 <input
                   type="text"
                   required
                   placeholder="Contoh: Aspian La Ode Madimu, S.Pd., Gr."
                   value={teacherName}
                   onChange={(e) => setTeacherName(e.target.value)}
-                  className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500 font-semibold"
+                  className="saas-input w-full p-2.5 rounded-xl font-semibold text-xs"
                 />
               </div>
 
               <div>
-                <label className="block text-slate-300 font-bold mb-1">NIP Guru</label>
+                <label className="block text-[var(--app-text)] font-semibold mb-1">NIP Guru</label>
                 <input
                   type="text"
                   placeholder="19900822 201801 1 004"
                   value={teacherNip}
                   onChange={(e) => setTeacherNip(e.target.value)}
-                  className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500 font-mono"
+                  className="saas-input w-full p-2.5 rounded-xl font-mono text-xs"
                 />
               </div>
             </div>
 
             {/* Mata Pelajaran (Tersinkron CP 046/2025 & CP 020/2026) */}
             <div>
-              <label className="block text-slate-300 font-bold mb-1">
+              <label className="block text-[var(--app-text)] font-semibold mb-1">
                 Mata Pelajaran ({getSchoolLevelGroup(level)}) *
               </label>
               {(() => {
@@ -1496,7 +1496,7 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                           handleSelectSyncedSubject(e.target.value, level);
                         }
                       }}
-                      className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-xl text-indigo-300 focus:outline-none focus:border-indigo-500 font-bold text-xs"
+                      className="saas-input w-full p-2.5 rounded-xl font-bold text-xs cursor-pointer"
                     >
                       {wajibEntries.length > 0 && (
                         <optgroup label={`CP #1 (046/2025) Mapel Umum / Wajib (${wajibEntries.length})`}>
@@ -1535,7 +1535,7 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                       placeholder="Atau ketik nama Mapel..."
                       value={subject}
                       onChange={(e) => setSubject(e.target.value)}
-                      className="w-full p-2 bg-slate-950 border border-slate-800 rounded-xl text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500 font-semibold text-xs"
+                      className="saas-input w-full p-2 rounded-xl font-semibold text-xs"
                     />
                   </div>
                 );
@@ -1545,7 +1545,7 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
             {/* Jenjang, Tingkat & Fase */}
             <div className="grid grid-cols-3 gap-2">
               <div>
-                <label className="block text-slate-300 font-bold mb-1">Jenjang</label>
+                <label className="block text-[var(--app-text)] font-semibold mb-1">Jenjang</label>
                 <select
                   value={level}
                   onChange={(e) => {
@@ -1555,7 +1555,7 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                     else if (newLevel === 'SMP') handleGradeChange(7);
                     else handleGradeChange(10);
                   }}
-                  className="w-full p-2 bg-slate-950 border border-slate-800 rounded-xl text-white focus:outline-none focus:border-indigo-500"
+                  className="saas-input w-full p-2 rounded-xl text-xs font-semibold cursor-pointer"
                 >
                     <option value="SD">SD</option>
                     <option value="SMP">SMP</option>
@@ -1564,7 +1564,7 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
               </div>
 
               <div>
-                <label className="block text-slate-300 font-bold mb-1">Kelas</label>
+                <label className="block text-[var(--app-text)] font-semibold mb-1">Kelas</label>
                 <input
                   type="number"
                   min={0}
@@ -1574,30 +1574,30 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                   onChange={(e) => {
                     handleGradeChange(parseNumberInput(e.target.value, 0, 0, 12));
                   }}
-                  className="w-full p-2 bg-slate-950 border border-slate-800 rounded-xl text-white focus:outline-none focus:border-indigo-500"
+                  className="saas-input w-full p-2 rounded-xl text-xs font-semibold tabular-nums text-center"
                 />
               </div>
 
               <div>
-                <label className="block text-slate-300 font-bold mb-1">Fase</label>
+                <label className="block text-[var(--app-text)] font-semibold mb-1">Fase</label>
                 <input
                   type="text"
                   value={phase}
                   onChange={(e) => setPhase(e.target.value)}
-                  className="w-full p-2 bg-slate-950 border border-slate-800 rounded-xl text-white focus:outline-none focus:border-indigo-500 font-medium"
+                  className="saas-input w-full p-2 rounded-xl text-xs font-semibold text-center"
                 />
               </div>
             </div>
 
             {/* Quick Auto-Sync Button for Grade */}
-            <div className="flex items-center justify-between p-2.5 bg-indigo-950/30 border border-indigo-500/30 rounded-xl">
-              <div className="text-[11px] text-indigo-300">
-                <span className="font-semibold text-white">Sinkronisasi Otomatis CP:</span> Bab materi menyesuaikan <span className="font-bold text-indigo-400">Kelas {grade} ({phase})</span>
+            <div className="flex items-center justify-between gap-2 p-2.5 bg-[var(--app-accent-soft)] border border-[var(--app-border-strong)] rounded-xl">
+              <div className="text-[11px] text-[var(--app-text-muted)]">
+                <span className="font-semibold text-[var(--app-text)]">Sinkronisasi Otomatis CP:</span> Bab materi menyesuaikan <span className="font-bold text-[#2B4D5F] dark:text-[#7EB3CC]">Kelas {grade} ({phase})</span>
               </div>
               <button
                 type="button"
                 onClick={() => handleSyncGradeMaterials(Number(grade), level)}
-                className="flex items-center space-x-1 px-2.5 py-1 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-semibold shadow-sm transition"
+                className="flex items-center space-x-1 px-2.5 py-1 bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white rounded-lg text-xs font-semibold transition cursor-pointer shrink-0"
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>Sinkronkan Bab Kelas {grade}</span>
@@ -1605,9 +1605,9 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
             </div>
 
             {/* Jumlah Jam (JP) & Jumlah TP */}
-            <div className="grid grid-cols-3 gap-2 bg-slate-950 p-3 rounded-xl border border-slate-800/80">
+            <div className="grid grid-cols-3 gap-2 bg-[var(--app-surface-muted)] p-3 rounded-xl border border-[var(--app-border)]">
               <div>
-                <label className="block text-slate-400 text-[10px] font-bold mb-1">JP / Minggu</label>
+                <label className="block text-[var(--app-text-muted)] text-[10px] font-bold mb-1">JP / Minggu</label>
                 <input
                   type="number"
                   min={0}
@@ -1631,12 +1631,12 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                       }))
                     );
                   }}
-                  className="w-full p-1.5 bg-slate-900 border border-slate-700 rounded-lg text-white font-mono text-center focus:outline-none focus:border-indigo-500"
+                  className="saas-input w-full p-1.5 rounded-lg font-mono text-center text-xs font-semibold tabular-nums"
                 />
               </div>
 
               <div>
-                <label className="block text-slate-400 text-[10px] font-bold mb-1">Total JP / Tahun</label>
+                <label className="block text-[var(--app-text-muted)] text-[10px] font-bold mb-1">Total JP / Tahun</label>
                 <input
                   type="number"
                   min={0}
@@ -1646,12 +1646,12 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                   onChange={(e) => {
                     setTotalHoursPerYear(parseNumberInput(e.target.value, 0, 0, 500));
                   }}
-                  className="w-full p-1.5 bg-slate-900 border border-slate-700 rounded-lg text-emerald-400 font-bold font-mono text-center focus:outline-none focus:border-emerald-500"
+                  className="saas-input w-full p-1.5 rounded-lg text-[var(--app-mint-ink)] font-bold font-mono text-center text-xs tabular-nums"
                 />
               </div>
 
               <div>
-                <label className="block text-slate-400 text-[10px] font-bold mb-1">Target TP</label>
+                <label className="block text-[var(--app-text-muted)] text-[10px] font-bold mb-1">Target TP</label>
                 <input
                   type="number"
                   min={0}
@@ -1661,7 +1661,7 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                   onChange={(e) => {
                     setTotalTPCount(parseNumberInput(e.target.value, 0, 0, 50));
                   }}
-                  className="w-full p-1.5 bg-slate-900 border border-slate-700 rounded-lg text-indigo-300 font-bold font-mono text-center focus:outline-none focus:border-indigo-500"
+                  className="saas-input w-full p-1.5 rounded-lg text-[#2B4D5F] dark:text-[#7EB3CC] font-bold font-mono text-center text-xs tabular-nums"
                 />
               </div>
             </div>
@@ -1669,14 +1669,14 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
             {/* Capaian Pembelajaran (CP) Teks */}
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="text-slate-300 font-bold">Teks Capaian Pembelajaran (CP)</label>
+                <label className="text-[var(--app-text)] font-semibold">Teks Capaian Pembelajaran (CP)</label>
                 <button
                   type="button"
                   onClick={() => setActiveTab('bank')}
-                  className="text-[10px] text-indigo-400 hover:underline flex items-center space-x-0.5"
+                  className="text-[11px] text-[#2B4D5F] dark:text-[#7EB3CC] font-semibold hover:underline flex items-center space-x-1 cursor-pointer"
                 >
-                  <FolderOpen className="w-3 h-3 inline mr-1" />
-                  Pilih Bank CP
+                  <FolderOpen className="w-3 h-3 inline" />
+                  <span>Pilih Bank CP</span>
                 </button>
               </div>
               <textarea
@@ -1684,19 +1684,19 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                 value={cpText}
                 onChange={(e) => setCpText(e.target.value)}
                 placeholder="Tuliskan rumusan CP utuh atau paste deskripsi elemen CP..."
-                className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-200 placeholder-slate-600 focus:outline-none focus:border-indigo-500 text-xs leading-relaxed"
+                className="saas-input w-full p-2.5 rounded-xl text-xs leading-relaxed"
               />
             </div>
 
             {/* Catatan / Custom Prompt */}
             <div>
-              <label className="block text-slate-300 font-bold mb-1">Catatan Tambahan untuk Format (Opsional)</label>
+              <label className="block text-[var(--app-text)] font-semibold mb-1">Catatan Tambahan untuk Format (Opsional)</label>
               <input
                 type="text"
                 placeholder="Contoh: Fokus pada praktikum lab dan kontekstual daerah pesisir..."
                 value={customPrompt}
                 onChange={(e) => setCustomPrompt(e.target.value)}
-                className="w-full p-2 bg-slate-950 border border-slate-800 rounded-xl text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500"
+                className="saas-input w-full p-2 rounded-xl text-xs"
               />
             </div>
 
@@ -1714,17 +1714,17 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
               type="button"
               onClick={handleRunAIAnalysis}
               disabled={isLoadingAI}
-              className="w-full py-3 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-bold flex items-center justify-center space-x-2 transition shadow-lg disabled:opacity-50"
+              className="w-full py-2.5 px-4 bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white rounded-xl font-bold flex items-center justify-center space-x-2 transition disabled:opacity-50 cursor-pointer"
             >
               {isLoadingAI ? (
                 <>
                   <RefreshCw className="w-4 h-4 animate-spin text-white" />
-                  <span>Menganalisis & Mendistribusikan CP...</span>
+                  <span>Menganalisis &amp; Mendistribusikan CP...</span>
                 </>
               ) : (
                 <>
                   <AMDLogo size="xs" />
-                  <span>Analisis & Bagikan Materi (Otomatis)</span>
+                  <span>Analisis &amp; Bagikan Materi (Otomatis)</span>
                 </>
               )}
             </button>
@@ -1736,73 +1736,85 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
         {/* ========================================================================= */}
         <div className="lg:col-span-8 space-y-4">
           {/* Top Tab Bar */}
-          <div className="bg-slate-900 p-2 rounded-2xl border border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <div className="bg-[var(--app-surface)] p-2 rounded-2xl border border-[var(--app-border)] flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center space-x-1.5 overflow-x-auto custom-scrollbar">
               <button
                 onClick={() => setActiveTab('upload')}
-                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center space-x-2 shrink-0 ${
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center space-x-2 shrink-0 cursor-pointer ${
                   activeTab === 'upload'
-                    ? 'bg-blue-600 text-white shadow-lg'
-                    : 'text-slate-400 hover:text-white hover:bg-slate-800'
+                    ? 'bg-[#2B4D5F] text-white'
+                    : 'text-[var(--app-text-muted)] hover:text-[var(--app-text)] hover:bg-[var(--app-surface-muted)]'
                 }`}
               >
-                <UploadCloud className="w-3.5 h-3.5 text-amber-300" />
-                <span>Upload & Analisis CP</span>
-                <span className="px-1.5 py-0.2 bg-amber-500/20 text-amber-300 rounded-full text-[9px] font-extrabold uppercase border border-amber-500/30">
+                <UploadCloud className="w-3.5 h-3.5 text-amber-500" />
+                <span>Upload &amp; Analisis CP</span>
+                <span className={`px-1.5 py-0.5 rounded-lg text-[9px] font-extrabold uppercase border ${
+                  activeTab === 'upload'
+                    ? 'bg-white/15 text-amber-200 border-white/20'
+                    : 'bg-[var(--app-peach)] text-[var(--app-peach-ink)] border-[var(--app-peach-border)]'
+                }`}>
                   Master Acuan
                 </span>
               </button>
 
               <button
                 onClick={() => setActiveTab('sem1')}
-                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center space-x-2 shrink-0 ${
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center space-x-2 shrink-0 cursor-pointer ${
                   activeTab === 'sem1'
-                    ? 'bg-indigo-600 text-white shadow'
-                    : 'text-slate-400 hover:text-white hover:bg-slate-800'
+                    ? 'bg-[#2B4D5F] text-white'
+                    : 'text-[var(--app-text-muted)] hover:text-[var(--app-text)] hover:bg-[var(--app-surface-muted)]'
                 }`}
               >
                 <span>Semester 1 (Ganjil)</span>
-                <span className="px-1.5 py-0.2 bg-slate-950/60 rounded-full text-[10px] font-mono">
+                <span className={`px-1.5 py-0.5 rounded-lg text-[10px] font-mono tabular-nums ${
+                  activeTab === 'sem1'
+                    ? 'bg-white/15 text-white'
+                    : 'bg-[var(--app-surface-muted)] text-[var(--app-text-muted)] border border-[var(--app-border)]'
+                }`}>
                   {materialsSem1.length} TP • {totalJPSem1} JP
                 </span>
               </button>
 
               <button
                 onClick={() => setActiveTab('sem2')}
-                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center space-x-2 shrink-0 ${
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center space-x-2 shrink-0 cursor-pointer ${
                   activeTab === 'sem2'
-                    ? 'bg-indigo-600 text-white shadow'
-                    : 'text-slate-400 hover:text-white hover:bg-slate-800'
+                    ? 'bg-[#2B4D5F] text-white'
+                    : 'text-[var(--app-text-muted)] hover:text-[var(--app-text)] hover:bg-[var(--app-surface-muted)]'
                 }`}
               >
                 <span>Semester 2 (Genap)</span>
-                <span className="px-1.5 py-0.2 bg-slate-950/60 rounded-full text-[10px] font-mono">
+                <span className={`px-1.5 py-0.5 rounded-lg text-[10px] font-mono tabular-nums ${
+                  activeTab === 'sem2'
+                    ? 'bg-white/15 text-white'
+                    : 'bg-[var(--app-surface-muted)] text-[var(--app-text-muted)] border border-[var(--app-border)]'
+                }`}>
                   {materialsSem2.length} TP • {totalJPSem2} JP
                 </span>
               </button>
 
               <button
                 onClick={() => setActiveTab('preview')}
-                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center space-x-2 shrink-0 ${
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center space-x-2 shrink-0 cursor-pointer ${
                   activeTab === 'preview'
-                    ? 'bg-indigo-600 text-white shadow'
-                    : 'text-slate-400 hover:text-white hover:bg-slate-800'
+                    ? 'bg-[#2B4D5F] text-white'
+                    : 'text-[var(--app-text-muted)] hover:text-[var(--app-text)] hover:bg-[var(--app-surface-muted)]'
                 }`}
               >
                 <FileText className="w-3.5 h-3.5" />
-                <span>Format Cetak & Rekap</span>
+                <span>Format Cetak &amp; Rekap</span>
               </button>
 
               <button
                 onClick={() => setActiveTab('bank')}
-                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center space-x-2 shrink-0 ${
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center space-x-2 shrink-0 cursor-pointer ${
                   activeTab === 'bank'
-                    ? 'bg-indigo-600 text-white shadow'
-                    : 'text-slate-400 hover:text-white hover:bg-slate-800'
+                    ? 'bg-[#2B4D5F] text-white'
+                    : 'text-[var(--app-text-muted)] hover:text-[var(--app-text)] hover:bg-[var(--app-surface-muted)]'
                 }`}
               >
                 <FolderOpen className="w-3.5 h-3.5" />
-                <span>Bank CP ({cpReferences.length})</span>
+                <span className="tabular-nums">Bank CP ({cpReferences.length})</span>
               </button>
 
               <button
@@ -1810,15 +1822,19 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                   setActiveTab('format_sekolah');
                   triggerGeneratePerangkatDoc(selectedPerangkatDocType, selectedPerangkatSemester);
                 }}
-                className={`px-3.5 py-2 rounded-xl text-xs font-black transition flex items-center space-x-2 shrink-0 ${
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center space-x-2 shrink-0 cursor-pointer border ${
                   activeTab === 'format_sekolah'
-                    ? 'bg-amber-500 text-slate-950 shadow-lg'
-                    : 'bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 hover:text-white border border-amber-500/30'
+                    ? 'bg-[#2B4D5F] text-white border-[#2B4D5F]'
+                    : 'bg-[var(--app-peach)] text-[var(--app-peach-ink)] border-[var(--app-peach-border)] hover:brightness-95'
                 }`}
               >
                 <Zap className="w-3.5 h-3.5 fill-current" />
                 <span>Buat Perangkat Format Sekolah</span>
-                <span className="px-1.5 py-0.2 bg-amber-950/60 text-amber-200 rounded-full text-[9px] font-extrabold uppercase border border-amber-500/40">
+                <span className={`px-1.5 py-0.5 rounded-lg text-[9px] font-extrabold uppercase ${
+                  activeTab === 'format_sekolah'
+                    ? 'bg-white/15 text-white'
+                    : 'bg-[var(--app-surface)] text-[var(--app-peach-ink)] border border-[var(--app-peach-border)]'
+                }`}>
                   9 Dokumen
                 </span>
               </button>
@@ -1828,7 +1844,7 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
             <div className="flex items-center space-x-1.5 shrink-0">
               <button
                 onClick={handleExportExcel}
-                className="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-emerald-400 rounded-lg text-xs font-bold flex items-center space-x-1 transition"
+                className="px-2.5 py-1.5 bg-[var(--app-mint)] hover:brightness-95 text-[var(--app-mint-ink)] border border-emerald-300/60 dark:border-emerald-700/60 rounded-lg text-xs font-bold flex items-center space-x-1 transition cursor-pointer"
                 title="Ekspor Excel"
               >
                 <Download className="w-3.5 h-3.5" />
@@ -1837,7 +1853,7 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
 
               <button
                 onClick={handlePrintPdf}
-                className="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-xs font-bold flex items-center space-x-1 transition"
+                className="px-2.5 py-1.5 bg-[var(--app-surface-muted)] hover:bg-[var(--app-accent-soft)] text-[var(--app-text)] border border-[var(--app-border)] rounded-lg text-xs font-bold flex items-center space-x-1 transition cursor-pointer"
                 title="Cetak Dokumen"
               >
                 <Printer className="w-3.5 h-3.5" />
@@ -1866,18 +1882,18 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
           {activeTab === 'sem1' && (
             <div className="space-y-4">
               {/* Header & Stats Banner */}
-              <div className="bg-slate-900 p-4 rounded-2xl border border-slate-800 space-y-3">
+              <div className="bg-[var(--app-surface)] p-4 rounded-2xl border border-[var(--app-border)] space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <div className="flex items-center space-x-2">
-                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-600/20 text-indigo-300 border border-indigo-500/30">
+                      <span className="px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-[var(--app-accent-soft)] text-[#2B4D5F] dark:text-[#7EB3CC] border border-[var(--app-border-strong)]">
                         Semester 1 (Ganjil)
                       </span>
-                      <h3 className="font-bold text-white text-base">
-                        Distribusi Materi Pokok & TP (Semester 1)
+                      <h3 className="font-bold text-[var(--app-text)] text-base">
+                        Distribusi Materi Pokok &amp; TP (Semester 1)
                       </h3>
                     </div>
-                    <p className="text-xs text-slate-400 mt-1">
+                    <p className="text-xs text-[var(--app-text-muted)] mt-1">
                       Kelola alokasi JP, rumusan TP, materi pokok esensial, asesmen, dan pendekatan Deep Learning.
                     </p>
                   </div>
@@ -1886,7 +1902,7 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                   <div className="flex flex-wrap items-center gap-2">
                     <button
                       onClick={() => handleOpenAddModal(1)}
-                      className="px-3 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-bold flex items-center space-x-1.5 transition shadow-sm"
+                      className="px-3 py-2 bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white rounded-xl text-xs font-bold flex items-center space-x-1.5 transition cursor-pointer"
                     >
                       <Plus className="w-4 h-4" />
                       <span>Input Materi Baru</span>
@@ -1897,17 +1913,17 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                         setBatchSemester(1);
                         setIsBatchModalOpen(true);
                       }}
-                      className="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 rounded-xl text-xs font-bold flex items-center space-x-1.5 transition"
+                      className="px-3 py-2 bg-[var(--app-surface-muted)] hover:bg-[var(--app-accent-soft)] text-[var(--app-text)] border border-[var(--app-border)] rounded-xl text-xs font-bold flex items-center space-x-1.5 transition cursor-pointer"
                       title="Tempel banyak materi sekaligus dari silabus / CP"
                     >
-                      <ClipboardPaste className="w-3.5 h-3.5" />
+                      <ClipboardPaste className="w-3.5 h-3.5 text-[#2B4D5F] dark:text-[#7EB3CC]" />
                       <span>Tempel Cepat (Batch)</span>
                     </button>
 
                     {materialsSem1.length > 0 && (
                       <button
                         onClick={() => handleClearSemester(1)}
-                        className="p-2 bg-slate-800 hover:bg-red-950/40 text-red-400 hover:text-red-300 border border-slate-700 rounded-xl transition"
+                        className="p-2 bg-[var(--app-surface-muted)] hover:bg-rose-50 dark:hover:bg-rose-950/30 text-rose-600 dark:text-rose-400 border border-[var(--app-border)] rounded-xl transition cursor-pointer"
                         title="Kosongkan Materi Semester 1"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -1917,28 +1933,28 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                 </div>
 
                 {/* Progress & Target Stats */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-slate-800/80 text-xs">
-                  <div className="bg-slate-950/60 p-2.5 rounded-xl border border-slate-800">
-                    <span className="text-slate-400 text-[11px] block">Jumlah Materi/TP:</span>
-                    <span className="font-bold text-white text-sm">{materialsSem1.length} Modul/TP</span>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-[var(--app-border)] text-xs">
+                  <div className="bg-[var(--app-surface-muted)] p-2.5 rounded-xl border border-[var(--app-border)]">
+                    <span className="text-[var(--app-text-muted)] text-[11px] block">Jumlah Materi/TP:</span>
+                    <span className="font-bold text-[var(--app-text)] text-sm tabular-nums">{materialsSem1.length} Modul/TP</span>
                   </div>
-                  <div className="bg-slate-950/60 p-2.5 rounded-xl border border-slate-800">
-                    <span className="text-slate-400 text-[11px] block">Total Alokasi JP:</span>
-                    <span className="font-bold text-emerald-400 text-sm">{totalJPSem1} JP</span>
+                  <div className="bg-[var(--app-surface-muted)] p-2.5 rounded-xl border border-[var(--app-border)]">
+                    <span className="text-[var(--app-text-muted)] text-[11px] block">Total Alokasi JP:</span>
+                    <span className="font-bold text-emerald-700 dark:text-emerald-400 text-sm tabular-nums">{totalJPSem1} JP</span>
                   </div>
-                  <div className="bg-slate-950/60 p-2.5 rounded-xl border border-slate-800">
-                    <span className="text-slate-400 text-[11px] block">Target Semester:</span>
-                    <span className="font-semibold text-slate-300 text-sm">~{Math.round(totalHoursPerYear / 2)} JP</span>
+                  <div className="bg-[var(--app-surface-muted)] p-2.5 rounded-xl border border-[var(--app-border)]">
+                    <span className="text-[var(--app-text-muted)] text-[11px] block">Target Semester:</span>
+                    <span className="font-semibold text-[var(--app-text)] text-sm tabular-nums">~{Math.round(totalHoursPerYear / 2)} JP</span>
                   </div>
-                  <div className="bg-slate-950/60 p-2.5 rounded-xl border border-slate-800">
-                    <span className="text-slate-400 text-[11px] block">Keseimbangan Beban:</span>
+                  <div className="bg-[var(--app-surface-muted)] p-2.5 rounded-xl border border-[var(--app-border)]">
+                    <span className="text-[var(--app-text-muted)] text-[11px] block">Keseimbangan Beban:</span>
                     <span
-                      className={`font-bold text-xs ${
+                      className={`font-bold text-xs tabular-nums ${
                         totalJPSem1 === Math.round(totalHoursPerYear / 2)
-                          ? 'text-emerald-400'
+                          ? 'text-emerald-700 dark:text-emerald-400'
                           : Math.abs(totalJPSem1 - Math.round(totalHoursPerYear / 2)) <= 6
-                          ? 'text-amber-400'
-                          : 'text-rose-400'
+                          ? 'text-amber-700 dark:text-amber-400'
+                          : 'text-rose-700 dark:text-rose-400'
                       }`}
                     >
                       {totalJPSem1 === Math.round(totalHoursPerYear / 2)
@@ -1951,16 +1967,16 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                 </div>
 
                 {/* Quick Distribute Bar Sem 1 */}
-                <div className="p-2.5 sm:p-3 bg-slate-950/70 border border-indigo-500/30 rounded-xl flex flex-wrap items-center justify-between gap-2.5 text-xs">
-                  <div className="flex items-center space-x-1.5 font-bold text-indigo-300">
-                    <Calculator className="w-3.5 h-3.5 text-indigo-400" />
+                <div className="p-2.5 sm:p-3 bg-[var(--app-accent-soft)] border border-[var(--app-border-strong)] rounded-xl flex flex-wrap items-center justify-between gap-2.5 text-xs">
+                  <div className="flex items-center space-x-1.5 font-bold text-[#2B4D5F] dark:text-[#7EB3CC]">
+                    <Calculator className="w-3.5 h-3.5" />
                     <span>Distribusi Alokasi JP per Bab</span>
                   </div>
                   <div className="flex items-center space-x-2">
                     <button
                       type="button"
                       onClick={() => handleAutoDistributeChaptersByJpPerWeek(1, 50)}
-                      className="px-2.5 py-1 bg-slate-900 hover:bg-slate-800 text-indigo-300 font-bold rounded-lg border border-indigo-500/40 text-[11px] transition"
+                      className="px-2.5 py-1 bg-[var(--app-surface)] hover:bg-[var(--app-surface-muted)] text-[#2B4D5F] dark:text-[#7EB3CC] font-bold rounded-lg border border-[var(--app-border-strong)] text-[11px] transition cursor-pointer"
                       title="Bagi rata 50 JP ke semua bab Semester 1"
                     >
                       Bagi Rata 50 JP
@@ -1968,7 +1984,7 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                     <button
                       type="button"
                       onClick={() => handleAutoDistributeChaptersByJpPerWeek(1)}
-                      className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-lg shadow-xs text-[11px] flex items-center space-x-1.5 transition"
+                      className="px-3 py-1.5 bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white font-bold rounded-lg text-[11px] flex items-center space-x-1.5 transition cursor-pointer tabular-nums"
                       title="Bagi rata total alokasi JP semester 1 ke semua bab"
                     >
                       <Sparkles className="w-3.5 h-3.5 text-amber-300" />
@@ -1980,20 +1996,20 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                 {/* Filter / Search Input */}
                 {materialsSem1.length > 2 && (
                   <div className="relative pt-1">
-                    <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-4" />
+                    <Search className="w-3.5 h-3.5 text-[var(--app-text-muted)] absolute left-3 top-4" />
                     <input
                       type="text"
                       value={searchKeyword}
                       onChange={(e) => setSearchKeyword(e.target.value)}
                       placeholder="Cari materi pokok atau rumusan TP Semester 1..."
-                      className="w-full pl-9 pr-3 py-1.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-xs focus:outline-none focus:border-indigo-500"
+                      className="saas-input w-full pl-9 pr-3 py-1.5 rounded-xl text-xs"
                     />
                   </div>
                 )}
 
                 {/* Form Tambah Materi Cepat Semester 1 */}
-                <div className="bg-slate-950 p-3 rounded-xl border border-indigo-500/30 flex flex-wrap items-center gap-2">
-                  <div className="flex items-center space-x-1.5 text-indigo-400 font-bold text-xs shrink-0">
+                <div className="bg-[var(--app-surface-muted)] p-3 rounded-xl border border-[var(--app-border)] flex flex-wrap items-center gap-2">
+                  <div className="flex items-center space-x-1.5 text-[#2B4D5F] dark:text-[#7EB3CC] font-bold text-xs shrink-0">
                     <Plus className="w-4 h-4" />
                     <span>Tambah Materi Sem 1:</span>
                   </div>
@@ -2008,10 +2024,10 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                         handleQuickAddManual(1, inlineMaterialSem1, inlineJPSem1);
                       }
                     }}
-                    className="flex-1 min-w-[220px] p-2 bg-slate-900 border border-slate-800 rounded-lg text-white text-xs placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+                    className="saas-input flex-1 min-w-[220px] p-2 rounded-lg text-xs"
                   />
-                  <div className="flex items-center space-x-1 bg-slate-900 px-2 py-1 rounded-lg border border-slate-800">
-                    <span className="text-slate-400 text-[11px]">JP:</span>
+                  <div className="flex items-center space-x-1 bg-[var(--app-surface)] px-2 py-1 rounded-lg border border-[var(--app-border)]">
+                    <span className="text-[var(--app-text-muted)] text-[11px]">JP:</span>
                     <input
                       type="number"
                       min={0}
@@ -2021,13 +2037,13 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                       onChange={(e) => {
                         setInlineJPSem1(parseNumberInput(e.target.value, 0, 0, 120));
                       }}
-                      className="w-10 bg-transparent text-emerald-400 font-bold font-mono text-center text-xs focus:outline-none"
+                      className="w-10 bg-transparent text-emerald-700 dark:text-emerald-400 font-bold font-mono text-center text-xs focus:outline-none tabular-nums"
                     />
                   </div>
                   <button
                     type="button"
                     onClick={() => handleQuickAddManual(1, inlineMaterialSem1, inlineJPSem1)}
-                    className="px-3 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-bold transition flex items-center space-x-1 shrink-0 shadow"
+                    className="px-3 py-2 bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white rounded-lg text-xs font-bold transition flex items-center space-x-1 shrink-0 cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Tambahkan ke Sem 1</span>
@@ -2048,19 +2064,19 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                     .map((item, idx) => (
                       <div
                         key={item.id}
-                        className="bg-slate-900 border border-slate-800 hover:border-slate-700 p-4 rounded-2xl shadow-sm space-y-3 text-xs transition group"
+                        className="bg-[var(--app-surface)] border border-[var(--app-border)] hover:border-[var(--app-border-strong)] p-4 rounded-2xl space-y-3 text-xs transition group"
                       >
                         {/* Top Line: Item Number, Code, Element, Quick Actions */}
-                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-2.5">
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--app-border)] pb-2.5">
                           <div className="flex items-center space-x-2 flex-1 min-w-[260px]">
-                            <span className="w-6 h-6 rounded-lg bg-indigo-600/30 text-indigo-300 font-bold flex items-center justify-center text-xs">
+                            <span className="w-6 h-6 rounded-lg bg-[var(--app-accent-soft)] text-[#2B4D5F] dark:text-[#7EB3CC] border border-[var(--app-border-strong)] font-bold flex items-center justify-center text-xs tabular-nums">
                               {idx + 1}
                             </span>
                             <input
                               type="text"
                               value={item.tpCode}
                               onChange={(e) => handleUpdateItem(1, item.id, 'tpCode', e.target.value)}
-                              className="p-1.5 bg-slate-950 border border-slate-800 rounded-lg text-white font-mono text-xs w-28 focus:outline-none focus:border-indigo-500"
+                              className="saas-input p-1.5 rounded-lg font-mono text-xs w-28"
                               placeholder="Kode TP"
                               title="Kode Tujuan Pembelajaran"
                             />
@@ -2068,7 +2084,7 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                               type="text"
                               value={item.elementName || ''}
                               onChange={(e) => handleUpdateItem(1, item.id, 'elementName', e.target.value)}
-                              className="p-1.5 bg-slate-950 border border-slate-800 rounded-lg text-slate-300 text-xs flex-1 focus:outline-none focus:border-indigo-500"
+                              className="saas-input p-1.5 rounded-lg text-xs flex-1"
                               placeholder="Elemen CP (misal: Pemahaman Sains)"
                               title="Elemen Capaian Pembelajaran"
                             />
@@ -2077,11 +2093,11 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                           {/* Action Toolbar for Item */}
                           <div className="flex items-center space-x-1.5">
                             {/* Reordering Up/Down */}
-                            <div className="flex items-center space-x-0.5 bg-slate-950 p-0.5 rounded-lg border border-slate-800">
+                            <div className="flex items-center space-x-0.5 bg-[var(--app-surface-muted)] p-0.5 rounded-lg border border-[var(--app-border)]">
                               <button
                                 onClick={() => handleMoveUp(1, idx)}
                                 disabled={idx === 0}
-                                className="p-1 text-slate-400 hover:text-white disabled:opacity-30 rounded hover:bg-slate-800 transition"
+                                className="p-1 text-[var(--app-text-muted)] hover:text-[var(--app-text)] disabled:opacity-30 rounded hover:bg-[var(--app-surface)] transition cursor-pointer"
                                 title="Geser ke Atas"
                               >
                                 <ArrowUp className="w-3 h-3" />
@@ -2089,7 +2105,7 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                               <button
                                 onClick={() => handleMoveDown(1, idx)}
                                 disabled={idx === materialsSem1.length - 1}
-                                className="p-1 text-slate-400 hover:text-white disabled:opacity-30 rounded hover:bg-slate-800 transition"
+                                className="p-1 text-[var(--app-text-muted)] hover:text-[var(--app-text)] disabled:opacity-30 rounded hover:bg-[var(--app-surface)] transition cursor-pointer"
                                 title="Geser ke Bawah"
                               >
                                 <ArrowDown className="w-3 h-3" />
@@ -2097,8 +2113,8 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                             </div>
 
                             {/* JP Input */}
-                            <div className="flex items-center space-x-1 bg-slate-950 px-2 py-1 rounded-lg border border-slate-800" title="Alokasi Jam Pelajaran (JP)">
-                              <span className="text-slate-500 text-[10px]">JP:</span>
+                            <div className="flex items-center space-x-1 bg-[var(--app-surface-muted)] px-2 py-1 rounded-lg border border-[var(--app-border)]" title="Alokasi Jam Pelajaran (JP)">
+                              <span className="text-[var(--app-text-muted)] text-[10px]">JP:</span>
                               <input
                                 type="number"
                                 min={0}
@@ -2108,13 +2124,13 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                                 onChange={(e) => {
                                   handleUpdateItem(1, item.id, 'allocatedHours', parseNumberInput(e.target.value, 0, 0, 120));
                                 }}
-                                className="w-10 bg-transparent text-emerald-400 font-bold font-mono text-xs text-center focus:outline-none"
+                                className="w-10 bg-transparent text-emerald-700 dark:text-emerald-400 font-bold font-mono text-xs text-center focus:outline-none tabular-nums"
                               />
                             </div>
 
                             {/* Pertemuan Count (Alokasi JP ÷ JP/Minggu) */}
-                            <div className="flex items-center space-x-1 bg-slate-950 px-2 py-1 rounded-lg border border-slate-800" title={`Jumlah Pertemuan = ${item.allocatedHours || 0} JP ÷ ${jpPerWeek} JP/Mg = ${Math.max(1, Math.round((item.allocatedHours || 0) / (jpPerWeek || 1)))} Kali`}>
-                              <span className="text-slate-500 text-[10px]">Prt:</span>
+                            <div className="flex items-center space-x-1 bg-[var(--app-surface-muted)] px-2 py-1 rounded-lg border border-[var(--app-border)]" title={`Jumlah Pertemuan = ${item.allocatedHours || 0} JP ÷ ${jpPerWeek} JP/Mg = ${Math.max(1, Math.round((item.allocatedHours || 0) / (jpPerWeek || 1)))} Kali`}>
+                              <span className="text-[var(--app-text-muted)] text-[10px]">Prt:</span>
                               <input
                                 type="number"
                                 min={1}
@@ -2124,15 +2140,15 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                                 onChange={(e) => {
                                   handleUpdateItem(1, item.id, 'meetingCount', parseNumberInput(e.target.value, 1, 1, 40));
                                 }}
-                                className="w-8 bg-transparent text-sky-400 font-bold font-mono text-xs text-center focus:outline-none"
+                                className="w-8 bg-transparent text-[#2B4D5F] dark:text-[#7EB3CC] font-bold font-mono text-xs text-center focus:outline-none tabular-nums"
                               />
-                              <span className="text-[10px] text-sky-500 font-medium">x</span>
+                              <span className="text-[10px] text-[var(--app-text-muted)] font-medium">x</span>
                             </div>
 
                             {/* Detailed Edit Modal */}
                             <button
                               onClick={() => handleOpenEditModal(1, item)}
-                              className="p-1.5 bg-slate-800 hover:bg-indigo-900/40 text-indigo-300 rounded-lg transition"
+                              className="p-1.5 bg-[var(--app-accent-soft)] hover:brightness-95 text-[#2B4D5F] dark:text-[#7EB3CC] border border-[var(--app-border-strong)] rounded-lg transition cursor-pointer"
                               title="Edit Rinci Materi (Form Lengkap)"
                             >
                               <Edit3 className="w-3.5 h-3.5" />
@@ -2141,7 +2157,7 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                             {/* Duplicate */}
                             <button
                               onClick={() => handleDuplicateItem(1, item)}
-                              className="p-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg transition"
+                              className="p-1.5 bg-[var(--app-surface-muted)] hover:bg-[var(--app-accent-soft)] text-[var(--app-text)] border border-[var(--app-border)] rounded-lg transition cursor-pointer"
                               title="Duplikasi / Salin Materi Ini"
                             >
                               <Copy className="w-3.5 h-3.5" />
@@ -2150,7 +2166,7 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                             {/* Move to Sem 2 */}
                             <button
                               onClick={() => handleMoveSemester(item, 2)}
-                              className="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-amber-300 rounded-lg text-[11px] font-bold flex items-center space-x-1 transition"
+                              className="px-2 py-1 bg-[var(--app-peach)] hover:brightness-95 text-[var(--app-peach-ink)] border border-[var(--app-peach-border)] rounded-lg text-[11px] font-bold flex items-center space-x-1 transition cursor-pointer"
                               title="Pindahkan materi ini ke Semester 2"
                             >
                               <span>Ke Sem 2</span>
@@ -2160,7 +2176,7 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                             {/* Delete */}
                             <button
                               onClick={() => handleDeleteItem(1, item.id)}
-                              className="p-1.5 bg-slate-800 hover:bg-red-900/40 text-red-400 rounded-lg transition"
+                              className="p-1.5 bg-[var(--app-surface-muted)] hover:bg-rose-50 dark:hover:bg-rose-950/30 text-rose-600 dark:text-rose-400 border border-[var(--app-border)] rounded-lg transition cursor-pointer"
                               title="Hapus TP"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -2171,24 +2187,24 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                         {/* Materi Pokok & Asesmen (Inline editable) */}
                         <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
                           <div className="md:col-span-6">
-                            <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">
+                            <label className="block text-[10px] font-bold text-[var(--app-text-muted)] uppercase mb-1">
                               Lingkup Materi Pokok Esensial
                             </label>
                             <input
                               type="text"
                               value={item.essentialMaterial}
                               onChange={(e) => handleUpdateItem(1, item.id, 'essentialMaterial', e.target.value)}
-                              className="w-full p-2 bg-slate-950 border border-slate-800 rounded-xl text-indigo-300 font-medium focus:outline-none focus:border-indigo-500"
+                              className="saas-input w-full p-2 rounded-xl font-medium"
                               placeholder="Topik / Pokok Bahasan"
                             />
                           </div>
 
                           <div className="md:col-span-2">
                             <div className="flex items-center justify-between mb-1">
-                              <label className="block text-[10px] font-bold text-slate-400 uppercase">
+                              <label className="block text-[10px] font-bold text-[var(--app-text-muted)] uppercase">
                                 Target TP
                               </label>
-                              <span className="text-[9px] text-indigo-400 font-semibold">Jml</span>
+                              <span className="text-[9px] text-[#2B4D5F] dark:text-[#7EB3CC] font-semibold">Jml</span>
                             </div>
                             <div className="flex items-center space-x-1">
                               <input
@@ -2198,21 +2214,21 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                                 value={item.tpCount ?? 1}
                                 onFocus={handleNumberInputFocus}
                                 onChange={(e) => handleUpdateItem(1, item.id, 'tpCount', parseNumberInput(e.target.value, 1, 1, 20))}
-                                className="w-full p-2 bg-slate-950 border border-slate-800 rounded-xl text-indigo-300 font-mono font-bold text-center focus:outline-none focus:border-indigo-500"
+                                className="saas-input w-full p-2 rounded-xl font-mono font-bold text-center tabular-nums"
                               />
-                              <span className="text-[10px] text-slate-400 font-bold shrink-0">TP</span>
+                              <span className="text-[10px] text-[var(--app-text-muted)] font-bold shrink-0">TP</span>
                             </div>
                           </div>
 
                           <div className="md:col-span-4">
-                            <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">
-                              Bentuk Asesmen & Evaluasi
+                            <label className="block text-[10px] font-bold text-[var(--app-text-muted)] uppercase mb-1">
+                              Bentuk Asesmen &amp; Evaluasi
                             </label>
                             <input
                               type="text"
                               value={item.assessmentStrategy}
                               onChange={(e) => handleUpdateItem(1, item.id, 'assessmentStrategy', e.target.value)}
-                              className="w-full p-2 bg-slate-950 border border-slate-800 rounded-xl text-slate-200 focus:outline-none focus:border-indigo-500"
+                              className="saas-input w-full p-2 rounded-xl"
                               placeholder="Formatif, Sumatif, Portofolio"
                             />
                           </div>
@@ -2220,21 +2236,21 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
 
                         {/* TP Rumusan */}
                         <div>
-                          <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">
+                          <label className="block text-[10px] font-bold text-[var(--app-text-muted)] uppercase mb-1">
                             Rumusan Tujuan Pembelajaran (TP)
                           </label>
                           <textarea
                             rows={2}
                             value={item.tpName}
                             onChange={(e) => handleUpdateItem(1, item.id, 'tpName', e.target.value)}
-                            className="w-full p-2 bg-slate-950 border border-slate-800 rounded-xl text-white focus:outline-none focus:border-indigo-500 leading-relaxed text-xs"
+                            className="saas-input w-full p-2 rounded-xl leading-relaxed text-xs"
                             placeholder="Deskripsi kemampuan yang diharapkan dicapai peserta didik..."
                           />
                         </div>
 
                         {/* Deep Learning Method */}
                         <div>
-                          <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">
+                          <label className="block text-[10px] font-bold text-[var(--app-text-muted)] uppercase mb-1">
                             Penerapan Deep Learning (Mindful, Meaningful, Joyful)
                           </label>
                           <input
@@ -2242,19 +2258,19 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                             value={item.deepLearningMethod || ''}
                             onChange={(e) => handleUpdateItem(1, item.id, 'deepLearningMethod', e.target.value)}
                             placeholder="Mindful: Observasi kesadaran, Meaningful: Studi kasus nyata, Joyful: Aktivitas interaktif"
-                            className="w-full p-2 bg-slate-950 border border-slate-800 rounded-xl text-slate-300 focus:outline-none focus:border-indigo-500 text-[11px]"
+                            className="saas-input w-full p-2 rounded-xl text-[11px]"
                           />
                         </div>
                       </div>
                     ))}
                 </div>
               ) : (
-                <div className="p-8 bg-slate-900 border border-slate-800 rounded-2xl text-center text-slate-400 space-y-3">
+                <div className="p-8 bg-[var(--app-surface)] border border-[var(--app-border)] rounded-2xl text-center text-[var(--app-text-muted)] space-y-3">
                   <p className="text-sm">Belum ada materi untuk Semester 1.</p>
                   <div className="flex flex-wrap justify-center gap-2">
                     <button
                       onClick={() => handleOpenAddModal(1)}
-                      className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl flex items-center space-x-1.5"
+                      className="px-4 py-2 bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white text-xs font-bold rounded-xl flex items-center space-x-1.5 transition cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>Input Materi Semester 1</span>
@@ -2271,18 +2287,18 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
           {activeTab === 'sem2' && (
             <div className="space-y-4">
               {/* Header & Stats Banner */}
-              <div className="bg-slate-900 p-4 rounded-2xl border border-slate-800 space-y-3">
+              <div className="bg-[var(--app-surface)] p-4 rounded-2xl border border-[var(--app-border)] space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <div className="flex items-center space-x-2">
-                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-600/20 text-indigo-300 border border-indigo-500/30">
+                      <span className="px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-[var(--app-accent-soft)] text-[#2B4D5F] dark:text-[#7EB3CC] border border-[var(--app-border-strong)]">
                         Semester 2 (Genap)
                       </span>
-                      <h3 className="font-bold text-white text-base">
-                        Distribusi Materi Pokok & TP (Semester 2)
+                      <h3 className="font-bold text-[var(--app-text)] text-base">
+                        Distribusi Materi Pokok &amp; TP (Semester 2)
                       </h3>
                     </div>
-                    <p className="text-xs text-slate-400 mt-1">
+                    <p className="text-xs text-[var(--app-text-muted)] mt-1">
                       Kelola alokasi JP, rumusan TP, materi pokok esensial, asesmen, dan pendekatan Deep Learning.
                     </p>
                   </div>
@@ -2291,7 +2307,7 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                   <div className="flex flex-wrap items-center gap-2">
                     <button
                       onClick={() => handleOpenAddModal(2)}
-                      className="px-3 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-bold flex items-center space-x-1.5 transition shadow-sm"
+                      className="px-3 py-2 bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white rounded-xl text-xs font-bold flex items-center space-x-1.5 transition cursor-pointer"
                     >
                       <Plus className="w-4 h-4" />
                       <span>Input Materi Baru</span>
@@ -2302,17 +2318,17 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                         setBatchSemester(2);
                         setIsBatchModalOpen(true);
                       }}
-                      className="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 rounded-xl text-xs font-bold flex items-center space-x-1.5 transition"
+                      className="px-3 py-2 bg-[var(--app-surface-muted)] hover:bg-[var(--app-accent-soft)] text-[var(--app-text)] border border-[var(--app-border)] rounded-xl text-xs font-bold flex items-center space-x-1.5 transition cursor-pointer"
                       title="Tempel banyak materi sekaligus dari silabus / CP"
                     >
-                      <ClipboardPaste className="w-3.5 h-3.5" />
+                      <ClipboardPaste className="w-3.5 h-3.5 text-[#2B4D5F] dark:text-[#7EB3CC]" />
                       <span>Tempel Cepat (Batch)</span>
                     </button>
 
                     {materialsSem2.length > 0 && (
                       <button
                         onClick={() => handleClearSemester(2)}
-                        className="p-2 bg-slate-800 hover:bg-red-950/40 text-red-400 hover:text-red-300 border border-slate-700 rounded-xl transition"
+                        className="p-2 bg-[var(--app-surface-muted)] hover:bg-rose-50 dark:hover:bg-rose-950/30 text-rose-600 dark:text-rose-400 border border-[var(--app-border)] rounded-xl transition cursor-pointer"
                         title="Kosongkan Materi Semester 2"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -2322,28 +2338,28 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                 </div>
 
                 {/* Progress & Target Stats */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-slate-800/80 text-xs">
-                  <div className="bg-slate-950/60 p-2.5 rounded-xl border border-slate-800">
-                    <span className="text-slate-400 text-[11px] block">Jumlah Materi/TP:</span>
-                    <span className="font-bold text-white text-sm">{materialsSem2.length} Modul/TP</span>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-[var(--app-border)] text-xs">
+                  <div className="bg-[var(--app-surface-muted)] p-2.5 rounded-xl border border-[var(--app-border)]">
+                    <span className="text-[var(--app-text-muted)] text-[11px] block">Jumlah Materi/TP:</span>
+                    <span className="font-bold text-[var(--app-text)] text-sm tabular-nums">{materialsSem2.length} Modul/TP</span>
                   </div>
-                  <div className="bg-slate-950/60 p-2.5 rounded-xl border border-slate-800">
-                    <span className="text-slate-400 text-[11px] block">Total Alokasi JP:</span>
-                    <span className="font-bold text-emerald-400 text-sm">{totalJPSem2} JP</span>
+                  <div className="bg-[var(--app-surface-muted)] p-2.5 rounded-xl border border-[var(--app-border)]">
+                    <span className="text-[var(--app-text-muted)] text-[11px] block">Total Alokasi JP:</span>
+                    <span className="font-bold text-emerald-700 dark:text-emerald-400 text-sm tabular-nums">{totalJPSem2} JP</span>
                   </div>
-                  <div className="bg-slate-950/60 p-2.5 rounded-xl border border-slate-800">
-                    <span className="text-slate-400 text-[11px] block">Target Semester:</span>
-                    <span className="font-semibold text-slate-300 text-sm">~{Math.round(totalHoursPerYear / 2)} JP</span>
+                  <div className="bg-[var(--app-surface-muted)] p-2.5 rounded-xl border border-[var(--app-border)]">
+                    <span className="text-[var(--app-text-muted)] text-[11px] block">Target Semester:</span>
+                    <span className="font-semibold text-[var(--app-text)] text-sm tabular-nums">~{Math.round(totalHoursPerYear / 2)} JP</span>
                   </div>
-                  <div className="bg-slate-950/60 p-2.5 rounded-xl border border-slate-800">
-                    <span className="text-slate-400 text-[11px] block">Keseimbangan Beban:</span>
+                  <div className="bg-[var(--app-surface-muted)] p-2.5 rounded-xl border border-[var(--app-border)]">
+                    <span className="text-[var(--app-text-muted)] text-[11px] block">Keseimbangan Beban:</span>
                     <span
-                      className={`font-bold text-xs ${
+                      className={`font-bold text-xs tabular-nums ${
                         totalJPSem2 === Math.round(totalHoursPerYear / 2)
-                          ? 'text-emerald-400'
+                          ? 'text-emerald-700 dark:text-emerald-400'
                           : Math.abs(totalJPSem2 - Math.round(totalHoursPerYear / 2)) <= 6
-                          ? 'text-amber-400'
-                          : 'text-rose-400'
+                          ? 'text-amber-700 dark:text-amber-400'
+                          : 'text-rose-700 dark:text-rose-400'
                       }`}
                     >
                       {totalJPSem2 === Math.round(totalHoursPerYear / 2)
@@ -2358,20 +2374,20 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                 {/* Filter / Search Input */}
                 {materialsSem2.length > 2 && (
                   <div className="relative pt-1">
-                    <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-4" />
+                    <Search className="w-3.5 h-3.5 text-[var(--app-text-muted)] absolute left-3 top-4" />
                     <input
                       type="text"
                       value={searchKeyword}
                       onChange={(e) => setSearchKeyword(e.target.value)}
                       placeholder="Cari materi pokok atau rumusan TP Semester 2..."
-                      className="w-full pl-9 pr-3 py-1.5 bg-slate-950 border border-slate-800 rounded-xl text-white text-xs focus:outline-none focus:border-indigo-500"
+                      className="saas-input w-full pl-9 pr-3 py-1.5 rounded-xl text-xs"
                     />
                   </div>
                 )}
 
                 {/* Form Tambah Materi Cepat Semester 2 */}
-                <div className="bg-slate-950 p-3 rounded-xl border border-indigo-500/30 flex flex-wrap items-center gap-2">
-                  <div className="flex items-center space-x-1.5 text-indigo-400 font-bold text-xs shrink-0">
+                <div className="bg-[var(--app-surface-muted)] p-3 rounded-xl border border-[var(--app-border)] flex flex-wrap items-center gap-2">
+                  <div className="flex items-center space-x-1.5 text-[#2B4D5F] dark:text-[#7EB3CC] font-bold text-xs shrink-0">
                     <Plus className="w-4 h-4" />
                     <span>Tambah Materi Sem 2:</span>
                   </div>
@@ -2386,10 +2402,10 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                         handleQuickAddManual(2, inlineMaterialSem2, inlineJPSem2);
                       }
                     }}
-                    className="flex-1 min-w-[220px] p-2 bg-slate-900 border border-slate-800 rounded-lg text-white text-xs placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+                    className="saas-input flex-1 min-w-[220px] p-2 rounded-lg text-xs"
                   />
-                  <div className="flex items-center space-x-1 bg-slate-900 px-2 py-1 rounded-lg border border-slate-800">
-                    <span className="text-slate-400 text-[11px]">JP:</span>
+                  <div className="flex items-center space-x-1 bg-[var(--app-surface)] px-2 py-1 rounded-lg border border-[var(--app-border)]">
+                    <span className="text-[var(--app-text-muted)] text-[11px]">JP:</span>
                     <input
                       type="number"
                       min={0}
@@ -2399,13 +2415,13 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                       onChange={(e) => {
                         setInlineJPSem2(parseNumberInput(e.target.value, 0, 0, 120));
                       }}
-                      className="w-10 bg-transparent text-emerald-400 font-bold font-mono text-center text-xs focus:outline-none"
+                      className="w-10 bg-transparent text-emerald-700 dark:text-emerald-400 font-bold font-mono text-center text-xs focus:outline-none tabular-nums"
                     />
                   </div>
                   <button
                     type="button"
                     onClick={() => handleQuickAddManual(2, inlineMaterialSem2, inlineJPSem2)}
-                    className="px-3 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-bold transition flex items-center space-x-1 shrink-0 shadow"
+                    className="px-3 py-2 bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white rounded-lg text-xs font-bold transition flex items-center space-x-1 shrink-0 cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Tambahkan ke Sem 2</span>
@@ -2426,19 +2442,19 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                     .map((item, idx) => (
                       <div
                         key={item.id}
-                        className="bg-slate-900 border border-slate-800 hover:border-slate-700 p-4 rounded-2xl shadow-sm space-y-3 text-xs transition group"
+                        className="bg-[var(--app-surface)] border border-[var(--app-border)] hover:border-[var(--app-border-strong)] p-4 rounded-2xl space-y-3 text-xs transition group"
                       >
                         {/* Top Line: Item Number, Code, Element, Quick Actions */}
-                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-2.5">
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--app-border)] pb-2.5">
                           <div className="flex items-center space-x-2 flex-1 min-w-[260px]">
-                            <span className="w-6 h-6 rounded-lg bg-indigo-600/30 text-indigo-300 font-bold flex items-center justify-center text-xs">
+                            <span className="w-6 h-6 rounded-lg bg-[var(--app-accent-soft)] text-[#2B4D5F] dark:text-[#7EB3CC] border border-[var(--app-border-strong)] font-bold flex items-center justify-center text-xs tabular-nums">
                               {materialsSem1.length + idx + 1}
                             </span>
                             <input
                               type="text"
                               value={item.tpCode}
                               onChange={(e) => handleUpdateItem(2, item.id, 'tpCode', e.target.value)}
-                              className="p-1.5 bg-slate-950 border border-slate-800 rounded-lg text-white font-mono text-xs w-28 focus:outline-none focus:border-indigo-500"
+                              className="saas-input p-1.5 rounded-lg font-mono text-xs w-28"
                               placeholder="Kode TP"
                               title="Kode Tujuan Pembelajaran"
                             />
@@ -2446,7 +2462,7 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                               type="text"
                               value={item.elementName || ''}
                               onChange={(e) => handleUpdateItem(2, item.id, 'elementName', e.target.value)}
-                              className="p-1.5 bg-slate-950 border border-slate-800 rounded-lg text-slate-300 text-xs flex-1 focus:outline-none focus:border-indigo-500"
+                              className="saas-input p-1.5 rounded-lg text-xs flex-1"
                               placeholder="Elemen CP"
                               title="Elemen Capaian Pembelajaran"
                             />
@@ -2455,11 +2471,11 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                           {/* Action Toolbar for Item */}
                           <div className="flex items-center space-x-1.5">
                             {/* Reordering Up/Down */}
-                            <div className="flex items-center space-x-0.5 bg-slate-950 p-0.5 rounded-lg border border-slate-800">
+                            <div className="flex items-center space-x-0.5 bg-[var(--app-surface-muted)] p-0.5 rounded-lg border border-[var(--app-border)]">
                               <button
                                 onClick={() => handleMoveUp(2, idx)}
                                 disabled={idx === 0}
-                                className="p-1 text-slate-400 hover:text-white disabled:opacity-30 rounded hover:bg-slate-800 transition"
+                                className="p-1 text-[var(--app-text-muted)] hover:text-[var(--app-text)] disabled:opacity-30 rounded hover:bg-[var(--app-surface)] transition cursor-pointer"
                                 title="Geser ke Atas"
                               >
                                 <ArrowUp className="w-3 h-3" />
@@ -2467,7 +2483,7 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                               <button
                                 onClick={() => handleMoveDown(2, idx)}
                                 disabled={idx === materialsSem2.length - 1}
-                                className="p-1 text-slate-400 hover:text-white disabled:opacity-30 rounded hover:bg-slate-800 transition"
+                                className="p-1 text-[var(--app-text-muted)] hover:text-[var(--app-text)] disabled:opacity-30 rounded hover:bg-[var(--app-surface)] transition cursor-pointer"
                                 title="Geser ke Bawah"
                               >
                                 <ArrowDown className="w-3 h-3" />
@@ -2475,8 +2491,8 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                             </div>
 
                             {/* JP Input */}
-                            <div className="flex items-center space-x-1 bg-slate-950 px-2 py-1 rounded-lg border border-slate-800" title="Alokasi Jam Pelajaran (JP)">
-                              <span className="text-slate-500 text-[10px]">JP:</span>
+                            <div className="flex items-center space-x-1 bg-[var(--app-surface-muted)] px-2 py-1 rounded-lg border border-[var(--app-border)]" title="Alokasi Jam Pelajaran (JP)">
+                              <span className="text-[var(--app-text-muted)] text-[10px]">JP:</span>
                               <input
                                 type="number"
                                 min={0}
@@ -2486,13 +2502,13 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                                 onChange={(e) => {
                                   handleUpdateItem(2, item.id, 'allocatedHours', parseNumberInput(e.target.value, 0, 0, 120));
                                 }}
-                                className="w-10 bg-transparent text-emerald-400 font-bold font-mono text-xs text-center focus:outline-none"
+                                className="w-10 bg-transparent text-emerald-700 dark:text-emerald-400 font-bold font-mono text-xs text-center focus:outline-none tabular-nums"
                               />
                             </div>
 
                             {/* Pertemuan Count (Alokasi JP ÷ JP/Minggu) */}
-                            <div className="flex items-center space-x-1 bg-slate-950 px-2 py-1 rounded-lg border border-slate-800" title={`Jumlah Pertemuan = ${item.allocatedHours || 0} JP ÷ ${jpPerWeek} JP/Mg = ${Math.max(1, Math.round((item.allocatedHours || 0) / (jpPerWeek || 1)))} Kali`}>
-                              <span className="text-slate-500 text-[10px]">Prt:</span>
+                            <div className="flex items-center space-x-1 bg-[var(--app-surface-muted)] px-2 py-1 rounded-lg border border-[var(--app-border)]" title={`Jumlah Pertemuan = ${item.allocatedHours || 0} JP ÷ ${jpPerWeek} JP/Mg = ${Math.max(1, Math.round((item.allocatedHours || 0) / (jpPerWeek || 1)))} Kali`}>
+                              <span className="text-[var(--app-text-muted)] text-[10px]">Prt:</span>
                               <input
                                 type="number"
                                 min={1}
@@ -2502,15 +2518,15 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                                 onChange={(e) => {
                                   handleUpdateItem(2, item.id, 'meetingCount', parseNumberInput(e.target.value, 1, 1, 40));
                                 }}
-                                className="w-8 bg-transparent text-sky-400 font-bold font-mono text-xs text-center focus:outline-none"
+                                className="w-8 bg-transparent text-[#2B4D5F] dark:text-[#7EB3CC] font-bold font-mono text-xs text-center focus:outline-none tabular-nums"
                               />
-                              <span className="text-[10px] text-sky-500 font-medium">x</span>
+                              <span className="text-[10px] text-[var(--app-text-muted)] font-medium">x</span>
                             </div>
 
                             {/* Detailed Edit Modal */}
                             <button
                               onClick={() => handleOpenEditModal(2, item)}
-                              className="p-1.5 bg-slate-800 hover:bg-indigo-900/40 text-indigo-300 rounded-lg transition"
+                              className="p-1.5 bg-[var(--app-accent-soft)] hover:brightness-95 text-[#2B4D5F] dark:text-[#7EB3CC] border border-[var(--app-border-strong)] rounded-lg transition cursor-pointer"
                               title="Edit Rinci Materi (Form Lengkap)"
                             >
                               <Edit3 className="w-3.5 h-3.5" />
@@ -2519,7 +2535,7 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                             {/* Duplicate */}
                             <button
                               onClick={() => handleDuplicateItem(2, item)}
-                              className="p-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg transition"
+                              className="p-1.5 bg-[var(--app-surface-muted)] hover:bg-[var(--app-accent-soft)] text-[var(--app-text)] border border-[var(--app-border)] rounded-lg transition cursor-pointer"
                               title="Duplikasi / Salin Materi Ini"
                             >
                               <Copy className="w-3.5 h-3.5" />
@@ -2528,7 +2544,7 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                             {/* Move to Sem 1 */}
                             <button
                               onClick={() => handleMoveSemester(item, 1)}
-                              className="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-amber-300 rounded-lg text-[11px] font-bold flex items-center space-x-1 transition"
+                              className="px-2 py-1 bg-[var(--app-peach)] hover:brightness-95 text-[var(--app-peach-ink)] border border-[var(--app-peach-border)] rounded-lg text-[11px] font-bold flex items-center space-x-1 transition cursor-pointer"
                               title="Pindahkan materi ini ke Semester 1"
                             >
                               <ArrowLeft className="w-3 h-3" />
@@ -2538,7 +2554,7 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                             {/* Delete */}
                             <button
                               onClick={() => handleDeleteItem(2, item.id)}
-                              className="p-1.5 bg-slate-800 hover:bg-red-900/40 text-red-400 rounded-lg transition"
+                              className="p-1.5 bg-[var(--app-surface-muted)] hover:bg-rose-50 dark:hover:bg-rose-950/30 text-rose-600 dark:text-rose-400 border border-[var(--app-border)] rounded-lg transition cursor-pointer"
                               title="Hapus TP"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -2549,24 +2565,24 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                         {/* Materi Pokok & Asesmen (Inline editable) */}
                         <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
                           <div className="md:col-span-6">
-                            <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">
+                            <label className="block text-[10px] font-bold text-[var(--app-text-muted)] uppercase mb-1">
                               Lingkup Materi Pokok Esensial
                             </label>
                             <input
                               type="text"
                               value={item.essentialMaterial}
                               onChange={(e) => handleUpdateItem(2, item.id, 'essentialMaterial', e.target.value)}
-                              className="w-full p-2 bg-slate-950 border border-slate-800 rounded-xl text-indigo-300 font-medium focus:outline-none focus:border-indigo-500"
+                              className="saas-input w-full p-2 rounded-xl font-medium"
                               placeholder="Topik / Pokok Bahasan"
                             />
                           </div>
 
                           <div className="md:col-span-2">
                             <div className="flex items-center justify-between mb-1">
-                              <label className="block text-[10px] font-bold text-slate-400 uppercase">
+                              <label className="block text-[10px] font-bold text-[var(--app-text-muted)] uppercase">
                                 Target TP
                               </label>
-                              <span className="text-[9px] text-sky-400 font-semibold">Jml</span>
+                              <span className="text-[9px] text-[#2B4D5F] dark:text-[#7EB3CC] font-semibold">Jml</span>
                             </div>
                             <div className="flex items-center space-x-1">
                               <input
@@ -2576,21 +2592,21 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                                 value={item.tpCount ?? 1}
                                 onFocus={handleNumberInputFocus}
                                 onChange={(e) => handleUpdateItem(2, item.id, 'tpCount', parseNumberInput(e.target.value, 1, 1, 20))}
-                                className="w-full p-2 bg-slate-950 border border-slate-800 rounded-xl text-sky-300 font-mono font-bold text-center focus:outline-none focus:border-sky-500"
+                                className="saas-input w-full p-2 rounded-xl font-mono font-bold text-center tabular-nums"
                               />
-                              <span className="text-[10px] text-slate-400 font-bold shrink-0">TP</span>
+                              <span className="text-[10px] text-[var(--app-text-muted)] font-bold shrink-0">TP</span>
                             </div>
                           </div>
 
                           <div className="md:col-span-4">
-                            <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">
-                              Bentuk Asesmen & Evaluasi
+                            <label className="block text-[10px] font-bold text-[var(--app-text-muted)] uppercase mb-1">
+                              Bentuk Asesmen &amp; Evaluasi
                             </label>
                             <input
                               type="text"
                               value={item.assessmentStrategy}
                               onChange={(e) => handleUpdateItem(2, item.id, 'assessmentStrategy', e.target.value)}
-                              className="w-full p-2 bg-slate-950 border border-slate-800 rounded-xl text-slate-200 focus:outline-none focus:border-indigo-500"
+                              className="saas-input w-full p-2 rounded-xl"
                               placeholder="Formatif, Sumatif, Portofolio"
                             />
                           </div>
@@ -2598,21 +2614,21 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
 
                         {/* TP Rumusan */}
                         <div>
-                          <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">
+                          <label className="block text-[10px] font-bold text-[var(--app-text-muted)] uppercase mb-1">
                             Rumusan Tujuan Pembelajaran (TP)
                           </label>
                           <textarea
                             rows={2}
                             value={item.tpName}
                             onChange={(e) => handleUpdateItem(2, item.id, 'tpName', e.target.value)}
-                            className="w-full p-2 bg-slate-950 border border-slate-800 rounded-xl text-white focus:outline-none focus:border-indigo-500 leading-relaxed text-xs"
+                            className="saas-input w-full p-2 rounded-xl leading-relaxed text-xs"
                             placeholder="Deskripsi kemampuan yang diharapkan dicapai peserta didik..."
                           />
                         </div>
 
                         {/* Deep Learning Method */}
                         <div>
-                          <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">
+                          <label className="block text-[10px] font-bold text-[var(--app-text-muted)] uppercase mb-1">
                             Penerapan Deep Learning (Mindful, Meaningful, Joyful)
                           </label>
                           <input
@@ -2620,19 +2636,19 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                             value={item.deepLearningMethod || ''}
                             onChange={(e) => handleUpdateItem(2, item.id, 'deepLearningMethod', e.target.value)}
                             placeholder="Mindful: Observasi kesadaran, Meaningful: Studi kasus nyata, Joyful: Aktivitas interaktif"
-                            className="w-full p-2 bg-slate-950 border border-slate-800 rounded-xl text-slate-300 focus:outline-none focus:border-indigo-500 text-[11px]"
+                            className="saas-input w-full p-2 rounded-xl text-[11px]"
                           />
                         </div>
                       </div>
                     ))}
                 </div>
               ) : (
-                <div className="p-8 bg-slate-900 border border-slate-800 rounded-2xl text-center text-slate-400 space-y-3">
+                <div className="p-8 bg-[var(--app-surface)] border border-[var(--app-border)] rounded-2xl text-center text-[var(--app-text-muted)] space-y-3">
                   <p className="text-sm">Belum ada materi untuk Semester 2.</p>
                   <div className="flex flex-wrap justify-center gap-2">
                     <button
                       onClick={() => handleOpenAddModal(2)}
-                      className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl flex items-center space-x-1.5"
+                      className="px-4 py-2 bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white text-xs font-bold rounded-xl flex items-center space-x-1.5 transition cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>Input Materi Semester 2</span>
@@ -2649,37 +2665,37 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
           {activeTab === 'preview' && (
             <div className="space-y-4">
               {/* Export Toolbar */}
-              <div className="bg-slate-900 border border-slate-800 p-3 rounded-2xl flex flex-wrap items-center justify-between gap-3 shadow-sm print:hidden">
-                <div className="flex items-center space-x-2 text-xs text-slate-300">
-                  <FileText className="w-4 h-4 text-indigo-400" />
-                  <span className="font-bold text-white">Ekspor & Pratinjau Dokumen Administrasi:</span>
+              <div className="bg-[var(--app-surface)] border border-[var(--app-border)] p-3 rounded-2xl flex flex-wrap items-center justify-between gap-3 print:hidden">
+                <div className="flex items-center space-x-2 text-xs text-[var(--app-text-muted)]">
+                  <FileText className="w-4 h-4 text-[#2B4D5F] dark:text-[#7EB3CC]" />
+                  <span className="font-bold text-[var(--app-text)]">Ekspor &amp; Pratinjau Dokumen Administrasi:</span>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2 text-xs">
                   <button
                     onClick={handleExportExcel}
-                    className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-emerald-600/20 text-emerald-300 hover:bg-emerald-600/30 border border-emerald-500/30 font-bold transition shadow-sm"
+                    className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-[var(--app-mint)] hover:brightness-95 text-[var(--app-mint-ink)] border border-emerald-300/60 dark:border-emerald-700/60 font-bold transition cursor-pointer"
                     title="Ekspor ke Excel (.xlsx)"
                   >
-                    <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-400" />
+                    <FileSpreadsheet className="w-3.5 h-3.5" />
                     <span>Excel (.xlsx)</span>
                   </button>
 
                   <button
                     onClick={handleExportWord}
-                    className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-blue-600/20 text-blue-300 hover:bg-blue-600/30 border border-blue-500/30 font-bold transition shadow-sm"
+                    className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white font-bold transition cursor-pointer"
                     title="Ekspor ke Word (.doc) Lengkap Kop & Pengesahan"
                   >
-                    <FileText className="w-3.5 h-3.5 text-blue-400" />
+                    <FileText className="w-3.5 h-3.5" />
                     <span>Word (.doc)</span>
                   </button>
 
                   <button
                     onClick={handlePrintPdf}
-                    className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-rose-600/20 text-rose-300 hover:bg-rose-600/30 border border-rose-500/30 font-bold transition shadow-sm"
+                    className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-[var(--app-peach)] hover:brightness-95 text-[var(--app-peach-ink)] border border-[var(--app-peach-border)] font-bold transition cursor-pointer"
                     title="Cetak Langsung / Simpan PDF dengan Kop Resmi Sekolah"
                   >
-                    <Printer className="w-3.5 h-3.5 text-rose-400" />
+                    <Printer className="w-3.5 h-3.5" />
                     <span>PDF (Cetak/Simpan)</span>
                   </button>
                 </div>
@@ -2850,9 +2866,9 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
           {/* ========================================================================= */}
           {activeTab === 'bank' && (
             <div className="space-y-4">
-              <div className="bg-slate-900 p-4 rounded-2xl border border-slate-800">
-                <h3 className="font-bold text-white text-sm">Bank Dokumen Capaian Pembelajaran (CP) Resmi</h3>
-                <p className="text-xs text-slate-400">
+              <div className="bg-[var(--app-surface)] p-4 rounded-2xl border border-[var(--app-border)]">
+                <h3 className="font-bold text-[var(--app-text)] text-sm">Bank Dokumen Capaian Pembelajaran (CP) Resmi</h3>
+                <p className="text-xs text-[var(--app-text-muted)] mt-0.5">
                   Pilih acuan CP resmi untuk otomatis mengisi parameter dan menganalisis pembagian materi semester.
                 </p>
               </div>
@@ -2861,28 +2877,28 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                 {cpReferences.map((ref) => (
                   <div
                     key={ref.id}
-                    className="bg-slate-900 border border-slate-800 hover:border-indigo-500 p-4 rounded-2xl shadow transition space-y-2.5"
+                    className="bg-[var(--app-surface)] border border-[var(--app-border)] hover:border-[var(--app-border-strong)] p-4 rounded-2xl transition space-y-2.5"
                   >
                     <div className="flex items-start justify-between">
                       <div>
-                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-900/50 text-indigo-300 border border-indigo-700/50">
+                        <span className="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-[var(--app-accent-soft)] text-[#2B4D5F] dark:text-[#7EB3CC] border border-[var(--app-border-strong)]">
                           {ref.level} • {ref.phase}
                         </span>
-                        <h4 className="text-sm font-bold text-white mt-1">{ref.subject}</h4>
-                        <p className="text-[11px] text-slate-400">{ref.title}</p>
+                        <h4 className="text-sm font-bold text-[var(--app-text)] mt-1.5">{ref.subject}</h4>
+                        <p className="text-[11px] text-[var(--app-text-muted)]">{ref.title}</p>
                       </div>
                     </div>
 
-                    <p className="text-xs text-slate-300 line-clamp-3 bg-slate-950 p-2 rounded-xl border border-slate-800/80">
+                    <p className="text-xs text-[var(--app-text-muted)] line-clamp-3 bg-[var(--app-surface-muted)] p-2.5 rounded-xl border border-[var(--app-border)]">
                       {ref.cpText || ref.rawText || 'Teks CP Terstruktur'}
                     </p>
 
                     <button
                       onClick={() => handleSelectCPRef(ref)}
-                      className="w-full py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-bold transition flex items-center justify-center space-x-1.5"
+                      className="w-full py-2 bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white rounded-xl text-xs font-bold transition flex items-center justify-center space-x-1.5 cursor-pointer"
                     >
                       <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-                      <span>Gunakan CP Ini & Distribusikan</span>
+                      <span>Gunakan CP Ini &amp; Distribusikan</span>
                     </button>
                   </div>
                 ))}
@@ -2896,38 +2912,37 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
           {activeTab === 'format_sekolah' && (
             <div className="space-y-4">
               {/* Header Banner */}
-              <div className="bg-slate-900 p-5 rounded-3xl border border-amber-500/40 shadow-xl relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-80 h-80 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
-                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 relative z-10">
+              <div className="bg-[var(--app-surface)] p-5 rounded-2xl border border-[var(--app-border)]">
+                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                   <div className="flex items-center space-x-3.5">
-                    <div className="w-12 h-12 rounded-2xl bg-amber-500/20 text-amber-300 border border-amber-500/40 flex items-center justify-center shrink-0 shadow-lg shadow-amber-500/20">
+                    <div className="w-12 h-12 rounded-xl bg-[var(--app-peach)] text-[var(--app-peach-ink)] border border-[var(--app-peach-border)] flex items-center justify-center shrink-0">
                       <Sparkles className="w-6 h-6" />
                     </div>
                     <div>
                       <div className="flex items-center space-x-2 flex-wrap gap-1">
-                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                        <span className="px-2.5 py-0.5 rounded-lg text-[10px] font-extrabold bg-[var(--app-peach)] text-[var(--app-peach-ink)] border border-[var(--app-peach-border)]">
                           PERANGKAT FORMAT SEKOLAH
                         </span>
-                        <span className="text-xs text-slate-400 font-mono">
+                        <span className="text-xs text-[var(--app-text-muted)] font-mono tabular-nums">
                           {subject} • {phase} • Kelas {grade} • TA {academicYear}
                         </span>
                       </div>
-                      <h3 className="text-base sm:text-lg font-black text-white mt-0.5">
-                        Generator 9 Perangkat Ajar Sesuai Template & Format Sekolah
+                      <h3 className="text-base sm:text-lg font-bold text-[var(--app-text)] mt-1">
+                        Generator 9 Perangkat Ajar Sesuai Template &amp; Format Sekolah
                       </h3>
                     </div>
                   </div>
 
-                  <div className="flex items-center space-x-2">
+                  <div className="flex items-center space-x-2 shrink-0">
                     <button
                       onClick={() => triggerGeneratePerangkatDoc(selectedPerangkatDocType, selectedPerangkatSemester)}
                       disabled={isGeneratingPerangkatDoc}
-                      className="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black rounded-xl text-xs flex items-center space-x-1.5 transition shadow-lg disabled:opacity-50"
+                      className="px-4 py-2 bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white font-bold rounded-xl text-xs flex items-center space-x-1.5 transition disabled:opacity-50 cursor-pointer"
                     >
                       {isGeneratingPerangkatDoc ? (
-                        <RefreshCw className="w-4 h-4 animate-spin text-slate-950" />
+                        <RefreshCw className="w-4 h-4 animate-spin text-white" />
                       ) : (
-                        <Zap className="w-4 h-4 text-slate-950 fill-current" />
+                        <Zap className="w-4 h-4 text-amber-300 fill-current" />
                       )}
                       <span>Susun Ulang Perangkat</span>
                     </button>
@@ -2941,10 +2956,10 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                 <div className="lg:col-span-5 space-y-4">
                   {/* Template Setting (Only for non-RPM docs) */}
                   {selectedPerangkatDocType !== 'modul_ajar' && (
-                    <div className="bg-slate-900 p-4 rounded-3xl border border-slate-800 space-y-3">
-                      <label className="text-xs font-black text-amber-300 uppercase tracking-wider flex items-center space-x-1.5">
+                    <div className="bg-[var(--app-surface)] p-4 rounded-2xl border border-[var(--app-border)] space-y-3">
+                      <label className="text-xs font-bold text-[#2B4D5F] dark:text-[#7EB3CC] uppercase tracking-wider flex items-center space-x-1.5">
                         <Sliders className="w-3.5 h-3.5" />
-                        <span>Format & Template Acuan Sekolah:</span>
+                        <span>Format &amp; Template Acuan Sekolah:</span>
                       </label>
                       <CustomFormatSelector
                         value={customFormatConfig}
@@ -2968,11 +2983,11 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                   )}
 
                   {/* Parameters */}
-                  <div className="bg-slate-900 p-4 rounded-3xl border border-slate-800 space-y-3 text-xs">
+                  <div className="bg-[var(--app-surface)] p-4 rounded-2xl border border-[var(--app-border)] space-y-3 text-xs">
                     <div className="grid grid-cols-2 gap-2">
                       <div>
-                        <label className="block text-[10px] font-bold text-slate-400 mb-1">Semester</label>
-                        <div className="grid grid-cols-3 gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
+                        <label className="block text-[10px] font-bold text-[var(--app-text-muted)] uppercase mb-1">Semester</label>
+                        <div className="grid grid-cols-3 gap-1 bg-[var(--app-surface-muted)] p-1 rounded-xl border border-[var(--app-border)]">
                           {(['Semester 1', 'Semester 2', '1 Tahun'] as const).map((sem) => (
                             <button
                               key={sem}
@@ -2981,10 +2996,10 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                                 setSelectedPerangkatSemester(sem);
                                 triggerGeneratePerangkatDoc(selectedPerangkatDocType, sem);
                               }}
-                              className={`py-1.5 px-1 rounded-lg text-[11px] font-bold transition text-center ${
+                              className={`py-1.5 px-1 rounded-lg text-[11px] font-bold transition text-center cursor-pointer ${
                                 selectedPerangkatSemester === sem
-                                  ? 'bg-indigo-600 text-white shadow'
-                                  : 'text-slate-400 hover:text-white'
+                                  ? 'bg-[#2B4D5F] text-white'
+                                  : 'text-[var(--app-text-muted)] hover:text-[var(--app-text)]'
                               }`}
                             >
                               {sem}
@@ -2994,14 +3009,14 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                       </div>
 
                       <div>
-                        <label className="block text-[10px] font-bold text-slate-400 mb-1">Model Belajar</label>
+                        <label className="block text-[10px] font-bold text-[var(--app-text-muted)] uppercase mb-1">Model Belajar</label>
                         <select
                           value={selectedPerangkatModel}
                           onChange={(e) => {
                             setSelectedPerangkatModel(e.target.value);
                             setTimeout(() => triggerGeneratePerangkatDoc(selectedPerangkatDocType, selectedPerangkatSemester), 100);
                           }}
-                          className="w-full p-2 bg-slate-950 border border-slate-800 rounded-xl text-white text-xs focus:outline-none focus:border-indigo-500"
+                          className="saas-input w-full p-2 rounded-xl text-xs"
                         >
                           <option value="Problem-Based Learning (PBL)">Problem-Based Learning</option>
                           <option value="Project-Based Learning (PjBL)">Project-Based Learning</option>
@@ -3013,7 +3028,7 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                     </div>
 
                     <div>
-                      <label className="block text-[10px] font-bold text-slate-400 mb-1">
+                      <label className="block text-[10px] font-bold text-[var(--app-text-muted)] uppercase mb-1">
                         Fokus Materi / TP Pembelajaran ({selectedPerangkatSemester}):
                       </label>
                       <select
@@ -3022,7 +3037,7 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                           setSelectedPerangkatTopic(e.target.value);
                           setTimeout(() => triggerGeneratePerangkatDoc(selectedPerangkatDocType, selectedPerangkatSemester), 100);
                         }}
-                        className="w-full p-2 bg-slate-950 border border-slate-800 rounded-xl text-white text-xs focus:outline-none focus:border-indigo-500"
+                        className="saas-input w-full p-2 rounded-xl text-xs"
                       >
                         <option value="">Semua Materi / Otomatis dari CP ({selectedPerangkatSemester})</option>
                         {(selectedPerangkatSemester === 'Semester 1'
@@ -3040,12 +3055,12 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                   </div>
 
                   {/* 9 Document List Selection */}
-                  <div className="bg-slate-900 p-4 rounded-3xl border border-slate-800 space-y-2">
-                    <label className="text-[11px] font-bold text-slate-300 flex items-center justify-between">
+                  <div className="bg-[var(--app-surface)] p-4 rounded-2xl border border-[var(--app-border)] space-y-2.5">
+                    <label className="text-[11px] font-bold text-[var(--app-text)] flex items-center justify-between">
                       <span>Pilih Jenis Perangkat Ajar:</span>
-                      <span className="text-[10px] text-indigo-400 font-mono">10 Jenis Dokumen</span>
+                      <span className="text-[10px] text-[#2B4D5F] dark:text-[#7EB3CC] font-mono tabular-nums">10 Jenis Dokumen</span>
                     </label>
-                    <div className="space-y-1 max-h-[280px] overflow-y-auto pr-1">
+                    <div className="space-y-1.5 max-h-[280px] overflow-y-auto custom-scrollbar pr-1">
                       {[
                         { id: 'analisis_alokasi_waktu', label: '1. Analisis Alokasi Waktu (RBE)', desc: 'Pekan Efektif & Siklus Deep Learning' },
                         { id: 'analisis_cp', label: '2. Analisis & Distribusi CP', desc: 'Dekomposisi Elemen & 3 Pilar Deep Learning' },
@@ -3065,20 +3080,20 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                             setSelectedPerangkatDocType(doc.id);
                             triggerGeneratePerangkatDoc(doc.id, selectedPerangkatSemester);
                           }}
-                          className={`w-full p-2.5 rounded-xl text-left transition flex items-center justify-between border ${
+                          className={`w-full p-2.5 rounded-xl text-left transition flex items-center justify-between border cursor-pointer ${
                             selectedPerangkatDocType === doc.id
-                              ? 'bg-amber-500/20 border-amber-500/50 text-white shadow-md'
-                              : 'bg-slate-950/60 hover:bg-slate-800/80 border-slate-800 text-slate-300'
+                              ? 'bg-[var(--app-accent-soft)] border-[#2B4D5F] text-[var(--app-text)]'
+                              : 'bg-[var(--app-surface-muted)] hover:bg-[var(--app-accent-soft)] border-[var(--app-border)] text-[var(--app-text-muted)]'
                           }`}
                         >
                           <div>
-                            <div className={`text-xs font-bold ${selectedPerangkatDocType === doc.id ? 'text-amber-300' : 'text-slate-200'}`}>
+                            <div className={`text-xs font-bold ${selectedPerangkatDocType === doc.id ? 'text-[#2B4D5F] dark:text-[#7EB3CC]' : 'text-[var(--app-text)]'}`}>
                               {doc.label}
                             </div>
-                            <div className="text-[10px] text-slate-400">{doc.desc}</div>
+                            <div className="text-[10px] text-[var(--app-text-muted)]">{doc.desc}</div>
                           </div>
                           {selectedPerangkatDocType === doc.id && (
-                            <Check className="w-4 h-4 text-amber-400 shrink-0" />
+                            <Check className="w-4 h-4 text-[#2B4D5F] dark:text-[#7EB3CC] shrink-0" />
                           )}
                         </button>
                       ))}
@@ -3089,12 +3104,12 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                 {/* RIGHT COLUMN: Live Document Preview & Export Action Bar (7 Cols) */}
                 <div className="lg:col-span-7 space-y-3 flex flex-col">
                   {/* Export Action Bar */}
-                  <div className="bg-slate-900 p-3 rounded-2xl border border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                  <div className="bg-[var(--app-surface)] p-3 rounded-2xl border border-[var(--app-border)] flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center space-x-2">
-                      <span className="w-2 h-2 rounded-full bg-emerald-400" />
-                      <span className="text-xs font-bold text-white">Preview Dokumen</span>
+                      <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                      <span className="text-xs font-bold text-[var(--app-text)]">Preview Dokumen</span>
                       {customFormatConfig.useCustomFormat && (
-                        <span className="px-2 py-0.5 rounded-full text-[9px] bg-amber-500/30 text-amber-300 font-bold border border-amber-500/50">
+                        <span className="px-2 py-0.5 rounded-lg text-[9px] bg-[var(--app-peach)] text-[var(--app-peach-ink)] font-bold border border-[var(--app-peach-border)]">
                           Template Sekolah
                         </span>
                       )}
@@ -3103,7 +3118,7 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                     <div className="flex items-center space-x-1.5">
                       <button
                         onClick={handleDownloadPerangkatWord}
-                        className="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold flex items-center space-x-1.5 transition shadow"
+                        className="px-3 py-1.5 bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white rounded-xl text-xs font-bold flex items-center space-x-1.5 transition cursor-pointer"
                         title="Unduh Microsoft Word (.doc)"
                       >
                         <Download className="w-3.5 h-3.5" />
@@ -3112,7 +3127,7 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
 
                       <button
                         onClick={handleDownloadPerangkatExcel}
-                        className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold flex items-center space-x-1.5 transition shadow"
+                        className="px-3 py-1.5 bg-[var(--app-mint)] hover:brightness-95 text-[var(--app-mint-ink)] border border-emerald-300/60 dark:border-emerald-700/60 rounded-xl text-xs font-bold flex items-center space-x-1.5 transition cursor-pointer"
                         title="Unduh Spreadsheet Excel (.xlsx)"
                       >
                         <FileSpreadsheet className="w-3.5 h-3.5" />
@@ -3121,7 +3136,7 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
 
                       <button
                         onClick={handlePrintPerangkatPdf}
-                        className="p-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl transition"
+                        className="p-1.5 bg-[var(--app-surface-muted)] hover:bg-[var(--app-accent-soft)] text-[var(--app-text)] border border-[var(--app-border)] rounded-xl transition cursor-pointer"
                         title="Cetak atau Simpan PDF"
                       >
                         <Printer className="w-3.5 h-3.5" />
@@ -3129,43 +3144,43 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
 
                       <button
                         onClick={handleCopyPerangkat}
-                        className="p-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl transition"
+                        className="p-1.5 bg-[var(--app-surface-muted)] hover:bg-[var(--app-accent-soft)] text-[var(--app-text)] border border-[var(--app-border)] rounded-xl transition cursor-pointer"
                         title="Salin Teks"
                       >
-                        {copiedPerangkatDoc ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                        {copiedPerangkatDoc ? <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
                       </button>
                     </div>
                   </div>
 
                   {/* Document Render Card */}
-                  <div className="bg-slate-950 rounded-3xl border border-slate-800 p-5 sm:p-6 overflow-y-auto max-h-[600px] text-xs font-sans space-y-4">
+                  <div className="bg-[var(--app-surface)] rounded-2xl border border-[var(--app-border)] p-5 sm:p-6 overflow-y-auto custom-scrollbar max-h-[600px] text-xs font-sans space-y-4">
                     {isGeneratingPerangkatDoc ? (
-                      <div className="h-64 flex flex-col items-center justify-center space-y-3 text-slate-400">
-                        <RefreshCw className="w-8 h-8 animate-spin text-amber-400" />
+                      <div className="h-64 flex flex-col items-center justify-center space-y-3 text-[var(--app-text-muted)]">
+                        <RefreshCw className="w-8 h-8 animate-spin text-[#2B4D5F] dark:text-[#7EB3CC]" />
                         <p className="text-xs">Menyusun dokumen berdasarkan format / template sekolah...</p>
                       </div>
                     ) : perangkatDocContent ? (
                       <div className="space-y-4">
                         {/* Kop Sekolah Preview */}
-                        <div className="text-center pb-3 border-b-2 border-slate-700 space-y-0.5">
-                          <div className="font-extrabold text-xs uppercase tracking-widest text-slate-400">
+                        <div className="text-center pb-3 border-b-2 border-[var(--app-border-strong)] space-y-0.5">
+                          <div className="font-extrabold text-xs uppercase tracking-widest text-[var(--app-text-muted)]">
                             PEMERINTAH PROVINSI MALUKU / DINAS PENDIDIKAN
                           </div>
-                          <div className="font-black text-sm uppercase text-white">
+                          <div className="font-black text-sm uppercase text-[var(--app-text)]">
                             {schoolName}
                           </div>
-                          <div className="text-[10px] text-slate-400">
+                          <div className="text-[10px] text-[var(--app-text-muted)]">
                             Jl. Pendidikan No. 30, Maluku Tengah • Akreditasi A • Tahun Ajaran {academicYear}
                           </div>
                         </div>
 
                         {/* Markdown Document Content */}
-                        <pre className="text-slate-300 font-mono text-[11px] leading-relaxed whitespace-pre-wrap">
+                        <pre className="text-[var(--app-text)] font-mono text-[11px] leading-relaxed whitespace-pre-wrap">
                           {perangkatDocContent}
                         </pre>
                       </div>
                     ) : (
-                      <div className="h-64 flex flex-col items-center justify-center space-y-2 text-slate-500">
+                      <div className="h-64 flex flex-col items-center justify-center space-y-2 text-[var(--app-text-muted)]">
                         <FileText className="w-8 h-8 opacity-40" />
                         <p className="text-xs">Pilih jenis perangkat ajar untuk melihat pratinjau dokumen.</p>
                       </div>
@@ -3182,19 +3197,19 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
       {/* MODAL 1: FORM INPUT & UBAH MATERI RINCI (DETAIL MODAL) */}
       {/* ========================================================================= */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-2xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-[var(--app-surface)] text-[var(--app-text)] border border-[var(--app-border)] rounded-2xl w-full max-w-2xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
             {/* Modal Header */}
-            <div className="p-5 border-b border-slate-800 flex items-center justify-between bg-slate-950/50">
+            <div className="p-5 border-b border-[var(--app-border)] flex items-center justify-between bg-[var(--app-surface-muted)]">
               <div className="flex items-center space-x-2.5">
-                <div className="w-9 h-9 rounded-2xl bg-indigo-600/20 text-indigo-400 flex items-center justify-center border border-indigo-500/30">
+                <div className="w-9 h-9 rounded-xl bg-[var(--app-accent-soft)] text-[#2B4D5F] dark:text-[#7EB3CC] flex items-center justify-center border border-[var(--app-border-strong)]">
                   {isNewModalItem ? <Plus className="w-5 h-5" /> : <Edit3 className="w-5 h-5" />}
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-white">
+                  <h3 className="text-base font-bold text-[var(--app-text)]">
                     {isNewModalItem ? 'Input Materi & Tujuan Pembelajaran Baru' : 'Ubah Rincian Materi Pembelajaran'}
                   </h3>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-[var(--app-text-muted)]">
                     {isNewModalItem
                       ? 'Lengkapi rincian materi pokok esensial, kode TP, dan alokasi JP per semester'
                       : `Mengedit materi: ${modalItem.essentialMaterial || modalItem.tpCode}`}
@@ -3203,24 +3218,24 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
               </div>
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="p-2 text-slate-400 hover:text-white rounded-xl hover:bg-slate-800 transition"
+                className="p-2 text-[var(--app-text-muted)] hover:text-[var(--app-text)] rounded-xl hover:bg-[var(--app-accent-soft)] transition cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             {/* Modal Body */}
-            <form onSubmit={handleSaveModalItem} className="p-6 space-y-4 overflow-y-auto flex-1 text-xs">
+            <form onSubmit={handleSaveModalItem} className="p-6 space-y-4 overflow-y-auto custom-scrollbar flex-1 text-xs">
               {/* Semester & Code & Alokasi & Pertemuan row */}
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-400 uppercase mb-1">
+                  <label className="block text-[11px] font-bold text-[var(--app-text-muted)] uppercase mb-1">
                     Semester Target *
                   </label>
                   <select
                     value={modalItem.semester}
                     onChange={(e) => setModalItem({ ...modalItem, semester: Number(e.target.value) as 1 | 2 })}
-                    className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white font-semibold focus:outline-none focus:border-indigo-500"
+                    className="saas-input w-full p-2.5 rounded-xl font-semibold"
                   >
                     <option value={1}>Semester 1 (Ganjil)</option>
                     <option value={2}>Semester 2 (Genap)</option>
@@ -3228,7 +3243,7 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-400 uppercase mb-1">
+                  <label className="block text-[11px] font-bold text-[var(--app-text-muted)] uppercase mb-1">
                     Kode TP *
                   </label>
                   <input
@@ -3237,12 +3252,12 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                     value={modalItem.tpCode}
                     onChange={(e) => setModalItem({ ...modalItem, tpCode: e.target.value })}
                     placeholder="e.g. TP.10.1.1"
-                    className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white font-mono focus:outline-none focus:border-indigo-500"
+                    className="saas-input w-full p-2.5 rounded-xl font-mono"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-400 uppercase mb-1">
+                  <label className="block text-[11px] font-bold text-[var(--app-text-muted)] uppercase mb-1">
                     Alokasi Waktu (JP) *
                   </label>
                   <div className="relative">
@@ -3261,14 +3276,14 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                           meetingCount: Math.max(1, Math.round(val / (jpPerWeek || 1))),
                         });
                       }}
-                      className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-xl text-emerald-400 font-mono font-bold focus:outline-none focus:border-indigo-500 pr-10"
+                      className="saas-input w-full p-2.5 rounded-xl text-emerald-700 dark:text-emerald-400 font-mono font-bold pr-10 tabular-nums"
                     />
-                    <span className="absolute right-3 top-2.5 text-slate-500 font-bold">JP</span>
+                    <span className="absolute right-3 top-2.5 text-[var(--app-text-muted)] font-bold">JP</span>
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-400 uppercase mb-1">
+                  <label className="block text-[11px] font-bold text-[var(--app-text-muted)] uppercase mb-1">
                     Jumlah Pertemuan *
                   </label>
                   <div className="relative">
@@ -3287,9 +3302,9 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                           allocatedHours: meetings * (jpPerWeek || 1),
                         });
                       }}
-                      className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sky-400 font-mono font-bold focus:outline-none focus:border-indigo-500 pr-14"
+                      className="saas-input w-full p-2.5 rounded-xl font-mono font-bold pr-14 tabular-nums"
                     />
-                    <span className="absolute right-3 top-2.5 text-slate-500 font-bold text-[10px]">Kali ({jpPerWeek} JP/Mg)</span>
+                    <span className="absolute right-3 top-2.5 text-[var(--app-text-muted)] font-bold text-[10px]">Kali ({jpPerWeek} JP/Mg)</span>
                   </div>
                 </div>
               </div>
@@ -3298,7 +3313,7 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
               <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
                 <div className="md:col-span-9">
                   <div className="flex items-center justify-between mb-1">
-                    <label className="block text-[11px] font-bold text-slate-400 uppercase">
+                    <label className="block text-[11px] font-bold text-[var(--app-text-muted)] uppercase">
                       Lingkup Materi Pokok Esensial *
                     </label>
                     <button
@@ -3314,10 +3329,10 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                           setModalItem({ ...modalItem, tpName: autoTP });
                         }
                       }}
-                      className="text-[10px] text-cyan-400 hover:text-cyan-300 font-bold flex items-center space-x-1 px-2 py-0.5 bg-cyan-950/60 border border-cyan-800/60 rounded-md transition"
+                      className="text-[10px] text-[#2B4D5F] dark:text-[#7EB3CC] font-bold flex items-center space-x-1 px-2 py-0.5 bg-[var(--app-accent-soft)] border border-[var(--app-border-strong)] rounded-lg transition cursor-pointer hover:brightness-95"
                       title="Generate TP otomatis sesuai lingkup materi yang diisi"
                     >
-                      <Sparkles className="w-3 h-3 text-cyan-400" />
+                      <Sparkles className="w-3 h-3" />
                       <span>Auto Buat TP dari Materi</span>
                     </button>
                   </div>
@@ -3344,12 +3359,12 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                       }
                     }}
                     placeholder="Contoh: Begrüßung und Kennenlernen / Pengukuran Besaran Fisika"
-                    className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-xl text-indigo-300 font-medium focus:outline-none focus:border-indigo-500 text-sm"
+                    className="saas-input w-full p-2.5 rounded-xl font-medium text-sm"
                   />
                 </div>
 
                 <div className="md:col-span-3">
-                  <label className="block text-[11px] font-bold text-slate-400 uppercase mb-1">
+                  <label className="block text-[11px] font-bold text-[var(--app-text-muted)] uppercase mb-1">
                     Target TP (Jml)
                   </label>
                   <div className="relative">
@@ -3365,16 +3380,16 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                           tpCount: parseNumberInput(e.target.value, 1, 1, 20),
                         });
                       }}
-                      className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-xl text-indigo-300 font-mono font-bold text-center focus:outline-none focus:border-indigo-500 pr-9"
+                      className="saas-input w-full p-2.5 rounded-xl font-mono font-bold text-center pr-9 tabular-nums"
                     />
-                    <span className="absolute right-2.5 top-2.5 text-slate-500 text-xs font-bold">TP</span>
+                    <span className="absolute right-2.5 top-2.5 text-[var(--app-text-muted)] text-xs font-bold">TP</span>
                   </div>
                 </div>
               </div>
 
               {/* Elemen CP */}
               <div>
-                <label className="block text-[11px] font-bold text-slate-400 uppercase mb-1">
+                <label className="block text-[11px] font-bold text-[var(--app-text-muted)] uppercase mb-1">
                   Elemen Capaian Pembelajaran (CP)
                 </label>
                 <input
@@ -3382,17 +3397,17 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                   value={modalItem.elementName || ''}
                   onChange={(e) => setModalItem({ ...modalItem, elementName: e.target.value })}
                   placeholder="Contoh: Pemahaman Sains / Keterampilan Proses / Pemahaman Konsep"
-                  className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-200 focus:outline-none focus:border-indigo-500"
+                  className="saas-input w-full p-2.5 rounded-xl"
                 />
               </div>
 
               {/* Rumusan Tujuan Pembelajaran (TP) */}
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="block text-[11px] font-bold text-slate-400 uppercase">
+                  <label className="block text-[11px] font-bold text-[var(--app-text-muted)] uppercase">
                     Rumusan Tujuan Pembelajaran (TP) *
                   </label>
-                  <span className="text-[10px] text-cyan-400 font-medium">Tersinkron Otomatis dari Materi</span>
+                  <span className="text-[10px] text-[#2B4D5F] dark:text-[#7EB3CC] font-medium">Tersinkron Otomatis dari Materi</span>
                 </div>
                 <textarea
                   rows={3}
@@ -3400,53 +3415,53 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                   value={modalItem.tpName}
                   onChange={(e) => setModalItem({ ...modalItem, tpName: e.target.value })}
                   placeholder="Tuliskan rumusan kompetensi dan materi yang diharapkan dicapai peserta didik (gunakan kata kerja operasional HOTS/Deep Learning)..."
-                  className="w-full p-3 bg-slate-950 border border-slate-800 rounded-xl text-white focus:outline-none focus:border-indigo-500 leading-relaxed text-xs"
+                  className="saas-input w-full p-3 rounded-xl leading-relaxed text-xs"
                 />
               </div>
 
               {/* Strategi Asesmen */}
               <div>
-                <label className="block text-[11px] font-bold text-slate-400 uppercase mb-1">
-                  Bentuk Asesmen & Evaluasi
+                <label className="block text-[11px] font-bold text-[var(--app-text-muted)] uppercase mb-1">
+                  Bentuk Asesmen &amp; Evaluasi
                 </label>
                 <input
                   type="text"
                   value={modalItem.assessmentStrategy}
                   onChange={(e) => setModalItem({ ...modalItem, assessmentStrategy: e.target.value })}
                   placeholder="Contoh: Tes Tertulis Formatif, Observasi Praktik & Asesmen Sumatif Akhir Materi"
-                  className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-200 focus:outline-none focus:border-indigo-500"
+                  className="saas-input w-full p-2.5 rounded-xl"
                 />
               </div>
 
               {/* Deep Learning Method */}
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="block text-[11px] font-bold text-slate-400 uppercase">
+                  <label className="block text-[11px] font-bold text-[var(--app-text-muted)] uppercase">
                     Penerapan Pendekatan Deep Learning (Mindful, Meaningful, Joyful)
                   </label>
-                  <span className="text-[10px] text-indigo-400">Pondasi Deep Learning</span>
+                  <span className="text-[10px] text-[#2B4D5F] dark:text-[#7EB3CC]">Pondasi Deep Learning</span>
                 </div>
                 <textarea
                   rows={2}
                   value={modalItem.deepLearningMethod || ''}
                   onChange={(e) => setModalItem({ ...modalItem, deepLearningMethod: e.target.value })}
                   placeholder="Mindful: Menumbuhkan kesadaran & perhatian penuh terhadap konsep, Meaningful: Menghubungkan materi dengan fenomena dunia nyata, Joyful: Aktivitas belajar menyenangkan & kolaboratif."
-                  className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-300 focus:outline-none focus:border-indigo-500 text-[11px]"
+                  className="saas-input w-full p-2.5 rounded-xl text-[11px]"
                 />
               </div>
 
               {/* Modal Footer */}
-              <div className="pt-4 border-t border-slate-800 flex items-center justify-end space-x-2">
+              <div className="pt-4 border-t border-[var(--app-border)] flex items-center justify-end space-x-2">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl font-bold transition"
+                  className="px-4 py-2 bg-[var(--app-surface-muted)] hover:bg-[var(--app-accent-soft)] text-[var(--app-text)] border border-[var(--app-border)] rounded-xl font-bold transition cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl font-bold flex items-center space-x-1.5 transition shadow-lg"
+                  className="px-5 py-2 bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white rounded-xl font-bold flex items-center space-x-1.5 transition cursor-pointer"
                 >
                   <Check className="w-4 h-4" />
                   <span>{isNewModalItem ? 'Tambahkan ke Daftar' : 'Simpan Perubahan'}</span>
@@ -3461,26 +3476,26 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
       {/* MODAL 2: TEMPEL CEPAT (BATCH INPUT DARI DAFTAR SILABUS/TEKS) */}
       {/* ========================================================================= */}
       {isBatchModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-[var(--app-surface)] text-[var(--app-text)] border border-[var(--app-border)] rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
             {/* Header */}
-            <div className="p-5 border-b border-slate-800 flex items-center justify-between bg-slate-950/50">
+            <div className="p-5 border-b border-[var(--app-border)] flex items-center justify-between bg-[var(--app-surface-muted)]">
               <div className="flex items-center space-x-2.5">
-                <div className="w-9 h-9 rounded-2xl bg-cyan-600/20 text-cyan-400 flex items-center justify-center border border-cyan-500/30">
+                <div className="w-9 h-9 rounded-xl bg-[var(--app-accent-soft)] text-[#2B4D5F] dark:text-[#7EB3CC] flex items-center justify-center border border-[var(--app-border-strong)]">
                   <ClipboardPaste className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-white">
+                  <h3 className="text-base font-bold text-[var(--app-text)]">
                     Tempel Cepat Daftar Materi (Batch Import)
                   </h3>
-                  <p className="text-xs text-slate-400">
-                    Masukkan beberapa baris materi sekaligus untuk langsung dibuatkan TP & alokasi JP.
+                  <p className="text-xs text-[var(--app-text-muted)]">
+                    Masukkan beberapa baris materi sekaligus untuk langsung dibuatkan TP &amp; alokasi JP.
                   </p>
                 </div>
               </div>
               <button
                 onClick={() => setIsBatchModalOpen(false)}
-                className="p-2 text-slate-400 hover:text-white rounded-xl hover:bg-slate-800 transition"
+                className="p-2 text-[var(--app-text-muted)] hover:text-[var(--app-text)] rounded-xl hover:bg-[var(--app-accent-soft)] transition cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -3490,13 +3505,13 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
             <div className="p-6 space-y-4 text-xs">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-400 uppercase mb-1">
+                  <label className="block text-[11px] font-bold text-[var(--app-text-muted)] uppercase mb-1">
                     Semester Tujuan
                   </label>
                   <select
                     value={batchSemester}
                     onChange={(e) => setBatchSemester(Number(e.target.value) as 1 | 2)}
-                    className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white font-semibold focus:outline-none focus:border-cyan-500"
+                    className="saas-input w-full p-2.5 rounded-xl font-semibold"
                   >
                     <option value={1}>Semester 1 (Ganjil)</option>
                     <option value={2}>Semester 2 (Genap)</option>
@@ -3504,7 +3519,7 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-400 uppercase mb-1">
+                  <label className="block text-[11px] font-bold text-[var(--app-text-muted)] uppercase mb-1">
                     Alokasi JP per Materi
                   </label>
                   <input
@@ -3516,13 +3531,13 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                     onChange={(e) => {
                       setBatchHoursPerItem(parseNumberInput(e.target.value, 0, 0, 120));
                     }}
-                    className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-xl text-emerald-400 font-mono font-bold focus:outline-none focus:border-cyan-500"
+                    className="saas-input w-full p-2.5 rounded-xl text-emerald-700 dark:text-emerald-400 font-mono font-bold tabular-nums"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-slate-400 uppercase mb-1">
+                <label className="block text-[11px] font-bold text-[var(--app-text-muted)] uppercase mb-1">
                   Tempel Daftar Topik / Materi Pokok (1 Materi per Baris)
                 </label>
                 <textarea
@@ -3530,28 +3545,28 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
                   value={batchText}
                   onChange={(e) => setBatchText(e.target.value)}
                   placeholder={`Contoh:\n1. Pengukuran Besaran Fisika dan Ketidakpastian\n2. Energi Terbarukan dan Efisiensi Energi\n3. Dinamika Gerak dan Hukum Newton\n4. Pemanasan Global dan Perubahan Iklim`}
-                  className="w-full p-3 bg-slate-950 border border-slate-800 rounded-xl text-white font-mono focus:outline-none focus:border-cyan-500 leading-relaxed text-xs"
+                  className="saas-input w-full p-3 rounded-xl font-mono leading-relaxed text-xs"
                 />
-                <p className="text-[11px] text-slate-400 mt-1">
+                <p className="text-[11px] text-[var(--app-text-muted)] mt-1">
                   Nomor urut atau tanda strip di awal baris (misal 1., a., -) akan otomatis dibersihkan dan diformat menjadi TP resmi.
                 </p>
               </div>
 
-              <div className="pt-3 border-t border-slate-800 flex items-center justify-end space-x-2">
+              <div className="pt-3 border-t border-[var(--app-border)] flex items-center justify-end space-x-2">
                 <button
                   type="button"
                   onClick={() => setIsBatchModalOpen(false)}
-                  className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl font-bold transition"
+                  className="px-4 py-2 bg-[var(--app-surface-muted)] hover:bg-[var(--app-accent-soft)] text-[var(--app-text)] border border-[var(--app-border)] rounded-xl font-bold transition cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="button"
                   onClick={handleProcessBatchPaste}
-                  className="px-5 py-2 bg-cyan-600 hover:bg-cyan-500 text-white rounded-xl font-bold flex items-center space-x-1.5 transition shadow-lg"
+                  className="px-5 py-2 bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white rounded-xl font-bold flex items-center space-x-1.5 transition cursor-pointer"
                 >
                   <Check className="w-4 h-4" />
-                  <span>Proses & Masukkan ke Semester {batchSemester}</span>
+                  <span>Proses &amp; Masukkan ke Semester {batchSemester}</span>
                 </button>
               </div>
             </div>

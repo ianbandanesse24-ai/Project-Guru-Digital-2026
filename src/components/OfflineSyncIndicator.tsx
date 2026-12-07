@@ -28,22 +28,22 @@ export const OfflineSyncIndicator: React.FC<OfflineSyncIndicatorProps> = ({ comp
   return (
     <>
       {reconnectedToast && (
-        <div className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-3 sm:right-5 z-50 w-[min(25rem,calc(100vw-1.5rem))] p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-lg text-slate-800 dark:text-slate-100">
+        <div className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-3 sm:right-5 z-50 w-[min(25rem,calc(100vw-1.5rem))] p-3.5 rounded-xl bg-[var(--app-surface)] border border-[var(--app-border)] shadow-lg text-[var(--app-text)]">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-start gap-2.5">
               <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
               <div className="space-y-0.5">
-                <div className="font-semibold text-xs text-slate-900 dark:text-white">
+                <div className="font-semibold text-xs text-[var(--app-text)]">
                   Internet Terhubung Kembali
                 </div>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                <p className="text-[11px] text-[var(--app-text-muted)] leading-relaxed">
                   Data lokal otomatis disinkronkan ke cloud.
                 </p>
               </div>
             </div>
             <button
               onClick={dismissToast}
-              className="text-xs text-slate-400 hover:text-slate-700 dark:hover:text-white px-1.5 py-0.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              className="text-xs text-[var(--app-text-muted)] hover:text-[var(--app-text)] px-1.5 py-0.5 rounded hover:bg-[var(--app-surface-muted)] cursor-pointer"
               aria-label="Tutup notifikasi"
             >
               ✕
@@ -60,11 +60,11 @@ export const OfflineSyncIndicator: React.FC<OfflineSyncIndicatorProps> = ({ comp
               onClick={triggerManualSync}
               disabled={isSyncing}
               title={`Online · Tersinkron ${lastSyncedAt ? `(${lastSyncedAt})` : ''} - Klik untuk sinkronisasi`}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors text-[11px] font-medium whitespace-nowrap cursor-pointer"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[var(--app-border)] bg-[var(--app-surface)] hover:bg-[var(--app-surface-muted)] text-[var(--app-text)] transition-colors text-[11px] font-medium whitespace-nowrap cursor-pointer"
             >
               <Wifi className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
               <span className="hidden sm:inline">Online</span>
-              {isSyncing && <RefreshCw className="w-3 h-3 animate-spin text-blue-600" />}
+              {isSyncing && <RefreshCw className="w-3 h-3 animate-spin text-[#2B4D5F]" />}
             </button>
           ) : (
             <div
@@ -83,7 +83,7 @@ export const OfflineSyncIndicator: React.FC<OfflineSyncIndicatorProps> = ({ comp
         <div
           className={`p-3.5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs transition ${
             isOnline
-              ? 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-100'
+              ? 'bg-[var(--app-surface)] border-[var(--app-border)] text-[var(--app-text)]'
               : 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800/60 text-amber-900 dark:text-amber-200'
           }`}
         >
@@ -91,17 +91,17 @@ export const OfflineSyncIndicator: React.FC<OfflineSyncIndicatorProps> = ({ comp
             <div
               className={`p-2 rounded-lg shrink-0 ${
                 isOnline
-                  ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                  ? 'bg-[#DDF3E8] dark:bg-emerald-500/15 text-[#1E4B3B] dark:text-emerald-400'
                   : 'bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300'
               }`}
             >
               {isOnline ? <Wifi className="w-4 h-4" /> : <WifiOff className="w-4 h-4" />}
             </div>
             <div>
-              <div className="font-semibold text-xs text-slate-900 dark:text-white">
+              <div className="font-semibold text-xs text-[var(--app-text)]">
                 {isOnline ? 'Koneksi Online & Tersinkron' : 'Mode Offline Aktif'}
               </div>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+              <p className="text-[11px] text-[var(--app-text-muted)] mt-0.5">
                 {isOnline
                   ? lastSyncedAt
                     ? `Tersinkron ke Cloud (${lastSyncedAt}).`
@@ -117,7 +117,7 @@ export const OfflineSyncIndicator: React.FC<OfflineSyncIndicatorProps> = ({ comp
                 type="button"
                 onClick={triggerManualSync}
                 disabled={isSyncing}
-                className="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-medium text-xs flex items-center gap-1.5 border border-slate-200 dark:border-slate-700 transition cursor-pointer"
+                className="px-3 py-1.5 rounded-lg bg-[var(--app-surface-muted)] hover:bg-[var(--app-canvas)] text-[var(--app-text)] font-medium text-xs flex items-center gap-1.5 border border-[var(--app-border)] transition cursor-pointer"
               >
                 <RefreshCw className={`w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 ${isSyncing ? 'animate-spin' : ''}`} />
                 <span>{isSyncing ? 'Menyinkronkan...' : 'Sinkron Sekarang'}</span>
@@ -156,11 +156,11 @@ export const OfflineAdminNotice: React.FC<{ menuTitle: string }> = ({ menuTitle 
   const { isOnline } = useOfflineSync();
 
   return (
-    <div className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400">
+    <div className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[var(--app-surface)] border border-[var(--app-border)] text-xs text-[var(--app-text-muted)]">
       <div className="flex items-center gap-2 min-w-0">
-        <HardDrive className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
+        <HardDrive className="w-3.5 h-3.5 text-[#2B4D5F] dark:text-[#8FB9CE] shrink-0" />
         <span className="truncate">
-          <strong className="font-semibold text-slate-800 dark:text-slate-200">{menuTitle}</strong> · Penyimpanan offline &amp; sinkronisasi cloud aktif
+          <strong className="font-semibold text-[var(--app-text)]">{menuTitle}</strong> · Penyimpanan offline &amp; sinkronisasi cloud aktif
         </span>
       </div>
       <span

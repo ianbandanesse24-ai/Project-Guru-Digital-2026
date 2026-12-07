@@ -178,14 +178,14 @@ export const GuruWaliView: React.FC = () => {
   return (
     <div className="space-y-5">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-[var(--app-surface)] p-5 rounded-2xl border border-[var(--app-border)] shadow-sm">
         <div className="flex items-center space-x-3">
-          <div className="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-600">
+          <div className="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/35 border border-amber-200 dark:border-amber-800/60 text-amber-700 dark:text-amber-300">
             <GraduationCap className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-lg font-bold text-slate-900">Buku Catatan Guru Wali (Wali Kelas)</h1>
-            <p className="text-xs text-slate-500">
+            <h1 className="text-lg font-bold text-[var(--app-text)]">Buku Catatan Guru Wali (Wali Kelas)</h1>
+            <p className="text-xs text-[var(--app-text-muted)]">
               Pengelolaan siswa binaan, pemantauan karakter profil pelajar Pancasila, catatan konseling, dan prestasi.
             </p>
           </div>
@@ -195,16 +195,16 @@ export const GuruWaliView: React.FC = () => {
           <button
             type="button"
             onClick={() => StudentExcelUtils.downloadTemplate(selectedClassId)}
-            className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-300 transition"
+            className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[var(--app-surface-muted)] text-[var(--app-text)] hover:bg-[var(--app-accent-soft)] border border-[var(--app-border)] transition"
             title="Unduh Template Excel Siswa (NO, NISN/NIS, Nama Siswa, Kelas)"
           >
-            <Download className="w-3.5 h-3.5 text-slate-600" />
+            <Download className="w-3.5 h-3.5 text-[var(--app-text-muted)]" />
             <span>Template Siswa</span>
           </button>
           <button
             type="button"
             onClick={() => setIsExcelImportModalOpen(true)}
-            className="flex items-center space-x-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition"
+            className="flex items-center space-x-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white shadow-sm transition"
             title="Import data siswa dari template Excel (.xlsx)"
           >
             <Upload className="w-3.5 h-3.5" />
@@ -212,36 +212,36 @@ export const GuruWaliView: React.FC = () => {
           </button>
           <button
             onClick={handleExportExcel}
-            className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-300 transition"
+            className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/35 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/45 border border-emerald-200 dark:border-emerald-800/60 transition"
           >
-            <FileSpreadsheet className="w-3.5 h-3.5 text-slate-600" />
+            <FileSpreadsheet className="w-3.5 h-3.5" />
             <span>Excel</span>
           </button>
           <button
             onClick={handleExportWord}
-            className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-300 transition"
+            className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[var(--app-accent-soft)] text-[#2B4D5F] dark:text-[#7EB3CC] hover:opacity-90 border border-[var(--app-border-strong)] transition"
           >
-            <FileText className="w-3.5 h-3.5 text-slate-600" />
+            <FileText className="w-3.5 h-3.5" />
             <span>Word</span>
           </button>
           <button
             onClick={handlePrintPdf}
-            className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-300 transition"
+            className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-50 dark:bg-rose-950/35 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/45 border border-rose-200 dark:border-rose-800/60 transition"
           >
-            <Printer className="w-3.5 h-3.5 text-slate-600" />
+            <Printer className="w-3.5 h-3.5" />
             <span>PDF</span>
           </button>
         </div>
       </div>
 
       {/* Class Selector & Tab Nav */}
-      <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="bg-[var(--app-surface)] p-4 rounded-2xl border border-[var(--app-border)] shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center space-x-2">
-          <span className="text-xs text-slate-600 font-semibold">Kelas Binaan:</span>
+          <span className="text-xs text-[var(--app-text-muted)] font-semibold">Kelas Binaan:</span>
           <select
             value={selectedClassId}
             onChange={(e) => setSelectedClassId(e.target.value)}
-            className="px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 font-bold"
+            className="saas-input px-3 py-1.5 rounded-xl text-xs font-bold"
           >
             {classes.map((c) => (
               <option key={c.id} value={c.id}>
@@ -251,11 +251,13 @@ export const GuruWaliView: React.FC = () => {
           </select>
         </div>
 
-        <div className="flex rounded-lg bg-slate-100 p-1 border border-slate-200 text-xs">
+        <div className="flex rounded-xl bg-[var(--app-surface-muted)] p-1 border border-[var(--app-border)] text-xs">
           <button
             onClick={() => setActiveTab('siswa')}
-            className={`px-3 py-1.5 rounded-md font-semibold transition flex items-center space-x-1.5 ${
-              activeTab === 'siswa' ? 'bg-white text-blue-700 shadow-xs font-bold' : 'text-slate-600 hover:text-slate-900'
+            className={`px-3 py-1.5 rounded-lg font-semibold transition flex items-center space-x-1.5 tabular-nums ${
+              activeTab === 'siswa'
+                ? 'bg-[#2B4D5F] text-white shadow-sm'
+                : 'text-[var(--app-text-muted)] hover:text-[var(--app-text)]'
             }`}
           >
             <Users className="w-3.5 h-3.5" />
@@ -263,27 +265,29 @@ export const GuruWaliView: React.FC = () => {
           </button>
           <button
             onClick={() => setActiveTab('catatan_bk')}
-            className={`px-3 py-1.5 rounded-md font-semibold transition flex items-center space-x-1.5 ${
-              activeTab === 'catatan_bk' ? 'bg-white text-blue-700 shadow-xs font-bold' : 'text-slate-600 hover:text-slate-900'
+            className={`px-3 py-1.5 rounded-lg font-semibold transition flex items-center space-x-1.5 tabular-nums ${
+              activeTab === 'catatan_bk'
+                ? 'bg-[#2B4D5F] text-white shadow-sm'
+                : 'text-[var(--app-text-muted)] hover:text-[var(--app-text)]'
             }`}
           >
             <HeartHandshake className="w-3.5 h-3.5" />
-            <span>Catatan BK & Prestasi ({incidents.length})</span>
+            <span>Catatan BK &amp; Prestasi ({incidents.length})</span>
           </button>
         </div>
       </div>
 
       {/* TAB 1: DATA SISWA */}
       {activeTab === 'siswa' && (
-        <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-          <div className="p-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-xs">
-            <span className="font-bold text-slate-800">Daftar Anggota Kelas Binaan</span>
-            <span className="text-slate-500 font-medium">Total: {classStudents.length} Siswa</span>
+        <div className="bg-[var(--app-surface)] rounded-2xl border border-[var(--app-border)] shadow-sm overflow-hidden">
+          <div className="p-4 bg-[var(--app-surface-muted)] border-b border-[var(--app-border)] flex items-center justify-between text-xs">
+            <span className="font-bold text-[var(--app-text)]">Daftar Anggota Kelas Binaan</span>
+            <span className="text-[var(--app-text-muted)] font-medium tabular-nums">Total: {classStudents.length} Siswa</span>
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
+              <thead className="bg-[var(--app-surface-muted)] text-[var(--app-text-muted)] font-semibold border-b border-[var(--app-border)] uppercase tracking-wider text-[10px]">
                 <tr>
                   <th className="py-3 px-4 w-12 text-center">No</th>
                   <th className="py-3 px-4 w-28">NIS</th>
@@ -294,31 +298,31 @@ export const GuruWaliView: React.FC = () => {
                   <th className="py-3 px-4">Alamat Rumah</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 text-slate-800">
+              <tbody className="divide-y divide-[var(--app-border)] text-[var(--app-text)]">
                 {classStudents.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="py-12 text-center text-slate-400">
+                    <td colSpan={7} className="py-12 text-center text-[var(--app-text-muted)]">
                       <div className="max-w-md mx-auto space-y-3">
-                        <div className="p-3 bg-blue-50 border border-blue-200 rounded-xl inline-block text-blue-600">
+                        <div className="p-3 bg-[var(--app-accent-soft)] border border-[var(--app-border-strong)] rounded-xl inline-block text-[#2B4D5F] dark:text-[#7EB3CC]">
                           <Users className="w-7 h-7 mx-auto" />
                         </div>
-                        <h4 className="text-sm font-bold text-slate-800">Belum Ada Data Siswa pada {selectedClass?.name || 'Kelas Ini'}</h4>
-                        <p className="text-xs text-slate-500 leading-relaxed">
+                        <h4 className="text-sm font-bold text-[var(--app-text)]">Belum Ada Data Siswa pada {selectedClass?.name || 'Kelas Ini'}</h4>
+                        <p className="text-xs text-[var(--app-text-muted)] leading-relaxed">
                           Anda dapat mengimpor data siswa binaan secara instan menggunakan file Excel template (NO, NISN/NIS, Nama Siswa, Kelas).
                         </p>
                         <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
                           <button
                             type="button"
                             onClick={() => StudentExcelUtils.downloadTemplate(selectedClassId)}
-                            className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 rounded-lg text-xs font-semibold transition flex items-center space-x-1.5"
+                            className="px-3 py-1.5 bg-[var(--app-surface-muted)] hover:bg-[var(--app-accent-soft)] text-[var(--app-text)] border border-[var(--app-border)] rounded-xl text-xs font-semibold transition flex items-center space-x-1.5"
                           >
-                            <Download className="w-3.5 h-3.5 text-slate-600" />
+                            <Download className="w-3.5 h-3.5 text-[var(--app-text-muted)]" />
                             <span>Unduh Template (.xlsx)</span>
                           </button>
                           <button
                             type="button"
                             onClick={() => setIsExcelImportModalOpen(true)}
-                            className="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold transition flex items-center space-x-1.5 shadow-sm"
+                            className="px-3.5 py-1.5 bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white rounded-xl text-xs font-semibold transition flex items-center space-x-1.5 shadow-sm"
                           >
                             <Upload className="w-3.5 h-3.5" />
                             <span>Import File Excel</span>
@@ -329,14 +333,14 @@ export const GuruWaliView: React.FC = () => {
                   </tr>
                 ) : (
                   classStudents.map((s, idx) => (
-                    <tr key={s.id} className="hover:bg-slate-50/80 transition">
-                      <td className="py-3 px-4 text-center text-slate-400">{idx + 1}</td>
-                      <td className="py-3 px-4 font-mono text-slate-600">{s.nis}</td>
-                      <td className="py-3 px-4 font-bold text-slate-900">{s.name}</td>
-                      <td className="py-3 px-4 text-center text-slate-600">{s.gender}</td>
-                      <td className="py-3 px-4 text-slate-700">{s.parentName || '-'}</td>
-                      <td className="py-3 px-4 text-slate-600 font-mono">{s.parentPhone || '-'}</td>
-                      <td className="py-3 px-4 text-slate-600 truncate max-w-xs">{s.address || '-'}</td>
+                    <tr key={s.id} className="hover:bg-[var(--app-surface-muted)]/60 transition">
+                      <td className="py-3 px-4 text-center text-[var(--app-text-muted)] tabular-nums">{idx + 1}</td>
+                      <td className="py-3 px-4 font-mono text-[var(--app-text-muted)] tabular-nums">{s.nis}</td>
+                      <td className="py-3 px-4 font-bold text-[var(--app-text)]">{s.name}</td>
+                      <td className="py-3 px-4 text-center text-[var(--app-text-muted)]">{s.gender}</td>
+                      <td className="py-3 px-4 text-[var(--app-text)]">{s.parentName || '-'}</td>
+                      <td className="py-3 px-4 text-[var(--app-text-muted)] font-mono tabular-nums">{s.parentPhone || '-'}</td>
+                      <td className="py-3 px-4 text-[var(--app-text-muted)] truncate max-w-xs">{s.address || '-'}</td>
                     </tr>
                   ))
                 )}
@@ -352,79 +356,87 @@ export const GuruWaliView: React.FC = () => {
           <div className="flex justify-end">
             <button
               onClick={() => setShowIncidentModal(true)}
-              className="flex items-center space-x-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition"
+              className="flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white shadow-sm transition"
             >
               <Plus className="w-4 h-4" />
-              <span>+ Tambah Catatan Khusus Siswa</span>
+              <span>Tambah Catatan Khusus Siswa</span>
             </button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {incidents.map((inc) => (
-              <div
-                key={inc.id}
-                className="bg-white p-5 rounded-xl border border-slate-200 hover:border-slate-300 hover:shadow-md transition space-y-3 shadow-sm"
-              >
-                <div className="flex items-start justify-between">
-                  <div>
-                    <span
-                      className={`px-2.5 py-0.5 rounded-md text-[11px] font-bold uppercase ${
-                        inc.category === 'Prestasi'
-                          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                          : inc.category === 'Bimbingan Konseling'
-                          ? 'bg-sky-50 text-sky-700 border border-sky-200'
-                          : 'bg-rose-50 text-rose-700 border border-rose-200'
-                      }`}
+          {incidents.length === 0 ? (
+            <div className="bg-[var(--app-surface)] p-10 rounded-2xl border border-[var(--app-border)] text-center text-xs text-[var(--app-text-muted)]">
+              Belum ada catatan prestasi atau bimbingan konseling. Klik tombol di atas untuk mencatat.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {incidents.map((inc) => (
+                <div
+                  key={inc.id}
+                  className="bg-[var(--app-surface)] p-5 rounded-2xl border border-[var(--app-border)] hover:border-[var(--app-border-strong)] transition space-y-3 shadow-sm"
+                >
+                  <div className="flex items-start justify-between">
+                    <div>
+                      <span
+                        className={`px-2.5 py-0.5 rounded-md text-[11px] font-bold uppercase ${
+                          inc.category === 'Prestasi'
+                            ? 'bg-emerald-50 dark:bg-emerald-950/35 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60'
+                            : inc.category === 'Bimbingan Konseling'
+                            ? 'bg-[var(--app-accent-soft)] text-[#2B4D5F] dark:text-[#7EB3CC] border border-[var(--app-border-strong)]'
+                            : 'bg-rose-50 dark:bg-rose-950/35 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/60'
+                        }`}
+                      >
+                        {inc.category}
+                      </span>
+                      <h3 className="text-sm font-bold text-[var(--app-text)] mt-2">{inc.studentName}</h3>
+                    </div>
+                    <button
+                      onClick={() => handleDeleteIncident(inc.id)}
+                      className="p-1.5 rounded-lg text-[var(--app-text-muted)] hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/35 transition"
                     >
-                      {inc.category}
-                    </span>
-                    <h3 className="text-sm font-bold text-slate-900 mt-2">{inc.studentName}</h3>
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
                   </div>
-                  <button
-                    onClick={() => handleDeleteIncident(inc.id)}
-                    className="p-1 rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                </div>
 
-                <div className="text-xs text-slate-700 space-y-2">
-                  <p className="font-medium text-slate-800">{inc.description}</p>
-                  <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-700">
-                    <strong className="text-blue-700">Tindak Lanjut:</strong> {inc.followUp}
-                  </div>
-                  <div className="flex items-center justify-between text-[11px] text-slate-500 pt-1 border-t border-slate-100">
-                    <span>📅 Tanggal: {inc.date}</span>
-                    <span>Penangan: {inc.handledBy}</span>
+                  <div className="text-xs text-[var(--app-text-muted)] space-y-2">
+                    <p className="font-medium text-[var(--app-text)]">{inc.description}</p>
+                    <div className="p-2.5 rounded-xl bg-[var(--app-surface-muted)] border border-[var(--app-border)] text-xs text-[var(--app-text)]">
+                      <strong className="text-[#2B4D5F] dark:text-[#7EB3CC]">Tindak Lanjut:</strong> {inc.followUp}
+                    </div>
+                    <div className="flex items-center justify-between text-[11px] text-[var(--app-text-muted)] pt-2 border-t border-[var(--app-border)] tabular-nums">
+                      <span className="flex items-center gap-1">
+                        <Calendar className="w-3 h-3" /> Tanggal: {inc.date}
+                      </span>
+                      <span>Penangan: {inc.handledBy}</span>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
 
       {/* Modal Add Incident */}
       {showIncidentModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white border border-slate-200 rounded-xl max-w-md w-full p-6 space-y-4 shadow-xl">
-            <div className="flex items-center justify-between border-b border-slate-200 pb-3">
-              <h3 className="text-sm font-bold text-slate-900">Catat Prestasi / Bimbingan Siswa</h3>
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-[var(--app-surface)] border border-[var(--app-border)] rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
+            <div className="flex items-center justify-between border-b border-[var(--app-border)] pb-3">
+              <h3 className="text-sm font-bold text-[var(--app-text)]">Catat Prestasi / Bimbingan Siswa</h3>
               <button
                 type="button"
                 onClick={() => setShowIncidentModal(false)}
-                className="text-slate-400 hover:text-slate-700 text-xs font-bold"
+                className="p-1 rounded-lg text-[var(--app-text-muted)] hover:text-[var(--app-text)] hover:bg-[var(--app-surface-muted)] text-xs font-bold transition"
               >
                 ✕
               </button>
             </div>
             <form onSubmit={handleSaveIncident} className="space-y-3 text-xs">
               <div>
-                <label className="block text-slate-700 font-semibold mb-1">Pilih Siswa</label>
+                <label className="block text-[var(--app-text)] font-semibold mb-1">Pilih Siswa</label>
                 <select
                   value={incStudentName}
                   onChange={(e) => setIncStudentName(e.target.value)}
-                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
+                  className="saas-input w-full px-3 py-2 rounded-xl"
                 >
                   {classStudents.map((s) => (
                     <option key={s.id} value={s.name}>
@@ -436,21 +448,21 @@ export const GuruWaliView: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-slate-700 font-semibold mb-1">Tanggal</label>
+                  <label className="block text-[var(--app-text)] font-semibold mb-1">Tanggal</label>
                   <input
                     type="date"
                     required
                     value={incDate}
                     onChange={(e) => setIncDate(e.target.value)}
-                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
+                    className="saas-input w-full px-3 py-2 rounded-xl"
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-700 font-semibold mb-1">Kategori</label>
+                  <label className="block text-[var(--app-text)] font-semibold mb-1">Kategori</label>
                   <select
                     value={incCat}
                     onChange={(e) => setIncCat(e.target.value as any)}
-                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
+                    className="saas-input w-full px-3 py-2 rounded-xl"
                   >
                     <option value="Prestasi">Prestasi Siswa</option>
                     <option value="Bimbingan Konseling">Bimbingan Konseling</option>
@@ -461,40 +473,40 @@ export const GuruWaliView: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-slate-700 font-semibold mb-1">Deskripsi Kejadian / Uraian</label>
+                <label className="block text-[var(--app-text)] font-semibold mb-1">Deskripsi Kejadian / Uraian</label>
                 <textarea
                   rows={3}
                   required
                   value={incDesc}
                   onChange={(e) => setIncDesc(e.target.value)}
                   placeholder="Jelaskan secara detail peristiwa atau prestasi yang diraih..."
-                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
+                  className="saas-input w-full px-3 py-2 rounded-xl"
                 />
               </div>
 
               <div>
-                <label className="block text-slate-700 font-semibold mb-1">Tindak Lanjut / Solusi</label>
+                <label className="block text-[var(--app-text)] font-semibold mb-1">Tindak Lanjut / Solusi</label>
                 <textarea
                   rows={2}
                   required
                   value={incFollowUp}
                   onChange={(e) => setIncFollowUp(e.target.value)}
                   placeholder="Langkah pendampingan, penghargaan, atau mediasi..."
-                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
+                  className="saas-input w-full px-3 py-2 rounded-xl"
                 />
               </div>
 
-              <div className="flex justify-end space-x-2 pt-3 border-t border-slate-200">
+              <div className="flex justify-end space-x-2 pt-3 border-t border-[var(--app-border)]">
                 <button
                   type="button"
                   onClick={() => setShowIncidentModal(false)}
-                  className="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition"
+                  className="px-4 py-2 rounded-xl bg-[var(--app-surface-muted)] hover:bg-[var(--app-accent-soft)] text-[var(--app-text)] border border-[var(--app-border)] font-semibold transition"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold flex items-center space-x-1.5 shadow-sm transition"
+                  className="px-4 py-2 rounded-xl bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white font-semibold flex items-center space-x-1.5 shadow-sm transition"
                 >
                   <Save className="w-4 h-4" />
                   <span>Simpan Catatan</span>

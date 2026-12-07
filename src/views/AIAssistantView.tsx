@@ -1097,22 +1097,22 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
   return (
     <div className="space-y-5">
       {/* Header Banner */}
-      <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+      <div className="bg-[var(--app-surface)] p-5 rounded-2xl border border-[var(--app-border)]">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center space-x-3">
-            <div className="w-11 h-11 rounded-xl bg-blue-600 border border-blue-500 flex items-center justify-center p-1.5 shrink-0 shadow-sm text-white">
+            <div className="w-11 h-11 rounded-xl bg-[#2B4D5F] border border-[#1F3B4A] flex items-center justify-center p-1.5 shrink-0 text-white">
               <ActiveDocIcon className="w-6 h-6" />
             </div>
             <div>
-              <div className="flex items-center space-x-2">
-                <h1 className="text-lg font-bold text-slate-900">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-lg font-bold text-[var(--app-text)]">
                   {currentDocInfo.label}
                 </h1>
-                <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+                <span className="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-[var(--app-accent-soft)] text-[#2B4D5F] dark:text-[#7EB3CC] border border-[var(--app-border-strong)]">
                   {currentDocInfo.badge || 'Format Resmi'}
                 </span>
               </div>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-[var(--app-text-muted)] mt-0.5">
                 {currentDocInfo.desc}
               </p>
             </div>
@@ -1123,25 +1123,25 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
               <button
                 type="button"
                 onClick={() => onNavigate('parameter_kurikulum')}
-                className="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 font-bold text-xs flex items-center space-x-1.5 transition shadow-2xs"
+                className="px-3 py-1.5 rounded-lg bg-[var(--app-accent-soft)] hover:opacity-90 border border-[var(--app-border-strong)] text-[#2B4D5F] dark:text-[#7EB3CC] font-bold text-xs flex items-center space-x-1.5 transition cursor-pointer"
                 title="Buka Parameter Kurikulum & Bab TP"
               >
-                <Sliders className="w-3.5 h-3.5 text-indigo-600" />
+                <Sliders className="w-3.5 h-3.5" />
                 <span>Parameter Kurikulum</span>
-                <ChevronRight className="w-3 h-3 text-indigo-500" />
+                <ChevronRight className="w-3 h-3" />
               </button>
             )}
 
             {/* Layout Switcher: Pilihan 1 Kolom dan 2 Kolom */}
-            <div className="flex items-center p-1 bg-slate-100 rounded-lg border border-slate-200">
+            <div className="flex items-center p-1 bg-[var(--app-surface-muted)] rounded-lg border border-[var(--app-border)]">
               <button
                 type="button"
                 id="btn-layout-1-kolom"
                 onClick={() => setViewLayout('1_kolom')}
                 className={`px-3 py-1 rounded-md text-xs font-semibold flex items-center space-x-1.5 transition cursor-pointer ${
                   viewLayout === '1_kolom'
-                    ? 'bg-blue-600 text-white shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
+                    ? 'bg-[#2B4D5F] text-white'
+                    : 'text-[var(--app-text-muted)] hover:text-[var(--app-text)]'
                 }`}
                 title="Tampilan 1 Kolom (Formulir & Dokumen Tersusun Vertikal Penuh)"
               >
@@ -1154,8 +1154,8 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                 onClick={() => setViewLayout('2_kolom')}
                 className={`px-3 py-1 rounded-md text-xs font-semibold flex items-center space-x-1.5 transition cursor-pointer ${
                   viewLayout === '2_kolom'
-                    ? 'bg-blue-600 text-white shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
+                    ? 'bg-[#2B4D5F] text-white'
+                    : 'text-[var(--app-text-muted)] hover:text-[var(--app-text)]'
                 }`}
                 title="Tampilan 2 Kolom (Formulir di Kiri & Dokumen di Kanan Berdampingan)"
               >
@@ -1171,13 +1171,13 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                 refreshAiHistory();
                 setShowHistoryModal(true);
               }}
-              className="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 font-semibold text-xs flex items-center space-x-1.5 transition shadow-sm"
-              title="Lihat riwayat dokumen sementara (otomatis dikosongkan setiap 24 jam)"
+              className="px-3 py-1.5 rounded-lg bg-[var(--app-peach)] hover:opacity-90 border border-[var(--app-peach-border)] text-[var(--app-peach-ink)] font-semibold text-xs flex items-center space-x-1.5 transition cursor-pointer"
+              title="Lihat riwayat dokumen tersimpan"
             >
-              <History className="w-3.5 h-3.5 text-amber-700" />
-              <span>Arsip Dokumen (24 Jam)</span>
+              <History className="w-3.5 h-3.5" />
+              <span>Arsip Dokumen</span>
               {aiDocs.length > 0 && (
-                <span className="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-amber-600 text-white">
+                <span className="px-1.5 py-0.2 rounded-md text-[10px] font-bold bg-[#2B4D5F] text-white tabular-nums">
                   {aiDocs.length}
                 </span>
               )}
@@ -1187,9 +1187,9 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
               <button
                 type="button"
                 onClick={() => onNavigate('kalender_pendidikan')}
-                className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 font-semibold text-xs flex items-center space-x-1.5 transition shadow-sm"
+                className="px-3 py-1.5 rounded-lg bg-[var(--app-surface-muted)] hover:bg-[var(--app-accent-soft)] border border-[var(--app-border)] text-[var(--app-text)] font-semibold text-xs flex items-center space-x-1.5 transition cursor-pointer"
               >
-                <Calendar className="w-3.5 h-3.5 text-slate-600" />
+                <Calendar className="w-3.5 h-3.5 text-[var(--app-text-muted)]" />
                 <span>Atur Kalender</span>
               </button>
             )}
@@ -1198,10 +1198,9 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
       </div>
 
       {/* Quick Instrument Switcher Tabs Bar */}
-      <div className="bg-white p-2.5 rounded-xl border border-slate-200 shadow-xs space-y-2">
-
+      <div className="bg-[var(--app-surface)] p-2.5 rounded-xl border border-[var(--app-border)] space-y-2">
         <div className="flex items-center justify-between gap-2 px-1">
-          <div className="text-xs font-bold text-slate-800">
+          <div className="text-xs font-bold text-[var(--app-text)]">
             <span>Pilih Dokumen Perangkat:</span>
           </div>
         </div>
@@ -1216,11 +1215,11 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                 onClick={() => handleSwitchDocType(d.id)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center space-x-1.5 shrink-0 cursor-pointer ${
                   isSelected
-                    ? 'bg-blue-600 text-white shadow-xs'
-                    : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200'
+                    ? 'bg-[#2B4D5F] text-white'
+                    : 'bg-[var(--app-surface-muted)] hover:bg-[var(--app-accent-soft)] text-[var(--app-text-muted)] hover:text-[var(--app-text)] border border-[var(--app-border)]'
                 }`}
               >
-                <DocIcon className={`w-3.5 h-3.5 ${isSelected ? 'text-white' : 'text-blue-600'}`} />
+                <DocIcon className={`w-3.5 h-3.5 ${isSelected ? 'text-white' : 'text-[#2B4D5F] dark:text-[#7EB3CC]'}`} />
                 <span>{d.label.split('(')[0].trim()}</span>
               </button>
             );
@@ -1229,22 +1228,22 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
       </div>
 
       {/* Synchronization Banner with Profil Guru & Parameter Kurikulum */}
-      <div className="bg-gradient-to-r from-blue-50/90 via-indigo-50/90 to-emerald-50/90 border border-blue-200 rounded-xl p-3.5 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
+      <div className="bg-[var(--app-accent-soft)] border border-[var(--app-border-strong)] rounded-xl p-3.5 flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
         <div className="flex items-center space-x-3 min-w-0">
-          <div className="w-9 h-9 rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+          <div className="w-9 h-9 rounded-lg bg-[#2B4D5F] text-white flex items-center justify-center shrink-0">
             <CheckCircle2 className="w-5 h-5 text-emerald-300" />
           </div>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-bold text-blue-950 uppercase tracking-wider">
+              <span className="text-xs font-bold text-[#2B4D5F] dark:text-[#7EB3CC] uppercase tracking-wider">
                 Sinkronisasi Otomatis Perangkat Ajar Aktif
               </span>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
-                Tersinkron Acuan Profil & Parameter
+              <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-[var(--app-mint)] text-[var(--app-mint-ink)] border border-emerald-200 dark:border-emerald-800/60">
+                Tersinkron Acuan Profil &amp; Parameter
               </span>
             </div>
-            <p className="text-xs text-slate-700 mt-0.5 leading-relaxed line-clamp-3 sm:line-clamp-none">
-              Acuan Guru: <strong className="text-slate-900">{schoolProfile.teacherName || 'Guru Pengampu'}</strong> {schoolProfile.teacherNip ? `(NIP: ${schoolProfile.teacherNip})` : ''} • <span className="font-semibold text-blue-900">{schoolProfile.schoolName || 'Satuan Pendidikan'}</span> • Mapel: <strong className="text-indigo-900">{subject}</strong> • Kelas: <span className="font-medium text-slate-900">{level} {grade} ({currentPhase})</span> • Beban: <span className="font-medium text-emerald-800">{hoursPerMeeting} JP/Mgg ({minutesPerJP} mnt/JP)</span> • <span className="text-indigo-700 font-semibold">Deep Learning</span>
+            <p className="text-xs text-[var(--app-text-muted)] mt-0.5 leading-relaxed line-clamp-3 sm:line-clamp-none">
+              Acuan Guru: <strong className="text-[var(--app-text)]">{schoolProfile.teacherName || 'Guru Pengampu'}</strong> {schoolProfile.teacherNip ? `(NIP: ${schoolProfile.teacherNip})` : ''} • <span className="font-semibold text-[#2B4D5F] dark:text-[#7EB3CC]">{schoolProfile.schoolName || 'Satuan Pendidikan'}</span> • Mapel: <strong className="text-[var(--app-text)]">{subject}</strong> • Kelas: <span className="font-medium text-[var(--app-text)]">{level} {grade} ({currentPhase})</span> • Beban: <span className="font-medium text-[var(--app-mint-ink)] tabular-nums">{hoursPerMeeting} JP/Mgg ({minutesPerJP} mnt/JP)</span> • <span className="text-[#2B4D5F] dark:text-[#7EB3CC] font-semibold">Deep Learning</span>
             </p>
           </div>
         </div>
@@ -1254,10 +1253,10 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
             <button
               type="button"
               onClick={() => onNavigate('profil_guru_mapel')}
-              className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 shadow-2xs transition flex items-center space-x-1"
+              className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--app-surface)] hover:bg-[var(--app-surface-muted)] text-[var(--app-text)] border border-[var(--app-border)] transition flex items-center space-x-1 cursor-pointer"
               title="Buka menu Profil Guru Mata Pelajaran"
             >
-              <UserCheck className="w-3.5 h-3.5 text-blue-600" />
+              <UserCheck className="w-3.5 h-3.5 text-[#2B4D5F] dark:text-[#7EB3CC]" />
               <span>Profil Guru</span>
             </button>
           )}
@@ -1265,28 +1264,28 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
             <button
               type="button"
               onClick={() => onNavigate('parameter_kurikulum')}
-              className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 shadow-2xs transition flex items-center space-x-1"
+              className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--app-surface)] hover:bg-[var(--app-surface-muted)] text-[var(--app-text)] border border-[var(--app-border)] transition flex items-center space-x-1 cursor-pointer"
               title="Buka menu Parameter Kurikulum"
             >
-              <Sliders className="w-3.5 h-3.5 text-indigo-600" />
+              <Sliders className="w-3.5 h-3.5 text-[#2B4D5F] dark:text-[#7EB3CC]" />
               <span>Parameter</span>
             </button>
           )}
           <button
             type="button"
             onClick={handleResetToTeacherProfile}
-            className="px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-xs transition flex items-center space-x-1.5"
+            className="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white transition flex items-center space-x-1.5 cursor-pointer"
             title="Terapkan ulang acuan Profil Guru & Parameter Kurikulum ke seluruh formulir perangkat ajar"
           >
-            <RefreshCw className="w-3.5 h-3.5 text-blue-100" />
+            <RefreshCw className="w-3.5 h-3.5" />
             <span>Sinkronkan Ulang</span>
           </button>
         </div>
       </div>
 
       {resetFeedback && (
-        <div className="bg-emerald-50 border border-emerald-300 text-emerald-900 px-4 py-2 rounded-lg text-xs font-semibold flex items-center space-x-2 animate-fadeIn">
-          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+        <div className="bg-[var(--app-mint)] border border-emerald-200 dark:border-emerald-800/60 text-[var(--app-mint-ink)] px-4 py-2 rounded-lg text-xs font-semibold flex items-center space-x-2 animate-fadeIn">
+          <CheckCircle2 className="w-4 h-4 shrink-0" />
           <span>{resetFeedback}</span>
         </div>
       )}
@@ -1295,25 +1294,25 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Banner Navigasi saat Mode 1 Kolom Aktif */}
         {viewLayout === '1_kolom' && (loading || generatedMarkdown) && (
-          <div className="lg:col-span-12 bg-white border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2.5 shadow-xs">
+          <div className="lg:col-span-12 bg-[var(--app-surface)] border border-[var(--app-border)] rounded-xl p-3 flex flex-wrap items-center justify-between gap-2.5">
             <div className="flex items-center space-x-2">
-              <span className="w-2 h-2 rounded-full bg-blue-600 shrink-0" />
-              <span className="text-xs font-bold text-slate-800">
+              <span className="w-2 h-2 rounded-full bg-[#2B4D5F] dark:bg-[#7EB3CC] shrink-0" />
+              <span className="text-xs font-bold text-[var(--app-text)]">
                 Mode 1 Kolom Aktif:
               </span>
-              <span className="text-[11px] text-slate-500 hidden sm:inline">
+              <span className="text-[11px] text-[var(--app-text-muted)] hidden sm:inline">
                 Tampilan melebar penuh (100% lebar layar).
               </span>
             </div>
 
-            <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg border border-slate-200 text-xs">
+            <div className="flex items-center gap-1 p-1 bg-[var(--app-surface-muted)] rounded-lg border border-[var(--app-border)] text-xs">
               <button
                 type="button"
                 onClick={() => setSingleColumnFocus('both')}
                 className={`px-2.5 py-1 rounded-md font-semibold transition cursor-pointer ${
                   singleColumnFocus === 'both'
-                    ? 'bg-blue-600 text-white shadow-2xs font-bold'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-[#2B4D5F] text-white font-bold'
+                    : 'text-[var(--app-text-muted)] hover:text-[var(--app-text)]'
                 }`}
               >
                 Formulir &amp; Dokumen (Bertumpuk)
@@ -1323,8 +1322,8 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                 onClick={() => setSingleColumnFocus('form')}
                 className={`px-2.5 py-1 rounded-md font-semibold transition cursor-pointer ${
                   singleColumnFocus === 'form'
-                    ? 'bg-blue-600 text-white shadow-2xs font-bold'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-[#2B4D5F] text-white font-bold'
+                    : 'text-[var(--app-text-muted)] hover:text-[var(--app-text)]'
                 }`}
               >
                 Formulir Saja
@@ -1334,8 +1333,8 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                 onClick={() => setSingleColumnFocus('doc')}
                 className={`px-2.5 py-1 rounded-md font-semibold transition cursor-pointer ${
                   singleColumnFocus === 'doc'
-                    ? 'bg-blue-600 text-white shadow-2xs font-bold'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-[#2B4D5F] text-white font-bold'
+                    : 'text-[var(--app-text-muted)] hover:text-[var(--app-text)]'
                 }`}
               >
                 Pratinjau Dokumen
@@ -1359,54 +1358,54 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
           >
           {/* Active Master CP Status Banner */}
           {activeMasterCP ? (
-            <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2 shadow-sm">
+            <div className="bg-[var(--app-surface-muted)] p-3.5 rounded-xl border border-[var(--app-border)] space-y-2">
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-2">
                   <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                  <span className="text-[11px] font-bold text-emerald-700">
+                  <span className="text-[11px] font-bold text-[var(--app-mint-ink)]">
                     Master CP Terhubung
                   </span>
                 </div>
-                <span className="text-[10px] text-slate-500 font-mono">
+                <span className="text-[10px] text-[var(--app-text-muted)] font-mono">
                   {activeMasterCP.subject} • {activeMasterCP.phase}
                 </span>
               </div>
-              <div className="text-xs text-slate-800 font-semibold truncate">
+              <div className="text-xs text-[var(--app-text)] font-semibold truncate">
                 📄 {activeMasterCP.fileName}
               </div>
               <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
                 <button
                   type="button"
                   onClick={handleApplyMasterCP}
-                  className="flex-1 min-w-[170px] py-1.5 px-2.5 bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 rounded-lg text-xs font-semibold transition flex items-center justify-center space-x-1"
+                  className="flex-1 min-w-[170px] py-1.5 px-2.5 bg-[var(--app-accent-soft)] hover:opacity-90 border border-[var(--app-border-strong)] text-[#2B4D5F] dark:text-[#7EB3CC] rounded-lg text-xs font-semibold transition flex items-center justify-center space-x-1 cursor-pointer"
                 >
-                  <Sparkles className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                  <Sparkles className="w-3.5 h-3.5 shrink-0" />
                   <span>Terapkan Parameter CP Master</span>
                 </button>
                 {onNavigate && (
                   <button
                     type="button"
                     onClick={() => onNavigate('parameter_kurikulum')}
-                    className="py-1.5 px-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 rounded-lg text-xs font-semibold transition flex items-center space-x-1"
+                    className="py-1.5 px-2.5 bg-[var(--app-surface)] hover:bg-[var(--app-accent-soft)] text-[var(--app-text)] border border-[var(--app-border)] rounded-lg text-xs font-semibold transition flex items-center space-x-1 cursor-pointer"
                     title="Atur Parameter Kurikulum & Bab TP"
                   >
-                    <Sliders className="w-3.5 h-3.5 text-slate-600 shrink-0" />
+                    <Sliders className="w-3.5 h-3.5 text-[var(--app-text-muted)] shrink-0" />
                     <span>Parameter Kurikulum</span>
                   </button>
                 )}
               </div>
             </div>
           ) : (
-            <div className="bg-slate-50 p-3 rounded-xl border border-slate-200 flex items-center justify-between">
-              <div className="flex items-center space-x-2 text-xs text-slate-600">
-                <Sliders className="w-4 h-4 text-blue-600 shrink-0" />
+            <div className="bg-[var(--app-surface-muted)] p-3 rounded-xl border border-[var(--app-border)] flex items-center justify-between">
+              <div className="flex items-center space-x-2 text-xs text-[var(--app-text-muted)]">
+                <Sliders className="w-4 h-4 text-[#2B4D5F] dark:text-[#7EB3CC] shrink-0" />
                 <span>Atur dan sesuaikan materi pokok di Parameter Kurikulum</span>
               </div>
               {onNavigate && (
                 <button
                   type="button"
                   onClick={() => onNavigate('parameter_kurikulum')}
-                  className="px-2.5 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold transition shrink-0 ml-2"
+                  className="px-2.5 py-1 bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white rounded-lg text-xs font-semibold transition shrink-0 ml-2 cursor-pointer"
                 >
                   Parameter Kurikulum
                 </button>
@@ -1415,13 +1414,13 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
           )}
 
           {/* Parameter Formulation Card */}
-          <div className="bg-white p-4 rounded-xl border border-slate-200 space-y-3.5 text-xs shadow-sm">
+          <div className="bg-[var(--app-surface)] p-4 rounded-xl border border-[var(--app-border)] space-y-3.5 text-xs">
             {/* Document Type Selector */}
-            <div className="space-y-1.5 pb-3 border-b border-slate-200">
-              <label className="block text-slate-700 font-bold text-xs flex items-center justify-between">
+            <div className="space-y-1.5 pb-3 border-b border-[var(--app-border)]">
+              <label className="block text-[var(--app-text)] font-bold text-xs flex items-center justify-between">
                 <span>Pilih Dokumen yang Ingin Dibuat:</span>
                 {currentDocInfo.badge && (
-                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200">
+                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-[var(--app-accent-soft)] text-[#2B4D5F] dark:text-[#7EB3CC] border border-[var(--app-border-strong)]">
                     {currentDocInfo.badge}
                   </span>
                 )}
@@ -1430,24 +1429,24 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                 <select
                   value={docType}
                   onChange={(e) => setDocType(e.target.value)}
-                  className="w-full p-2 bg-white border border-slate-300 rounded-lg text-slate-900 font-semibold text-xs focus:outline-none focus:border-blue-600 shadow-sm cursor-pointer"
+                  className="saas-input w-full p-2 rounded-lg font-semibold text-xs cursor-pointer"
                 >
                   {docTypesList.map((d) => (
-                    <option key={d.id} value={d.id} className="text-slate-900 font-medium py-1">
+                    <option key={d.id} value={d.id} className="font-medium py-1">
                       {d.label}
                     </option>
                   ))}
                 </select>
               </div>
-              <div className="text-[11px] text-slate-500 leading-tight pt-0.5">
+              <div className="text-[11px] text-[var(--app-text-muted)] leading-tight pt-0.5">
                 {currentDocInfo.desc}
               </div>
             </div>
 
             {/* Jenjang, Kelas & Fase (Dipilih lebih dahulu agar daftar Mata Pelajaran sesuai jenjang) */}
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-2.5">
               <div>
-                <label className="block text-slate-700 font-semibold mb-1">1. Tingkat Sekolah</label>
+                <label className="block text-[var(--app-text)] font-semibold text-xs mb-1">1. Tingkat Sekolah</label>
                 <select
                   value={level}
                   onChange={(e) => {
@@ -1466,7 +1465,7 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                       handleSubjectChange(nextSub, true);
                     }
                   }}
-                  className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-slate-900 font-semibold text-xs focus:outline-none focus:border-blue-600"
+                  className="saas-input w-full px-2.5 py-1.5 rounded-lg font-semibold text-xs cursor-pointer"
                 >
                   <option value="SD">SD / MI / Paket A</option>
                   <option value="SMP">SMP / MTs / Paket B</option>
@@ -1476,15 +1475,15 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
 
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="block text-slate-700 font-semibold">Kelas &amp; Fase</label>
-                  <span className="text-[10px] font-semibold text-blue-700 bg-blue-50 px-1.5 py-0.2 rounded border border-blue-200">
+                  <label className="block text-[var(--app-text)] font-semibold text-xs">Kelas &amp; Fase</label>
+                  <span className="text-[10px] font-bold text-[#2B4D5F] dark:text-[#7EB3CC] bg-[var(--app-accent-soft)] px-1.5 py-0.5 rounded-md border border-[var(--app-border-strong)]">
                     {currentPhase}
                   </span>
                 </div>
                 <select
                   value={grade}
                   onChange={(e) => handleGradeChange(Number(e.target.value))}
-                  className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-slate-900 font-semibold text-xs focus:outline-none focus:border-blue-600"
+                  className="saas-input w-full px-2.5 py-1.5 rounded-lg font-semibold text-xs cursor-pointer"
                 >
                   {availableGrades.map((g) => (
                     <option key={g} value={g}>
@@ -1498,14 +1497,14 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
             {/* Mata Pelajaran (Dipisahkan strictly sesuai Tingkat Sekolah) */}
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="block text-slate-700 font-semibold flex items-center gap-1.5">
+                <label className="block text-[var(--app-text)] font-semibold text-xs flex items-center gap-1.5">
                   <span>2. Mata Pelajaran ({currentLevelShortLabel}) *</span>
                   {isFollowingProfile ? (
-                    <span className="text-[10px] px-1.5 py-0.2 rounded bg-blue-50 text-blue-700 border border-blue-200">
+                    <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-[var(--app-accent-soft)] text-[#2B4D5F] dark:text-[#7EB3CC] border border-[var(--app-border-strong)] font-semibold">
                       Sesuai Profil Guru
                     </span>
                   ) : (
-                    <span className="text-[10px] px-1.5 py-0.2 rounded bg-amber-50 text-amber-700 border border-amber-200">
+                    <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-[var(--app-peach)] text-[var(--app-peach-ink)] border border-[var(--app-peach-border)] font-semibold">
                       Kustom Terpisah
                     </span>
                   )}
@@ -1534,7 +1533,7 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                           handleSubjectChange(e.target.value, true);
                         }
                       }}
-                      className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-slate-900 font-semibold text-xs focus:outline-none focus:border-blue-600 cursor-pointer"
+                      className="saas-input w-full px-2.5 py-1.5 rounded-lg font-semibold text-xs cursor-pointer"
                     >
                       {activeEntries.length > 0 ? (
                         <>
@@ -1586,7 +1585,7 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                   value={subject}
                   onChange={(e) => handleSubjectChange(e.target.value)}
                   placeholder="Contoh: Fisika, Matematika, Pendidikan Agama Islam..."
-                  className="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-slate-900 font-semibold text-xs focus:outline-none focus:border-blue-600"
+                  className="saas-input w-full px-3 py-1.5 rounded-lg font-semibold text-xs"
                 />
                 {bothCPsDir.all.length > 0 && (
                   <div className="pt-1.5 space-y-1.5">
@@ -1597,7 +1596,7 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                       return (
                         <div
                           key={`ai-tier-${card.group}`}
-                          className="rounded-lg border border-slate-200 bg-slate-50/70 overflow-hidden"
+                          className="rounded-xl border border-[var(--app-border)] bg-[var(--app-surface-muted)] overflow-hidden"
                         >
                           <button
                             type="button"
@@ -1608,22 +1607,22 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                                 [card.group]: !prev[card.group],
                               }))
                             }
-                            className="w-full px-2.5 py-1.5 flex items-center justify-between gap-2 text-left hover:bg-slate-100/70 transition-colors cursor-pointer"
+                            className="w-full px-2.5 py-1.5 flex items-center justify-between gap-2 text-left hover:bg-[var(--app-accent-soft)]/50 transition-colors cursor-pointer"
                           >
-                            <span className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-700">
+                            <span className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--app-text)]">
                               {isExpanded ? (
-                                <ChevronDown className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                                <ChevronDown className="w-3.5 h-3.5 text-[#2B4D5F] dark:text-[#7EB3CC] shrink-0" />
                               ) : (
-                                <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                                <ChevronRight className="w-3.5 h-3.5 text-[var(--app-text-muted)] shrink-0" />
                               )}
                               <span>CP 046/2025 &amp; 020/2026 ({card.aliases})</span>
                             </span>
-                            <span className="text-[10px] font-semibold text-emerald-700 tabular-nums shrink-0">
+                            <span className="text-[10px] font-bold text-[var(--app-mint-ink)] tabular-nums shrink-0">
                               {items.length} Mapel
                             </span>
                           </button>
                           {isExpanded && (
-                            <div className="px-2.5 pb-2 pt-1.5 border-t border-slate-200/70 bg-white flex flex-wrap gap-1">
+                            <div className="px-2.5 pb-2 pt-1.5 border-t border-[var(--app-border)] bg-[var(--app-surface)] flex flex-wrap gap-1">
                               {items.map((entry, idx) => {
                                 const isSelected =
                                   getSchoolLevelGroup(level) === card.group &&
@@ -1641,17 +1640,17 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                                       }
                                       handleSubjectChange(entry.subject, true);
                                     }}
-                                    className={`px-2 py-0.5 rounded-md border text-[10px] font-semibold transition cursor-pointer inline-flex items-center gap-1 ${
+                                    className={`px-2 py-0.5 rounded-lg border text-[10px] font-semibold transition cursor-pointer inline-flex items-center gap-1 ${
                                       isSelected
-                                        ? 'bg-blue-600 text-white border-blue-600'
+                                        ? 'bg-[#2B4D5F] text-white border-[#2B4D5F]'
                                         : isPilihan
-                                        ? 'bg-amber-50/70 text-amber-900 border-amber-200 hover:border-amber-400'
-                                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-blue-400 hover:text-blue-700'
+                                        ? 'bg-[var(--app-peach)] text-[var(--app-peach-ink)] border-[var(--app-peach-border)] hover:opacity-90'
+                                        : 'bg-[var(--app-surface-muted)] text-[var(--app-text)] border-[var(--app-border)] hover:border-[#2B4D5F]/50 hover:text-[#2B4D5F] dark:hover:text-[#7EB3CC]'
                                     }`}
                                   >
                                     <span>{entry.subject}</span>
                                     {isPilihan && (
-                                      <span className={`text-[8px] px-1 rounded ${isSelected ? 'bg-white/20 text-white' : 'bg-amber-100 text-amber-800'}`}>
+                                      <span className={`text-[8px] px-1 rounded ${isSelected ? 'bg-white/20 text-white' : 'bg-[var(--app-surface)] text-[var(--app-peach-ink)]'}`}>
                                         Pilihan
                                       </span>
                                     )}
@@ -1679,19 +1678,19 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
 
             {/* Semester Selection */}
             {docType === 'prota' || (docType === 'kktp' && kktpScope === 'year') ? (
-              <div className="bg-blue-50/80 border border-blue-200 rounded-xl p-3 shadow-sm">
-                <div className="flex items-center justify-between">
+              <div className="bg-[var(--app-accent-soft)] border border-[var(--app-border-strong)] rounded-xl p-3">
+                <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center space-x-2">
-                    <CalendarRange className="w-4 h-4 text-blue-700" />
-                    <span className="text-xs font-bold text-slate-900">
+                    <CalendarRange className="w-4 h-4 text-[#2B4D5F] dark:text-[#7EB3CC]" />
+                    <span className="text-xs font-bold text-[var(--app-text)]">
                       {docType === 'kktp' ? 'Cakupan Dokumen KKTP Tahunan:' : 'Cakupan Program Tahunan (PROTA):'}
                     </span>
                   </div>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 border border-blue-300">
-                    1 Tahun Penuh (Semester 1 & 2)
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-[var(--app-surface)] text-[#2B4D5F] dark:text-[#7EB3CC] border border-[var(--app-border-strong)]">
+                    1 Tahun Penuh (Semester 1 &amp; 2)
                   </span>
                 </div>
-                <p className="text-[11px] text-slate-600 mt-1">
+                <p className="text-[11px] text-[var(--app-text-muted)] mt-1">
                   {docType === 'kktp'
                     ? 'KKTP secara otomatis merangkum instrumen penilaian seluruh TP untuk Semester Ganjil & Genap (1 Tahun Penuh) langsung dari Profil Guru.'
                     : 'PROTA secara otomatis merangkum seluruh alokasi waktu dan bab pokok untuk Semester Ganjil & Genap langsung dari Profil Guru.'}
@@ -1700,8 +1699,8 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
             ) : (
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="block text-slate-700 font-semibold text-xs">Semester</label>
-                  <span className="text-[10px] text-slate-500">
+                  <label className="block text-[var(--app-text)] font-semibold text-xs">Semester</label>
+                  <span className="text-[10px] text-[var(--app-text-muted)] tabular-nums">
                     {availableBabMaterials.length} Bab Profil Guru
                   </span>
                 </div>
@@ -1709,10 +1708,10 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                   <button
                     type="button"
                     onClick={() => handleSemesterChange('Ganjil')}
-                    className={`py-1.5 px-2 rounded-lg font-semibold text-[11px] text-center transition border ${
+                    className={`py-1.5 px-2 rounded-lg font-semibold text-[11px] text-center transition border cursor-pointer ${
                       semester === 'Ganjil'
-                        ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
-                        : 'bg-white text-slate-700 hover:bg-slate-100 border-slate-300'
+                        ? 'bg-[#2B4D5F] text-white border-[#2B4D5F]'
+                        : 'bg-[var(--app-surface)] text-[var(--app-text)] hover:bg-[var(--app-surface-muted)] border-[var(--app-border)]'
                     }`}
                   >
                     Semester 1
@@ -1720,10 +1719,10 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                   <button
                     type="button"
                     onClick={() => handleSemesterChange('Genap')}
-                    className={`py-1.5 px-2 rounded-lg font-semibold text-[11px] text-center transition border ${
+                    className={`py-1.5 px-2 rounded-lg font-semibold text-[11px] text-center transition border cursor-pointer ${
                       semester === 'Genap'
-                        ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
-                        : 'bg-white text-slate-700 hover:bg-slate-100 border-slate-300'
+                        ? 'bg-[#2B4D5F] text-white border-[#2B4D5F]'
+                        : 'bg-[var(--app-surface)] text-[var(--app-text)] hover:bg-[var(--app-surface-muted)] border-[var(--app-border)]'
                     }`}
                   >
                     Semester 2
@@ -1731,10 +1730,10 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                   <button
                     type="button"
                     onClick={() => handleSemesterChange('1 Tahun')}
-                    className={`py-1.5 px-2 rounded-lg font-semibold text-[11px] text-center transition border ${
+                    className={`py-1.5 px-2 rounded-lg font-semibold text-[11px] text-center transition border cursor-pointer ${
                       semester === '1 Tahun'
-                        ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
-                        : 'bg-white text-slate-700 hover:bg-slate-100 border-slate-300'
+                        ? 'bg-[#2B4D5F] text-white border-[#2B4D5F]'
+                        : 'bg-[var(--app-surface)] text-[var(--app-text)] hover:bg-[var(--app-surface-muted)] border-[var(--app-border)]'
                     }`}
                   >
                     1 Tahun
@@ -1751,31 +1750,28 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
             docType === 'atp' ||
             docType === 'prota' ||
             docType === 'prosem' ? (
-              <div className="bg-gradient-to-br from-blue-50 to-indigo-50/70 border border-blue-200 rounded-xl p-3 space-y-2.5 shadow-xs">
-                <div className="flex items-center justify-between">
+              <div className="bg-[var(--app-surface-muted)] border border-[var(--app-border-strong)] rounded-xl p-3 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center space-x-2">
-                    <span className="flex h-2 w-2 relative">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                      <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-                    </span>
-                    <span className="text-xs font-bold text-slate-800">
+                    <span className="inline-block rounded-full h-2 w-2 bg-emerald-500 shrink-0" />
+                    <span className="text-xs font-bold text-[var(--app-text)]">
                       Tersinkron Otomatis dengan Profil Guru &amp; Kaldik
                     </span>
                   </div>
-                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-300">
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-[var(--app-mint)] text-[var(--app-mint-ink)] border border-emerald-300/60 dark:border-emerald-700/60 shrink-0">
                     Otomatis Seluruh Bab
                   </span>
                 </div>
 
                 {/* List Bab yang tersinkron */}
-                <div className="bg-white/95 p-2.5 rounded-lg border border-blue-200 space-y-1.5">
-                  <div className="text-[11px] font-bold text-slate-800 flex items-center justify-between">
+                <div className="bg-[var(--app-surface)] p-2.5 rounded-xl border border-[var(--app-border)] space-y-1.5">
+                  <div className="text-[11px] font-bold text-[var(--app-text)] flex items-center justify-between gap-2">
                     <span>
                       {docType === 'prota'
                         ? 'Daftar Seluruh Bab Profil Guru (1 Tahun Ajaran Penuh):'
                         : `Daftar Seluruh Bab Profil Guru (Semester ${semester}):`}
                     </span>
-                    <span className="text-blue-700 font-semibold text-[10px] bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
+                    <span className="text-[#2B4D5F] dark:text-[#7EB3CC] font-bold text-[10px] bg-[var(--app-accent-soft)] px-2 py-0.5 rounded-md border border-[var(--app-border-strong)] tabular-nums shrink-0">
                       {docType === 'prota'
                         ? `${getProfileBabMaterials('Ganjil').length + getProfileBabMaterials('Genap').length} Bab Terdata`
                         : `${availableBabMaterials.length} Bab Terdata`}
@@ -1787,18 +1783,18 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                         {getProfileBabMaterials('Ganjil').map((m, idx) => (
                           <span
                             key={`g-${idx}`}
-                            className="inline-flex items-center text-[11px] px-2.5 py-1 rounded-md bg-blue-50 text-blue-900 border border-blue-200 font-medium"
+                            className="inline-flex items-center text-[11px] px-2.5 py-1 rounded-lg bg-[var(--app-accent-soft)] text-[var(--app-text)] border border-[var(--app-border-strong)] font-medium tabular-nums"
                           >
-                            <span className="font-bold mr-1 text-blue-700">Sem 1 •</span>
+                            <span className="font-bold mr-1 text-[#2B4D5F] dark:text-[#7EB3CC]">Sem 1 •</span>
                             {m.essentialMaterial || m.tpName} {m.allocatedHours ? `(${m.allocatedHours} JP)` : ''}
                           </span>
                         ))}
                         {getProfileBabMaterials('Genap').map((m, idx) => (
                           <span
                             key={`gn-${idx}`}
-                            className="inline-flex items-center text-[11px] px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-900 border border-indigo-200 font-medium"
+                            className="inline-flex items-center text-[11px] px-2.5 py-1 rounded-lg bg-[var(--app-surface-muted)] text-[var(--app-text)] border border-[var(--app-border)] font-medium tabular-nums"
                           >
-                            <span className="font-bold mr-1 text-indigo-700">Sem 2 •</span>
+                            <span className="font-bold mr-1 text-[#2B4D5F] dark:text-[#7EB3CC]">Sem 2 •</span>
                             {m.essentialMaterial || m.tpName} {m.allocatedHours ? `(${m.allocatedHours} JP)` : ''}
                           </span>
                         ))}
@@ -1807,9 +1803,9 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                       availableBabMaterials.map((m, idx) => (
                         <span
                           key={idx}
-                          className="inline-flex items-center text-[11px] px-2.5 py-1 rounded-md bg-blue-50 text-blue-900 border border-blue-200 font-medium"
+                          className="inline-flex items-center text-[11px] px-2.5 py-1 rounded-lg bg-[var(--app-accent-soft)] text-[var(--app-text)] border border-[var(--app-border-strong)] font-medium tabular-nums"
                         >
-                          <span className="font-bold mr-1 text-blue-700">Bab {idx + 1}:</span>
+                          <span className="font-bold mr-1 text-[#2B4D5F] dark:text-[#7EB3CC]">Bab {idx + 1}:</span>
                           {m.essentialMaterial || m.tpName} {m.allocatedHours ? `(${m.allocatedHours} JP)` : ''}
                         </span>
                       ))
@@ -1827,34 +1823,30 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                   const totalHours = totalEffWeeks * (hoursPerMeeting || 3);
 
                   return (
-                    <div className="bg-emerald-50/90 border border-emerald-300 rounded-xl p-3 space-y-2 text-xs shadow-2xs">
+                    <div className="bg-[var(--app-mint)]/50 border border-emerald-300/70 dark:border-emerald-700/60 rounded-xl p-3 space-y-2 text-xs">
                       <div className="flex items-center justify-between flex-wrap gap-2">
                         <div className="flex items-center space-x-2">
-                          <CalendarCheck className="w-4 h-4 text-emerald-700 shrink-0" />
-                          <span className="font-bold text-emerald-950">
+                          <CalendarCheck className="w-4 h-4 text-[var(--app-mint-ink)] shrink-0" />
+                          <span className="font-bold text-[var(--app-mint-ink)]">
                             Acuan PROSEM Tersinkron: Analisis Alokasi Waktu
                           </span>
                         </div>
-                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
-                          isUploadMandiri && customFile
-                            ? 'bg-indigo-100 text-indigo-800 border-indigo-300'
-                            : 'bg-blue-100 text-blue-800 border-blue-300'
-                        }`}>
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-[var(--app-surface)] text-[#2B4D5F] dark:text-[#7EB3CC] border border-[var(--app-border-strong)]">
                           {isUploadMandiri && customFile
                             ? `Pilihan 2: Upload Mandiri (${customFile})`
                             : `Pilihan 1: Hasil Analisis KALDIK`}
                         </span>
                       </div>
 
-                      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-emerald-900 bg-white/80 p-2 rounded-lg border border-emerald-200">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--app-text)] bg-[var(--app-surface)] p-2 rounded-lg border border-[var(--app-border)] tabular-nums">
                         <div>
-                          Semester {semester}: <strong className="text-emerald-950">{totalEffWeeks} Pekan Efektif KBM</strong> • Alokasi <strong className="text-blue-800">{totalHours} JP Tatap Muka</strong> ({hoursPerMeeting} JP/Minggu)
+                          Semester {semester}: <strong className="text-[var(--app-mint-ink)]">{totalEffWeeks} Pekan Efektif KBM</strong> • Alokasi <strong className="text-[#2B4D5F] dark:text-[#7EB3CC]">{totalHours} JP Tatap Muka</strong> ({hoursPerMeeting} JP/Minggu)
                         </div>
                         {onNavigate && (
                           <button
                             type="button"
                             onClick={() => onNavigate('analisis_alokasi_waktu')}
-                            className="text-blue-700 hover:text-blue-900 font-bold underline cursor-pointer text-[11px] flex items-center space-x-1"
+                            className="text-[#2B4D5F] dark:text-[#7EB3CC] hover:underline font-bold cursor-pointer text-[11px] flex items-center space-x-1"
                           >
                             <span>Pilih KALDIK / Upload Mandiri →</span>
                           </button>
@@ -1868,20 +1860,20 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
               <div className="space-y-2">
                 {/* CAKUPAN PENILAIAN KKTP (PER BAB / LINGKUP MATERI ATAU SELURUH BAB) */}
                 {(docType === 'kktp' || docType === 'ai_kktp') && (
-                  <div className="bg-gradient-to-br from-indigo-50/90 via-blue-50/70 to-white border border-indigo-200 rounded-xl p-3.5 space-y-2.5 shadow-xs">
-                    <div className="flex items-center justify-between">
+                  <div className="bg-[var(--app-surface-muted)] border border-[var(--app-border-strong)] rounded-xl p-3.5 space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center space-x-2">
-                        <CheckSquare className="w-4 h-4 text-indigo-700 shrink-0" />
-                        <span className="text-xs font-bold text-slate-800">
+                        <CheckSquare className="w-4 h-4 text-[#2B4D5F] dark:text-[#7EB3CC] shrink-0" />
+                        <span className="text-xs font-bold text-[var(--app-text)]">
                           Cakupan Penilaian Kriteria Ketercapaian (KKTP):
                         </span>
                       </div>
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 border border-indigo-200">
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-[var(--app-accent-soft)] text-[#2B4D5F] dark:text-[#7EB3CC] border border-[var(--app-border-strong)] shrink-0">
                         Standar Asesmen BSKAP
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-lg">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5 bg-[var(--app-surface)] p-1 rounded-xl border border-[var(--app-border)]">
                       <button
                         type="button"
                         onClick={() => {
@@ -1892,10 +1884,10 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                             setTopic(`Seluruh Materi Pokok Semester ${semester}`);
                           }
                         }}
-                        className={`py-1.5 px-2 rounded-md text-xs font-bold transition flex items-center justify-center space-x-1 ${
+                        className={`py-1.5 px-2 rounded-lg text-xs font-bold transition flex items-center justify-center space-x-1 cursor-pointer ${
                           kktpScope === 'semester'
-                            ? 'bg-white text-indigo-800 shadow-xs border border-indigo-200'
-                            : 'text-slate-600 hover:text-slate-900'
+                            ? 'bg-[#2B4D5F] text-white'
+                            : 'text-[var(--app-text-muted)] hover:text-[var(--app-text)]'
                         }`}
                         title="KKTP per Semester (Semester 1 / Ganjil atau Semester 2 / Genap) - Standar Baku BSKAP"
                       >
@@ -1907,10 +1899,10 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                           setKktpScope('year');
                           setTopic(`KKTP 1 Tahun Pelajaran Penuh (Semester 1 & 2)`);
                         }}
-                        className={`py-1.5 px-2 rounded-md text-xs font-bold transition flex items-center justify-center space-x-1 ${
+                        className={`py-1.5 px-2 rounded-lg text-xs font-bold transition flex items-center justify-center space-x-1 cursor-pointer ${
                           kktpScope === 'year'
-                            ? 'bg-white text-indigo-800 shadow-xs border border-indigo-200'
-                            : 'text-slate-600 hover:text-slate-900'
+                            ? 'bg-[#2B4D5F] text-white'
+                            : 'text-[var(--app-text-muted)] hover:text-[var(--app-text)]'
                         }`}
                         title="KKTP 1 Tahun Penuh (Mencakup Semester Ganjil & Genap Sekaligus)"
                       >
@@ -1932,10 +1924,10 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                             }
                           }
                         }}
-                        className={`py-1.5 px-2 rounded-md text-xs font-bold transition flex items-center justify-center space-x-1 ${
+                        className={`py-1.5 px-2 rounded-lg text-xs font-bold transition flex items-center justify-center space-x-1 cursor-pointer ${
                           kktpScope === 'bab'
-                            ? 'bg-white text-indigo-800 shadow-xs border border-indigo-200'
-                            : 'text-slate-600 hover:text-slate-900'
+                            ? 'bg-[#2B4D5F] text-white'
+                            : 'text-[var(--app-text-muted)] hover:text-[var(--app-text)]'
                         }`}
                         title="KKTP spesifik untuk 1 Bab / Lingkup Materi tertentu"
                       >
@@ -1944,39 +1936,39 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                     </div>
 
                     {kktpScope === 'semester' ? (
-                      <div className="p-2.5 bg-white rounded-lg border border-indigo-100 text-[11px] text-slate-700 space-y-1">
-                        <div className="flex items-center justify-between">
-                          <span className="font-bold text-indigo-900">
+                      <div className="p-2.5 bg-[var(--app-surface)] rounded-lg border border-[var(--app-border)] text-[11px] text-[var(--app-text)] space-y-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-bold text-[#2B4D5F] dark:text-[#7EB3CC]">
                             Mode Penilaian KKTP Setiap Semester (Semester {semester}):
                           </span>
-                          <span className="text-[10px] font-semibold bg-emerald-50 text-emerald-700 px-1.5 py-0.5 rounded border border-emerald-200">
+                          <span className="text-[10px] font-bold bg-[var(--app-mint)] text-[var(--app-mint-ink)] px-1.5 py-0.5 rounded border border-emerald-300/60 dark:border-emerald-700/60">
                             Pondasi Baku Deep Learning
                           </span>
                         </div>
-                        <p className="text-slate-600">
-                          Dokumen KKTP dibuat untuk <strong>setiap semester</strong> (Semester {semester === 'Ganjil' ? '1 (Ganjil)' : '2 (Genap)'}), menyusun instrumen penilaian rinci untuk <strong>setiap TP</strong> pada seluruh {availableBabMaterials.length} bab semester ini lengkap dengan rubrik deskriptif 4 level, interval nilai ketuntasan, matriks rekapitulasi semester, dan lembar ceklis asesmen siswa.
+                        <p className="text-[var(--app-text-muted)]">
+                          Dokumen KKTP dibuat untuk <strong className="text-[var(--app-text)]">setiap semester</strong> (Semester {semester === 'Ganjil' ? '1 (Ganjil)' : '2 (Genap)'}), menyusun instrumen penilaian rinci untuk <strong className="text-[var(--app-text)]">setiap TP</strong> pada seluruh {availableBabMaterials.length} bab semester ini lengkap dengan rubrik deskriptif 4 level, interval nilai ketuntasan, matriks rekapitulasi semester, dan lembar ceklis asesmen siswa.
                         </p>
                       </div>
                     ) : kktpScope === 'year' ? (
-                      <div className="p-2.5 bg-white rounded-lg border border-indigo-100 text-[11px] text-slate-700 space-y-1">
-                        <div className="font-bold text-indigo-900">
-                          Mode Penilaian KKTP 1 Tahun Pelajaran Penuh (Semester 1 & 2):
+                      <div className="p-2.5 bg-[var(--app-surface)] rounded-lg border border-[var(--app-border)] text-[11px] text-[var(--app-text)] space-y-1">
+                        <div className="font-bold text-[#2B4D5F] dark:text-[#7EB3CC]">
+                          Mode Penilaian KKTP 1 Tahun Pelajaran Penuh (Semester 1 &amp; 2):
                         </div>
-                        <p className="text-slate-600">
-                          Dokumen KKTP merangkum instrumen penilaian seluruh TP untuk <strong>1 Tahun Pelajaran Penuh</strong> (mencakup Semester 1 dan Semester 2 sekaligus) secara komprehensif dari Profil Guru & Master CP.
+                        <p className="text-[var(--app-text-muted)]">
+                          Dokumen KKTP merangkum instrumen penilaian seluruh TP untuk <strong className="text-[var(--app-text)]">1 Tahun Pelajaran Penuh</strong> (mencakup Semester 1 dan Semester 2 sekaligus) secara komprehensif dari Profil Guru &amp; Master CP.
                         </p>
                       </div>
                     ) : (
-                      <p className="text-[11px] text-indigo-800 bg-indigo-50/70 p-2 rounded-md border border-indigo-100">
+                      <p className="text-[11px] text-[#2B4D5F] dark:text-[#7EB3CC] bg-[var(--app-accent-soft)] p-2 rounded-lg border border-[var(--app-border-strong)]">
                         🎯 <strong>Fokus Penilaian TP:</strong> Pilih Bab/Lingkup Materi di bawah ini untuk menyusun instrumen penilaian setiap TP dalam bab tersebut secara mendalam (Rubrik 4 Level, Matriks Interval, &amp; Lembar Ceklis Asesmen Siswa).
                       </p>
                     )}
                   </div>
                 )}
 
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center space-x-2">
-                    <label className="block text-slate-800 font-bold text-xs">
+                    <label className="block text-[var(--app-text)] font-bold text-xs">
                       Topik / Materi Pokok Pembelajaran *
                     </label>
                     {availableBabMaterials.some(
@@ -1984,7 +1976,7 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                         (m.essentialMaterial && m.essentialMaterial.trim().toLowerCase() === topic.trim().toLowerCase()) ||
                         (m.tpName && m.tpName.trim().toLowerCase() === topic.trim().toLowerCase())
                     ) && (
-                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-lg text-[10px] font-bold bg-[var(--app-mint)] text-[var(--app-mint-ink)] border border-emerald-300/60 dark:border-emerald-700/60">
                         ✓ Sesuai Bab Profil Guru
                       </span>
                     )}
@@ -2000,7 +1992,7 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                       }
                     }}
                     title="Kembalikan / sesuaikan topik ke Bab Profil Guru"
-                    className="text-[11px] font-semibold text-blue-600 hover:text-blue-800 hover:underline flex items-center space-x-1"
+                    className="text-[11px] font-semibold text-[#2B4D5F] dark:text-[#7EB3CC] hover:underline flex items-center space-x-1 cursor-pointer"
                   >
                     <RotateCcw className="w-3 h-3" />
                     <span>Sesuaikan Bab Profil Guru</span>
@@ -2009,13 +2001,13 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
 
                 {/* Dropdown Bab / Lingkup Materi Pokok dari Profil Guru */}
                 {availableBabMaterials.length > 0 && (
-                  <div className="bg-blue-50/80 p-2.5 rounded-xl border border-blue-200 space-y-1.5 shadow-sm">
-                    <div className="flex items-center justify-between text-[11px] font-bold text-blue-950">
+                  <div className="bg-[var(--app-accent-soft)] p-2.5 rounded-xl border border-[var(--app-border-strong)] space-y-1.5">
+                    <div className="flex items-center justify-between text-[11px] font-bold text-[var(--app-text)]">
                       <span className="flex items-center space-x-1.5">
-                        <BookOpen className="w-3.5 h-3.5 text-blue-700" />
+                        <BookOpen className="w-3.5 h-3.5 text-[#2B4D5F] dark:text-[#7EB3CC]" />
                         <span>Pilih Bab / Lingkup Materi Pokok (Profil Guru - Semester {semester}):</span>
                       </span>
-                      <span className="text-[10px] font-medium text-blue-700">
+                      <span className="text-[10px] font-bold text-[#2B4D5F] dark:text-[#7EB3CC] tabular-nums">
                         {availableBabMaterials.length} Bab
                       </span>
                     </div>
@@ -2050,7 +2042,7 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                           }
                         }
                       }}
-                      className="w-full px-2.5 py-1.5 bg-white border border-blue-300 rounded-lg text-slate-900 font-semibold text-xs focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm"
+                      className="saas-input w-full px-2.5 py-1.5 rounded-lg font-semibold text-xs cursor-pointer"
                     >
                       {availableBabMaterials.map((item, idx) => {
                         const matTitle = item.essentialMaterial || item.tpName;
@@ -2076,24 +2068,24 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                     setHasManuallyModified(true);
                   }}
                   placeholder="Ketik atau edit nama Bab / Lingkup Materi Pokok..."
-                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-slate-900 font-bold text-xs focus:outline-none focus:border-blue-600 shadow-inner"
+                  className="saas-input w-full px-3 py-2 rounded-lg font-bold text-xs"
                 />
 
                 {/* DAFTAR TUJUAN PEMBELAJARAN (TP) TERSINKRON PROFIL GURU (MULTI-SELECT CHECKBOXES) */}
                 {(docType === 'modul_ajar' || docType === 'lkpd' || docType === 'rubrik_penilaian' || docType === 'asesmen' || ((docType === 'kktp' || docType === 'ai_kktp') && kktpScope === 'bab')) && (
-                  <div className="space-y-2 p-3 bg-slate-50/90 rounded-xl border border-slate-200">
+                  <div className="space-y-2.5 p-3 bg-[var(--app-surface-muted)] rounded-xl border border-[var(--app-border)]">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                       <div>
-                        <div className="flex items-center space-x-2">
-                          <Target className="w-4 h-4 text-emerald-600 shrink-0" />
-                          <span className="text-xs font-bold text-slate-800">
+                        <div className="flex items-center space-x-2 flex-wrap gap-y-1">
+                          <Target className="w-4 h-4 text-[var(--app-mint-ink)] shrink-0" />
+                          <span className="text-xs font-bold text-[var(--app-text)]">
                             {docType === 'kktp' || docType === 'ai_kktp' ? 'Tujuan Pembelajaran (TP) yang Dinilai (KKTP):' : 'Tujuan Pembelajaran (TP) Tersinkron Profil Guru:'}
                           </span>
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-[var(--app-mint)] text-[var(--app-mint-ink)] border border-emerald-300/60 dark:border-emerald-700/60 tabular-nums">
                             {selectedTPIds.length} TP Ditandai {docType === 'kktp' || docType === 'ai_kktp' ? 'untuk KKTP' : 'untuk RPM'}
                           </span>
                         </div>
-                        <p className="text-[10px] text-slate-500 mt-0.5">
+                        <p className="text-[10px] text-[var(--app-text-muted)] mt-0.5">
                           {docType === 'kktp' || docType === 'ai_kktp'
                             ? 'Tandai satu atau seluruh TP dalam bab/lingkup materi ini untuk dinilai kriteria ketercapaiannya (rubrik 4 level, interval, & lembar ceklis).'
                             : 'Tandai satu atau lebih dari 1 TP yang ingin dimasukkan ke dalam modul ajar / RPM.'}
@@ -2116,10 +2108,10 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                             syncSelectedTPsToForm(ids, allSyncedTPs);
                             setHasManuallyModified(true);
                           }}
-                          className="px-2 py-1 bg-white hover:bg-slate-100 text-blue-700 border border-blue-200 rounded text-[10px] font-semibold transition flex items-center space-x-1 shadow-xs"
+                          className="px-2 py-1 bg-[var(--app-surface)] hover:bg-[var(--app-accent-soft)] text-[#2B4D5F] dark:text-[#7EB3CC] border border-[var(--app-border-strong)] rounded-lg text-[10px] font-semibold transition flex items-center space-x-1 cursor-pointer"
                           title="Tandai seluruh TP pada Bab ini"
                         >
-                          <CheckCheck className="w-3 h-3 text-blue-600" />
+                          <CheckCheck className="w-3 h-3" />
                           <span>Tandai Bab Ini</span>
                         </button>
 
@@ -2131,11 +2123,11 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                             syncSelectedTPsToForm(allIds, allSyncedTPs);
                             setHasManuallyModified(true);
                           }}
-                          className="px-2 py-1 bg-white hover:bg-slate-100 text-emerald-700 border border-emerald-200 rounded text-[10px] font-semibold transition flex items-center space-x-1 shadow-xs"
+                          className="px-2 py-1 bg-[var(--app-surface)] hover:bg-[var(--app-mint)] text-[var(--app-mint-ink)] border border-emerald-300/60 dark:border-emerald-700/60 rounded-lg text-[10px] font-semibold transition flex items-center space-x-1 cursor-pointer"
                           title="Tandai seluruh TP di Semester ini"
                         >
-                          <CheckSquare className="w-3 h-3 text-emerald-600" />
-                          <span>Tandai Semua ({allSyncedTPs.length})</span>
+                          <CheckSquare className="w-3 h-3" />
+                          <span className="tabular-nums">Tandai Semua ({allSyncedTPs.length})</span>
                         </button>
 
                         {selectedTPIds.length > 0 && (
@@ -2146,7 +2138,7 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                               syncSelectedTPsToForm([], allSyncedTPs);
                               setHasManuallyModified(true);
                             }}
-                            className="px-2 py-1 bg-white hover:bg-red-50 text-slate-600 hover:text-red-700 border border-slate-200 rounded text-[10px] font-semibold transition"
+                            className="px-2 py-1 bg-[var(--app-surface)] hover:bg-rose-500/10 text-[var(--app-text-muted)] hover:text-rose-600 dark:hover:text-rose-400 border border-[var(--app-border)] rounded-lg text-[10px] font-semibold transition cursor-pointer"
                             title="Hapus semua tanda TP"
                           >
                             <span>Batal Semua</span>
@@ -2157,11 +2149,11 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
 
                     {/* List of TPs with Checkboxes */}
                     {allSyncedTPs.length === 0 ? (
-                      <div className="p-3 bg-white rounded-lg border border-slate-200 text-center text-xs text-slate-500">
+                      <div className="p-3 bg-[var(--app-surface)] rounded-lg border border-[var(--app-border)] text-center text-xs text-[var(--app-text-muted)]">
                         Belum ada rumusan TP yang terdaftar di Profil Guru. Anda dapat mengisinya di menu Profil Guru Mata Pelajaran atau memasukkan rumusan manual.
                       </div>
                     ) : (
-                      <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
+                      <div className="space-y-2 max-h-64 overflow-y-auto custom-scrollbar pr-1">
                         {/* Grouped by Bab */}
                         {availableBabMaterials.map((mat: any, bIdx: number) => {
                           const babTitle = mat.essentialMaterial || mat.tpName || `Bab ${bIdx + 1}`;
@@ -2176,27 +2168,27 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                           return (
                             <div
                               key={bIdx}
-                              className={`rounded-lg border transition-all ${
+                              className={`rounded-xl border transition-all overflow-hidden ${
                                 isCurrentBab
-                                  ? 'bg-white border-blue-300 shadow-xs ring-1 ring-blue-100'
-                                  : 'bg-white/90 border-slate-200 hover:border-slate-300'
+                                  ? 'bg-[var(--app-surface)] border-[#2B4D5F] dark:border-[#7EB3CC]'
+                                  : 'bg-[var(--app-surface)] border-[var(--app-border)] hover:border-[var(--app-border-strong)]'
                               }`}
                             >
                               {/* Bab Sub-header */}
-                              <div className="px-2.5 py-1.5 bg-slate-100/90 border-b border-slate-200/80 flex items-center justify-between text-[11px]">
-                                <div className="flex items-center space-x-1.5 font-bold text-slate-800 truncate">
-                                  <span className="px-1.5 py-0.2 rounded text-[9px] bg-blue-100 text-blue-800 shrink-0 font-mono">
+                              <div className="px-2.5 py-1.5 bg-[var(--app-surface-muted)] border-b border-[var(--app-border)] flex items-center justify-between text-[11px] gap-2">
+                                <div className="flex items-center space-x-1.5 font-bold text-[var(--app-text)] truncate">
+                                  <span className="px-1.5 py-0.5 rounded text-[9px] bg-[var(--app-accent-soft)] text-[#2B4D5F] dark:text-[#7EB3CC] border border-[var(--app-border-strong)] shrink-0 font-mono">
                                     {mat.tpCode || `Bab ${bIdx + 1}`}
                                   </span>
                                   <span className="truncate">{babTitle}</span>
                                   {mat.allocatedHours && (
-                                    <span className="text-[10px] text-slate-500 font-normal shrink-0">
+                                    <span className="text-[10px] text-[var(--app-text-muted)] font-normal shrink-0 tabular-nums">
                                       ({mat.allocatedHours} JP)
                                     </span>
                                   )}
                                 </div>
                                 <div className="flex items-center space-x-1.5 shrink-0">
-                                  <span className="text-[10px] text-slate-500 font-medium">
+                                  <span className="text-[10px] text-[var(--app-text-muted)] font-medium tabular-nums">
                                     {selectedInBabCount}/{babTPs.length} dipilih
                                   </span>
                                   <button
@@ -2218,7 +2210,7 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                                         setTopic(babTitle);
                                       }
                                     }}
-                                    className="text-[10px] font-semibold text-blue-600 hover:text-blue-800 hover:underline px-1 py-0.5 rounded"
+                                    className="text-[10px] font-semibold text-[#2B4D5F] dark:text-[#7EB3CC] hover:underline px-1 py-0.5 rounded cursor-pointer"
                                   >
                                     {allSelectedInBab ? 'Batal Bab' : 'Pilih Bab'}
                                   </button>
@@ -2233,32 +2225,32 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                                     <div
                                       key={tp.id}
                                       onClick={() => handleToggleTP(tp.id)}
-                                      className={`p-2 rounded-md border text-left cursor-pointer transition flex items-start space-x-2.5 ${
+                                      className={`p-2 rounded-lg border text-left cursor-pointer transition flex items-start space-x-2.5 ${
                                         isChecked
-                                          ? 'bg-emerald-50/90 border-emerald-300 ring-1 ring-emerald-400/80 text-emerald-950 shadow-xs'
-                                          : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-700'
+                                          ? 'bg-[var(--app-mint)]/60 border-emerald-400/70 dark:border-emerald-600/70 text-[var(--app-text)]'
+                                          : 'bg-[var(--app-surface)] hover:bg-[var(--app-surface-muted)] border-[var(--app-border)] text-[var(--app-text)]'
                                       }`}
                                     >
                                       <div className="mt-0.5 shrink-0">
                                         {isChecked ? (
-                                          <CheckSquare className="w-4 h-4 text-emerald-600" />
+                                          <CheckSquare className="w-4 h-4 text-[var(--app-mint-ink)]" />
                                         ) : (
-                                          <Square className="w-4 h-4 text-slate-400" />
+                                          <Square className="w-4 h-4 text-[var(--app-text-muted)]" />
                                         )}
                                       </div>
                                       <div className="flex-1 min-w-0">
                                         <div className="flex items-center space-x-1.5">
                                           <span
-                                            className={`font-mono font-bold text-[10px] px-1.5 py-0.2 rounded shrink-0 ${
+                                            className={`font-mono font-bold text-[10px] px-1.5 py-0.5 rounded shrink-0 ${
                                               isChecked
-                                                ? 'bg-emerald-200 text-emerald-900'
-                                                : 'bg-slate-100 text-slate-600'
+                                                ? 'bg-[var(--app-mint)] text-[var(--app-mint-ink)]'
+                                                : 'bg-[var(--app-surface-muted)] text-[var(--app-text-muted)]'
                                             }`}
                                           >
                                             {tp.tpCode}
                                           </span>
                                         </div>
-                                        <p className="text-xs leading-snug mt-1 font-normal text-slate-800">
+                                        <p className="text-xs leading-snug mt-1 font-normal text-[var(--app-text)]">
                                           {tp.text}
                                         </p>
                                       </div>
@@ -2274,16 +2266,16 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
 
                     {/* Realtime Synchronized Summary Box */}
                     {selectedTPIds.length > 0 && (
-                      <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-                        <div className="flex items-center space-x-2 text-emerald-900 font-semibold">
-                          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                      <div className="p-2.5 rounded-lg bg-[var(--app-mint)]/60 border border-emerald-300/60 dark:border-emerald-700/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                        <div className="flex items-center space-x-2 text-[var(--app-mint-ink)] font-semibold">
+                          <CheckCircle2 className="w-4 h-4 shrink-0" />
                           <span>
-                            <strong>{selectedTPIds.length} TP</strong> ditandai untuk dimasukkan ke dalam RPM &amp; Modul Ajar.
+                            <strong className="tabular-nums">{selectedTPIds.length} TP</strong> ditandai untuk dimasukkan ke dalam RPM &amp; Modul Ajar.
                           </span>
                         </div>
                         {docType === 'modul_ajar' && (
                           <div className="flex items-center space-x-2">
-                            <span className="text-[11px] text-emerald-800 font-bold bg-emerald-100/70 px-2 py-0.5 rounded border border-emerald-300">
+                            <span className="text-[11px] text-[var(--app-mint-ink)] font-bold bg-[var(--app-surface)] px-2 py-0.5 rounded-md border border-emerald-300/60 dark:border-emerald-700/60 tabular-nums">
                               {meetingCount} Pertemuan (Pilihan Manual Guru)
                             </span>
                           </div>
@@ -2297,59 +2289,59 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
 
             {/* Meeting and JP configuration for RPM */}
             {docType === 'modul_ajar' && (
-              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
-                <div className="flex items-center justify-between pb-2 border-b border-slate-200/80">
-                  <div className="flex items-center space-x-2">
-                    <span className="w-2.5 h-2.5 rounded-full bg-blue-600" />
-                    <span className="text-xs font-bold text-slate-900">
+              <div className="p-3.5 rounded-xl bg-[var(--app-surface-muted)] border border-[var(--app-border)] space-y-3">
+                <div className="flex items-center justify-between gap-2 pb-2 border-b border-[var(--app-border)]">
+                  <div className="flex items-center space-x-2 flex-wrap gap-y-1">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#2B4D5F] dark:bg-[#7EB3CC]" />
+                    <span className="text-xs font-bold text-[var(--app-text)]">
                       Format Rencana Pelaksanaan Modul (RPM)
                     </span>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200">
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[var(--app-accent-soft)] text-[#2B4D5F] dark:text-[#7EB3CC] border border-[var(--app-border-strong)]">
                       Sintaks Deep Learning
                     </span>
                   </div>
                   <button
                     type="button"
                     onClick={handleResetRPMFormat}
-                    className="px-2.5 py-1 rounded-lg bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 hover:border-rose-300 text-[11px] font-semibold transition flex items-center gap-1.5 shadow-xs"
+                    className="px-2.5 py-1 rounded-lg bg-[var(--app-surface)] hover:bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-300/60 dark:border-rose-700/60 text-[11px] font-semibold transition flex items-center gap-1.5 cursor-pointer shrink-0"
                     title="Reset semua format acuan, file kustom, alokasi waktu, dan tujuan pembelajaran ke format standar resmi RPM"
                   >
-                    <RotateCcw className="w-3 h-3 text-rose-600" />
+                    <RotateCcw className="w-3 h-3" />
                     <span>Reset Ulang Format RPM</span>
                   </button>
                 </div>
 
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <label className="text-xs font-bold text-slate-800 flex items-center space-x-1.5">
-                      <Clock className="w-3.5 h-3.5 text-blue-600" />
-                      <span>Jumlah Pertemuan & Alokasi Jam (JP)</span>
+                  <div className="flex items-center justify-between gap-2">
+                    <label className="text-xs font-bold text-[var(--app-text)] flex items-center space-x-1.5">
+                      <Clock className="w-3.5 h-3.5 text-[#2B4D5F] dark:text-[#7EB3CC]" />
+                      <span>Jumlah Pertemuan &amp; Alokasi Jam (JP)</span>
                     </label>
-                    <span className="text-[11px] font-mono font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
+                    <span className="text-[11px] font-mono font-bold text-[#2B4D5F] dark:text-[#7EB3CC] bg-[var(--app-accent-soft)] px-2 py-0.5 rounded-md border border-[var(--app-border-strong)] tabular-nums shrink-0">
                       Total: {meetingCount * hoursPerMeeting} JP ({meetingCount * hoursPerMeeting * minutesPerJP} Menit)
                     </span>
                   </div>
 
                   {/* Dual Grid */}
                   <div className="grid grid-cols-2 gap-2">
-                    <div className="bg-white p-2.5 rounded-lg border border-slate-200 space-y-1.5">
-                      <div className="flex items-center justify-between text-[11px] font-semibold text-slate-700">
+                    <div className="bg-[var(--app-surface)] p-2.5 rounded-xl border border-[var(--app-border)] space-y-1.5">
+                      <div className="flex items-center justify-between text-[11px] font-semibold text-[var(--app-text-muted)]">
                         <span className="flex items-center space-x-1">
                           <span>Jml Pertemuan:</span>
                           {(() => {
                             const matched = availableBabMaterials.find((m) => (m.essentialMaterial || m.tpName) === topic);
                             return matched ? (
-                              <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-800 border border-emerald-300">
+                              <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-[var(--app-mint)] text-[var(--app-mint-ink)] border border-emerald-300/60 dark:border-emerald-700/60">
                                 ✓ Sinkron Bab
                               </span>
                             ) : (
-                              <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-amber-50 text-amber-800 border border-amber-300">
+                              <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-[var(--app-peach)] text-[var(--app-peach-ink)] border border-[var(--app-peach-border)]">
                                 Pilihan Guru
                               </span>
                             );
                           })()}
                         </span>
-                        <span className="text-blue-600 font-bold">{meetingCount} Pertemuan</span>
+                        <span className="text-[#2B4D5F] dark:text-[#7EB3CC] font-bold tabular-nums">{meetingCount} Pertemuan</span>
                       </div>
                       <div className="flex items-center space-x-1.5">
                         <input
@@ -2362,9 +2354,9 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                             const val = parseNumberInput(e.target.value, 1, 1, 30);
                             setMeetingCount(val);
                           }}
-                          className="w-full px-2 py-1 bg-white border border-slate-300 rounded-md text-slate-900 font-mono font-bold text-xs text-center focus:outline-none focus:border-blue-600"
+                          className="saas-input w-full px-2 py-1 rounded-lg font-mono font-bold text-xs text-center tabular-nums"
                         />
-                        <span className="text-[11px] text-slate-500 shrink-0">Kali</span>
+                        <span className="text-[11px] text-[var(--app-text-muted)] shrink-0">Kali</span>
                       </div>
                       <div className="flex items-center space-x-1 pt-1">
                         {[1, 2, 3, 4, 5, 6].map((num) => (
@@ -2372,10 +2364,10 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                             key={num}
                             type="button"
                             onClick={() => setMeetingCount(num)}
-                            className={`flex-1 py-0.5 rounded text-[10px] font-semibold transition border ${
+                            className={`flex-1 py-0.5 rounded-md text-[10px] font-semibold transition border cursor-pointer tabular-nums ${
                               meetingCount === num
-                                ? 'bg-blue-600 text-white border-blue-600 font-bold shadow-xs'
-                                : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                                ? 'bg-[#2B4D5F] text-white border-[#2B4D5F] font-bold'
+                                : 'bg-[var(--app-surface-muted)] text-[var(--app-text-muted)] border-[var(--app-border)] hover:text-[var(--app-text)]'
                             }`}
                           >
                             {num}P
@@ -2384,17 +2376,17 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                       </div>
                     </div>
 
-                    <div className="bg-white p-2.5 rounded-lg border border-slate-200 space-y-1.5">
-                      <div className="flex items-center justify-between text-[11px] font-semibold text-slate-700">
+                    <div className="bg-[var(--app-surface)] p-2.5 rounded-xl border border-[var(--app-border)] space-y-1.5">
+                      <div className="flex items-center justify-between text-[11px] font-semibold text-[var(--app-text-muted)]">
                         <span className="flex items-center space-x-1">
                           <span>Jam/Pertemuan:</span>
                           {hoursPerMeeting === currentProfileJp && (
-                            <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-800 border border-emerald-300">
+                            <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-[var(--app-mint)] text-[var(--app-mint-ink)] border border-emerald-300/60 dark:border-emerald-700/60">
                               ✓ Kaldik / Profil
                             </span>
                           )}
                         </span>
-                        <span className="text-blue-600 font-bold">{hoursPerMeeting} JP</span>
+                        <span className="text-[#2B4D5F] dark:text-[#7EB3CC] font-bold tabular-nums">{hoursPerMeeting} JP</span>
                       </div>
                       <div className="flex items-center space-x-1.5">
                         <input
@@ -2411,9 +2403,9 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                               setMeetingCount(Math.max(1, Math.round(Number(matched.allocatedHours) / val)));
                             }
                           }}
-                          className="w-full px-2 py-1 bg-white border border-slate-300 rounded-md text-slate-900 font-mono font-bold text-xs text-center focus:outline-none focus:border-blue-600"
+                          className="saas-input w-full px-2 py-1 rounded-lg font-mono font-bold text-xs text-center tabular-nums"
                         />
-                        <span className="text-[11px] text-slate-500 shrink-0">JP</span>
+                        <span className="text-[11px] text-[var(--app-text-muted)] shrink-0">JP</span>
                       </div>
                       <div className="flex items-center space-x-1 pt-1">
                         {Array.from(new Set([2, 3, 4, 5, currentProfileJp]))
@@ -2429,10 +2421,10 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                                   setMeetingCount(Math.max(1, Math.round(Number(matched.allocatedHours) / jp)));
                                 }
                               }}
-                              className={`flex-1 py-0.5 rounded text-[10px] font-semibold transition border ${
+                              className={`flex-1 py-0.5 rounded-md text-[10px] font-semibold transition border cursor-pointer tabular-nums ${
                                 hoursPerMeeting === jp
-                                  ? 'bg-blue-600 text-white border-blue-600 font-bold shadow-xs'
-                                  : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                                  ? 'bg-[#2B4D5F] text-white border-[#2B4D5F] font-bold'
+                                  : 'bg-[var(--app-surface-muted)] text-[var(--app-text-muted)] border-[var(--app-border)] hover:text-[var(--app-text)]'
                               }`}
                               title={jp === currentProfileJp ? 'Sesuai JP/Minggu Kalender & Profil Guru' : undefined}
                             >
@@ -2450,7 +2442,7 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                               setMeetingCount(Math.max(1, Math.round(Number(matched.allocatedHours) / currentProfileJp)));
                             }
                           }}
-                          className="text-[10px] text-blue-600 hover:text-blue-800 hover:underline font-semibold block text-center w-full pt-0.5"
+                          className="text-[10px] text-[#2B4D5F] dark:text-[#7EB3CC] hover:underline font-semibold block text-center w-full pt-0.5 cursor-pointer"
                         >
                           ↻ Samakan Beban Kaldik ({currentProfileJp} JP/Minggu)
                         </button>
@@ -2463,53 +2455,53 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                     const matched = availableBabMaterials.find((m) => (m.essentialMaterial || m.tpName) === topic);
                     const babJp = matched?.allocatedHours ? Number(matched.allocatedHours) : meetingCount * hoursPerMeeting;
                     return (
-                      <div className="p-2.5 rounded-lg bg-emerald-50/90 border border-emerald-200 flex items-center justify-between text-[11px] text-emerald-950">
+                      <div className="p-2.5 rounded-xl bg-[var(--app-mint)]/60 border border-emerald-300/60 dark:border-emerald-700/60 flex items-center justify-between gap-2 text-[11px] text-[var(--app-mint-ink)]">
                         <span className="flex items-center space-x-1.5">
-                          <BookmarkCheck className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                          <BookmarkCheck className="w-3.5 h-3.5 shrink-0" />
                           <span>
-                            Alokasi Bab: <strong>{babJp} JP</strong> ÷ <strong>{hoursPerMeeting} JP/Mg</strong> = <strong>{meetingCount} Kali Pertemuan</strong>
+                            Alokasi Bab: <strong className="tabular-nums">{babJp} JP</strong> ÷ <strong className="tabular-nums">{hoursPerMeeting} JP/Mg</strong> = <strong className="tabular-nums">{meetingCount} Kali Pertemuan</strong>
                           </span>
                         </span>
-                        <span className="font-mono font-bold text-emerald-800 bg-white px-2 py-0.5 rounded border border-emerald-300 shrink-0">
+                        <span className="font-mono font-bold text-[var(--app-mint-ink)] bg-[var(--app-surface)] px-2 py-0.5 rounded-md border border-emerald-300/60 dark:border-emerald-700/60 shrink-0 tabular-nums">
                           Total: {meetingCount * hoursPerMeeting} JP
                         </span>
                       </div>
                     );
                   })()}
 
-                  <div className="p-2 rounded-lg bg-white border border-slate-200 flex items-center justify-between text-[11px] text-slate-600">
+                  <div className="p-2 rounded-xl bg-[var(--app-surface)] border border-[var(--app-border)] flex items-center justify-between gap-2 text-[11px] text-[var(--app-text-muted)]">
                     <div className="flex items-center space-x-1.5">
                       <span>Standar Durasi:</span>
                       <select
                         value={minutesPerJP}
                         onChange={(e) => setMinutesPerJP(Number(e.target.value))}
-                        className="bg-slate-50 border border-slate-300 rounded px-1.5 py-0.5 text-slate-800 font-semibold focus:outline-none text-xs"
+                        className="saas-input rounded-lg px-2 py-0.5 font-semibold text-xs cursor-pointer"
                       >
                         <option value={45}>45 Menit / JP (SMA)</option>
                         <option value={40}>40 Menit / JP (SMP)</option>
                         <option value={35}>35 Menit / JP (SD)</option>
                       </select>
                     </div>
-                    <span className="text-slate-800 font-bold">
+                    <span className="text-[var(--app-text)] font-bold tabular-nums">
                       {hoursPerMeeting * minutesPerJP} Menit / Pertemuan
                     </span>
                   </div>
                 </div>
 
                 {/* Manual TP (Tujuan Pembelajaran) Configuration */}
-                <div className="pt-2 border-t border-slate-200 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <label className="text-xs font-bold text-slate-800 flex items-center space-x-1.5">
-                      <Target className="w-3.5 h-3.5 text-blue-600" />
+                <div className="pt-2 border-t border-[var(--app-border)] space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <label className="text-xs font-bold text-[var(--app-text)] flex items-center space-x-1.5">
+                      <Target className="w-3.5 h-3.5 text-[#2B4D5F] dark:text-[#7EB3CC]" />
                       <span>Rumusan Tujuan Pembelajaran (TP):</span>
                     </label>
                     <span
-                      className={`text-[10px] font-bold px-2 py-0.5 rounded border transition ${
+                      className={`text-[10px] font-bold px-2 py-0.5 rounded-md border transition tabular-nums ${
                         selectedTPIds.length > 0
-                          ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+                          ? 'bg-[var(--app-mint)] text-[var(--app-mint-ink)] border-emerald-300/60 dark:border-emerald-700/60'
                           : useManualTP
-                            ? 'bg-amber-50 text-amber-700 border-amber-200'
-                            : 'bg-blue-50 text-blue-700 border-blue-200'
+                            ? 'bg-[var(--app-peach)] text-[var(--app-peach-ink)] border-[var(--app-peach-border)]'
+                            : 'bg-[var(--app-accent-soft)] text-[#2B4D5F] dark:text-[#7EB3CC] border-[var(--app-border-strong)]'
                       }`}
                     >
                       {selectedTPIds.length > 0
@@ -2528,17 +2520,17 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                         setUseManualTP(false);
                         setSelectedTPIds([]);
                       }}
-                      className={`p-2 rounded-lg text-left font-semibold transition border text-xs flex items-start space-x-2 ${
+                      className={`p-2 rounded-xl text-left font-semibold transition border text-xs flex items-start space-x-2 cursor-pointer ${
                         !useManualTP && selectedTPIds.length === 0
-                          ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
-                          : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+                          ? 'bg-[#2B4D5F] text-white border-[#2B4D5F]'
+                          : 'bg-[var(--app-surface)] text-[var(--app-text)] border-[var(--app-border)] hover:bg-[var(--app-surface-muted)]'
                       }`}
                     >
                       <Sparkles className="w-3.5 h-3.5 shrink-0 mt-0.5" />
                       <div>
                         <div className="leading-tight">Rumusan Otomatis</div>
                         <div className="text-[10px] font-normal opacity-80 mt-0.5">
-                          Standar CP & HOTS
+                          Standar CP &amp; HOTS
                         </div>
                       </div>
                     </button>
@@ -2553,10 +2545,10 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                           );
                         }
                       }}
-                      className={`p-2 rounded-lg text-left font-semibold transition border text-xs flex items-start space-x-2 ${
+                      className={`p-2 rounded-xl text-left font-semibold transition border text-xs flex items-start space-x-2 cursor-pointer ${
                         useManualTP || selectedTPIds.length > 0
-                          ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
-                          : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+                          ? 'bg-[#2B4D5F] text-white border-[#2B4D5F]'
+                          : 'bg-[var(--app-surface)] text-[var(--app-text)] border-[var(--app-border)] hover:bg-[var(--app-surface-muted)]'
                       }`}
                     >
                       <PenTool className="w-3.5 h-3.5 shrink-0 mt-0.5" />
@@ -2564,7 +2556,7 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                         <div className="leading-tight">
                           {selectedTPIds.length > 0 ? 'TP Profil Guru / Manual' : 'Input TP Manual'}
                         </div>
-                        <div className="text-[10px] font-normal opacity-80 mt-0.5">
+                        <div className="text-[10px] font-normal opacity-80 mt-0.5 tabular-nums">
                           {selectedTPIds.length > 0 ? `${selectedTPIds.length} TP terpilih` : 'Rumusan TP sendiri'}
                         </div>
                       </div>
@@ -2573,13 +2565,13 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
 
                   {/* Manual TP Input Card */}
                   {(useManualTP || selectedTPIds.length > 0) && (
-                    <div className="p-3 rounded-lg bg-white border border-slate-300 space-y-2">
-                      <div className="flex items-center justify-between">
-                        <span className="text-[11px] font-bold text-slate-700 flex items-center space-x-1">
-                          <ListOrdered className="w-3.5 h-3.5 text-blue-600" />
+                    <div className="p-3 rounded-xl bg-[var(--app-surface)] border border-[var(--app-border)] space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-bold text-[var(--app-text)] flex items-center space-x-1">
+                          <ListOrdered className="w-3.5 h-3.5 text-[#2B4D5F] dark:text-[#7EB3CC]" />
                           <span>Daftar TP yang Digunakan:</span>
                           {selectedTPIds.length > 0 && (
-                            <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded border border-emerald-200">
+                            <span className="text-[10px] font-semibold text-[var(--app-mint-ink)] bg-[var(--app-mint)] px-1.5 py-0.5 rounded border border-emerald-300/60 dark:border-emerald-700/60">
                               Tersinkron Profil Guru
                             </span>
                           )}
@@ -2602,7 +2594,7 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                                 });
                               setManualTPText(formatted.join('\n'));
                             }}
-                            className="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-[10px] font-semibold transition"
+                            className="px-2 py-0.5 rounded-md bg-[var(--app-surface-muted)] hover:bg-[var(--app-accent-soft)] text-[var(--app-text)] border border-[var(--app-border)] text-[10px] font-semibold transition cursor-pointer"
                           >
                             Rapikan Penomoran (1, 2, dst)
                           </button>
@@ -2614,14 +2606,14 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                         value={manualTPText}
                         onChange={(e) => setManualTPText(e.target.value)}
                         placeholder={`1. Mengidentifikasi prinsip dasar materi kontekstual.\n2. Menganalisis data penyelidikan dan menyelesaikan studi kasus.`}
-                        className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-300 rounded-md text-slate-900 font-mono text-xs focus:outline-none focus:border-blue-600"
+                        className="saas-input w-full px-2.5 py-1.5 rounded-lg font-mono text-xs"
                       />
                     </div>
                   )}
                 </div>
 
                 {/* Upload Format Sekolah Sendiri sebagai Acuan RPM */}
-                <div className="pt-2 border-t border-slate-200">
+                <div className="pt-2 border-t border-[var(--app-border)]">
                   <CustomFormatSelector
                     value={customFormatConfig}
                     onChange={setCustomFormatConfig}
@@ -2634,29 +2626,29 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
 
             {/* LKPD Special Configuration */}
             {docType === 'lkpd' && (
-              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
-                <div className="flex items-center justify-between">
+              <div className="p-3.5 rounded-xl bg-[var(--app-surface-muted)] border border-[var(--app-border)] space-y-3">
+                <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center space-x-2">
                     <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                    <span className="text-xs font-bold text-slate-800">
+                    <span className="text-xs font-bold text-[var(--app-text)]">
                       Tersinkronisasi dengan Modul Ajar (RPM)
                     </span>
                   </div>
-                  <span className="text-[10px] text-blue-700 font-bold bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
+                  <span className="text-[10px] text-[#2B4D5F] dark:text-[#7EB3CC] font-bold bg-[var(--app-accent-soft)] px-2 py-0.5 rounded-md border border-[var(--app-border-strong)]">
                     Sintaks Deep Learning
                   </span>
                 </div>
 
                 <div className="grid grid-cols-2 gap-2">
-                  <div className="bg-white p-2.5 rounded-lg border border-slate-200 space-y-1.5">
-                    <div className="flex items-center justify-between text-[11px] font-semibold text-slate-700">
+                  <div className="bg-[var(--app-surface)] p-2.5 rounded-xl border border-[var(--app-border)] space-y-1.5">
+                    <div className="flex items-center justify-between text-[11px] font-semibold text-[var(--app-text-muted)]">
                       <span className="flex items-center space-x-1">
                         <span>Jml Pertemuan LKPD:</span>
-                        <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-amber-50 text-amber-800 border border-amber-300">
+                        <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-[var(--app-peach)] text-[var(--app-peach-ink)] border border-[var(--app-peach-border)]">
                           Pilihan Manual Guru
                         </span>
                       </span>
-                      <span className="text-blue-600 font-bold">{meetingCount} Pertemuan</span>
+                      <span className="text-[#2B4D5F] dark:text-[#7EB3CC] font-bold tabular-nums">{meetingCount} Pertemuan</span>
                     </div>
                     <div className="flex items-center space-x-1.5">
                       <input
@@ -2669,9 +2661,9 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                           const val = parseNumberInput(e.target.value, 1, 1, 30);
                           setMeetingCount(val);
                         }}
-                        className="w-full px-2 py-1 bg-white border border-slate-300 rounded-md text-slate-900 font-mono font-bold text-xs text-center focus:outline-none focus:border-blue-600"
+                        className="saas-input w-full px-2 py-1 rounded-lg font-mono font-bold text-xs text-center tabular-nums"
                       />
-                      <span className="text-[11px] text-slate-500 shrink-0">Kali</span>
+                      <span className="text-[11px] text-[var(--app-text-muted)] shrink-0">Kali</span>
                     </div>
                     <div className="flex items-center space-x-1 pt-1">
                       {[1, 2, 3, 4, 5, 6].map((num) => (
@@ -2679,10 +2671,10 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                           key={num}
                           type="button"
                           onClick={() => setMeetingCount(num)}
-                          className={`flex-1 py-0.5 rounded text-[10px] font-semibold transition border ${
+                          className={`flex-1 py-0.5 rounded-md text-[10px] font-semibold transition border cursor-pointer tabular-nums ${
                             meetingCount === num
-                              ? 'bg-blue-600 text-white border-blue-600 font-bold shadow-xs'
-                              : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                              ? 'bg-[#2B4D5F] text-white border-[#2B4D5F] font-bold'
+                              : 'bg-[var(--app-surface-muted)] text-[var(--app-text-muted)] border-[var(--app-border)] hover:text-[var(--app-text)]'
                           }`}
                         >
                           {num}P
@@ -2691,17 +2683,17 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                     </div>
                   </div>
 
-                  <div className="bg-white p-2.5 rounded-lg border border-slate-200 space-y-1.5">
-                    <div className="flex items-center justify-between text-[11px] font-semibold text-slate-700">
+                  <div className="bg-[var(--app-surface)] p-2.5 rounded-xl border border-[var(--app-border)] space-y-1.5">
+                    <div className="flex items-center justify-between text-[11px] font-semibold text-[var(--app-text-muted)]">
                       <span className="flex items-center space-x-1">
                         <span>Jam/Pertemuan:</span>
                         {hoursPerMeeting === currentProfileJp && (
-                          <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-800 border border-emerald-300">
+                          <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-[var(--app-mint)] text-[var(--app-mint-ink)] border border-emerald-300/60 dark:border-emerald-700/60">
                             ✓ Profil Guru
                           </span>
                         )}
                       </span>
-                      <span className="text-blue-600 font-bold">{hoursPerMeeting} JP</span>
+                      <span className="text-[#2B4D5F] dark:text-[#7EB3CC] font-bold tabular-nums">{hoursPerMeeting} JP</span>
                     </div>
                     <div className="flex items-center space-x-1.5">
                       <input
@@ -2714,15 +2706,15 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                           const val = parseNumberInput(e.target.value, 1, 1, 20);
                           setHoursPerMeeting(val);
                         }}
-                        className="w-full px-2 py-1 bg-white border border-slate-300 rounded-md text-slate-900 font-mono font-bold text-xs text-center focus:outline-none focus:border-blue-600"
+                        className="saas-input w-full px-2 py-1 rounded-lg font-mono font-bold text-xs text-center tabular-nums"
                       />
-                      <span className="text-[11px] text-slate-500 shrink-0">JP</span>
+                      <span className="text-[11px] text-[var(--app-text-muted)] shrink-0">JP</span>
                     </div>
                     {hoursPerMeeting !== currentProfileJp && (
                       <button
                         type="button"
                         onClick={() => setHoursPerMeeting(currentProfileJp)}
-                        className="text-[10px] text-blue-600 hover:text-blue-800 hover:underline font-semibold block text-center w-full pt-0.5"
+                        className="text-[10px] text-[#2B4D5F] dark:text-[#7EB3CC] hover:underline font-semibold block text-center w-full pt-0.5 cursor-pointer"
                       >
                         ↻ Samakan Profil Guru ({currentProfileJp} JP/Minggu)
                       </button>
@@ -2734,17 +2726,17 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
 
             {/* Custom Instruction Prompt & Rich Content Toolbar */}
             <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <label className="block text-slate-700 font-semibold text-xs flex items-center space-x-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <label className="block text-[var(--app-text)] font-semibold text-xs flex items-center space-x-1.5">
                   <span>Instruksi Khusus Tambahan (Opsional)</span>
                 </label>
                 <div className="flex items-center space-x-2">
                   <button
                     type="button"
                     onClick={() => setShowPalette(!showPalette)}
-                    className="text-[10px] px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 font-semibold flex items-center space-x-1 transition"
+                    className="text-[10px] px-2.5 py-1 rounded-lg bg-[var(--app-surface-muted)] hover:bg-[var(--app-accent-soft)] text-[var(--app-text)] border border-[var(--app-border)] font-semibold flex items-center space-x-1 transition cursor-pointer"
                   >
-                    <Sigma className="w-3 h-3 text-blue-600" />
+                    <Sigma className="w-3 h-3 text-[#2B4D5F] dark:text-[#7EB3CC]" />
                     <span>{showPalette ? 'Tutup Palet Simbol' : 'Buka Palet Simbol & Rumus'}</span>
                   </button>
                 </div>
@@ -2754,21 +2746,21 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                 value={customPrompt}
                 onChange={(e) => setCustomPrompt(e.target.value)}
                 placeholder="Contoh: Wajib cantumkan rumus $F=m \cdot a$, sintaks pembelajaran mendalam, dan tabel variabel pengamatan..."
-                className="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-600 text-xs"
+                className="saas-input w-full px-3 py-1.5 rounded-xl text-xs"
               />
 
               {/* Expandable Comprehensive Palette Box */}
               {showPalette && (
-                <div className="mt-2 p-2.5 bg-slate-50 border border-slate-200 rounded-lg space-y-2 text-xs">
+                <div className="mt-2 p-3 bg-[var(--app-surface-muted)] border border-[var(--app-border)] rounded-xl space-y-2.5 text-xs">
                   {/* Category Tabs */}
-                  <div className="flex flex-wrap gap-1 border-b border-slate-200 pb-1.5 text-[10px]">
+                  <div className="flex flex-wrap gap-1.5 border-b border-[var(--app-border)] pb-2 text-[10px]">
                     <button
                       type="button"
                       onClick={() => setActivePaletteTab('yunani')}
-                      className={`px-2 py-1 rounded font-semibold transition ${
+                      className={`px-2.5 py-1 rounded-lg font-semibold transition cursor-pointer ${
                         activePaletteTab === 'yunani'
-                          ? 'bg-blue-600 text-white'
-                          : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100'
+                          ? 'bg-[#2B4D5F] text-white'
+                          : 'bg-[var(--app-surface)] text-[var(--app-text-muted)] border border-[var(--app-border)] hover:text-[var(--app-text)] hover:bg-[var(--app-accent-soft)]'
                       }`}
                     >
                       Yunani
@@ -2776,10 +2768,10 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                     <button
                       type="button"
                       onClick={() => setActivePaletteTab('matematika')}
-                      className={`px-2 py-1 rounded font-semibold transition ${
+                      className={`px-2.5 py-1 rounded-lg font-semibold transition cursor-pointer ${
                         activePaletteTab === 'matematika'
-                          ? 'bg-blue-600 text-white'
-                          : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100'
+                          ? 'bg-[#2B4D5F] text-white'
+                          : 'bg-[var(--app-surface)] text-[var(--app-text-muted)] border border-[var(--app-border)] hover:text-[var(--app-text)] hover:bg-[var(--app-accent-soft)]'
                       }`}
                     >
                       Matematika
@@ -2787,10 +2779,10 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                     <button
                       type="button"
                       onClick={() => setActivePaletteTab('kimia')}
-                      className={`px-2 py-1 rounded font-semibold transition ${
+                      className={`px-2.5 py-1 rounded-lg font-semibold transition cursor-pointer ${
                         activePaletteTab === 'kimia'
-                          ? 'bg-blue-600 text-white'
-                          : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100'
+                          ? 'bg-[#2B4D5F] text-white'
+                          : 'bg-[var(--app-surface)] text-[var(--app-text-muted)] border border-[var(--app-border)] hover:text-[var(--app-text)] hover:bg-[var(--app-accent-soft)]'
                       }`}
                     >
                       Kimia
@@ -2798,10 +2790,10 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                     <button
                       type="button"
                       onClick={() => setActivePaletteTab('rumus')}
-                      className={`px-2 py-1 rounded font-semibold transition ${
+                      className={`px-2.5 py-1 rounded-lg font-semibold transition cursor-pointer ${
                         activePaletteTab === 'rumus'
-                          ? 'bg-blue-600 text-white'
-                          : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100'
+                          ? 'bg-[#2B4D5F] text-white'
+                          : 'bg-[var(--app-surface)] text-[var(--app-text-muted)] border border-[var(--app-border)] hover:text-[var(--app-text)] hover:bg-[var(--app-accent-soft)]'
                       }`}
                     >
                       Rumus Unicode
@@ -2809,21 +2801,21 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                     <button
                       type="button"
                       onClick={() => setActivePaletteTab('diagram')}
-                      className={`px-2 py-1 rounded font-semibold transition ${
+                      className={`px-2.5 py-1 rounded-lg font-semibold transition cursor-pointer ${
                         activePaletteTab === 'diagram'
-                          ? 'bg-blue-600 text-white'
-                          : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100'
+                          ? 'bg-[#2B4D5F] text-white'
+                          : 'bg-[var(--app-surface)] text-[var(--app-text-muted)] border border-[var(--app-border)] hover:text-[var(--app-text)] hover:bg-[var(--app-accent-soft)]'
                       }`}
                     >
-                      Diagram & Tabel
+                      Diagram &amp; Tabel
                     </button>
                     <button
                       type="button"
                       onClick={() => setActivePaletteTab('lencana')}
-                      className={`px-2 py-1 rounded font-semibold transition ${
+                      className={`px-2.5 py-1 rounded-lg font-semibold transition cursor-pointer ${
                         activePaletteTab === 'lencana'
-                          ? 'bg-blue-600 text-white'
-                          : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100'
+                          ? 'bg-[#2B4D5F] text-white'
+                          : 'bg-[var(--app-surface)] text-[var(--app-text-muted)] border border-[var(--app-border)] hover:text-[var(--app-text)] hover:bg-[var(--app-accent-soft)]'
                       }`}
                     >
                       Lencana Tag
@@ -2839,7 +2831,7 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                             key={sym}
                             type="button"
                             onClick={() => setCustomPrompt((prev) => `${prev} ${sym}`)}
-                            className="text-xs font-mono px-2 py-0.5 rounded bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 transition"
+                            className="text-xs font-mono px-2 py-0.5 rounded-lg bg-[var(--app-surface)] hover:bg-[var(--app-accent-soft)] text-[var(--app-text)] border border-[var(--app-border)] transition cursor-pointer"
                           >
                             {sym}
                           </button>
@@ -2854,7 +2846,7 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                             key={sym}
                             type="button"
                             onClick={() => setCustomPrompt((prev) => `${prev} ${sym}`)}
-                            className="text-xs font-mono px-2 py-0.5 rounded bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 transition"
+                            className="text-xs font-mono px-2 py-0.5 rounded-lg bg-[var(--app-surface)] hover:bg-[var(--app-accent-soft)] text-[var(--app-text)] border border-[var(--app-border)] transition cursor-pointer"
                           >
                             {sym}
                           </button>
@@ -2869,7 +2861,7 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                             key={sym}
                             type="button"
                             onClick={() => setCustomPrompt((prev) => `${prev} ${sym}`)}
-                            className="text-xs font-mono px-2 py-0.5 rounded bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 transition"
+                            className="text-xs font-mono px-2 py-0.5 rounded-lg bg-[var(--app-surface)] hover:bg-[var(--app-accent-soft)] text-[var(--app-text)] border border-[var(--app-border)] transition cursor-pointer"
                           >
                             {sym}
                           </button>
@@ -2894,7 +2886,7 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                             key={item.label}
                             type="button"
                             onClick={() => setCustomPrompt((prev) => `${prev}${item.val}`)}
-                            className="text-[10px] font-mono px-2 py-0.5 rounded bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 transition"
+                            className="text-[10px] font-mono px-2 py-0.5 rounded-lg bg-[var(--app-surface)] hover:bg-[var(--app-accent-soft)] text-[var(--app-text)] border border-[var(--app-border)] transition cursor-pointer"
                           >
                             {item.label}
                           </button>
@@ -2920,7 +2912,7 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                             key={item.label}
                             type="button"
                             onClick={() => setCustomPrompt((prev) => `${prev} ${item.val}`)}
-                            className="text-[10px] px-2 py-0.5 rounded bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 transition font-medium"
+                            className="text-[10px] px-2 py-0.5 rounded-lg bg-[var(--app-surface)] hover:bg-[var(--app-accent-soft)] text-[var(--app-text)] border border-[var(--app-border)] transition font-medium cursor-pointer"
                           >
                             {item.label}
                           </button>
@@ -2944,7 +2936,7 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                             key={item.label}
                             type="button"
                             onClick={() => setCustomPrompt((prev) => `${prev} ${item.val}`)}
-                            className="text-[10px] px-2 py-0.5 rounded bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 transition"
+                            className="text-[10px] px-2 py-0.5 rounded-lg bg-[var(--app-surface)] hover:bg-[var(--app-accent-soft)] text-[var(--app-text)] border border-[var(--app-border)] transition cursor-pointer"
                           >
                             {item.label}
                           </button>
@@ -2972,7 +2964,7 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
               type="button"
               disabled={loading}
               onClick={() => handleGenerate()}
-              className="w-full py-2.5 px-4 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs tracking-wide transition flex items-center justify-center space-x-2 disabled:opacity-50"
+              className="w-full py-2.5 px-4 rounded-xl bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white font-bold text-xs tracking-wide transition flex items-center justify-center space-x-2 disabled:opacity-50 cursor-pointer"
             >
               {loading ? (
                 <>
@@ -2994,13 +2986,13 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
         {(loading || generatedMarkdown) && (viewLayout === '2_kolom' || (viewLayout === '1_kolom' && singleColumnFocus !== 'form')) && (
           <div className={`${viewLayout === '2_kolom' ? 'lg:col-span-7' : 'lg:col-span-12'} flex flex-col space-y-4`}>
           {loading ? (
-            <div className="bg-white rounded-lg border border-slate-200 p-10 flex flex-col items-center justify-center text-center space-y-3 min-h-[450px]">
-              <div className="w-12 h-12 rounded-lg bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600">
+            <div className="bg-[var(--app-surface)] rounded-2xl border border-[var(--app-border)] p-10 flex flex-col items-center justify-center text-center space-y-3 min-h-[450px]">
+              <div className="w-12 h-12 rounded-xl bg-[var(--app-accent-soft)] border border-[var(--app-border-strong)] flex items-center justify-center text-[#2B4D5F] dark:text-[#7EB3CC]">
                 <RefreshCw className="w-6 h-6 animate-spin" />
               </div>
               <div>
-                <h4 className="text-sm font-bold text-slate-800">Menyusun Dokumen Perangkat Ajar...</h4>
-                <p className="text-xs text-slate-500 max-w-md mt-1 leading-relaxed">
+                <h4 className="text-sm font-bold text-[var(--app-text)]">Menyusun Dokumen Perangkat Ajar...</h4>
+                <p className="text-xs text-[var(--app-text-muted)] max-w-md mt-1 leading-relaxed">
                   Menerapkan sintaks Kurikulum Deep Learning, pemetaan CP ke TP, materi esensial, dan format administrasi resmi.
                 </p>
               </div>
@@ -3036,26 +3028,26 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
         }}
       />
 
-      {/* Modal Riwayat Dokumen AI & Pembersihan Otomatis 24 Jam */}
+      {/* Modal Riwayat Dokumen AI & Arsip Permanen */}
       {showHistoryModal && (
-        <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4">
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden animate-in fade-in zoom-in duration-150">
+        <div className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4">
+          <div className="bg-[var(--app-surface)] text-[var(--app-text)] rounded-2xl border border-[var(--app-border)] shadow-2xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden animate-in fade-in zoom-in duration-150">
             {/* Modal Header */}
-            <div className="p-4 sm:p-5 border-b border-slate-200 bg-amber-50/60 flex items-center justify-between">
+            <div className="p-4 sm:p-5 border-b border-[var(--app-border)] bg-[var(--app-surface-muted)] flex items-center justify-between">
               <div className="flex items-center space-x-3">
-                <div className="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center shadow-md shadow-amber-500/20">
+                <div className="w-10 h-10 rounded-xl bg-[#2B4D5F] text-white flex items-center justify-center shrink-0">
                   <History className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="flex items-center space-x-2">
-                    <h3 className="text-base sm:text-lg font-bold text-slate-900">
-                      Riwayat & Arsip Unduh Ulang Perangkat Ajar (Penyimpanan Permanen)
+                  <div className="flex items-center space-x-2 flex-wrap gap-1">
+                    <h3 className="text-base sm:text-lg font-bold text-[var(--app-text)]">
+                      Riwayat &amp; Arsip Unduh Ulang Perangkat Ajar (Penyimpanan Permanen)
                     </h3>
-                    <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300">
+                    <span className="px-2 py-0.5 rounded-lg text-xs font-bold bg-[var(--app-peach)] text-[var(--app-peach-ink)] border border-[var(--app-peach-border)] tabular-nums">
                       {aiDocs.length} Dokumen
                     </span>
                   </div>
-                  <p className="text-xs text-slate-600 mt-0.5">
+                  <p className="text-xs text-[var(--app-text-muted)] mt-0.5">
                     Hasil generate perangkat ajar tersimpan permanen dan siap diunduh ulang langsung ke format Word, PDF, atau Excel kapan saja.
                   </p>
                 </div>
@@ -3063,7 +3055,7 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
               <button
                 type="button"
                 onClick={() => setShowHistoryModal(false)}
-                className="w-9 h-9 rounded-xl hover:bg-slate-200/80 text-slate-500 hover:text-slate-800 flex items-center justify-center transition"
+                className="w-9 h-9 rounded-xl hover:bg-[var(--app-accent-soft)] text-[var(--app-text-muted)] hover:text-[var(--app-text)] flex items-center justify-center transition cursor-pointer"
                 title="Tutup"
               >
                 <X className="w-5 h-5" />
@@ -3071,23 +3063,23 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
             </div>
 
             {/* Retention Notice & Filter Bar */}
-            <div className="border-b border-slate-200 bg-slate-50/80 p-3.5 space-y-3">
+            <div className="border-b border-[var(--app-border)] bg-[var(--app-surface)] p-3.5 space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                 {/* Search Input */}
                 <div className="relative flex-1">
-                  <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--app-text-muted)]" />
                   <input
                     type="text"
                     value={historySearchQuery}
                     onChange={(e) => setHistorySearchQuery(e.target.value)}
                     placeholder="Cari berdasarkan judul, mapel, kelas, atau kata kunci..."
-                    className="w-full pl-9 pr-8 py-1.5 text-xs bg-white rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
+                    className="saas-input w-full pl-9 pr-8 py-1.5 text-xs rounded-xl"
                   />
                   {historySearchQuery && (
                     <button
                       type="button"
                       onClick={() => setHistorySearchQuery('')}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--app-text-muted)] hover:text-[var(--app-text)] cursor-pointer"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
@@ -3095,13 +3087,13 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                 </div>
 
                 {/* Info Badge */}
-                <div className="flex items-center space-x-1.5 text-[11px] text-emerald-900 bg-emerald-100/70 border border-emerald-200 px-3 py-1.5 rounded-lg shrink-0">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700" />
+                <div className="flex items-center space-x-1.5 text-[11px] text-[var(--app-mint-ink)] bg-[var(--app-mint)] border border-emerald-300/60 dark:border-emerald-700/60 px-3 py-1.5 rounded-xl shrink-0">
+                  <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                   <span>Penyimpanan Permanen: Data tidak dihapus kecuali oleh Anda sendiri.</span>
                 </div>
               </div>
 
-              {/* Filter Pills */}
+              {/* Filter Chips */}
               <div className="flex flex-wrap items-center gap-1.5">
                 {[
                   { id: 'all', label: 'Semua Dokumen' },
@@ -3116,10 +3108,10 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                       key={tab.id}
                       type="button"
                       onClick={() => setHistoryFilterType(tab.id)}
-                      className={`px-2.5 py-1 rounded-md text-xs font-semibold transition ${
+                      className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
                         isActive
-                          ? 'bg-amber-600 text-white shadow-sm'
-                          : 'bg-white text-slate-600 hover:bg-slate-200 border border-slate-200'
+                          ? 'bg-[#2B4D5F] text-white'
+                          : 'bg-[var(--app-surface-muted)] text-[var(--app-text-muted)] hover:text-[var(--app-text)] hover:bg-[var(--app-accent-soft)] border border-[var(--app-border)]'
                       }`}
                     >
                       {tab.label}
@@ -3130,7 +3122,7 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
             </div>
 
             {/* Modal Body: Documents List */}
-            <div className="p-4 sm:p-5 overflow-y-auto flex-1 space-y-3 bg-slate-50/50">
+            <div className="p-4 sm:p-5 overflow-y-auto custom-scrollbar flex-1 space-y-3 bg-[var(--app-surface-muted)]">
               {(() => {
                 const filtered = aiDocs.filter((doc) => {
                   // Category match
@@ -3160,15 +3152,15 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
 
                 if (filtered.length === 0) {
                   return (
-                    <div className="text-center py-12 space-y-3 bg-white rounded-xl border border-dashed border-slate-300">
-                      <div className="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mx-auto">
+                    <div className="text-center py-12 space-y-3 bg-[var(--app-surface)] rounded-xl border border-dashed border-[var(--app-border-strong)]">
+                      <div className="w-12 h-12 rounded-xl bg-[var(--app-surface-muted)] border border-[var(--app-border)] flex items-center justify-center text-[var(--app-text-muted)] mx-auto">
                         <History className="w-6 h-6" />
                       </div>
                       <div className="space-y-1">
-                        <h4 className="text-sm font-bold text-slate-800">
+                        <h4 className="text-sm font-bold text-[var(--app-text)]">
                           {aiDocs.length === 0 ? 'Belum Ada Dokumen Tersimpan' : 'Tidak Ada Dokumen yang Sesuai Filter'}
                         </h4>
-                        <p className="text-xs text-slate-500 max-w-sm mx-auto">
+                        <p className="text-xs text-[var(--app-text-muted)] max-w-sm mx-auto">
                           {aiDocs.length === 0
                             ? 'Setiap kali Anda men-generate modul ajar, PROSEM, LKPD, atau CP, salinan otomatis tersimpan permanen di sini dan tidak akan dihapus kecuali oleh Anda sendiri.'
                             : 'Coba ubah kata kunci pencarian atau pilih kategori filter yang lain.'}
@@ -3186,54 +3178,54 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                   return (
                     <div
                       key={doc.id}
-                      className="p-4 rounded-xl border border-slate-200 hover:border-amber-300 bg-white hover:shadow-md transition duration-200 flex flex-col md:flex-row md:items-center justify-between gap-4"
+                      className="p-4 rounded-xl border border-[var(--app-border)] hover:border-[var(--app-border-strong)] bg-[var(--app-surface)] transition duration-200 flex flex-col md:flex-row md:items-center justify-between gap-4"
                     >
                       {/* Left: Document Metadata */}
                       <div className="space-y-1.5 min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-[10px] uppercase tracking-wider font-extrabold px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-200">
+                          <span className="text-[10px] uppercase tracking-wider font-extrabold px-2 py-0.5 rounded-lg bg-[var(--app-peach)] text-[var(--app-peach-ink)] border border-[var(--app-peach-border)]">
                             {doc.type === 'modul_ajar' ? '⚡ RPM Deep Learning' : doc.type || 'Dokumen'}
                           </span>
                           {doc.subject && (
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-900">
+                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-[var(--app-accent-soft)] text-[#2B4D5F] dark:text-[#7EB3CC] border border-[var(--app-border-strong)]">
                               {doc.subject}
                             </span>
                           )}
                           {doc.grade && (
-                            <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700">
+                            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-lg bg-[var(--app-surface-muted)] text-[var(--app-text-muted)] border border-[var(--app-border)] tabular-nums">
                               Kelas {doc.grade}
                             </span>
                           )}
                           {doc.semester && (
-                            <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-purple-100 text-purple-800">
+                            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-lg bg-[var(--app-surface-muted)] text-[var(--app-text)] border border-[var(--app-border)]">
                               Sem {doc.semester}
                             </span>
                           )}
                         </div>
 
-                        <h4 className="text-sm font-bold text-slate-900 line-clamp-1">
+                        <h4 className="text-sm font-bold text-[var(--app-text)] line-clamp-1">
                           {doc.title}
                         </h4>
 
-                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500">
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[var(--app-text-muted)] tabular-nums">
                           <span>Dibuat: {doc.createdAt}</span>
                           <span>•</span>
                           <span>±{estPages} Halaman ({charCount.toLocaleString()} karakter)</span>
                           <span>•</span>
-                          <span className="font-semibold text-emerald-700 flex items-center space-x-1">
-                            <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                          <span className="font-semibold text-emerald-700 dark:text-emerald-400 flex items-center space-x-1">
+                            <CheckCircle2 className="w-3 h-3" />
                             <span>Tersimpan Permanen (Aman)</span>
                           </span>
                         </div>
                       </div>
 
                       {/* Right: Action & Download Buttons */}
-                      <div className="flex flex-wrap items-center gap-1.5 shrink-0 pt-2 md:pt-0 border-t md:border-t-0 border-slate-100">
+                      <div className="flex flex-wrap items-center gap-1.5 shrink-0 pt-2 md:pt-0 border-t md:border-t-0 border-[var(--app-border)]">
                         {/* Word Download */}
                         <button
                           type="button"
                           onClick={() => handleDownloadHistoryWord(doc)}
-                          className="px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center space-x-1 transition shadow-sm"
+                          className="px-2.5 py-1.5 rounded-lg bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white text-xs font-semibold flex items-center space-x-1 transition cursor-pointer"
                           title="Unduh langsung ke format Microsoft Word (.doc)"
                         >
                           <FileDown className="w-3.5 h-3.5" />
@@ -3244,7 +3236,7 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                         <button
                           type="button"
                           onClick={() => handleDownloadHistoryPdf(doc)}
-                          className="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center space-x-1 transition shadow-sm"
+                          className="px-2.5 py-1.5 rounded-lg bg-[var(--app-accent-soft)] hover:brightness-95 text-[#2B4D5F] dark:text-[#7EB3CC] border border-[var(--app-border-strong)] text-xs font-semibold flex items-center space-x-1 transition cursor-pointer"
                           title="Cetak atau simpan ke format PDF resmi"
                         >
                           <Printer className="w-3.5 h-3.5" />
@@ -3256,7 +3248,7 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                           <button
                             type="button"
                             onClick={() => handleDownloadHistoryExcel(doc)}
-                            className="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center space-x-1 transition shadow-sm"
+                            className="px-2.5 py-1.5 rounded-lg bg-[var(--app-mint)] hover:brightness-95 text-[var(--app-mint-ink)] border border-emerald-300/60 dark:border-emerald-700/60 text-xs font-semibold flex items-center space-x-1 transition cursor-pointer"
                             title="Unduh tabel ke Microsoft Excel (.xlsx)"
                           >
                             <FileSpreadsheet className="w-3.5 h-3.5" />
@@ -3268,16 +3260,16 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                         <button
                           type="button"
                           onClick={() => handleCopyHistoryContent(doc)}
-                          className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1 border transition ${
+                          className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1 border transition cursor-pointer ${
                             isCopied
-                              ? 'bg-emerald-100 border-emerald-300 text-emerald-800'
-                              : 'bg-white hover:bg-slate-100 border-slate-300 text-slate-700'
+                              ? 'bg-[var(--app-mint)] border-emerald-300/60 dark:border-emerald-700/60 text-[var(--app-mint-ink)]'
+                              : 'bg-[var(--app-surface-muted)] hover:bg-[var(--app-accent-soft)] border-[var(--app-border)] text-[var(--app-text)]'
                           }`}
                           title="Salin seluruh isi dokumen ke clipboard"
                         >
                           {isCopied ? (
                             <>
-                              <Check className="w-3.5 h-3.5 text-emerald-600" />
+                              <Check className="w-3.5 h-3.5" />
                               <span>Tersalin!</span>
                             </>
                           ) : (
@@ -3301,7 +3293,7 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                             setSingleColumnFocus('doc');
                             setShowHistoryModal(false);
                           }}
-                          className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition"
+                          className="p-1.5 rounded-lg bg-[var(--app-surface-muted)] hover:bg-[var(--app-accent-soft)] text-[var(--app-text)] border border-[var(--app-border)] transition cursor-pointer"
                           title="Buka dokumen di editor penuh"
                         >
                           <ExternalLink className="w-3.5 h-3.5" />
@@ -3315,7 +3307,7 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                             StorageService.saveAIDocuments(updated);
                             refreshAiHistory();
                           }}
-                          className="p-1.5 rounded-lg hover:bg-rose-50 text-rose-600 border border-transparent hover:border-rose-200 transition"
+                          className="p-1.5 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/30 text-rose-600 dark:text-rose-400 border border-transparent hover:border-rose-300 dark:hover:border-rose-800 transition cursor-pointer"
                           title="Hapus dokumen ini"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -3328,18 +3320,18 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
             </div>
 
             {/* Modal Footer */}
-            <div className="p-3 sm:p-4 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-3">
-              <div className="text-xs text-slate-600 font-medium flex items-center space-x-2">
-                <span>Total tersimpan: <strong>{aiDocs.length} dokumen permanen</strong></span>
+            <div className="p-3 sm:p-4 border-t border-[var(--app-border)] bg-[var(--app-surface)] flex flex-wrap items-center justify-between gap-3">
+              <div className="text-xs text-[var(--app-text-muted)] font-medium flex items-center space-x-2 tabular-nums">
+                <span>Total tersimpan: <strong className="text-[var(--app-text)]">{aiDocs.length} dokumen permanen</strong></span>
                 <span>•</span>
-                <span className="text-emerald-700 font-semibold">Tersimpan aman selamanya</span>
+                <span className="text-emerald-700 dark:text-emerald-400 font-semibold">Tersimpan aman selamanya</span>
               </div>
               <div className="flex items-center space-x-2">
                 {aiDocs.length > 0 && (
                   <button
                     type="button"
                     onClick={handleClearAllHistory}
-                    className="px-2.5 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-semibold transition flex items-center space-x-1"
+                    className="px-2.5 py-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-950/70 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 text-xs font-semibold transition flex items-center space-x-1 cursor-pointer"
                     title="Hapus manual semua dokumen"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -3349,7 +3341,7 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                 <button
                   type="button"
                   onClick={() => setShowHistoryModal(false)}
-                  className="px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition shadow-sm"
+                  className="px-3.5 py-1.5 rounded-lg bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white text-xs font-semibold transition cursor-pointer"
                 >
                   Tutup
                 </button>

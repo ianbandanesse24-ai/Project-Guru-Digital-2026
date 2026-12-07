@@ -43,7 +43,7 @@ export const CetakLaporanView: React.FC = () => {
       category: 'Presensi',
       desc: 'Rekap kehadiran harian siswa per pertemuan, sakit, izin, dan alpa.',
       icon: Users,
-      color: 'text-indigo-400 bg-indigo-500/10',
+      color: 'text-[#2B4D5F] dark:text-[#7EB3CC] bg-[var(--app-accent-soft)] border border-[var(--app-border)]',
     },
     {
       id: 'jadwal',
@@ -51,7 +51,7 @@ export const CetakLaporanView: React.FC = () => {
       category: 'Jadwal',
       desc: 'Matriks jam mengajar mingguan guru, alokasi ruang, dan beban tatap muka.',
       icon: Calendar,
-      color: 'text-blue-400 bg-blue-500/10',
+      color: 'text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-950/35 border border-sky-200 dark:border-sky-800/60',
     },
     {
       id: 'jurnal',
@@ -59,7 +59,7 @@ export const CetakLaporanView: React.FC = () => {
       category: 'Jurnal',
       desc: 'Evaluasi ketercapaian TP, kendala kelas, solusi, dan paraf supervisi.',
       icon: BookOpen,
-      color: 'text-teal-400 bg-teal-500/10',
+      color: 'text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/35 border border-teal-200 dark:border-teal-800/60',
     },
     {
       id: 'nilai_harian',
@@ -67,7 +67,7 @@ export const CetakLaporanView: React.FC = () => {
       category: 'Penilaian',
       desc: 'Rincian tugas 1-2, ulangan harian (UH), kinerja/proyek, dan NRH.',
       icon: Award,
-      color: 'text-emerald-400 bg-emerald-500/10',
+      color: 'text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/35 border border-emerald-200 dark:border-emerald-800/60',
     },
     {
       id: 'nilai_pts',
@@ -75,7 +75,7 @@ export const CetakLaporanView: React.FC = () => {
       category: 'Penilaian',
       desc: 'Skor PG, uraian, remedial, dan capaian KKTP tengah semester.',
       icon: Award,
-      color: 'text-cyan-400 bg-cyan-500/10',
+      color: 'text-cyan-700 dark:text-cyan-300 bg-cyan-50 dark:bg-cyan-950/35 border border-cyan-200 dark:border-cyan-800/60',
     },
     {
       id: 'nilai_pas',
@@ -83,7 +83,7 @@ export const CetakLaporanView: React.FC = () => {
       category: 'Penilaian',
       desc: 'Skor teori asesmen sumatif, praktik/portofolio, dan capaian KKTP.',
       icon: Award,
-      color: 'text-rose-400 bg-rose-500/10',
+      color: 'text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/35 border border-rose-200 dark:border-rose-800/60',
     },
     {
       id: 'rekap_nilai',
@@ -91,7 +91,7 @@ export const CetakLaporanView: React.FC = () => {
       category: 'Leger',
       desc: 'Kompilasi nilai akhir berbobot, predikat huruf (A/B/C/D), dan deskripsi kompetensi.',
       icon: Award,
-      color: 'text-amber-400 bg-amber-500/10',
+      color: 'text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/35 border border-amber-200 dark:border-amber-800/60',
     },
   ];
 
@@ -323,14 +323,14 @@ export const CetakLaporanView: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-[var(--app-surface)] p-5 rounded-2xl border border-[var(--app-border)] shadow-sm">
         <div className="flex items-center space-x-3">
-          <div className="p-2.5 rounded-xl bg-blue-50 text-blue-600 border border-blue-200">
+          <div className="p-2.5 rounded-xl bg-[var(--app-accent-soft)] text-[#2B4D5F] dark:text-[#7EB3CC] border border-[var(--app-border)]">
             <Printer className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-lg font-bold text-slate-900 tracking-tight">6. Pusat Cetak Dokumen & Ekspor Laporan</h1>
-            <p className="text-xs text-slate-500">
+            <h1 className="text-lg font-bold text-[var(--app-text)] tracking-tight">6. Pusat Cetak Dokumen &amp; Ekspor Laporan</h1>
+            <p className="text-xs text-[var(--app-text-muted)]">
               Cetak laporan administrasi guru resmi berstandar Dinas Pendidikan dengan 3 opsi format (Excel, Word, dan PDF).
             </p>
           </div>
@@ -338,33 +338,33 @@ export const CetakLaporanView: React.FC = () => {
 
         <button
           onClick={() => setShowProfileModal(true)}
-          className="flex items-center space-x-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition shadow-2xs"
+          className="flex items-center space-x-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-[var(--app-surface-muted)] hover:bg-[var(--app-accent-soft)] text-[var(--app-text)] border border-[var(--app-border)] transition"
         >
-          <Settings className="w-4 h-4 text-blue-600" />
-          <span>Atur Kop & TTD Pejabat</span>
+          <Settings className="w-4 h-4 text-[#2B4D5F] dark:text-[#7EB3CC]" />
+          <span>Atur Kop &amp; TTD Pejabat</span>
         </button>
       </div>
 
       {/* Current Kop Surat Preview Banner */}
-      <div className="p-4 rounded-xl bg-blue-50/70 border border-blue-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+      <div className="p-4 rounded-2xl bg-[var(--app-accent-soft)] border border-[var(--app-border-strong)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
         <div className="flex items-center space-x-3">
-          <div className="p-2.5 rounded-xl bg-blue-100 text-blue-700 shrink-0">
+          <div className="p-2.5 rounded-xl bg-[var(--app-surface)] border border-[var(--app-border)] text-[#2B4D5F] dark:text-[#7EB3CC] shrink-0">
             <School className="w-5 h-5" />
           </div>
           <div>
-            <div className="text-sm font-bold text-slate-900">{schoolProfile.schoolName}</div>
-            <div className="text-xs text-slate-600">
+            <div className="text-sm font-bold text-[var(--app-text)]">{schoolProfile.schoolName}</div>
+            <div className="text-xs text-[var(--app-text-muted)]">
               {schoolProfile.address}, {schoolProfile.city} • TP. {schoolProfile.academicYear} ({schoolProfile.semester})
             </div>
-            <div className="text-[11px] text-slate-500 mt-0.5">
-              Kepsek: <strong className="text-slate-800">{schoolProfile.headmasterName}</strong> (NIP. {schoolProfile.headmasterNip}) | Guru: <strong className="text-slate-800">{schoolProfile.teacherName}</strong>
+            <div className="text-[11px] text-[var(--app-text-muted)] mt-0.5">
+              Kepsek: <strong className="text-[var(--app-text)]">{schoolProfile.headmasterName}</strong> (NIP. {schoolProfile.headmasterNip}) | Guru: <strong className="text-[var(--app-text)]">{schoolProfile.teacherName}</strong>
             </div>
           </div>
         </div>
 
         <button
           onClick={() => setShowProfileModal(true)}
-          className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs shrink-0 self-start sm:self-center transition shadow-2xs"
+          className="px-3.5 py-1.5 rounded-xl bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white font-semibold text-xs shrink-0 self-start sm:self-center transition shadow-sm"
         >
           Ubah Data Kop
         </button>
@@ -377,48 +377,48 @@ export const CetakLaporanView: React.FC = () => {
           return (
             <div
               key={item.id}
-              className="bg-white p-5 rounded-xl border border-slate-200 hover:border-blue-300 transition flex flex-col justify-between space-y-4 shadow-xs"
+              className="bg-[var(--app-surface)] p-5 rounded-2xl border border-[var(--app-border)] hover:border-[var(--app-border-strong)] transition flex flex-col justify-between space-y-4 shadow-sm"
             >
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200 uppercase tracking-wider">
+                  <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-[var(--app-surface-muted)] text-[var(--app-text-muted)] border border-[var(--app-border)] uppercase tracking-wider">
                     {item.category}
                   </span>
-                  <div className={`p-2 rounded-xl ${item.color.replace('text-indigo-400 bg-indigo-500/10', 'text-blue-600 bg-blue-50').replace('text-blue-400 bg-blue-500/10', 'text-blue-600 bg-blue-50').replace('text-teal-400 bg-teal-500/10', 'text-teal-600 bg-teal-50').replace('text-amber-400 bg-amber-500/10', 'text-amber-600 bg-amber-50').replace('text-emerald-400 bg-emerald-500/10', 'text-emerald-600 bg-emerald-50').replace('text-cyan-400 bg-cyan-500/10', 'text-cyan-600 bg-cyan-50').replace('text-rose-400 bg-rose-500/10', 'text-rose-600 bg-rose-50')}`}>
+                  <div className={`p-2 rounded-xl ${item.color}`}>
                     <Icon className="w-4 h-4" />
                   </div>
                 </div>
 
-                <h3 className="text-sm font-bold text-slate-900">{item.title}</h3>
-                <p className="text-xs text-slate-500 leading-relaxed">{item.desc}</p>
+                <h3 className="text-sm font-bold text-[var(--app-text)]">{item.title}</h3>
+                <p className="text-xs text-[var(--app-text-muted)] leading-relaxed">{item.desc}</p>
               </div>
 
               {/* 3 Format Action Buttons */}
-              <div className="pt-3 border-t border-slate-100 grid grid-cols-3 gap-1.5 text-xs">
+              <div className="pt-3 border-t border-[var(--app-border)] grid grid-cols-3 gap-1.5 text-xs">
                 <button
                   onClick={() => handleExport(item.id, 'excel')}
-                  className="py-1.5 px-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-300 font-semibold transition flex items-center justify-center space-x-1"
+                  className="py-1.5 px-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/35 hover:bg-emerald-100 dark:hover:bg-emerald-900/45 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 font-semibold transition flex items-center justify-center space-x-1"
                   title="Ekspor Format Spreadsheet Excel (.xlsx)"
                 >
-                  <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600" />
+                  <FileSpreadsheet className="w-3.5 h-3.5" />
                   <span>Excel</span>
                 </button>
 
                 <button
                   onClick={() => handleExport(item.id, 'word')}
-                  className="py-1.5 px-2 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-300 font-semibold transition flex items-center justify-center space-x-1"
+                  className="py-1.5 px-2 rounded-xl bg-[var(--app-accent-soft)] hover:opacity-90 text-[#2B4D5F] dark:text-[#7EB3CC] border border-[var(--app-border-strong)] font-semibold transition flex items-center justify-center space-x-1"
                   title="Ekspor Format Microsoft Word (.doc)"
                 >
-                  <FileText className="w-3.5 h-3.5 text-blue-600" />
+                  <FileText className="w-3.5 h-3.5" />
                   <span>Word</span>
                 </button>
 
                 <button
                   onClick={() => handleExport(item.id, 'pdf')}
-                  className="py-1.5 px-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300 font-semibold transition flex items-center justify-center space-x-1"
+                  className="py-1.5 px-2 rounded-xl bg-rose-50 dark:bg-rose-950/35 hover:bg-rose-100 dark:hover:bg-rose-900/45 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/60 font-semibold transition flex items-center justify-center space-x-1"
                   title="Cetak Langsung / Simpan PDF dengan Kop Surat"
                 >
-                  <Printer className="w-3.5 h-3.5 text-rose-600" />
+                  <Printer className="w-3.5 h-3.5" />
                   <span>PDF</span>
                 </button>
               </div>

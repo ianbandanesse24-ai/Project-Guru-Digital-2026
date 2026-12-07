@@ -224,54 +224,50 @@ export const SupabaseSyncView: React.FC = () => {
   return (
     <div className="max-w-6xl mx-auto space-y-6 pb-16">
       {/* Header Banner */}
-      <div className="p-6 rounded-2xl bg-gradient-to-r from-slate-950 via-slate-900 to-emerald-950 border border-emerald-800/40 text-white shadow-xl relative overflow-hidden">
-        <div className="absolute top-0 right-0 p-8 opacity-10 pointer-events-none">
-          <Database className="w-64 h-64 text-emerald-400" />
-        </div>
+      <div className="p-6 rounded-2xl bg-[var(--app-surface)] border border-[var(--app-border)] relative overflow-hidden">
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold border border-emerald-500/30 mb-2">
+            <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-lg bg-[var(--app-mint)] text-[var(--app-mint-ink)] text-xs font-bold border border-emerald-200 dark:border-emerald-800/60 mb-2">
               <Cloud className="w-3.5 h-3.5" />
               <span>Database Cloud PostgreSQL</span>
             </div>
-            <h1 className="text-2xl font-black tracking-tight text-white flex items-center gap-2">
+            <h1 className="text-2xl font-black tracking-tight text-[var(--app-text)] flex flex-wrap items-center gap-2.5">
               <span>Integrasi Supabase Cloud Project</span>
               {isConnected ? (
-                <span className="flex h-2.5 w-2.5 relative">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-[var(--app-mint)] text-[var(--app-mint-ink)] border border-emerald-200 dark:border-emerald-800/60">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+                  <span>Terhubung</span>
                 </span>
               ) : (
-                <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-lg text-[11px] font-semibold bg-[var(--app-peach)] text-[var(--app-peach-ink)] border border-[var(--app-peach-border)]">
                   Siap Dihubungkan
                 </span>
               )}
             </h1>
-            <p className="text-slate-300 text-xs sm:text-sm mt-1 max-w-2xl leading-relaxed">
-              Sinkronkan seluruh data administrasi guru—presensi, jadwal, agenda, jurnal mengajar, penilaian rapor, alokasi CP/TP, hingga modul ajar secara langsung ke database <strong>Supabase (PostgreSQL)</strong>.
+            <p className="text-[var(--app-text-muted)] text-xs sm:text-sm mt-1.5 max-w-2xl leading-relaxed">
+              Sinkronkan seluruh data administrasi guru—presensi, jadwal, agenda, jurnal mengajar, penilaian rapor, alokasi CP/TP, hingga modul ajar secara langsung ke database <strong className="text-[var(--app-text)]">Supabase (PostgreSQL)</strong>.
             </p>
 
             {/* Quick Status Chip */}
             <div className="mt-4 flex flex-wrap gap-2 text-xs">
               {isConnected ? (
-                <div className="flex items-center space-x-1.5 px-3 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 font-mono">
+                <div className="flex items-center space-x-1.5 px-3 py-1 rounded-lg bg-[var(--app-mint)] border border-emerald-200 dark:border-emerald-800/60 text-[var(--app-mint-ink)] font-mono">
                   <Database className="w-3.5 h-3.5" />
                   <span>Status: <strong>Terhubung</strong></span>
-                  <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
                 </div>
               ) : (
-                <div className="flex items-center space-x-1.5 px-3 py-1 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-300 font-mono">
+                <div className="flex items-center space-x-1.5 px-3 py-1 rounded-lg bg-[var(--app-peach)] border border-[var(--app-peach-border)] text-[var(--app-peach-ink)] font-mono">
                   <Unlink className="w-3.5 h-3.5" />
                   <span>Status: <strong>Koneksi Terputus / Siap Hubungkan Project Baru</strong></span>
                 </div>
               )}
-              <div className="flex items-center space-x-1.5 px-3 py-1 rounded-lg bg-slate-800/80 border border-slate-700 text-slate-300">
-                <Zap className="w-3.5 h-3.5 text-amber-400" />
+              <div className="flex items-center space-x-1.5 px-3 py-1 rounded-lg bg-[var(--app-surface-muted)] border border-[var(--app-border)] text-[var(--app-text-muted)]">
+                <Zap className="w-3.5 h-3.5 text-amber-500 dark:text-amber-400" />
                 <span>Auto-Sync: {sbAutoSync ? 'Aktif Otomatis' : 'Manual'}</span>
               </div>
               {sbConfig.lastSyncedAt && (
-                <div className="flex items-center space-x-1.5 px-3 py-1 rounded-lg bg-slate-800/80 border border-slate-700 text-slate-300">
-                  <Activity className="w-3.5 h-3.5 text-emerald-400" />
+                <div className="flex items-center space-x-1.5 px-3 py-1 rounded-lg bg-[var(--app-surface-muted)] border border-[var(--app-border)] text-[var(--app-text-muted)] tabular-nums">
+                  <Activity className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                   <span>Terakhir: {sbConfig.lastSyncedAt}</span>
                 </div>
               )}
@@ -279,11 +275,11 @@ export const SupabaseSyncView: React.FC = () => {
           </div>
 
           {/* Action Button Group */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
             <button
               onClick={handlePushSb}
               disabled={isSyncingSb || isPullingSb}
-              className="flex items-center justify-center space-x-2 px-5 py-2.5 rounded-xl font-bold text-xs bg-emerald-500 hover:bg-emerald-400 active:bg-emerald-600 text-slate-950 shadow-lg shadow-emerald-500/20 transition-all disabled:opacity-50 cursor-pointer"
+              className="flex items-center justify-center space-x-2 px-5 py-2.5 rounded-xl font-bold text-xs bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white transition-all disabled:opacity-50 cursor-pointer"
             >
               <RefreshCw className={`w-4 h-4 ${isSyncingSb ? 'animate-spin' : ''}`} />
               <span>{isSyncingSb ? 'Menyinkronkan...' : 'Push Data ke Supabase'}</span>
@@ -291,7 +287,7 @@ export const SupabaseSyncView: React.FC = () => {
             <button
               onClick={handlePullSb}
               disabled={isSyncingSb || isPullingSb || !isConnected}
-              className="flex items-center justify-center space-x-2 px-4 py-2.5 rounded-xl font-semibold text-xs bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-emerald-500/30 transition-all disabled:opacity-50 cursor-pointer"
+              className="flex items-center justify-center space-x-2 px-4 py-2.5 rounded-xl font-semibold text-xs bg-[var(--app-accent-soft)] hover:opacity-90 text-[#2B4D5F] dark:text-[#7EB3CC] border border-[var(--app-border-strong)] transition-all disabled:opacity-50 cursor-pointer"
               title="Tarik data terbaru dari Supabase Cloud ke perangkat ini"
             >
               <HardDriveDownload className={`w-4 h-4 ${isPullingSb ? 'animate-spin' : ''}`} />
@@ -299,10 +295,10 @@ export const SupabaseSyncView: React.FC = () => {
             </button>
             <button
               onClick={handleDownloadBackup}
-              className="flex items-center justify-center space-x-2 px-4 py-2.5 rounded-xl font-semibold text-xs bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-all cursor-pointer"
+              className="flex items-center justify-center space-x-2 px-4 py-2.5 rounded-xl font-semibold text-xs bg-[var(--app-surface-muted)] hover:border-[var(--app-border-strong)] text-[var(--app-text)] border border-[var(--app-border)] transition-all cursor-pointer"
               title="Unduh cadangan data lokal dalam format JSON"
             >
-              <Download className="w-4 h-4 text-emerald-400" />
+              <Download className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
               <span>Unduh Cadangan JSON</span>
             </button>
           </div>
@@ -314,14 +310,14 @@ export const SupabaseSyncView: React.FC = () => {
         <div
           className={`p-4 rounded-xl border flex items-start space-x-3 text-xs ${
             syncResult.success
-              ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
-              : 'bg-rose-500/10 border-rose-500/30 text-rose-300'
+              ? 'bg-[var(--app-mint)] border-emerald-200 dark:border-emerald-800/60 text-[var(--app-mint-ink)]'
+              : 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800/60 text-rose-700 dark:text-rose-300'
           }`}
         >
           {syncResult.success ? (
-            <CheckCircle2 className="w-4 h-4 mt-0.5 text-emerald-400 flex-shrink-0" />
+            <CheckCircle2 className="w-4 h-4 mt-0.5 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
           ) : (
-            <AlertCircle className="w-4 h-4 mt-0.5 text-rose-400 flex-shrink-0" />
+            <AlertCircle className="w-4 h-4 mt-0.5 text-rose-600 dark:text-rose-400 flex-shrink-0" />
           )}
           <div className="flex-1">
             <span className="font-bold">Hasil Sinkronisasi: </span>
@@ -329,7 +325,7 @@ export const SupabaseSyncView: React.FC = () => {
             {syncResult.stats && (
               <div className="mt-2 flex flex-wrap gap-1.5 font-mono text-[10px]">
                 {Object.entries(syncResult.stats).map(([k, v]) => (
-                  <span key={k} className="px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/30 text-emerald-200">
+                  <span key={k} className="px-2 py-0.5 rounded-md bg-[var(--app-surface)] border border-emerald-200 dark:border-emerald-800/60 text-[var(--app-mint-ink)] tabular-nums">
                     {k}: {v} data
                   </span>
                 ))}
@@ -340,17 +336,17 @@ export const SupabaseSyncView: React.FC = () => {
       )}
 
       {/* Step-by-Step Guide for New Project */}
-      <div className="p-5 rounded-2xl bg-gradient-to-b from-slate-900 to-slate-950 border border-slate-800 text-white space-y-4">
-        <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+      <div className="p-5 rounded-2xl bg-[var(--app-surface)] border border-[var(--app-border)] space-y-4">
+        <div className="flex items-center justify-between pb-3 border-b border-[var(--app-border)]">
           <div className="flex items-center space-x-2">
-            <HelpCircle className="w-4 h-4 text-emerald-400" />
-            <h2 className="text-sm font-bold text-white">Panduan Menghubungkan Project Supabase Baru (4 Langkah Cepat)</h2>
+            <HelpCircle className="w-4 h-4 text-[#2B4D5F] dark:text-[#7EB3CC]" />
+            <h2 className="text-sm font-bold text-[var(--app-text)]">Panduan Menghubungkan Project Supabase Baru (4 Langkah Cepat)</h2>
           </div>
           <a
             href="https://supabase.com/dashboard/projects"
             target="_blank"
             rel="noreferrer"
-            className="text-[11px] text-emerald-400 hover:text-emerald-300 flex items-center space-x-1"
+            className="text-[11px] font-semibold text-[#2B4D5F] dark:text-[#7EB3CC] hover:underline flex items-center space-x-1"
           >
             <span>Buka Dashboard Supabase</span>
             <ExternalLink className="w-3 h-3" />
@@ -358,42 +354,42 @@ export const SupabaseSyncView: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
-          <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800/80 space-y-1.5">
+          <div className="p-3.5 rounded-xl bg-[var(--app-surface-muted)] border border-[var(--app-border)] space-y-1.5">
             <div className="flex items-center space-x-2">
-              <span className="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 font-bold text-[11px] flex items-center justify-center border border-emerald-500/40">1</span>
-              <span className="font-semibold text-slate-200">Buat Proyek Baru</span>
+              <span className="w-5 h-5 rounded-md bg-[var(--app-mint)] text-[var(--app-mint-ink)] font-bold text-[11px] flex items-center justify-center border border-emerald-200 dark:border-emerald-800/60 tabular-nums">1</span>
+              <span className="font-semibold text-[var(--app-text)]">Buat Proyek Baru</span>
             </div>
-            <p className="text-[11px] text-slate-400">
-              Buka <a href="https://supabase.com/dashboard/new" target="_blank" rel="noreferrer" className="text-emerald-400 underline">supabase.com</a>, buat project baru (nama bebas, region Singapore/Jakarta).
+            <p className="text-[11px] text-[var(--app-text-muted)] leading-relaxed">
+              Buka <a href="https://supabase.com/dashboard/new" target="_blank" rel="noreferrer" className="text-[#2B4D5F] dark:text-[#7EB3CC] font-semibold underline">supabase.com</a>, buat project baru (nama bebas, region Singapore/Jakarta).
             </p>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800/80 space-y-1.5">
+          <div className="p-3.5 rounded-xl bg-[var(--app-surface-muted)] border border-[var(--app-border)] space-y-1.5">
             <div className="flex items-center space-x-2">
-              <span className="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 font-bold text-[11px] flex items-center justify-center border border-emerald-500/40">2</span>
-              <span className="font-semibold text-slate-200">Jalankan Skrip SQL</span>
+              <span className="w-5 h-5 rounded-md bg-[var(--app-mint)] text-[var(--app-mint-ink)] font-bold text-[11px] flex items-center justify-center border border-emerald-200 dark:border-emerald-800/60 tabular-nums">2</span>
+              <span className="font-semibold text-[var(--app-text)]">Jalankan Skrip SQL</span>
             </div>
-            <p className="text-[11px] text-slate-400">
+            <p className="text-[11px] text-[var(--app-text-muted)] leading-relaxed">
               Klik <strong>Salin Skrip SQL Baru</strong> di bawah, buka menu <strong>SQL Editor</strong> di Supabase, tempel dan klik <strong>Run</strong>.
             </p>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800/80 space-y-1.5">
+          <div className="p-3.5 rounded-xl bg-[var(--app-surface-muted)] border border-[var(--app-border)] space-y-1.5">
             <div className="flex items-center space-x-2">
-              <span className="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 font-bold text-[11px] flex items-center justify-center border border-emerald-500/40">3</span>
-              <span className="font-semibold text-slate-200">Salin Kredensial API</span>
+              <span className="w-5 h-5 rounded-md bg-[var(--app-mint)] text-[var(--app-mint-ink)] font-bold text-[11px] flex items-center justify-center border border-emerald-200 dark:border-emerald-800/60 tabular-nums">3</span>
+              <span className="font-semibold text-[var(--app-text)]">Salin Kredensial API</span>
             </div>
-            <p className="text-[11px] text-slate-400">
+            <p className="text-[11px] text-[var(--app-text-muted)] leading-relaxed">
               Di Supabase, buka <em>Project Settings &gt; API</em>. Salin <strong>Project URL</strong> dan <strong>anon public key</strong> ke form di bawah.
             </p>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800/80 space-y-1.5">
+          <div className="p-3.5 rounded-xl bg-[var(--app-surface-muted)] border border-[var(--app-border)] space-y-1.5">
             <div className="flex items-center space-x-2">
-              <span className="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 font-bold text-[11px] flex items-center justify-center border border-emerald-500/40">4</span>
-              <span className="font-semibold text-slate-200">Uji &amp; Push Data</span>
+              <span className="w-5 h-5 rounded-md bg-[var(--app-mint)] text-[var(--app-mint-ink)] font-bold text-[11px] flex items-center justify-center border border-emerald-200 dark:border-emerald-800/60 tabular-nums">4</span>
+              <span className="font-semibold text-[var(--app-text)]">Uji &amp; Push Data</span>
             </div>
-            <p className="text-[11px] text-slate-400">
+            <p className="text-[11px] text-[var(--app-text-muted)] leading-relaxed">
               Klik <strong>Uji Koneksi</strong>, lalu klik <strong>Push Data ke Supabase</strong> untuk mengunggah seluruh data lokal Anda.
             </p>
           </div>
@@ -401,16 +397,16 @@ export const SupabaseSyncView: React.FC = () => {
       </div>
 
       {/* Supabase Configuration Panel */}
-      <div className="p-5 rounded-2xl bg-slate-900 border border-slate-800 text-white space-y-4">
-        <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+      <div className="p-5 rounded-2xl bg-[var(--app-surface)] border border-[var(--app-border)] space-y-4">
+        <div className="flex items-center justify-between pb-3 border-b border-[var(--app-border)]">
           <div className="flex items-center space-x-2">
-            <Database className="w-4 h-4 text-emerald-400" />
-            <h2 className="text-sm font-bold text-white">Konfigurasi Kredensial Project Supabase Baru</h2>
+            <Database className="w-4 h-4 text-[#2B4D5F] dark:text-[#7EB3CC]" />
+            <h2 className="text-sm font-bold text-[var(--app-text)]">Konfigurasi Kredensial Project Supabase Baru</h2>
           </div>
           {isConnected && (
             <button
               onClick={handleDisconnect}
-              className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-500/20 text-rose-300 hover:bg-rose-500/30 border border-rose-500/40 transition-all cursor-pointer"
+              className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/50 border border-rose-200 dark:border-rose-800/60 transition-all cursor-pointer"
               title="Putuskan koneksi dan kosongkan kredensial Supabase saat ini"
             >
               <Unlink className="w-3.5 h-3.5" />
@@ -421,31 +417,31 @@ export const SupabaseSyncView: React.FC = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
           <div>
-            <label className="block text-slate-300 font-semibold mb-1">
+            <label className="block text-[var(--app-text)] font-semibold mb-1">
               Project URL (REST Endpoint):
             </label>
             <input
               type="text"
               value={urlInput}
               onChange={(e) => setUrlInput(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-100 font-mono text-xs focus:ring-1 focus:ring-emerald-500 focus:outline-none"
+              className="saas-input w-full px-3 py-2 rounded-xl font-mono text-xs"
               placeholder="https://xxxxxxxxxxxxxxxx.supabase.co"
             />
-            <p className="text-[10px] text-slate-500 mt-1">Ditemukan di: Supabase Dashboard &gt; Project Settings &gt; API &gt; Project URL</p>
+            <p className="text-[10px] text-[var(--app-text-muted)] mt-1">Ditemukan di: Supabase Dashboard &gt; Project Settings &gt; API &gt; Project URL</p>
           </div>
 
           <div>
-            <label className="block text-slate-300 font-semibold mb-1">
+            <label className="block text-[var(--app-text)] font-semibold mb-1">
               Project API Key (Public Anon Key):
             </label>
             <input
               type="password"
               value={keyInput}
               onChange={(e) => setKeyInput(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-100 font-mono text-xs focus:ring-1 focus:ring-emerald-500 focus:outline-none"
+              className="saas-input w-full px-3 py-2 rounded-xl font-mono text-xs"
               placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
             />
-            <p className="text-[10px] text-slate-500 mt-1">Ditemukan di: Supabase Dashboard &gt; Project Settings &gt; API &gt; Project API keys (anon public)</p>
+            <p className="text-[10px] text-[var(--app-text-muted)] mt-1">Ditemukan di: Supabase Dashboard &gt; Project Settings &gt; API &gt; Project API keys (anon public)</p>
           </div>
         </div>
 
@@ -455,9 +451,9 @@ export const SupabaseSyncView: React.FC = () => {
               type="checkbox"
               checked={sbAutoSync}
               onChange={(e) => setSbAutoSync(e.target.checked)}
-              className="rounded text-emerald-500 focus:ring-emerald-500 focus:ring-offset-slate-900 bg-slate-950 border-slate-700"
+              className="rounded text-[#2B4D5F] focus:ring-[#2B4D5F] border-[var(--app-border-strong)]"
             />
-            <span className="text-xs text-slate-300">
+            <span className="text-xs text-[var(--app-text-muted)]">
               Aktifkan Auto-Sync Otomatis di Latar Belakang (setiap kali data disimpan)
             </span>
           </label>
@@ -466,7 +462,7 @@ export const SupabaseSyncView: React.FC = () => {
             {isConnected && (
               <button
                 onClick={handleDisconnect}
-                className="px-3 py-2 rounded-xl text-xs font-semibold bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 transition-all cursor-pointer flex items-center space-x-1.5"
+                className="px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/50 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/60 transition-all cursor-pointer flex items-center space-x-1.5"
               >
                 <Unlink className="w-3.5 h-3.5" />
                 <span>Putuskan Koneksi</span>
@@ -475,14 +471,14 @@ export const SupabaseSyncView: React.FC = () => {
             <button
               onClick={handleTestSb}
               disabled={isTestingSb}
-              className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition-all disabled:opacity-50 cursor-pointer flex items-center space-x-1.5"
+              className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-[var(--app-surface-muted)] hover:border-[var(--app-border-strong)] text-[var(--app-text)] border border-[var(--app-border)] transition-all disabled:opacity-50 cursor-pointer flex items-center space-x-1.5"
             >
               <Activity className={`w-3.5 h-3.5 ${isTestingSb ? 'animate-spin' : ''}`} />
               <span>{isTestingSb ? 'Menguji...' : 'Uji Koneksi Supabase'}</span>
             </button>
             <button
               onClick={handleSaveSbConfig}
-              className="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition-all cursor-pointer flex items-center space-x-1.5"
+              className="px-4 py-2 rounded-xl text-xs font-bold bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white transition-all cursor-pointer flex items-center space-x-1.5"
             >
               <Link className="w-3.5 h-3.5" />
               <span>Simpan &amp; Hubungkan</span>
@@ -494,8 +490,8 @@ export const SupabaseSyncView: React.FC = () => {
           <div
             className={`p-3 rounded-xl text-xs border ${
               sbTestResult.success
-                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
-                : 'bg-rose-500/10 border-rose-500/30 text-rose-300'
+                ? 'bg-[var(--app-mint)] border-emerald-200 dark:border-emerald-800/60 text-[var(--app-mint-ink)]'
+                : 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800/60 text-rose-700 dark:text-rose-300'
             }`}
           >
             {sbTestResult.message}
@@ -504,29 +500,29 @@ export const SupabaseSyncView: React.FC = () => {
       </div>
 
       {/* SQL Schema Viewer Component (New Project Ready) */}
-      <div className="p-5 rounded-2xl bg-slate-900 border border-slate-800 text-white space-y-4">
-        <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+      <div className="p-5 rounded-2xl bg-[var(--app-surface)] border border-[var(--app-border)] space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--app-border)]">
           <div className="flex items-center space-x-2">
-            <Terminal className="w-4 h-4 text-emerald-400" />
-            <h2 className="text-sm font-bold text-white">Skrip SQL Baru untuk Project Supabase Baru</h2>
+            <Terminal className="w-4 h-4 text-[#2B4D5F] dark:text-[#7EB3CC]" />
+            <h2 className="text-sm font-bold text-[var(--app-text)]">Skrip SQL Baru untuk Project Supabase Baru</h2>
           </div>
           <div className="flex items-center space-x-2">
             <a
               href="https://supabase.com/dashboard/project/_/sql/new"
               target="_blank"
               rel="noreferrer"
-              className="text-[11px] text-emerald-400 hover:text-emerald-300 flex items-center space-x-1 mr-2"
+              className="text-[11px] font-semibold text-[#2B4D5F] dark:text-[#7EB3CC] hover:underline flex items-center space-x-1 mr-2"
             >
               <span>Buka SQL Editor di Supabase</span>
               <ExternalLink className="w-3 h-3" />
             </a>
             <button
               onClick={handleCopySql}
-              className="flex items-center space-x-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 hover:bg-emerald-400 transition-all cursor-pointer shadow-md shadow-emerald-500/20"
+              className="flex items-center space-x-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#2B4D5F] text-white hover:bg-[#1F3B4A] transition-all cursor-pointer"
             >
               {copiedSql ? (
                 <>
-                  <Check className="w-3.5 h-3.5 text-slate-950" />
+                  <Check className="w-3.5 h-3.5 text-emerald-300" />
                   <span>Skrip Tersalin!</span>
                 </>
               ) : (
@@ -539,71 +535,71 @@ export const SupabaseSyncView: React.FC = () => {
           </div>
         </div>
 
-        <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-300 flex items-start space-x-2.5">
-          <CheckCircle2 className="w-4 h-4 mt-0.5 flex-shrink-0 text-emerald-400" />
+        <div className="p-3 rounded-xl bg-[var(--app-mint)] border border-emerald-200 dark:border-emerald-800/60 text-xs text-[var(--app-mint-ink)] flex items-start space-x-2.5">
+          <CheckCircle2 className="w-4 h-4 mt-0.5 flex-shrink-0 text-emerald-600 dark:text-emerald-400" />
           <div>
             <strong>Skrip ini telah disiapkan untuk project Supabase baru:</strong> Otomatis membuat 13 tabel database, konfigurasi Row Level Security (RLS) untuk public anon, hak akses API (GRANT), dan index performa tinggi.
           </div>
         </div>
 
         <div className="relative">
-          <pre className="p-4 rounded-xl bg-slate-950 border border-slate-800 text-emerald-400 font-mono text-[11px] leading-relaxed max-h-72 overflow-y-auto select-all">
+          <pre className="p-4 rounded-xl bg-[var(--app-surface-muted)] border border-[var(--app-border)] text-emerald-700 dark:text-emerald-400 font-mono text-[11px] leading-relaxed max-h-72 overflow-y-auto select-all custom-scrollbar">
             {sqlSchema}
           </pre>
         </div>
       </div>
 
       {/* Summary Stat Grid */}
-      <div className="p-5 rounded-2xl bg-slate-900 border border-slate-800 text-white space-y-3">
-        <h3 className="text-xs font-bold text-slate-300 uppercase tracking-wider">Ringkasan Data Lokal yang Siap Diunggah</h3>
+      <div className="p-5 rounded-2xl bg-[var(--app-surface)] border border-[var(--app-border)] space-y-3">
+        <h3 className="text-xs font-bold text-[var(--app-text-muted)] uppercase tracking-wider">Ringkasan Data Lokal yang Siap Diunggah</h3>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-          <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
-            <div className="flex items-center justify-between text-[11px] text-slate-400 font-semibold">
+          <div className="p-3 rounded-xl bg-[var(--app-surface-muted)] border border-[var(--app-border)]">
+            <div className="flex items-center justify-between text-[11px] text-[var(--app-text-muted)] font-semibold">
               <span>Peserta Didik</span>
-              <Users className="w-3.5 h-3.5 text-emerald-400" />
+              <Users className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
             </div>
-            <div className="text-lg font-bold text-white mt-1">{studentCount}</div>
-            <div className="text-[10px] text-emerald-400 mt-0.5">Siswa</div>
+            <div className="text-lg font-bold text-[var(--app-text)] mt-1 tabular-nums">{studentCount}</div>
+            <div className="text-[10px] text-emerald-700 dark:text-emerald-400 mt-0.5 font-semibold">Siswa</div>
           </div>
-          <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
-            <div className="flex items-center justify-between text-[11px] text-slate-400 font-semibold">
+          <div className="p-3 rounded-xl bg-[var(--app-surface-muted)] border border-[var(--app-border)]">
+            <div className="flex items-center justify-between text-[11px] text-[var(--app-text-muted)] font-semibold">
               <span>Rombel / Kelas</span>
-              <Layers className="w-3.5 h-3.5 text-teal-400" />
+              <Layers className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
             </div>
-            <div className="text-lg font-bold text-white mt-1">{classCount}</div>
-            <div className="text-[10px] text-teal-400 mt-0.5">Kelas</div>
+            <div className="text-lg font-bold text-[var(--app-text)] mt-1 tabular-nums">{classCount}</div>
+            <div className="text-[10px] text-teal-700 dark:text-teal-400 mt-0.5 font-semibold">Kelas</div>
           </div>
-          <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
-            <div className="flex items-center justify-between text-[11px] text-slate-400 font-semibold">
+          <div className="p-3 rounded-xl bg-[var(--app-surface-muted)] border border-[var(--app-border)]">
+            <div className="flex items-center justify-between text-[11px] text-[var(--app-text-muted)] font-semibold">
               <span>Presensi &amp; Jadwal</span>
-              <Calendar className="w-3.5 h-3.5 text-blue-400" />
+              <Calendar className="w-3.5 h-3.5 text-[#2B4D5F] dark:text-[#7EB3CC]" />
             </div>
-            <div className="text-lg font-bold text-white mt-1">{attendanceCount + scheduleCount}</div>
-            <div className="text-[10px] text-blue-400 mt-0.5">Entri</div>
+            <div className="text-lg font-bold text-[var(--app-text)] mt-1 tabular-nums">{attendanceCount + scheduleCount}</div>
+            <div className="text-[10px] text-[#2B4D5F] dark:text-[#7EB3CC] mt-0.5 font-semibold">Entri</div>
           </div>
-          <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
-            <div className="flex items-center justify-between text-[11px] text-slate-400 font-semibold">
+          <div className="p-3 rounded-xl bg-[var(--app-surface-muted)] border border-[var(--app-border)]">
+            <div className="flex items-center justify-between text-[11px] text-[var(--app-text-muted)] font-semibold">
               <span>Agenda &amp; Jurnal</span>
-              <ClipboardList className="w-3.5 h-3.5 text-violet-400" />
+              <ClipboardList className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
             </div>
-            <div className="text-lg font-bold text-white mt-1">{agendaCount + journalCount}</div>
-            <div className="text-[10px] text-violet-400 mt-0.5">Catatan</div>
+            <div className="text-lg font-bold text-[var(--app-text)] mt-1 tabular-nums">{agendaCount + journalCount}</div>
+            <div className="text-[10px] text-indigo-700 dark:text-indigo-400 mt-0.5 font-semibold">Catatan</div>
           </div>
-          <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
-            <div className="flex items-center justify-between text-[11px] text-slate-400 font-semibold">
+          <div className="p-3 rounded-xl bg-[var(--app-surface-muted)] border border-[var(--app-border)]">
+            <div className="flex items-center justify-between text-[11px] text-[var(--app-text-muted)] font-semibold">
               <span>Nilai Rapor</span>
-              <Award className="w-3.5 h-3.5 text-amber-400" />
+              <Award className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
             </div>
-            <div className="text-lg font-bold text-white mt-1">{dailyGradeCount + unifiedGradeCount}</div>
-            <div className="text-[10px] text-amber-400 mt-0.5">Nilai</div>
+            <div className="text-lg font-bold text-[var(--app-text)] mt-1 tabular-nums">{dailyGradeCount + unifiedGradeCount}</div>
+            <div className="text-[10px] text-amber-700 dark:text-amber-400 mt-0.5 font-semibold">Nilai</div>
           </div>
-          <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
-            <div className="flex items-center justify-between text-[11px] text-slate-400 font-semibold">
-              <span>Modul Ajar & RPM</span>
-              <Sparkles className="w-3.5 h-3.5 text-pink-400" />
+          <div className="p-3 rounded-xl bg-[var(--app-surface-muted)] border border-[var(--app-border)]">
+            <div className="flex items-center justify-between text-[11px] text-[var(--app-text-muted)] font-semibold">
+              <span>Modul Ajar &amp; RPM</span>
+              <Sparkles className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
             </div>
-            <div className="text-lg font-bold text-white mt-1">{aiDocCount}</div>
-            <div className="text-[10px] text-pink-400 mt-0.5">Dokumen Perangkat</div>
+            <div className="text-lg font-bold text-[var(--app-text)] mt-1 tabular-nums">{aiDocCount}</div>
+            <div className="text-[10px] text-rose-700 dark:text-rose-400 mt-0.5 font-semibold">Dokumen Perangkat</div>
           </div>
         </div>
       </div>

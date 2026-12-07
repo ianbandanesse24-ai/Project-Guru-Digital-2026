@@ -1438,17 +1438,17 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
   return (
     <div className="space-y-5">
       {/* Header Banner */}
-      <div className="bg-white border border-slate-200 p-5 rounded-xl shadow-sm flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+      <div className="bg-[var(--app-surface)] border border-[var(--app-border)] p-5 rounded-2xl flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
         <div>
           <div className="flex items-center space-x-2.5 mb-1">
-            <div className="p-2.5 bg-blue-50 border border-blue-200 rounded-xl text-blue-600 shadow-xs">
+            <div className="p-2.5 bg-[var(--app-accent-soft)] border border-[var(--app-border-strong)] rounded-xl text-[#2B4D5F] dark:text-[#7EB3CC]">
               <UserCheck className="w-6 h-6" />
             </div>
-            <h1 className="text-lg md:text-xl font-bold text-slate-900 tracking-tight">
+            <h1 className="text-lg md:text-xl font-bold text-[var(--app-text)] tracking-tight">
               Profil Guru Mata Pelajaran
             </h1>
           </div>
-          <p className="text-xs text-slate-500 max-w-3xl leading-relaxed">
+          <p className="text-xs text-[var(--app-text-muted)] max-w-3xl leading-relaxed">
             Pengisian Biodata Guru Pengampu, Satuan Pendidikan, Beban Jam (JP), Jenjang, Kelas, Fase, dan Mata Pelajaran untuk Disinkronkan Otomatis ke Seluruh Perangkat Pembelajaran.
           </p>
         </div>
@@ -1458,7 +1458,7 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
           <button
             onClick={handleSavePlan}
             disabled={isSaving}
-            className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition shadow-sm cursor-pointer disabled:opacity-50"
+            className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition cursor-pointer disabled:opacity-50"
             title="Simpan Profil Guru, Sekolah & Parameter Mapel"
           >
             <Save className="w-3.5 h-3.5" />
@@ -1470,39 +1470,39 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
       {/* Floating Notification */}
       {notification && (
         <div
-          className={`p-3 rounded-lg text-xs flex items-center justify-between ${
+          className={`p-3 rounded-xl text-xs flex items-center justify-between border ${
             notification.type === 'error'
-              ? 'bg-rose-50 border border-rose-200 text-rose-800'
-              : 'bg-emerald-50 border border-emerald-200 text-emerald-800'
+              ? 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800/60 text-rose-700 dark:text-rose-300'
+              : 'bg-[var(--app-mint)] border-emerald-200 dark:border-emerald-800/60 text-[var(--app-mint-ink)]'
           }`}
         >
           <div className="flex items-center space-x-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
             <span className="font-medium">{notification.message}</span>
           </div>
         </div>
       )}
 
       {/* Navigation Tabs */}
-      <div className="flex border-b border-slate-200 space-x-2 overflow-x-auto pb-1 text-xs font-semibold">
+      <div className="flex border-b border-[var(--app-border)] space-x-2 overflow-x-auto pb-1.5 text-xs font-semibold custom-scrollbar">
         <button
           onClick={() => setActiveTab('profile')}
-          className={`px-3.5 py-2 rounded-lg transition flex items-center space-x-2 whitespace-nowrap ${
+          className={`px-3.5 py-2 rounded-xl transition flex items-center space-x-2 whitespace-nowrap cursor-pointer ${
             activeTab === 'profile'
-              ? 'bg-blue-600 text-white shadow-xs font-bold'
-              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 font-medium'
+              ? 'bg-[#2B4D5F] text-white font-bold'
+              : 'text-[var(--app-text-muted)] hover:text-[var(--app-text)] hover:bg-[var(--app-surface-muted)] font-medium'
           }`}
         >
           <UserCheck className="w-4 h-4" />
-          <span>1. Biodata & Parameter Guru</span>
+          <span>1. Biodata &amp; Parameter Guru</span>
         </button>
 
         <button
           onClick={() => setActiveTab('sem1')}
-          className={`px-3.5 py-2 rounded-lg transition flex items-center space-x-2 whitespace-nowrap ${
+          className={`px-3.5 py-2 rounded-xl transition flex items-center space-x-2 whitespace-nowrap cursor-pointer tabular-nums ${
             activeTab === 'sem1'
-              ? 'bg-blue-600 text-white shadow-xs font-bold'
-              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 font-medium'
+              ? 'bg-[#2B4D5F] text-white font-bold'
+              : 'text-[var(--app-text-muted)] hover:text-[var(--app-text)] hover:bg-[var(--app-surface-muted)] font-medium'
           }`}
         >
           <Layers className="w-4 h-4" />
@@ -1511,10 +1511,10 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
 
         <button
           onClick={() => setActiveTab('sem2')}
-          className={`px-3.5 py-2 rounded-lg transition flex items-center space-x-2 whitespace-nowrap ${
+          className={`px-3.5 py-2 rounded-xl transition flex items-center space-x-2 whitespace-nowrap cursor-pointer tabular-nums ${
             activeTab === 'sem2'
-              ? 'bg-blue-600 text-white shadow-xs font-bold'
-              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 font-medium'
+              ? 'bg-[#2B4D5F] text-white font-bold'
+              : 'text-[var(--app-text-muted)] hover:text-[var(--app-text)] hover:bg-[var(--app-surface-muted)] font-medium'
           }`}
         >
           <Layers className="w-4 h-4" />
@@ -1523,14 +1523,14 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
 
         <button
           onClick={() => setActiveTab('preview')}
-          className={`px-3.5 py-2 rounded-lg transition flex items-center space-x-2 whitespace-nowrap ${
+          className={`px-3.5 py-2 rounded-xl transition flex items-center space-x-2 whitespace-nowrap cursor-pointer ${
             activeTab === 'preview'
-              ? 'bg-blue-600 text-white shadow-xs font-bold'
-              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 font-medium'
+              ? 'bg-[#2B4D5F] text-white font-bold'
+              : 'text-[var(--app-text-muted)] hover:text-[var(--app-text)] hover:bg-[var(--app-surface-muted)] font-medium'
           }`}
         >
-          <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
-          <span>4. Pratinjau & Ekspor Perangkat Ajar</span>
+          <FileSpreadsheet className={`w-4 h-4 ${activeTab === 'preview' ? 'text-emerald-300' : 'text-emerald-600 dark:text-emerald-400'}`} />
+          <span>4. Pratinjau &amp; Ekspor Perangkat Ajar</span>
         </button>
       </div>
 
@@ -1541,21 +1541,21 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
         <div className="space-y-5">
           {/* Analysis Progress Card (Visible during AI Analysis) */}
           {isAnalyzing && (
-            <div className="bg-blue-50 border border-blue-200 p-4 rounded-xl space-y-2.5 shadow-xs">
+            <div className="bg-[var(--app-accent-soft)] border border-[var(--app-border-strong)] p-4 rounded-xl space-y-2.5">
               <div className="flex items-center justify-between text-xs font-bold">
-                <span className="text-blue-800 flex items-center space-x-2">
+                <span className="text-[#2B4D5F] dark:text-[#7EB3CC] flex items-center space-x-2">
                   <Sparkles className="w-4 h-4 text-amber-500 animate-spin" />
-                  <span>Proses Analisis Mendalam & Sinkronisasi Perangkat Ajar</span>
+                  <span>Proses Analisis Mendalam &amp; Sinkronisasi Perangkat Ajar</span>
                 </span>
-                <span className="text-blue-900 font-mono">{analysisProgress}%</span>
+                <span className="text-[#2B4D5F] dark:text-[#7EB3CC] font-mono tabular-nums">{analysisProgress}%</span>
               </div>
-              <div className="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden">
+              <div className="w-full bg-[var(--app-surface-muted)] h-2.5 rounded-lg overflow-hidden">
                 <div
-                  className="bg-blue-600 h-full transition-all duration-300 rounded-full"
+                  className="bg-[#2B4D5F] h-full transition-all duration-300 rounded-lg"
                   style={{ width: `${analysisProgress}%` }}
                 />
               </div>
-              <p className="text-xs text-slate-600 italic">{analysisStep}</p>
+              <p className="text-xs text-[var(--app-text-muted)] italic">{analysisStep}</p>
             </div>
           )}
 
@@ -1563,21 +1563,21 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
             {/* COLUMN: PARAMETER MAPEL & BIODATA GURU */}
             <div className="space-y-6">
               {/* Card 1: Biodata Guru Mata Pelajaran & Satuan Pendidikan */}
-              <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-5">
-                <div className="flex items-center justify-between border-b border-slate-200 pb-3.5">
-                  <h2 className="text-sm font-bold text-slate-900 flex items-center space-x-2">
-                    <UserCheck className="w-4 h-4 text-blue-600" />
-                    <span>1. Biodata Guru & Satuan Pendidikan</span>
+              <div className="bg-[var(--app-surface)] p-6 rounded-2xl border border-[var(--app-border)] space-y-5">
+                <div className="flex items-center justify-between border-b border-[var(--app-border)] pb-3.5">
+                  <h2 className="text-sm font-bold text-[var(--app-text)] flex items-center space-x-2">
+                    <UserCheck className="w-4 h-4 text-[#2B4D5F] dark:text-[#7EB3CC]" />
+                    <span>1. Biodata Guru &amp; Satuan Pendidikan</span>
                   </h2>
-                  <span className="text-[10px] text-slate-500 font-mono bg-slate-100 px-2.5 py-1 rounded-md border border-slate-200">
+                  <span className="text-[10px] text-[var(--app-text-muted)] font-mono bg-[var(--app-surface-muted)] px-2.5 py-1 rounded-md border border-[var(--app-border)]">
                     Identitas Resmi
                   </span>
                 </div>
 
                 <div className="space-y-4 text-xs">
                   <div>
-                    <label className="block text-slate-700 font-semibold mb-1.5">
-                      Nama Lengkap Guru & Gelar *
+                    <label className="block text-[var(--app-text)] font-semibold mb-1.5">
+                      Nama Lengkap Guru &amp; Gelar *
                     </label>
                     <input
                       type="text"
@@ -1585,84 +1585,84 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
                       placeholder="Contoh: Aspian La Ode Madimu, S.Pd., Gr."
                       value={teacherName}
                       onChange={(e) => setTeacherName(e.target.value)}
-                      className="w-full p-2.5 bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-600 font-semibold shadow-2xs"
+                      className="saas-input w-full p-2.5 rounded-xl font-semibold"
                     />
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-slate-700 font-semibold mb-1.5">NIP / NUPTK Guru</label>
+                      <label className="block text-[var(--app-text)] font-semibold mb-1.5">NIP / NUPTK Guru</label>
                       <input
                         type="text"
                         placeholder="19900822 201801 1 004"
                         value={teacherNip}
                         onChange={(e) => setTeacherNip(e.target.value)}
-                        className="w-full p-2.5 bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-600 font-mono shadow-2xs"
+                        className="saas-input w-full p-2.5 rounded-xl font-mono"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-slate-700 font-semibold mb-1.5">Nama Satuan Pendidikan *</label>
+                      <label className="block text-[var(--app-text)] font-semibold mb-1.5">Nama Satuan Pendidikan *</label>
                       <input
                         type="text"
                         placeholder="SMA NEGERI 30 MALUKU TENGAH"
                         value={schoolName}
                         onChange={(e) => setSchoolName(e.target.value)}
-                        className="w-full p-2.5 bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-600 font-semibold shadow-2xs"
+                        className="saas-input w-full p-2.5 rounded-xl font-semibold"
                       />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-slate-700 font-semibold mb-1.5">Nama Kepala Sekolah</label>
+                      <label className="block text-[var(--app-text)] font-semibold mb-1.5">Nama Kepala Sekolah</label>
                       <input
                         type="text"
                         placeholder="Drs. H. Ahmad Dahlan, M.Pd."
                         value={principalName}
                         onChange={(e) => setPrincipalName(e.target.value)}
-                        className="w-full p-2.5 bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-600 shadow-2xs"
+                        className="saas-input w-full p-2.5 rounded-xl"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-slate-700 font-semibold mb-1.5">NIP Kepala Sekolah</label>
+                      <label className="block text-[var(--app-text)] font-semibold mb-1.5">NIP Kepala Sekolah</label>
                       <input
                         type="text"
                         placeholder="19680514 199303 1 008"
                         value={principalNip}
                         onChange={(e) => setPrincipalNip(e.target.value)}
-                        className="w-full p-2.5 bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-600 font-mono shadow-2xs"
+                        className="saas-input w-full p-2.5 rounded-xl font-mono"
                       />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-slate-700 font-semibold mb-1.5 flex items-center justify-between">
+                      <label className="block text-[var(--app-text)] font-semibold mb-1.5 flex items-center justify-between">
                         <span>Nama Verifikator / Waka Ur. Kurikulum</span>
-                        <span className="text-[10px] text-blue-600 font-medium font-mono bg-blue-50 px-1.5 py-0.5 rounded border border-blue-100">Opsional</span>
+                        <span className="text-[10px] text-[#2B4D5F] dark:text-[#7EB3CC] font-medium font-mono bg-[var(--app-accent-soft)] px-1.5 py-0.5 rounded border border-[var(--app-border-strong)]">Opsional</span>
                       </label>
                       <input
                         type="text"
                         placeholder="Contoh: Alpiyan Prasetiya Marasabessy, S.Pd., Gr."
                         value={wakaName}
                         onChange={(e) => setWakaName(e.target.value)}
-                        className="w-full p-2.5 bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-600 shadow-2xs"
+                        className="saas-input w-full p-2.5 rounded-xl"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-slate-700 font-semibold mb-1.5 flex items-center justify-between">
+                      <label className="block text-[var(--app-text)] font-semibold mb-1.5 flex items-center justify-between">
                         <span>NIP Verifikator / Waka Ur. Kurikulum</span>
-                        <span className="text-[10px] text-blue-600 font-medium font-mono bg-blue-50 px-1.5 py-0.5 rounded border border-blue-100">Opsional</span>
+                        <span className="text-[10px] text-[#2B4D5F] dark:text-[#7EB3CC] font-medium font-mono bg-[var(--app-accent-soft)] px-1.5 py-0.5 rounded border border-[var(--app-border-strong)]">Opsional</span>
                       </label>
                       <input
                         type="text"
                         placeholder="Contoh: 199010062019031013"
                         value={wakaNip}
                         onChange={(e) => setWakaNip(e.target.value)}
-                        className="w-full p-2.5 bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-600 font-mono shadow-2xs"
+                        className="saas-input w-full p-2.5 rounded-xl font-mono"
                       />
                     </div>
                   </div>
@@ -1671,8 +1671,8 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
                     {/* Dynamic Customizable Academic Year Selector */}
                     <div>
                       <div className="flex items-center justify-between mb-1.5">
-                        <label className="block text-slate-700 font-semibold">Tahun Pelajaran *</label>
-                        <span className="text-[10px] text-blue-600 font-medium">Bisa Dipilih / Diketik Bebas</span>
+                        <label className="block text-[var(--app-text)] font-semibold">Tahun Pelajaran *</label>
+                        <span className="text-[10px] text-[#2B4D5F] dark:text-[#7EB3CC] font-medium">Bisa Dipilih / Diketik Bebas</span>
                       </div>
                       <div className="space-y-2">
                         <div className="flex items-center space-x-2">
@@ -1682,7 +1682,7 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
                             value={academicYear}
                             onChange={(e) => setAcademicYear(e.target.value)}
                             placeholder="Contoh: 2026/2027"
-                            className="w-full p-2.5 bg-white border border-slate-300 rounded-xl text-slate-900 focus:outline-none focus:border-blue-600 font-bold shadow-2xs"
+                            className="saas-input w-full p-2.5 rounded-xl font-bold tabular-nums"
                           />
                           <datalist id="academicYearList">
                             <option value="2024/2025" />
@@ -1700,10 +1700,10 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
                               key={yr}
                               type="button"
                               onClick={() => setAcademicYear(yr)}
-                              className={`px-2 py-0.5 rounded-md text-[10px] font-semibold transition cursor-pointer ${
+                              className={`px-2 py-0.5 rounded-md text-[10px] font-semibold transition cursor-pointer tabular-nums ${
                                 academicYear === yr
-                                  ? 'bg-blue-600 text-white font-bold'
-                                  : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200'
+                                  ? 'bg-[#2B4D5F] text-white font-bold'
+                                  : 'bg-[var(--app-surface-muted)] hover:border-[var(--app-border-strong)] text-[var(--app-text-muted)] border border-[var(--app-border)]'
                               }`}
                             >
                               {yr}
@@ -1714,13 +1714,13 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
                     </div>
 
                     <div>
-                      <label className="block text-slate-700 font-semibold mb-1.5">Kota / Kabupaten</label>
+                      <label className="block text-[var(--app-text)] font-semibold mb-1.5">Kota / Kabupaten</label>
                       <input
                         type="text"
                         value={city}
                         onChange={(e) => setCity(e.target.value)}
                         placeholder="Maluku Tengah"
-                        className="w-full p-2.5 bg-white border border-slate-300 rounded-xl text-slate-900 focus:outline-none focus:border-blue-600 shadow-2xs"
+                        className="saas-input w-full p-2.5 rounded-xl"
                       />
                     </div>
                   </div>
@@ -1728,13 +1728,13 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
               </div>
 
               {/* Card 2: Pengaturan Identitas Mata Pelajaran & Parameter Jenjang */}
-              <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-5">
-                <div className="flex items-center justify-between border-b border-slate-200 pb-3.5">
-                  <h2 className="text-sm font-bold text-slate-900 flex items-center space-x-2">
-                    <GraduationCap className="w-4 h-4 text-blue-600" />
-                    <span>2. Identitas Mata Pelajaran & Parameter Jenjang</span>
+              <div className="bg-[var(--app-surface)] p-6 rounded-2xl border border-[var(--app-border)] space-y-5">
+                <div className="flex items-center justify-between border-b border-[var(--app-border)] pb-3.5">
+                  <h2 className="text-sm font-bold text-[var(--app-text)] flex items-center space-x-2">
+                    <GraduationCap className="w-4 h-4 text-[#2B4D5F] dark:text-[#7EB3CC]" />
+                    <span>2. Identitas Mata Pelajaran &amp; Parameter Jenjang</span>
                   </h2>
-                  <span className="text-[10px] text-blue-700 font-bold px-2.5 py-1 rounded-md bg-blue-50 border border-blue-200">
+                  <span className="text-[10px] text-[#2B4D5F] dark:text-[#7EB3CC] font-bold px-2.5 py-1 rounded-md bg-[var(--app-accent-soft)] border border-[var(--app-border-strong)]">
                     Kurikulum Berbasis Deep Learning
                   </span>
                 </div>
@@ -1743,11 +1743,11 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
                   {/* Jenjang, Kelas & Fase (Dipilih lebih dahulu agar daftar Mata Pelajaran mengikuti jenjang) */}
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
-                      <label className="block text-slate-700 font-bold mb-1">1. Tingkat Sekolah / Jenjang *</label>
+                      <label className="block text-[var(--app-text)] font-bold mb-1">1. Tingkat Sekolah / Jenjang *</label>
                       <select
                         value={level}
                         onChange={(e) => handleLevelChange(e.target.value as SchoolLevel)}
-                        className="w-full p-2.5 bg-white border border-slate-300 rounded-xl text-slate-900 focus:outline-none focus:border-blue-600 font-semibold"
+                        className="saas-input w-full p-2.5 rounded-xl font-semibold"
                       >
                         <option value="SD">SD / MI / Paket A</option>
                         <option value="SMP">SMP / MTs / Paket B</option>
@@ -1756,11 +1756,11 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
                     </div>
 
                     <div>
-                      <label className="block text-slate-700 font-bold mb-1">Tingkat / Kelas</label>
+                      <label className="block text-[var(--app-text)] font-bold mb-1">Tingkat / Kelas</label>
                       <select
                         value={grade}
                         onChange={(e) => handleGradeChange(Number(e.target.value))}
-                        className="w-full p-2.5 bg-white border border-slate-300 rounded-xl text-slate-900 focus:outline-none focus:border-blue-600 font-semibold"
+                        className="saas-input w-full p-2.5 rounded-xl font-semibold"
                       >
                         {availableGrades.map((g) => (
                           <option key={g} value={g}>
@@ -1771,11 +1771,11 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
                     </div>
 
                     <div>
-                      <label className="block text-slate-700 font-bold mb-1">Fase Pembelajaran</label>
+                      <label className="block text-[var(--app-text)] font-bold mb-1">Fase Pembelajaran</label>
                       <select
                         value={phase}
                         onChange={(e) => handlePhaseChange(e.target.value)}
-                        className="w-full p-2.5 bg-white border border-slate-300 rounded-xl text-blue-700 focus:outline-none focus:border-blue-600 font-bold"
+                        className="saas-input w-full p-2.5 rounded-xl text-[#2B4D5F] dark:text-[#7EB3CC] font-bold"
                       >
                         <option value="Fase A">Fase A (Kelas 1-2 SD/MI/Paket A)</option>
                         <option value="Fase B">Fase B (Kelas 3-4 SD/MI/Paket A)</option>
@@ -1790,10 +1790,10 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
                   {/* Mata Pelajaran (Dipisahkan sesuai Tingkat Sekolah & KEDUA CP: CP #1 + CP #2 Agama) */}
                   <div>
                     <div className="flex flex-wrap items-center justify-between gap-1.5 mb-1.5">
-                      <label className="block text-slate-700 font-bold">
+                      <label className="block text-[var(--app-text)] font-bold">
                         2. Mata Pelajaran ({currentLevelLabel}) *
                       </label>
-                      <span className="text-[11px] text-blue-600 font-semibold">
+                      <span className="text-[11px] text-[#2B4D5F] dark:text-[#7EB3CC] font-semibold">
                         {levelSubjectOptions.length > 0
                           ? `✓ Tersedia ${levelSubjectOptions.length} Mapel (CP #1 + CP #2)`
                           : `Belum ada CP dianalisis untuk ${currentLevelLabel}`}
@@ -1822,7 +1822,7 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
                                 handleSubjectChange(e.target.value);
                               }
                             }}
-                            className="p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 focus:outline-none focus:border-blue-600 font-semibold"
+                            className="saas-input p-2.5 rounded-xl font-semibold"
                           >
                             {activeLevelEntries.length > 0 ? (
                               <>
@@ -1871,33 +1871,33 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
                               }
                             }}
                             placeholder="Nama Mata Pelajaran"
-                            className="flex-1 p-2.5 bg-white border border-slate-300 rounded-xl text-blue-700 placeholder-slate-400 focus:outline-none focus:border-blue-600 font-bold"
+                            className="saas-input flex-1 p-2.5 rounded-xl text-[#2B4D5F] dark:text-[#7EB3CC] font-bold"
                           />
                         </div>
                       );
                     })()}
 
                     {/* Direktori Lengkap Seluruh Mata Pelajaran dari CP No. 046/2025 & No. 020/2026 (tersembunyi secara default) */}
-                    <div className="mt-3 p-3 rounded-2xl bg-slate-50/90 border border-slate-200 space-y-3">
-                      <div className={`flex flex-col lg:flex-row lg:items-center justify-between gap-2 ${showCPDirectory ? 'border-b border-slate-200 pb-2.5' : ''}`}>
+                    <div className="mt-3 p-3 rounded-2xl bg-[var(--app-surface-muted)] border border-[var(--app-border)] space-y-3">
+                      <div className={`flex flex-col lg:flex-row lg:items-center justify-between gap-2 ${showCPDirectory ? 'border-b border-[var(--app-border)] pb-2.5' : ''}`}>
                         <div className="space-y-1">
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <Layers className="w-4 h-4 text-blue-600 shrink-0" />
-                            <span className="text-xs font-extrabold text-slate-900">
+                            <Layers className="w-4 h-4 text-[#2B4D5F] dark:text-[#7EB3CC] shrink-0" />
+                            <span className="text-xs font-extrabold text-[var(--app-text)]">
                               Direktori Mata Pelajaran
                             </span>
                           </div>
                           {showCPDirectory && (bothCPsDirectory.cp1Meta.fileName || bothCPsDirectory.cp2Meta.fileName) && (
-                            <p className="text-[10px] text-slate-500">
+                            <p className="text-[10px] text-[var(--app-text-muted)]">
                               {bothCPsDirectory.cp1Meta.fileName && (
                                 <span>
-                                  CP #1: <strong className="text-slate-700">{bothCPsDirectory.cp1Meta.fileName}</strong>
+                                  CP #1: <strong className="text-[var(--app-text)]">{bothCPsDirectory.cp1Meta.fileName}</strong>
                                 </span>
                               )}
                               {bothCPsDirectory.cp1Meta.fileName && bothCPsDirectory.cp2Meta.fileName && ' • '}
                               {bothCPsDirectory.cp2Meta.fileName && (
                                 <span>
-                                  CP #2: <strong className="text-emerald-700">{bothCPsDirectory.cp2Meta.fileName}</strong>
+                                  CP #2: <strong className="text-[var(--app-mint-ink)]">{bothCPsDirectory.cp2Meta.fileName}</strong>
                                 </span>
                               )}
                             </p>
@@ -1908,7 +1908,7 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
                           <button
                             type="button"
                             onClick={() => setShowCPDirectory((prev) => !prev)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 font-bold transition cursor-pointer"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[var(--app-surface)] border border-[var(--app-border)] text-[var(--app-text)] hover:border-[var(--app-border-strong)] font-bold transition cursor-pointer"
                           >
                             {showCPDirectory ? (
                               <>
@@ -1925,14 +1925,14 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
 
                           {showCPDirectory && (
                             <>
-                              <div className="flex items-center bg-white border border-slate-200 rounded-lg p-0.5">
+                              <div className="flex items-center bg-[var(--app-surface)] border border-[var(--app-border)] rounded-lg p-0.5">
                             <button
                               type="button"
                               onClick={() => setDirectoryScope('all')}
-                              className={`px-2 py-1 rounded-md font-bold transition cursor-pointer ${
+                              className={`px-2 py-1 rounded-md font-bold transition cursor-pointer tabular-nums ${
                                 directoryScope === 'all'
-                                  ? 'bg-blue-600 text-white'
-                                  : 'text-slate-600 hover:text-slate-900'
+                                  ? 'bg-[#2B4D5F] text-white'
+                                  : 'text-[var(--app-text-muted)] hover:text-[var(--app-text)]'
                               }`}
                             >
                               Semua Jenjang SD/SMP/SMA ({bothCPsDirectory.all.length})
@@ -1940,24 +1940,24 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
                             <button
                               type="button"
                               onClick={() => setDirectoryScope('level')}
-                              className={`px-2 py-1 rounded-md font-bold transition cursor-pointer ${
+                              className={`px-2 py-1 rounded-md font-bold transition cursor-pointer tabular-nums ${
                                 directoryScope === 'level'
-                                  ? 'bg-blue-600 text-white'
-                                  : 'text-slate-600 hover:text-slate-900'
+                                  ? 'bg-[#2B4D5F] text-white'
+                                  : 'text-[var(--app-text-muted)] hover:text-[var(--app-text)]'
                               }`}
                             >
                               Jenjang {currentLevelGroup} ({(bothCPsDirectory.byLevel[currentLevelGroup] || []).length})
                             </button>
                           </div>
 
-                          <div className="flex items-center bg-white border border-slate-200 rounded-lg p-0.5">
+                          <div className="flex items-center bg-[var(--app-surface)] border border-[var(--app-border)] rounded-lg p-0.5">
                             <button
                               type="button"
                               onClick={() => setDirectoryCategoryFilter('all')}
                               className={`px-2 py-1 rounded-md font-bold transition cursor-pointer ${
                                 directoryCategoryFilter === 'all'
-                                  ? 'bg-slate-800 text-white'
-                                  : 'text-slate-600 hover:text-slate-900'
+                                  ? 'bg-[#2B4D5F] text-white'
+                                  : 'text-[var(--app-text-muted)] hover:text-[var(--app-text)]'
                               }`}
                             >
                               Semua Kategori
@@ -1967,8 +1967,8 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
                               onClick={() => setDirectoryCategoryFilter('wajib')}
                               className={`px-2 py-1 rounded-md font-bold transition cursor-pointer ${
                                 directoryCategoryFilter === 'wajib'
-                                  ? 'bg-sky-700 text-white'
-                                  : 'text-slate-600 hover:text-slate-900'
+                                  ? 'bg-[#2B4D5F] text-white'
+                                  : 'text-[var(--app-text-muted)] hover:text-[var(--app-text)]'
                               }`}
                             >
                               Umum/Wajib
@@ -1978,22 +1978,22 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
                               onClick={() => setDirectoryCategoryFilter('pilihan')}
                               className={`px-2 py-1 rounded-md font-bold transition cursor-pointer ${
                                 directoryCategoryFilter === 'pilihan'
-                                  ? 'bg-amber-600 text-white'
-                                  : 'text-slate-600 hover:text-slate-900'
+                                  ? 'bg-[#2B4D5F] text-white'
+                                  : 'text-[var(--app-text-muted)] hover:text-[var(--app-text)]'
                               }`}
                             >
                               Pilihan/Lanjut
                             </button>
                           </div>
 
-                          <div className="flex items-center bg-white border border-slate-200 rounded-lg p-0.5">
+                          <div className="flex items-center bg-[var(--app-surface)] border border-[var(--app-border)] rounded-lg p-0.5">
                             <button
                               type="button"
                               onClick={() => setDirectorySlotFilter('all')}
                               className={`px-2 py-1 rounded-md font-bold transition cursor-pointer ${
                                 directorySlotFilter === 'all'
-                                  ? 'bg-slate-800 text-white'
-                                  : 'text-slate-600 hover:text-slate-900'
+                                  ? 'bg-[#2B4D5F] text-white'
+                                  : 'text-[var(--app-text-muted)] hover:text-[var(--app-text)]'
                               }`}
                             >
                               Keduanya
@@ -2003,8 +2003,8 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
                               onClick={() => setDirectorySlotFilter('primary')}
                               className={`px-2 py-1 rounded-md font-bold transition cursor-pointer ${
                                 directorySlotFilter === 'primary'
-                                  ? 'bg-indigo-600 text-white'
-                                  : 'text-slate-600 hover:text-slate-900'
+                                  ? 'bg-[#2B4D5F] text-white'
+                                  : 'text-[var(--app-text-muted)] hover:text-[var(--app-text)]'
                               }`}
                             >
                               CP #1
@@ -2014,8 +2014,8 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
                               onClick={() => setDirectorySlotFilter('agama')}
                               className={`px-2 py-1 rounded-md font-bold transition cursor-pointer ${
                                 directorySlotFilter === 'agama'
-                                  ? 'bg-emerald-600 text-white'
-                                  : 'text-slate-600 hover:text-slate-900'
+                                  ? 'bg-[#2B4D5F] text-white'
+                                  : 'text-[var(--app-text-muted)] hover:text-[var(--app-text)]'
                               }`}
                             >
                               CP #2
@@ -2024,13 +2024,13 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
 
                               {bothCPsDirectory.all.length > 6 && (
                                 <div className="relative">
-                                  <Search className="w-3 h-3 text-slate-400 absolute left-2 top-1/2 -translate-y-1/2" />
+                                  <Search className="w-3 h-3 text-[var(--app-text-muted)] absolute left-2 top-1/2 -translate-y-1/2" />
                                   <input
                                     type="text"
                                     value={directorySearch}
                                     onChange={(e) => setDirectorySearch(e.target.value)}
                                     placeholder="Cari mapel..."
-                                    className="pl-6 pr-2 py-1 bg-white border border-slate-200 rounded-lg text-[10px] text-slate-800 placeholder-slate-400 focus:outline-none focus:border-blue-500 w-32"
+                                    className="saas-input pl-6 pr-2 py-1 rounded-lg text-[10px] w-32"
                                   />
                                 </div>
                               )}
@@ -2057,7 +2057,7 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
 
                         if (filteredList.length === 0) {
                           return (
-                            <div className="p-3 rounded-xl bg-white border border-dashed border-slate-300 text-center text-[11px] text-slate-500">
+                            <div className="p-3 rounded-xl bg-[var(--app-surface)] border border-dashed border-[var(--app-border-strong)] text-center text-[11px] text-[var(--app-text-muted)]">
                               {bothCPsDirectory.all.length === 0
                                 ? 'Belum ada data CP #1 maupun CP #2 dari Admin. Unggah & sinkronkan kedua CP pada menu Upload CP Master agar seluruh mata pelajaran tampil di sini.'
                                 : 'Tidak ada mata pelajaran yang cocok dengan filter pencarian.'}
@@ -2094,19 +2094,19 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
                                   <span
                                     className={
                                       grp.accent === 'emerald'
-                                        ? 'text-emerald-800'
+                                        ? 'text-[var(--app-mint-ink)]'
                                         : grp.accent === 'amber'
-                                        ? 'text-amber-800'
-                                        : 'text-blue-900'
+                                        ? 'text-[var(--app-peach-ink)]'
+                                        : 'text-[#2B4D5F] dark:text-[#7EB3CC]'
                                     }
                                   >
                                     {grp.title}
                                   </span>
-                                  <span className="text-[10px] text-slate-500 font-medium">
+                                  <span className="text-[10px] text-[var(--app-text-muted)] font-medium">
                                     Klik untuk memilih &amp; memuat CP + Bab
                                   </span>
                                 </div>
-                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1.5 max-h-56 overflow-y-auto pr-0.5">
+                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1.5 max-h-56 overflow-y-auto custom-scrollbar pr-0.5">
                                   {grp.items.map((item) => {
                                     const isSelected =
                                       item.subject.trim().toLowerCase() === subject.trim().toLowerCase() &&
@@ -2125,19 +2125,15 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
                                         onClick={() => handleSubjectChange(item.subject, targetLvl, targetGrd, item.phase)}
                                         className={`p-2 rounded-xl border text-left transition cursor-pointer flex items-start justify-between gap-2 ${
                                           isSelected
-                                            ? grp.accent === 'emerald'
-                                              ? 'bg-emerald-600 text-white border-emerald-700 shadow-xs'
-                                              : grp.accent === 'amber'
-                                              ? 'bg-amber-600 text-white border-amber-700 shadow-xs'
-                                              : 'bg-blue-600 text-white border-blue-700 shadow-xs'
-                                            : 'bg-white hover:bg-slate-50 text-slate-800 border-slate-200 hover:border-blue-300'
+                                            ? 'bg-[#2B4D5F] text-white border-[#1F3B4A]'
+                                            : 'bg-[var(--app-surface)] hover:bg-[var(--app-accent-soft)] text-[var(--app-text)] border-[var(--app-border)] hover:border-[var(--app-border-strong)]'
                                         }`}
                                       >
                                         <div className="min-w-0">
                                           <div className="text-[11px] font-extrabold leading-snug break-words">
                                             {item.subject}
                                           </div>
-                                          <div className={`text-[10px] mt-0.5 font-medium ${isSelected ? 'text-white/90' : 'text-slate-500'}`}>
+                                          <div className={`text-[10px] mt-0.5 font-medium tabular-nums ${isSelected ? 'text-white/90' : 'text-[var(--app-text-muted)]'}`}>
                                             {item.levelGroup} &bull; {phaseDisplay}
                                             {babCount > 0 ? ` • ${babCount} Bab` : ''}
                                           </div>
@@ -2148,8 +2144,8 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
                                               isSelected
                                                 ? 'bg-white/20 text-white'
                                                 : grp.accent === 'emerald'
-                                                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                                                : 'bg-blue-50 text-blue-700 border border-blue-200'
+                                                ? 'bg-[var(--app-mint)] text-[var(--app-mint-ink)] border border-emerald-200 dark:border-emerald-800/60'
+                                                : 'bg-[var(--app-accent-soft)] text-[#2B4D5F] dark:text-[#7EB3CC] border border-[var(--app-border-strong)]'
                                             }`}
                                           >
                                             {item.slot === 'agama' ? 'CP #2' : 'CP #1'}
@@ -2159,8 +2155,8 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
                                               isSelected
                                                 ? 'bg-white/20 text-white'
                                                 : isPilihan
-                                                ? 'bg-amber-50 text-amber-800 border border-amber-200'
-                                                : 'bg-slate-100 text-slate-700 border border-slate-200'
+                                                ? 'bg-[var(--app-peach)] text-[var(--app-peach-ink)] border border-[var(--app-peach-border)]'
+                                                : 'bg-[var(--app-surface-muted)] text-[var(--app-text-muted)] border border-[var(--app-border)]'
                                             }`}
                                           >
                                             {isPilihan ? 'Pilihan' : 'Wajib'}
@@ -2187,11 +2183,11 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
                   </div>
 
                   {/* Jam Pelajaran (JP) & Alokasi Waktu per Minggu */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-[var(--app-border)]">
                     <div>
                       <div className="flex items-center justify-between mb-1">
-                        <label className="block text-slate-700 font-bold">Beban JP / Minggu</label>
-                        <span className="text-[10px] text-blue-600 font-semibold font-mono">
+                        <label className="block text-[var(--app-text-muted)] font-bold">Beban JP / Minggu</label>
+                        <span className="text-[10px] text-[#2B4D5F] dark:text-[#7EB3CC] font-semibold font-mono tabular-nums">
                           ~{jpPerWeek * 36} JP / Tahun
                         </span>
                       </div>
@@ -2220,25 +2216,25 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
                               }))
                             );
                           }}
-                          className="w-full p-2.5 bg-white border border-slate-300 rounded-xl text-blue-700 focus:outline-none focus:border-blue-600 font-mono text-center font-bold text-sm"
+                          className="saas-input w-full p-2.5 rounded-xl text-[#2B4D5F] dark:text-[#7EB3CC] font-mono tabular-nums text-center font-bold text-sm"
                         />
-                        <span className="text-xs font-bold text-slate-500 shrink-0">JP/Mg</span>
+                        <span className="text-xs font-bold text-[var(--app-text-muted)] shrink-0">JP/Mg</span>
                       </div>
                     </div>
 
                     <div>
                       <div className="flex items-center justify-between mb-1">
-                        <label className="block text-slate-700 font-bold text-xs">
+                        <label className="block text-[var(--app-text-muted)] font-bold text-xs">
                           Alokasi Waktu per Pertemuan
                         </label>
-                        <span className="text-[10px] text-emerald-600 font-semibold">Ketik Bebas</span>
+                        <span className="text-[10px] text-[var(--app-mint-ink)] font-semibold">Ketik Bebas</span>
                       </div>
                       <input
                         type="text"
                         value={timeAllocationPerWeek}
                         onChange={(e) => setTimeAllocationPerWeek(e.target.value)}
                         placeholder="Misal: 45 Menit, 2 x 45 Menit, 3 x 40 Menit"
-                        className="w-full p-2.5 bg-white border border-slate-300 rounded-xl text-slate-900 focus:outline-none focus:border-blue-600 text-center font-bold placeholder-slate-400"
+                        className="saas-input w-full p-2.5 rounded-xl text-center font-bold"
                       />
                       {/* Quick preset chips */}
                       <div className="flex flex-wrap gap-1 mt-1.5 justify-center">
@@ -2247,10 +2243,10 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
                             key={preset}
                             type="button"
                             onClick={() => setTimeAllocationPerWeek(preset)}
-                            className={`text-[9px] px-2 py-0.5 rounded-lg border transition cursor-pointer ${
+                            className={`text-[9px] px-2 py-0.5 rounded-md border transition cursor-pointer ${
                               timeAllocationPerWeek === preset
-                                ? 'bg-emerald-50 border-emerald-300 text-emerald-700 font-bold'
-                                : 'bg-slate-100 border-slate-200 text-slate-600 hover:text-slate-900'
+                                ? 'bg-[var(--app-mint)] border-emerald-300 dark:border-emerald-700 text-[var(--app-mint-ink)] font-bold'
+                                : 'bg-[var(--app-surface-muted)] border-[var(--app-border)] text-[var(--app-text-muted)] hover:text-[var(--app-text)]'
                             }`}
                           >
                             {preset}
@@ -2268,7 +2264,7 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
                   type="button"
                   onClick={handleSavePlan}
                   disabled={isSaving}
-                  className="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center justify-center space-x-2 shadow-sm transition cursor-pointer"
+                  className="w-full py-3 bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white rounded-xl text-xs font-bold flex items-center justify-center space-x-2 transition cursor-pointer"
                 >
                   <Save className="w-4 h-4" />
                   <span>{isSaving ? "Menyimpan..." : "Simpan Profil Guru, Sekolah & Parameter Mapel"}</span>
@@ -2284,21 +2280,21 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
       {/* ========================================================================= */}
       {activeTab === 'sem1' && (
         <div className="space-y-4">
-          <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-3">
+          <div className="bg-[var(--app-surface)] p-4 rounded-xl border border-[var(--app-border)] flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 className="text-sm font-bold text-slate-900 flex items-center space-x-2">
-                <Layers className="w-4 h-4 text-blue-600" />
-                <span>Matriks Materi & Tujuan Pembelajaran — Semester 1 (Ganjil)</span>
+              <h3 className="text-sm font-bold text-[var(--app-text)] flex items-center space-x-2">
+                <Layers className="w-4 h-4 text-[#2B4D5F] dark:text-[#7EB3CC]" />
+                <span>Matriks Materi &amp; Tujuan Pembelajaran — Semester 1 (Ganjil)</span>
               </h3>
-              <p className="text-xs text-slate-500">
-                Total Alokasi: <span className="font-bold text-emerald-700">{totalJPSem1} JP</span> dari {totalHoursPerYear} JP per Tahun ({materialsSem1.length} Unit Materi/TP)
+              <p className="text-xs text-[var(--app-text-muted)] tabular-nums">
+                Total Alokasi: <span className="font-bold text-[var(--app-mint-ink)]">{totalJPSem1} JP</span> dari {totalHoursPerYear} JP per Tahun ({materialsSem1.length} Unit Materi/TP)
               </p>
             </div>
 
             <div className="flex items-center space-x-2">
               <button
                 onClick={() => handleOpenAddModal(1)}
-                className="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition shadow-xs"
+                className="px-3.5 py-1.5 bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Tambah Materi Sem 1</span>
@@ -2307,43 +2303,43 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
           </div>
 
           {/* List Table */}
-          <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-xs">
-            <div className="overflow-x-auto">
+          <div className="bg-[var(--app-surface)] rounded-xl border border-[var(--app-border)] overflow-hidden">
+            <div className="overflow-x-auto custom-scrollbar">
               <table className="w-full text-xs text-left">
-                <thead className="bg-slate-50 text-slate-700 uppercase tracking-wider font-bold text-[10px] border-b border-slate-200">
+                <thead className="bg-[var(--app-surface-muted)] text-[var(--app-text-muted)] uppercase tracking-wider font-bold text-[10px] border-b border-[var(--app-border)]">
                   <tr>
                     <th className="p-3.5 text-center w-12">No</th>
                     <th className="p-3.5 w-28 text-center">Kode TP</th>
                     <th className="p-3.5">Materi Pokok Esensial</th>
                     <th className="p-3.5">Rumusan Tujuan Pembelajaran (TP)</th>
                     <th className="p-3.5 text-center w-20">JP</th>
-                    <th className="p-3.5">Asesmen & Deep Learning</th>
+                    <th className="p-3.5">Asesmen &amp; Deep Learning</th>
                     <th className="p-3.5 text-center w-32">Aksi</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 text-slate-800">
+                <tbody className="divide-y divide-[var(--app-border)] text-[var(--app-text)]">
                   {materialsSem1.length === 0 ? (
                     <tr>
-                      <td colSpan={7} className="p-8 text-center text-slate-500">
+                      <td colSpan={7} className="p-8 text-center text-[var(--app-text-muted)]">
                         Belum ada materi Semester 1. Klik <strong>"Tambah Materi Sem 1"</strong> atau lakukan <strong>"Analisis CP"</strong> di tab Profil.
                       </td>
                     </tr>
                   ) : (
                     materialsSem1.map((item, idx) => (
-                      <tr key={item.id || idx} className="hover:bg-slate-50/80 transition">
-                        <td className="p-3.5 text-center font-bold text-slate-400">{idx + 1}</td>
-                        <td className="p-3.5 text-center font-mono font-bold text-blue-700">
-                          <span className="bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
+                      <tr key={item.id || idx} className="hover:bg-[var(--app-surface-muted)] transition">
+                        <td className="p-3.5 text-center font-bold text-[var(--app-text-muted)] tabular-nums">{idx + 1}</td>
+                        <td className="p-3.5 text-center font-mono font-bold text-[#2B4D5F] dark:text-[#7EB3CC]">
+                          <span className="bg-[var(--app-accent-soft)] px-2 py-0.5 rounded-md border border-[var(--app-border-strong)]">
                             {item.tpCode}
                           </span>
                         </td>
-                        <td className="p-3.5 font-bold text-slate-900">{item.essentialMaterial}</td>
-                        <td className="p-3.5 leading-relaxed text-slate-700">
+                        <td className="p-3.5 font-bold text-[var(--app-text)]">{item.essentialMaterial}</td>
+                        <td className="p-3.5 leading-relaxed text-[var(--app-text-muted)]">
                           {item.tpName?.includes('\n') ? (
                             <div className="space-y-1">
                               {item.tpName.split('\n').filter(Boolean).map((line, lIdx) => (
                                 <div key={lIdx} className="flex items-start space-x-1.5 text-xs">
-                                  <span className="text-blue-600 font-mono font-bold shrink-0">
+                                  <span className="text-[#2B4D5F] dark:text-[#7EB3CC] font-mono tabular-nums font-bold shrink-0">
                                     {line.match(/^\d+[\.\)]/) ? '' : `${lIdx + 1}.`}
                                   </span>
                                   <span>{line.replace(/^(\d+[\.\)\-:]|\[TP\.[^\]]+\]|TP\.[^\s:]+[:\s]*|\-|\*|\•)\s*/, '')}</span>
@@ -2354,13 +2350,13 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
                             <span>{item.tpName}</span>
                           )}
                         </td>
-                        <td className="p-3.5 text-center font-bold font-mono text-emerald-700">
+                        <td className="p-3.5 text-center font-bold font-mono tabular-nums text-[var(--app-mint-ink)]">
                           {item.allocatedHours} JP
                         </td>
-                        <td className="p-3.5 text-[11px] text-slate-600">
+                        <td className="p-3.5 text-[11px] text-[var(--app-text-muted)]">
                           <div>{item.assessmentStrategy}</div>
                           {item.deepLearningMethod && (
-                            <div className="text-amber-700 italic mt-0.5">{item.deepLearningMethod}</div>
+                            <div className="text-[var(--app-peach-ink)] italic mt-0.5">{item.deepLearningMethod}</div>
                           )}
                         </td>
                         <td className="p-3.5 text-center">
@@ -2368,7 +2364,7 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
                             <button
                               onClick={() => handleMoveUp(1, idx)}
                               disabled={idx === 0}
-                              className="p-1 text-slate-400 hover:text-slate-700 disabled:opacity-30 rounded hover:bg-slate-100"
+                              className="p-1 text-[var(--app-text-muted)] hover:text-[var(--app-text)] disabled:opacity-30 rounded hover:bg-[var(--app-surface-muted)] cursor-pointer"
                               title="Geser Naik"
                             >
                               <ArrowUp className="w-3.5 h-3.5" />
@@ -2376,21 +2372,21 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
                             <button
                               onClick={() => handleMoveDown(1, idx)}
                               disabled={idx === materialsSem1.length - 1}
-                              className="p-1 text-slate-400 hover:text-slate-700 disabled:opacity-30 rounded hover:bg-slate-100"
+                              className="p-1 text-[var(--app-text-muted)] hover:text-[var(--app-text)] disabled:opacity-30 rounded hover:bg-[var(--app-surface-muted)] cursor-pointer"
                               title="Geser Turun"
                             >
                               <ArrowDown className="w-3.5 h-3.5" />
                             </button>
                             <button
                               onClick={() => handleOpenEditModal(1, item)}
-                              className="p-1 text-blue-600 hover:text-blue-800 rounded hover:bg-blue-50"
+                              className="p-1 text-[#2B4D5F] dark:text-[#7EB3CC] hover:bg-[var(--app-accent-soft)] rounded cursor-pointer"
                               title="Edit Materi"
                             >
                               <Edit3 className="w-3.5 h-3.5" />
                             </button>
                             <button
                               onClick={() => handleDuplicateItem(1, item)}
-                              className="p-1 text-slate-600 hover:text-slate-900 rounded hover:bg-slate-100"
+                              className="p-1 text-[var(--app-text-muted)] hover:text-[var(--app-text)] rounded hover:bg-[var(--app-surface-muted)] cursor-pointer"
                               title="Duplikat Materi"
                             >
                               <Copy className="w-3.5 h-3.5" />
@@ -2401,7 +2397,7 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
                                   setMaterialsSem1(materialsSem1.filter((m) => m.id !== item.id));
                                 }
                               }}
-                              className="p-1 text-rose-600 hover:text-rose-800 rounded hover:bg-rose-50"
+                              className="p-1 text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 rounded cursor-pointer"
                               title="Hapus Materi"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -2423,21 +2419,21 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
       {/* ========================================================================= */}
       {activeTab === 'sem2' && (
         <div className="space-y-4">
-          <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-3">
+          <div className="bg-[var(--app-surface)] p-4 rounded-xl border border-[var(--app-border)] flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 className="text-sm font-bold text-slate-900 flex items-center space-x-2">
-                <Layers className="w-4 h-4 text-blue-600" />
-                <span>Matriks Materi & Tujuan Pembelajaran — Semester 2 (Genap)</span>
+              <h3 className="text-sm font-bold text-[var(--app-text)] flex items-center space-x-2">
+                <Layers className="w-4 h-4 text-[#2B4D5F] dark:text-[#7EB3CC]" />
+                <span>Matriks Materi &amp; Tujuan Pembelajaran — Semester 2 (Genap)</span>
               </h3>
-              <p className="text-xs text-slate-500">
-                Total Alokasi: <span className="font-bold text-emerald-700">{totalJPSem2} JP</span> dari {totalHoursPerYear} JP per Tahun ({materialsSem2.length} Unit Materi/TP)
+              <p className="text-xs text-[var(--app-text-muted)] tabular-nums">
+                Total Alokasi: <span className="font-bold text-[var(--app-mint-ink)]">{totalJPSem2} JP</span> dari {totalHoursPerYear} JP per Tahun ({materialsSem2.length} Unit Materi/TP)
               </p>
             </div>
 
             <div className="flex items-center space-x-2">
               <button
                 onClick={() => handleOpenAddModal(2)}
-                className="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition shadow-xs"
+                className="px-3.5 py-1.5 bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Tambah Materi Sem 2</span>
@@ -2446,43 +2442,43 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
           </div>
 
           {/* List Table */}
-          <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-xs">
-            <div className="overflow-x-auto">
+          <div className="bg-[var(--app-surface)] rounded-xl border border-[var(--app-border)] overflow-hidden">
+            <div className="overflow-x-auto custom-scrollbar">
               <table className="w-full text-xs text-left">
-                <thead className="bg-slate-50 text-slate-700 uppercase tracking-wider font-bold text-[10px] border-b border-slate-200">
+                <thead className="bg-[var(--app-surface-muted)] text-[var(--app-text-muted)] uppercase tracking-wider font-bold text-[10px] border-b border-[var(--app-border)]">
                   <tr>
                     <th className="p-3.5 text-center w-12">No</th>
                     <th className="p-3.5 w-28 text-center">Kode TP</th>
                     <th className="p-3.5">Materi Pokok Esensial</th>
                     <th className="p-3.5">Rumusan Tujuan Pembelajaran (TP)</th>
                     <th className="p-3.5 text-center w-20">JP</th>
-                    <th className="p-3.5">Asesmen & Deep Learning</th>
+                    <th className="p-3.5">Asesmen &amp; Deep Learning</th>
                     <th className="p-3.5 text-center w-32">Aksi</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 text-slate-800">
+                <tbody className="divide-y divide-[var(--app-border)] text-[var(--app-text)]">
                   {materialsSem2.length === 0 ? (
                     <tr>
-                      <td colSpan={7} className="p-8 text-center text-slate-500">
+                      <td colSpan={7} className="p-8 text-center text-[var(--app-text-muted)]">
                         Belum ada materi Semester 2. Klik <strong>"Tambah Materi Sem 2"</strong> atau lakukan <strong>"Analisis CP"</strong> di tab Profil.
                       </td>
                     </tr>
                   ) : (
                     materialsSem2.map((item, idx) => (
-                      <tr key={item.id || idx} className="hover:bg-slate-50/80 transition">
-                        <td className="p-3.5 text-center font-bold text-slate-400">{materialsSem1.length + idx + 1}</td>
-                        <td className="p-3.5 text-center font-mono font-bold text-blue-700">
-                          <span className="bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
+                      <tr key={item.id || idx} className="hover:bg-[var(--app-surface-muted)] transition">
+                        <td className="p-3.5 text-center font-bold text-[var(--app-text-muted)] tabular-nums">{materialsSem1.length + idx + 1}</td>
+                        <td className="p-3.5 text-center font-mono font-bold text-[#2B4D5F] dark:text-[#7EB3CC]">
+                          <span className="bg-[var(--app-accent-soft)] px-2 py-0.5 rounded-md border border-[var(--app-border-strong)]">
                             {item.tpCode}
                           </span>
                         </td>
-                        <td className="p-3.5 font-bold text-slate-900">{item.essentialMaterial}</td>
-                        <td className="p-3.5 leading-relaxed text-slate-700">
+                        <td className="p-3.5 font-bold text-[var(--app-text)]">{item.essentialMaterial}</td>
+                        <td className="p-3.5 leading-relaxed text-[var(--app-text-muted)]">
                           {item.tpName?.includes('\n') ? (
                             <div className="space-y-1">
                               {item.tpName.split('\n').filter(Boolean).map((line, lIdx) => (
                                 <div key={lIdx} className="flex items-start space-x-1.5 text-xs">
-                                  <span className="text-blue-600 font-mono font-bold shrink-0">
+                                  <span className="text-[#2B4D5F] dark:text-[#7EB3CC] font-mono tabular-nums font-bold shrink-0">
                                     {line.match(/^\d+[\.\)]/) ? '' : `${lIdx + 1}.`}
                                   </span>
                                   <span>{line.replace(/^(\d+[\.\)\-:]|\[TP\.[^\]]+\]|TP\.[^\s:]+[:\s]*|\-|\*|\•)\s*/, '')}</span>
@@ -2493,13 +2489,13 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
                             <span>{item.tpName}</span>
                           )}
                         </td>
-                        <td className="p-3.5 text-center font-bold font-mono text-emerald-700">
+                        <td className="p-3.5 text-center font-bold font-mono tabular-nums text-[var(--app-mint-ink)]">
                           {item.allocatedHours} JP
                         </td>
-                        <td className="p-3.5 text-[11px] text-slate-600">
+                        <td className="p-3.5 text-[11px] text-[var(--app-text-muted)]">
                           <div>{item.assessmentStrategy}</div>
                           {item.deepLearningMethod && (
-                            <div className="text-amber-700 italic mt-0.5">{item.deepLearningMethod}</div>
+                            <div className="text-[var(--app-peach-ink)] italic mt-0.5">{item.deepLearningMethod}</div>
                           )}
                         </td>
                         <td className="p-3.5 text-center">
@@ -2507,7 +2503,7 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
                             <button
                               onClick={() => handleMoveUp(2, idx)}
                               disabled={idx === 0}
-                              className="p-1 text-slate-400 hover:text-slate-700 disabled:opacity-30 rounded hover:bg-slate-100"
+                              className="p-1 text-[var(--app-text-muted)] hover:text-[var(--app-text)] disabled:opacity-30 rounded hover:bg-[var(--app-surface-muted)] cursor-pointer"
                               title="Geser Naik"
                             >
                               <ArrowUp className="w-3.5 h-3.5" />
@@ -2515,21 +2511,21 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
                             <button
                               onClick={() => handleMoveDown(2, idx)}
                               disabled={idx === materialsSem2.length - 1}
-                              className="p-1 text-slate-400 hover:text-slate-700 disabled:opacity-30 rounded hover:bg-slate-100"
+                              className="p-1 text-[var(--app-text-muted)] hover:text-[var(--app-text)] disabled:opacity-30 rounded hover:bg-[var(--app-surface-muted)] cursor-pointer"
                               title="Geser Turun"
                             >
                               <ArrowDown className="w-3.5 h-3.5" />
                             </button>
                             <button
                               onClick={() => handleOpenEditModal(2, item)}
-                              className="p-1 text-blue-600 hover:text-blue-800 rounded hover:bg-blue-50"
+                              className="p-1 text-[#2B4D5F] dark:text-[#7EB3CC] hover:bg-[var(--app-accent-soft)] rounded cursor-pointer"
                               title="Edit Materi"
                             >
                               <Edit3 className="w-3.5 h-3.5" />
                             </button>
                             <button
                               onClick={() => handleDuplicateItem(2, item)}
-                              className="p-1 text-slate-600 hover:text-slate-900 rounded hover:bg-slate-100"
+                              className="p-1 text-[var(--app-text-muted)] hover:text-[var(--app-text)] rounded hover:bg-[var(--app-surface-muted)] cursor-pointer"
                               title="Duplikat Materi"
                             >
                               <Copy className="w-3.5 h-3.5" />
@@ -2540,7 +2536,7 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
                                   setMaterialsSem2(materialsSem2.filter((m) => m.id !== item.id));
                                 }
                               }}
-                              className="p-1 text-rose-600 hover:text-rose-800 rounded hover:bg-rose-50"
+                              className="p-1 text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 rounded cursor-pointer"
                               title="Hapus Materi"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -2562,13 +2558,13 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
       {/* ========================================================================= */}
       {activeTab === 'preview' && (
         <div className="space-y-4">
-          <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-3">
+          <div className="bg-[var(--app-surface)] p-4 rounded-xl border border-[var(--app-border)] flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 className="text-sm font-bold text-slate-900 flex items-center space-x-2">
-                <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
+              <h3 className="text-sm font-bold text-[var(--app-text)] flex items-center space-x-2">
+                <FileSpreadsheet className="w-4 h-4 text-[var(--app-mint-ink)]" />
                 <span>Pratinjau Matriks Perangkat Ajar Resmi</span>
               </h3>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-[var(--app-text-muted)]">
                 Dokumen resmi siap cetak dengan kop sekolah, identitas guru, dan tanda tangan kepala sekolah.
               </p>
             </div>
@@ -2576,23 +2572,23 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
             <div className="flex items-center space-x-2">
               <button
                 onClick={handleExportWord}
-                className="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition shadow-xs"
+                className="px-3.5 py-1.5 bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Ekspor Word (.docx)</span>
               </button>
               <button
                 onClick={handlePrintPdf}
-                className="px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition"
+                className="px-3.5 py-1.5 bg-[var(--app-surface-muted)] hover:bg-[var(--app-accent-soft)] text-[var(--app-text)] border border-[var(--app-border)] rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition cursor-pointer"
               >
-                <Printer className="w-3.5 h-3.5 text-slate-700" />
+                <Printer className="w-3.5 h-3.5" />
                 <span>Cetak / Pratinjau PDF</span>
               </button>
             </div>
           </div>
 
           {/* Render Preview Paper */}
-          <div className="bg-white text-slate-900 p-8 rounded-xl shadow-xs border border-slate-200 max-w-5xl mx-auto space-y-6">
+          <div className="bg-white text-slate-900 p-8 rounded-xl shadow-xs border border-[var(--app-border)] max-w-5xl mx-auto space-y-6">
             {/* Header Kop */}
             <div className="text-center border-b-2 border-slate-900 pb-4">
               <h2 className="text-base font-bold uppercase tracking-wider">{schoolName}</h2>
@@ -2654,77 +2650,77 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
       {/* MODAL: SUCCESS SYNCHRONIZATION SUMMARY */}
       {/* ========================================================================= */}
       {showSyncSuccessModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs animate-fadeIn">
-          <div className="bg-white border border-slate-200 rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-4 text-slate-900">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm animate-fadeIn">
+          <div className="bg-[var(--app-surface)] border border-[var(--app-border)] rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 text-[var(--app-text)]">
             <div className="flex items-center space-x-3">
-              <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-600">
+              <div className="p-3 bg-[var(--app-mint)] border border-emerald-200 dark:border-emerald-800/60 rounded-xl text-[var(--app-mint-ink)]">
                 <CheckCircle className="w-6 h-6" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-slate-900">
+                <h3 className="text-base font-bold text-[var(--app-text)]">
                   Profil Guru Mata Pelajaran Berhasil Disinkronkan!
                 </h3>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-[var(--app-text-muted)]">
                   {subject} ({level} - {phase}) • {teacherName}
                 </p>
               </div>
             </div>
 
-            <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2 text-xs">
-              <span className="font-bold text-blue-700 block mb-1">
+            <div className="bg-[var(--app-surface-muted)] p-4 rounded-xl border border-[var(--app-border)] space-y-2 text-xs">
+              <span className="font-bold text-[#2B4D5F] dark:text-[#7EB3CC] block mb-1">
                 Data telah tersinkronisasi otomatis ke 10 Modul Perangkat Pembelajaran:
               </span>
-              <ul className="grid grid-cols-2 gap-1.5 text-slate-700 text-[11px]">
+              <ul className="grid grid-cols-2 gap-1.5 text-[var(--app-text)] text-[11px]">
                 <li className="flex items-center space-x-1.5">
-                  <Check className="w-3.5 h-3.5 text-emerald-600" />
+                  <Check className="w-3.5 h-3.5 text-[var(--app-mint-ink)]" />
                   <span>1. Analisis Alokasi Waktu</span>
                 </li>
                 <li className="flex items-center space-x-1.5">
-                  <Check className="w-3.5 h-3.5 text-emerald-600" />
+                  <Check className="w-3.5 h-3.5 text-[var(--app-mint-ink)]" />
                   <span>2. Analisis Capaian Pembelajaran (CP)</span>
                 </li>
                 <li className="flex items-center space-x-1.5">
-                  <Check className="w-3.5 h-3.5 text-emerald-600" />
+                  <Check className="w-3.5 h-3.5 text-[var(--app-mint-ink)]" />
                   <span>3. Tujuan Pembelajaran (TP)</span>
                 </li>
                 <li className="flex items-center space-x-1.5">
-                  <Check className="w-3.5 h-3.5 text-emerald-600" />
+                  <Check className="w-3.5 h-3.5 text-[var(--app-mint-ink)]" />
                   <span>4. Alur Tujuan Pembelajaran (ATP)</span>
                 </li>
                 <li className="flex items-center space-x-1.5">
-                  <Check className="w-3.5 h-3.5 text-emerald-600" />
+                  <Check className="w-3.5 h-3.5 text-[var(--app-mint-ink)]" />
                   <span>5. Program Tahunan (PROTA)</span>
                 </li>
                 <li className="flex items-center space-x-1.5">
-                  <Check className="w-3.5 h-3.5 text-emerald-600" />
+                  <Check className="w-3.5 h-3.5 text-[var(--app-mint-ink)]" />
                   <span>6. Program Semester (PROSEM)</span>
                 </li>
                 <li className="flex items-center space-x-1.5">
-                  <Check className="w-3.5 h-3.5 text-emerald-600" />
+                  <Check className="w-3.5 h-3.5 text-[var(--app-mint-ink)]" />
                   <span>7. Kriteria Ketuntasan (KKTP)</span>
                 </li>
                 <li className="flex items-center space-x-1.5">
-                  <Check className="w-3.5 h-3.5 text-emerald-600" />
+                  <Check className="w-3.5 h-3.5 text-[var(--app-mint-ink)]" />
                   <span>8. RPM (Rencana Pelaksanaan Modul)</span>
                 </li>
                 <li className="flex items-center space-x-1.5">
-                  <Check className="w-3.5 h-3.5 text-emerald-600" />
+                  <Check className="w-3.5 h-3.5 text-[var(--app-mint-ink)]" />
                   <span>9. Lembar Kerja Siswa (LKPD)</span>
                 </li>
                 <li className="flex items-center space-x-1.5">
-                  <Check className="w-3.5 h-3.5 text-emerald-600" />
+                  <Check className="w-3.5 h-3.5 text-[var(--app-mint-ink)]" />
                   <span>10. Rubrik Penilaian Terpadu</span>
                 </li>
               </ul>
             </div>
 
-            <div className="flex items-center justify-end space-x-2 pt-2">
+            <div className="flex flex-wrap items-center justify-end gap-2 pt-2">
               <button
                 onClick={() => {
                   setShowSyncSuccessModal(false);
                   setActiveTab('sem1');
                 }}
-                className="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold transition"
+                className="px-3.5 py-2 bg-[var(--app-surface-muted)] hover:bg-[var(--app-accent-soft)] text-[var(--app-text)] border border-[var(--app-border)] rounded-lg text-xs font-semibold transition cursor-pointer"
               >
                 Lihat Matriks
               </button>
@@ -2733,7 +2729,7 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
                   setShowSyncSuccessModal(false);
                   if (onNavigate) onNavigate('ai_analisis_cp');
                 }}
-                className="px-3.5 py-2 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded-lg text-xs font-semibold transition flex items-center space-x-1"
+                className="px-3.5 py-2 bg-[var(--app-accent-soft)] hover:opacity-90 text-[#2B4D5F] dark:text-[#7EB3CC] border border-[var(--app-border-strong)] rounded-lg text-xs font-semibold transition flex items-center space-x-1 cursor-pointer"
               >
                 <span>Buka Analisis CP</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -2743,7 +2739,7 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
                   setShowSyncSuccessModal(false);
                   if (onNavigate) onNavigate('ai_tp');
                 }}
-                className="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-lg text-xs font-semibold transition flex items-center space-x-1"
+                className="px-3.5 py-2 bg-[var(--app-surface-muted)] hover:bg-[var(--app-accent-soft)] text-[var(--app-text)] border border-[var(--app-border)] rounded-lg text-xs font-semibold transition flex items-center space-x-1 cursor-pointer"
               >
                 <span>Buka TP</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -2753,7 +2749,7 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
                   setShowSyncSuccessModal(false);
                   if (onNavigate) onNavigate('ai_modul_ajar');
                 }}
-                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold transition flex items-center space-x-1.5 shadow-xs"
+                className="px-4 py-2 bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white rounded-lg text-xs font-bold transition flex items-center space-x-1.5 cursor-pointer"
               >
                 <span>Buka RPM / Modul Ajar</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -2767,16 +2763,16 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
       {/* MODAL: ADD / EDIT MATERIAL ITEM */}
       {/* ========================================================================= */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs animate-fadeIn">
-          <div className="bg-white border border-slate-200 rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-4 text-slate-900">
-            <div className="flex items-center justify-between border-b border-slate-200 pb-3">
-              <h3 className="text-sm font-bold text-slate-900 flex items-center space-x-2">
-                <Edit3 className="w-4 h-4 text-blue-600" />
-                <span>{isNewModalItem ? 'Tambah' : 'Edit'} Materi & Tujuan Pembelajaran</span>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm animate-fadeIn">
+          <div className="bg-[var(--app-surface)] border border-[var(--app-border)] rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 text-[var(--app-text)]">
+            <div className="flex items-center justify-between border-b border-[var(--app-border)] pb-3">
+              <h3 className="text-sm font-bold text-[var(--app-text)] flex items-center space-x-2">
+                <Edit3 className="w-4 h-4 text-[#2B4D5F] dark:text-[#7EB3CC]" />
+                <span>{isNewModalItem ? 'Tambah' : 'Edit'} Materi &amp; Tujuan Pembelajaran</span>
               </h3>
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="text-slate-400 hover:text-slate-700 p-1 rounded-md"
+                className="text-[var(--app-text-muted)] hover:text-[var(--app-text)] p-1 rounded-md cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -2785,13 +2781,13 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
             <form onSubmit={handleSaveModalItem} className="space-y-3 text-xs">
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-slate-700 font-semibold mb-1">Semester</label>
+                  <label className="block text-[var(--app-text-muted)] font-semibold mb-1">Semester</label>
                   <select
                     value={modalItem.semester}
                     onChange={(e) =>
                       setModalItem({ ...modalItem, semester: Number(e.target.value) as 1 | 2 })
                     }
-                    className="w-full p-2.5 bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-blue-600 font-semibold"
+                    className="saas-input w-full p-2.5 rounded-lg font-semibold"
                   >
                     <option value={1}>Semester 1 (Ganjil)</option>
                     <option value={2}>Semester 2 (Genap)</option>
@@ -2799,17 +2795,17 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-slate-700 font-semibold mb-1">Kode TP</label>
+                  <label className="block text-[var(--app-text-muted)] font-semibold mb-1">Kode TP</label>
                   <input
                     type="text"
                     value={modalItem.tpCode}
                     onChange={(e) => setModalItem({ ...modalItem, tpCode: e.target.value })}
-                    className="w-full p-2.5 bg-white border border-slate-300 rounded-lg text-blue-700 font-mono font-bold focus:outline-none focus:border-blue-600"
+                    className="saas-input w-full p-2.5 rounded-lg text-[#2B4D5F] dark:text-[#7EB3CC] font-mono font-bold"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-slate-700 font-semibold mb-1">Alokasi JP</label>
+                  <label className="block text-[var(--app-text-muted)] font-semibold mb-1">Alokasi JP</label>
                   <input
                     type="number"
                     min={0}
@@ -2822,14 +2818,14 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
                         allocatedHours: parseNumberInput(e.target.value, 0, 0, 100),
                       });
                     }}
-                    className="w-full p-2.5 bg-white border border-slate-300 rounded-lg text-emerald-700 font-mono font-bold text-center focus:outline-none focus:border-blue-600"
+                    className="saas-input w-full p-2.5 rounded-lg text-[var(--app-mint-ink)] font-mono tabular-nums font-bold text-center"
                   />
                 </div>
               </div>
 
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="block text-slate-700 font-semibold">Lingkup Materi Pokok *</label>
+                  <label className="block text-[var(--app-text-muted)] font-semibold">Lingkup Materi Pokok *</label>
                   <button
                     type="button"
                     onClick={() => {
@@ -2843,10 +2839,10 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
                         setModalItem({ ...modalItem, tpName: autoTP });
                       }
                     }}
-                    className="text-xs text-emerald-700 hover:text-emerald-800 font-bold flex items-center space-x-1 px-2 py-0.5 bg-emerald-50 hover:bg-emerald-100 rounded border border-emerald-200 transition cursor-pointer"
+                    className="text-xs text-[var(--app-mint-ink)] font-bold flex items-center space-x-1 px-2 py-0.5 bg-[var(--app-mint)] hover:opacity-90 rounded-md border border-emerald-200 dark:border-emerald-800/60 transition cursor-pointer"
                     title="Generate TP otomatis sesuai lingkup materi yang diisi"
                   >
-                    <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
+                    <Sparkles className="w-3.5 h-3.5" />
                     <span>Auto Buat TP dari Materi</span>
                   </button>
                 </div>
@@ -2877,14 +2873,14 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
                       }
                     }
                   }}
-                  className="w-full p-2.5 bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-blue-600 font-bold"
+                  className="saas-input w-full p-2.5 rounded-lg font-bold"
                 />
               </div>
 
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="block text-slate-700 font-semibold">Rumusan Tujuan Pembelajaran (TP) *</label>
-                  <span className="text-[11px] text-blue-600 font-semibold">Tersinkron Otomatis dari Materi</span>
+                  <label className="block text-[var(--app-text-muted)] font-semibold">Rumusan Tujuan Pembelajaran (TP) *</label>
+                  <span className="text-[11px] text-[#2B4D5F] dark:text-[#7EB3CC] font-semibold">Tersinkron Otomatis dari Materi</span>
                 </div>
                 <textarea
                   rows={3}
@@ -2892,43 +2888,43 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
                   placeholder="Peserta didik mampu memahami dan menerapkan..."
                   value={modalItem.tpName}
                   onChange={(e) => setModalItem({ ...modalItem, tpName: e.target.value })}
-                  className="w-full p-2.5 bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-blue-600 leading-relaxed text-xs"
+                  className="saas-input w-full p-2.5 rounded-lg leading-relaxed text-xs"
                 />
               </div>
 
               <div>
-                <label className="block text-slate-700 font-semibold mb-1">Strategi Asesmen</label>
+                <label className="block text-[var(--app-text-muted)] font-semibold mb-1">Strategi Asesmen</label>
                 <input
                   type="text"
                   value={modalItem.assessmentStrategy}
                   onChange={(e) => setModalItem({ ...modalItem, assessmentStrategy: e.target.value })}
                   placeholder="Tes Formatif, Observasi & Asesmen Sumatif"
-                  className="w-full p-2.5 bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-blue-600"
+                  className="saas-input w-full p-2.5 rounded-lg"
                 />
               </div>
 
               <div>
-                <label className="block text-slate-700 font-semibold mb-1">Metode Deep Learning (3 Pilar)</label>
+                <label className="block text-[var(--app-text-muted)] font-semibold mb-1">Metode Deep Learning (3 Pilar)</label>
                 <input
                   type="text"
                   value={modalItem.deepLearningMethod || ''}
                   onChange={(e) => setModalItem({ ...modalItem, deepLearningMethod: e.target.value })}
                   placeholder="Mindful: ..., Meaningful: ..., Joyful: ..."
-                  className="w-full p-2.5 bg-white border border-slate-300 rounded-lg text-amber-700 focus:outline-none focus:border-blue-600"
+                  className="saas-input w-full p-2.5 rounded-lg text-[var(--app-peach-ink)]"
                 />
               </div>
 
-              <div className="flex items-center justify-end space-x-2 pt-2 border-t border-slate-200">
+              <div className="flex items-center justify-end space-x-2 pt-2 border-t border-[var(--app-border)]">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold transition"
+                  className="px-4 py-2 bg-[var(--app-surface-muted)] hover:bg-[var(--app-accent-soft)] text-[var(--app-text)] border border-[var(--app-border)] rounded-lg text-xs font-semibold transition cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold transition shadow-xs"
+                  className="px-4 py-2 bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white rounded-lg text-xs font-semibold transition cursor-pointer"
                 >
                   Simpan Materi
                 </button>

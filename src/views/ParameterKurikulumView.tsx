@@ -1127,19 +1127,18 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <div className="bg-gradient-to-r from-blue-700 via-indigo-700 to-sky-700 rounded-2xl p-6 text-white shadow-lg relative overflow-hidden">
-        <div className="absolute right-0 top-0 translate-x-10 -translate-y-10 w-64 h-64 bg-white/10 rounded-full blur-2xl pointer-events-none" />
+      <div className="bg-[var(--app-surface)] border border-[var(--app-border)] rounded-2xl p-6 relative overflow-hidden">
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1.5">
-            <div className="inline-flex items-center space-x-2 px-3 py-1 bg-white/15 rounded-full text-xs font-bold backdrop-blur-xs">
-              <Sliders className="w-3.5 h-3.5 text-amber-300" />
-              <span>Konfigurasi Terpadu Kurikulum & Kalender Pendidikan</span>
+            <div className="inline-flex items-center space-x-2 px-3 py-1 bg-[var(--app-accent-soft)] border border-[var(--app-border-strong)] rounded-lg text-xs font-bold text-[#2B4D5F] dark:text-[#7EB3CC]">
+              <Sliders className="w-3.5 h-3.5" />
+              <span>Konfigurasi Terpadu Kurikulum &amp; Kalender Pendidikan</span>
             </div>
-            <h1 className="text-xl sm:text-2xl font-black tracking-tight">
+            <h1 className="text-xl sm:text-2xl font-black tracking-tight text-[var(--app-text)]">
               Parameter Kurikulum &amp; Beban Belajar
             </h1>
-            <p className="text-xs text-blue-100 max-w-2xl leading-relaxed">
-              Pusat pengaturan terpadu: Mata pelajaran, jenjang, fase, beban JP/minggu, alokasi waktu per pertemuan, distribusi Bab materi pokok, serta integrasi Kalender Pendidikan & RBE Alokasi Waktu.
+            <p className="text-xs text-[var(--app-text-muted)] max-w-2xl leading-relaxed">
+              Pusat pengaturan terpadu: Mata pelajaran, jenjang, fase, beban JP/minggu, alokasi waktu per pertemuan, distribusi Bab materi pokok, serta integrasi Kalender Pendidikan &amp; RBE Alokasi Waktu.
             </p>
           </div>
 
@@ -1148,41 +1147,41 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
               <button
                 type="button"
                 onClick={() => setShowResetModal(true)}
-                className="px-3.5 py-2 bg-rose-600/90 hover:bg-rose-600 text-white rounded-xl text-xs font-bold flex items-center space-x-1.5 shadow-md transition active:scale-95"
+                className="px-3.5 py-2 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/50 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/60 rounded-xl text-xs font-bold flex items-center space-x-1.5 transition cursor-pointer"
                 title="Pusat Reset Data Kurikulum & Perangkat Pembelajaran Saja (24 Jam)"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
-                <span>Reset Kurikulum & Perangkat (24 Jam)</span>
+                <span>Reset Kurikulum &amp; Perangkat (24 Jam)</span>
               </button>
             )}
             <button
               type="button"
               onClick={handleSaveParameters}
-              className="px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl text-xs font-bold flex items-center space-x-2 shadow-md transition active:scale-95"
+              className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center space-x-2 transition cursor-pointer"
             >
               <Save className="w-4 h-4" />
-              <span>Simpan & Sinkronkan</span>
+              <span>Simpan &amp; Sinkronkan</span>
             </button>
           </div>
         </div>
       </div>
 
       {/* Main Tabs Navigation - Strictly 3 Steps */}
-      <div className="flex flex-wrap gap-2 p-1.5 bg-slate-100 border border-slate-200 rounded-2xl shadow-2xs">
+      <div className="flex flex-wrap gap-2 p-1.5 bg-[var(--app-surface-muted)] border border-[var(--app-border)] rounded-2xl">
         <button
           type="button"
           id="tab-pk-parameter-materi"
           onClick={() => setMainSection('parameter_materi')}
-          className={`px-4 py-2.5 rounded-xl text-xs font-bold flex items-center space-x-2 transition ${
+          className={`px-4 py-2.5 rounded-xl text-xs font-bold flex items-center space-x-2 transition cursor-pointer ${
             mainSection === 'parameter_materi'
-              ? 'bg-blue-600 text-white shadow-sm'
-              : 'text-slate-700 hover:bg-white'
+              ? 'bg-[#2B4D5F] text-white'
+              : 'text-[var(--app-text-muted)] hover:bg-[var(--app-surface)] hover:text-[var(--app-text)]'
           }`}
         >
           <Sliders className="w-4 h-4" />
-          <span>1. Parameter Kurikulum & Bab Materi</span>
-          <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
-            mainSection === 'parameter_materi' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'
+          <span>1. Parameter Kurikulum &amp; Bab Materi</span>
+          <span className={`text-[10px] px-2 py-0.5 rounded-md font-bold tabular-nums ${
+            mainSection === 'parameter_materi' ? 'bg-white/20 text-white' : 'bg-[var(--app-surface)] border border-[var(--app-border)] text-[var(--app-text-muted)]'
           }`}>
             {materialsSem1.length + materialsSem2.length} Bab
           </span>
@@ -1192,16 +1191,16 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
           type="button"
           id="tab-pk-upload-analisis-rbe"
           onClick={() => setMainSection('upload_analisis_rbe')}
-          className={`px-4 py-2.5 rounded-xl text-xs font-bold flex items-center space-x-2 transition ${
+          className={`px-4 py-2.5 rounded-xl text-xs font-bold flex items-center space-x-2 transition cursor-pointer ${
             mainSection === 'upload_analisis_rbe'
-              ? 'bg-blue-600 text-white shadow-sm'
-              : 'text-slate-700 hover:bg-white'
+              ? 'bg-[#2B4D5F] text-white'
+              : 'text-[var(--app-text-muted)] hover:bg-[var(--app-surface)] hover:text-[var(--app-text)]'
           }`}
         >
           <CalendarDays className="w-4 h-4" />
           <span>2. Upload Kalender Pendidikan</span>
-          <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
-            mainSection === 'upload_analisis_rbe' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'
+          <span className={`text-[10px] px-2 py-0.5 rounded-md font-bold ${
+            mainSection === 'upload_analisis_rbe' ? 'bg-white/20 text-white' : 'bg-[var(--app-surface)] border border-[var(--app-border)] text-[var(--app-text-muted)]'
           }`}>
             Kaldik
           </span>
@@ -1211,14 +1210,14 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
           type="button"
           id="tab-pk-format-kustom-preview"
           onClick={() => setMainSection('format_kustom_preview')}
-          className={`px-4 py-2.5 rounded-xl text-xs font-bold flex items-center space-x-2 transition ${
+          className={`px-4 py-2.5 rounded-xl text-xs font-bold flex items-center space-x-2 transition cursor-pointer ${
             mainSection === 'format_kustom_preview'
-              ? 'bg-blue-600 text-white shadow-sm'
-              : 'text-slate-700 hover:bg-white'
+              ? 'bg-[#2B4D5F] text-white'
+              : 'text-[var(--app-text-muted)] hover:bg-[var(--app-surface)] hover:text-[var(--app-text)]'
           }`}
         >
           <FileText className="w-4 h-4" />
-          <span>3. Format Kustom & Preview Dokumen</span>
+          <span>3. Format Kustom &amp; Preview Dokumen</span>
         </button>
       </div>
 
@@ -1243,14 +1242,14 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
         <>
           {/* Save Toast Notification */}
           {saveToast && (
-            <div className="p-4 bg-emerald-50 border border-emerald-300 rounded-xl text-emerald-800 text-xs font-semibold flex items-center justify-between animate-in fade-in shadow-sm">
+            <div className="p-4 bg-[var(--app-mint)] border border-emerald-200 dark:border-emerald-800/60 rounded-xl text-[var(--app-mint-ink)] text-xs font-semibold flex items-center justify-between animate-in fade-in">
               <div className="flex items-center space-x-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                 <span>{saveToast}</span>
               </div>
               <button
                 onClick={() => setSaveToast(null)}
-                className="text-emerald-700 hover:text-emerald-900 font-bold"
+                className="text-[var(--app-mint-ink)] opacity-75 hover:opacity-100 font-bold cursor-pointer"
               >
                 ✕
               </button>
@@ -1262,19 +1261,19 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
         {/* LEFT / MAIN COLUMN: PARAMETERS & CHAPTER DISTRIBUTIONS */}
         <div className="lg:col-span-8 space-y-6">
           {/* Synchronized Parameters Info Card (Managed in Profil Guru) */}
-          <div className="bg-gradient-to-br from-white to-blue-50/50 p-5 rounded-2xl border border-blue-200/80 shadow-xs space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-blue-100 pb-3">
+          <div className="bg-[var(--app-surface)] p-5 rounded-2xl border border-[var(--app-border)] space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--app-border)] pb-3">
               <div className="space-y-0.5">
                 <div className="flex items-center space-x-2">
-                  <div className="p-1.5 bg-blue-100 text-blue-700 rounded-lg">
+                  <div className="p-1.5 bg-[var(--app-accent-soft)] text-[#2B4D5F] dark:text-[#7EB3CC] border border-[var(--app-border-strong)] rounded-lg">
                     <UserCheck className="w-4 h-4" />
                   </div>
-                  <h2 className="text-sm font-bold text-slate-900">
-                    Identitas Mata Pelajaran & Parameter Jenjang
+                  <h2 className="text-sm font-bold text-[var(--app-text)]">
+                    Identitas Mata Pelajaran &amp; Parameter Jenjang
                   </h2>
                 </div>
-                <p className="text-[11px] text-slate-500">
-                  Dikelola dan disinkronkan secara terpusat dari menu <strong>Profil Guru Mata Pelajaran</strong>.
+                <p className="text-[11px] text-[var(--app-text-muted)]">
+                  Dikelola dan disinkronkan secara terpusat dari menu <strong className="text-[var(--app-text)]">Profil Guru Mata Pelajaran</strong>.
                 </p>
               </div>
 
@@ -1282,7 +1281,7 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigate('profil_guru_mapel')}
-                  className="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold flex items-center space-x-1.5 shadow-xs transition shrink-0 cursor-pointer"
+                  className="px-3.5 py-1.5 bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white rounded-xl text-xs font-bold flex items-center space-x-1.5 transition shrink-0 cursor-pointer"
                 >
                   <Sliders className="w-3.5 h-3.5" />
                   <span>Ubah di Menu Profil Guru</span>
@@ -1294,11 +1293,11 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
             {/* Langkah 1: Pilih Tingkat Sekolah TERLEBIH DAHULU sebelum memilih Mata Pelajaran */}
             <div className="space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-[11px] font-bold text-slate-800 flex items-center space-x-1.5">
-                  <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-blue-600 text-white text-[10px] font-black">1</span>
+                <span className="text-[11px] font-bold text-[var(--app-text)] flex items-center space-x-1.5">
+                  <span className="inline-flex items-center justify-center w-4 h-4 rounded-md bg-[#2B4D5F] text-white text-[10px] font-black">1</span>
                   <span>Pilih Tingkat Sekolah (Wajib dipilih sebelum Mata Pelajaran)</span>
                 </span>
-                <span className="text-[10px] text-slate-500 font-medium">
+                <span className="text-[10px] text-[var(--app-text-muted)] font-medium">
                   Mata pelajaran otomatis menyesuaikan isi CP Master pada jenjang terpilih
                 </span>
               </div>
@@ -1315,20 +1314,17 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                     switch (grp) {
                       case 'SD':
                         return active
-                          ? 'bg-emerald-100/90 border-emerald-600 ring-2 ring-emerald-500/40 shadow-md text-emerald-950'
-                          : 'bg-emerald-50/70 border-emerald-200 hover:border-emerald-400 text-slate-900';
+                          ? 'bg-[var(--app-mint)] border-emerald-600 dark:border-emerald-500 ring-1 ring-emerald-500/40 text-[var(--app-mint-ink)]'
+                          : 'bg-[var(--app-surface-muted)] border-[var(--app-border)] hover:border-emerald-500/60 text-[var(--app-text)]';
                       case 'SMP':
                         return active
-                          ? 'bg-amber-100/90 border-amber-600 ring-2 ring-amber-500/40 shadow-md text-amber-950'
-                          : 'bg-amber-50/70 border-amber-200 hover:border-amber-400 text-slate-900';
+                          ? 'bg-[var(--app-peach)] border-amber-600 dark:border-amber-500 ring-1 ring-amber-500/40 text-[var(--app-peach-ink)]'
+                          : 'bg-[var(--app-surface-muted)] border-[var(--app-border)] hover:border-amber-500/60 text-[var(--app-text)]';
                       case 'SMA':
-                        return active
-                          ? 'bg-blue-100/90 border-blue-600 ring-2 ring-blue-500/40 shadow-md text-blue-950'
-                          : 'bg-blue-50/70 border-blue-200 hover:border-blue-400 text-slate-900';
                       default:
                         return active
-                          ? 'bg-blue-100 border-blue-600 ring-2 ring-blue-500/40 shadow-md text-blue-950'
-                          : 'bg-white border-slate-200 hover:border-blue-300 text-slate-900';
+                          ? 'bg-[var(--app-accent-soft)] border-[#2B4D5F] dark:border-[#7EB3CC] ring-1 ring-[#2B4D5F]/30 text-[var(--app-text)]'
+                          : 'bg-[var(--app-surface-muted)] border-[var(--app-border)] hover:border-[#2B4D5F] dark:hover:border-[#7EB3CC] text-[var(--app-text)]';
                     }
                   };
 
@@ -1336,8 +1332,8 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                     switch (grp) {
                       case 'SD': return 'bg-emerald-600 text-white';
                       case 'SMP': return 'bg-amber-600 text-white';
-                      case 'SMA': return 'bg-blue-600 text-white';
-                      default: return 'bg-indigo-600 text-white';
+                      case 'SMA': return 'bg-[#2B4D5F] text-white';
+                      default: return 'bg-[#2B4D5F] text-white';
                     }
                   };
 
@@ -1346,7 +1342,7 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                       key={card.group}
                       type="button"
                       onClick={() => handleLevelChange(card.primaryLevel)}
-                      className={`p-3.5 rounded-2xl border transition text-left w-full cursor-pointer flex flex-col justify-between shadow-xs ${getCardTheme(card.group, isActiveTier)}`}
+                      className={`p-3.5 rounded-xl border transition text-left w-full cursor-pointer flex flex-col justify-between ${getCardTheme(card.group, isActiveTier)}`}
                     >
                       <div>
                         <div className="flex items-center justify-between gap-1.5">
@@ -1357,10 +1353,10 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                             </span>
                           </div>
                           <span
-                            className={`text-[10px] px-1.5 py-0.5 rounded font-bold shrink-0 shadow-2xs ${
+                            className={`text-[10px] px-1.5 py-0.5 rounded-md font-bold shrink-0 tabular-nums ${
                               masterCount > 0
                                 ? 'bg-emerald-600 text-white'
-                                : 'bg-slate-200 text-slate-600'
+                                : 'bg-[var(--app-surface)] text-[var(--app-text-muted)] border border-[var(--app-border)]'
                             }`}
                           >
                             {masterCount} Mapel CP
@@ -1369,11 +1365,11 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                         <div className="text-[11px] font-black mt-1 tracking-tight">{card.aliases}</div>
                         <div className="text-[10px] opacity-75 font-semibold">{card.title}</div>
                         {masterCount > 0 && (
-                          <div className="mt-1.5 flex flex-wrap gap-1 text-[9px] font-bold">
-                            <span className="px-1.5 py-0.5 rounded bg-white/80 text-blue-800 border border-blue-200">
+                          <div className="mt-1.5 flex flex-wrap gap-1 text-[9px] font-bold tabular-nums">
+                            <span className="px-1.5 py-0.5 rounded-md bg-[var(--app-surface)] text-[#2B4D5F] dark:text-[#7EB3CC] border border-[var(--app-border)]">
                               CP #1: {cp1Cnt}
                             </span>
-                            <span className="px-1.5 py-0.5 rounded bg-white/80 text-emerald-800 border border-emerald-200">
+                            <span className="px-1.5 py-0.5 rounded-md bg-[var(--app-surface)] text-emerald-700 dark:text-emerald-400 border border-[var(--app-border)]">
                               CP #2 Agama: {cp2Cnt}
                             </span>
                           </div>
@@ -1396,16 +1392,16 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
             {/* Langkah 2: Mata Pelajaran (mengikuti Tingkat Sekolah & Kedua CP Admin), Kelas/Fase, & Beban JP */}
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 text-xs pt-1">
               {/* Mata Pelajaran (placed AFTER Tingkat Sekolah) */}
-              <div className="sm:col-span-5 bg-white p-3 rounded-xl border border-slate-200 shadow-2xs space-y-2 relative">
+              <div className="sm:col-span-5 bg-[var(--app-surface-muted)] p-3 rounded-xl border border-[var(--app-border)] space-y-2 relative">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[10px] text-slate-600 font-bold flex items-center space-x-1.5">
-                    <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-indigo-600 text-white text-[10px] font-black">2</span>
+                  <span className="text-[10px] text-[var(--app-text-muted)] font-bold flex items-center space-x-1.5">
+                    <span className="inline-flex items-center justify-center w-4 h-4 rounded-md bg-[#2B4D5F] text-white text-[10px] font-black">2</span>
                     <span>Mata Pelajaran ({levelDisplay.shortLabel})</span>
                   </span>
                   <button
                     type="button"
                     onClick={() => setShowSubjectSelector(!showSubjectSelector)}
-                    className="text-[10px] text-blue-600 hover:text-blue-800 font-bold hover:underline cursor-pointer"
+                    className="text-[10px] text-[#2B4D5F] dark:text-[#7EB3CC] font-bold hover:underline cursor-pointer"
                   >
                     {showSubjectSelector ? 'Tutup Manual' : 'Tulis Manual'}
                   </button>
@@ -1439,7 +1435,7 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                             handleSubjectChange(val);
                           }
                         }}
-                        className="w-full p-2 bg-slate-50 border border-slate-300 rounded-lg text-blue-800 font-bold focus:outline-none focus:border-blue-600 text-xs"
+                        className="saas-input w-full p-2 rounded-lg text-[#2B4D5F] dark:text-[#7EB3CC] font-bold text-xs"
                       >
                         {activeLevelEntries.length > 0 ? (
                           <>
@@ -1487,7 +1483,7 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                 })()}
 
                 {showSubjectSelector && (
-                  <div className="pt-2 border-t border-slate-100 space-y-1.5">
+                  <div className="pt-2 border-t border-[var(--app-border)] space-y-1.5">
                     <div className="flex gap-1.5">
                       <input
                         type="text"
@@ -1498,7 +1494,7 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                             ? 'Misal: Bahasa Daerah / Muatan Lokal'
                             : 'Misal: Antropologi / Pendidikan Agama Islam & Budi Pekerti'
                         }
-                        className="flex-1 px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-600"
+                        className="saas-input flex-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold"
                         onKeyDown={(e) => {
                           if (e.key === 'Enter' && customSubjectInput.trim()) {
                             handleSubjectChange(customSubjectInput.trim());
@@ -1512,7 +1508,7 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                             handleSubjectChange(customSubjectInput.trim());
                           }
                         }}
-                        className="px-2.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-bold text-xs shrink-0 cursor-pointer"
+                        className="px-2.5 py-1.5 bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white rounded-lg font-bold text-xs shrink-0 cursor-pointer"
                       >
                         Terapkan
                       </button>
@@ -1522,17 +1518,17 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
               </div>
 
               {/* Kelas & Fase Pembelajaran */}
-              <div className="sm:col-span-4 bg-white p-3 rounded-xl border border-slate-200 shadow-2xs space-y-1.5">
+              <div className="sm:col-span-4 bg-[var(--app-surface-muted)] p-3 rounded-xl border border-[var(--app-border)] space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] text-slate-600 font-bold">Kelas &amp; Fase ({levelDisplay.shortLabel})</span>
-                  <span className="text-[10px] px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold">
+                  <span className="text-[10px] text-[var(--app-text-muted)] font-bold">Kelas &amp; Fase ({levelDisplay.shortLabel})</span>
+                  <span className="text-[10px] px-2 py-0.5 rounded-md bg-[var(--app-accent-soft)] text-[#2B4D5F] dark:text-[#7EB3CC] border border-[var(--app-border-strong)] font-bold">
                     {phase}
                   </span>
                 </div>
                 <select
                   value={grade}
                   onChange={(e) => handleGradeChange(Number(e.target.value))}
-                  className="w-full p-2 bg-slate-50 border border-slate-300 rounded-lg text-slate-900 font-bold focus:outline-none focus:border-blue-600 text-xs"
+                  className="saas-input w-full p-2 rounded-lg font-bold text-xs"
                 >
                   {availableGrades.map((gOpt) => (
                     <option key={gOpt.grade} value={gOpt.grade}>
@@ -1540,14 +1536,14 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                     </option>
                   ))}
                 </select>
-                <div className="text-[10px] text-slate-500 font-medium truncate" title={levelDisplay.subLabel}>
+                <div className="text-[10px] text-[var(--app-text-muted)] font-medium truncate" title={levelDisplay.subLabel}>
                   {levelDisplay.subLabel}
                 </div>
               </div>
 
               {/* Beban JP & Pertemuan */}
-              <div className="sm:col-span-3 bg-white p-3 rounded-xl border border-slate-200 shadow-2xs space-y-1.5">
-                <span className="text-[10px] text-slate-600 block font-bold">Beban JP &amp; Alokasi</span>
+              <div className="sm:col-span-3 bg-[var(--app-surface-muted)] p-3 rounded-xl border border-[var(--app-border)] space-y-1.5">
+                <span className="text-[10px] text-[var(--app-text-muted)] block font-bold">Beban JP &amp; Alokasi</span>
                 <div className="flex items-center space-x-1.5">
                   <input
                     type="number"
@@ -1559,11 +1555,11 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                       const val = parseNumberInput(e.target.value, 1, 1, 30);
                       setJpPerWeek(val);
                     }}
-                    className="w-16 px-2 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-emerald-700 font-extrabold text-xs text-center focus:outline-none focus:border-blue-600"
+                    className="saas-input w-16 px-2 py-1.5 rounded-lg text-emerald-700 dark:text-emerald-400 font-extrabold text-xs text-center tabular-nums"
                   />
-                  <span className="text-xs font-bold text-slate-700">JP/Minggu</span>
+                  <span className="text-xs font-bold text-[var(--app-text)]">JP/Minggu</span>
                 </div>
-                <div className="text-[10px] font-semibold text-emerald-700">
+                <div className="text-[10px] font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums">
                   {timeAllocationPerWeek} &bull; ~{jpPerWeek * 36} JP/Thn
                 </div>
               </div>
@@ -1576,26 +1572,26 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
             />
 
             {/* Direktori Lengkap Seluruh Mata Pelajaran dari CP No. 046/2025 & No. 020/2026 (tersembunyi secara default) */}
-            <div className="bg-slate-50/90 border border-slate-200 rounded-2xl p-3 sm:p-3.5 space-y-3">
-              <div className={`flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 ${showCPDirectory ? 'border-b border-slate-200 pb-3' : ''}`}>
+            <div className="bg-[var(--app-surface-muted)] border border-[var(--app-border)] rounded-2xl p-3 sm:p-3.5 space-y-3">
+              <div className={`flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 ${showCPDirectory ? 'border-b border-[var(--app-border)] pb-3' : ''}`}>
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <Layers className="w-4 h-4 text-indigo-600 shrink-0" />
-                    <h3 className="text-xs sm:text-sm font-extrabold text-slate-900">
+                    <Layers className="w-4 h-4 text-[#2B4D5F] dark:text-[#7EB3CC] shrink-0" />
+                    <h3 className="text-xs sm:text-sm font-extrabold text-[var(--app-text)]">
                       Direktori Mata Pelajaran
                     </h3>
                   </div>
                   {showCPDirectory && (bothCPsDirectory.cp1Meta.fileName || bothCPsDirectory.cp2Meta.fileName) && (
-                    <p className="text-[10px] text-slate-500">
+                    <p className="text-[10px] text-[var(--app-text-muted)]">
                       {bothCPsDirectory.cp1Meta.fileName && (
                         <span>
-                          Sumber CP #1: <strong className="text-slate-700">{bothCPsDirectory.cp1Meta.fileName}</strong>
+                          Sumber CP #1: <strong className="text-[var(--app-text)]">{bothCPsDirectory.cp1Meta.fileName}</strong>
                         </span>
                       )}
                       {bothCPsDirectory.cp1Meta.fileName && bothCPsDirectory.cp2Meta.fileName && ' • '}
                       {bothCPsDirectory.cp2Meta.fileName && (
                         <span>
-                          Sumber CP #2: <strong className="text-emerald-700">{bothCPsDirectory.cp2Meta.fileName}</strong>
+                          Sumber CP #2: <strong className="text-emerald-700 dark:text-emerald-400">{bothCPsDirectory.cp2Meta.fileName}</strong>
                         </span>
                       )}
                     </p>
@@ -1606,7 +1602,7 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setShowCPDirectory((prev) => !prev)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 font-bold transition cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[var(--app-surface)] border border-[var(--app-border)] text-[var(--app-text)] hover:border-[var(--app-border-strong)] font-bold transition cursor-pointer"
                   >
                     {showCPDirectory ? (
                       <>
@@ -1623,14 +1619,14 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
 
                   {showCPDirectory && (
                     <>
-                      <div className="flex items-center bg-white border border-slate-200 rounded-lg p-0.5">
+                      <div className="flex items-center bg-[var(--app-surface)] border border-[var(--app-border)] rounded-lg p-0.5">
                     <button
                       type="button"
                       onClick={() => setDirectoryScope('all')}
-                      className={`px-2.5 py-1 rounded-md font-bold transition cursor-pointer ${
+                      className={`px-2.5 py-1 rounded-md font-bold transition cursor-pointer tabular-nums ${
                         directoryScope === 'all'
-                          ? 'bg-blue-600 text-white'
-                          : 'text-slate-600 hover:text-slate-900'
+                          ? 'bg-[#2B4D5F] text-white'
+                          : 'text-[var(--app-text-muted)] hover:text-[var(--app-text)]'
                       }`}
                     >
                       Semua Jenjang SD/SMP/SMA ({bothCPsDirectory.all.length})
@@ -1638,24 +1634,24 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                     <button
                       type="button"
                       onClick={() => setDirectoryScope('level')}
-                      className={`px-2.5 py-1 rounded-md font-bold transition cursor-pointer ${
+                      className={`px-2.5 py-1 rounded-md font-bold transition cursor-pointer tabular-nums ${
                         directoryScope === 'level'
-                          ? 'bg-blue-600 text-white'
-                          : 'text-slate-600 hover:text-slate-900'
+                          ? 'bg-[#2B4D5F] text-white'
+                          : 'text-[var(--app-text-muted)] hover:text-[var(--app-text)]'
                       }`}
                     >
                       Jenjang {currentLevelGroup} ({(bothCPsDirectory.byLevel[currentLevelGroup] || []).length})
                     </button>
                   </div>
 
-                  <div className="flex items-center bg-white border border-slate-200 rounded-lg p-0.5">
+                  <div className="flex items-center bg-[var(--app-surface)] border border-[var(--app-border)] rounded-lg p-0.5">
                     <button
                       type="button"
                       onClick={() => setDirectoryCategoryFilter('all')}
                       className={`px-2 py-1 rounded-md font-bold transition cursor-pointer ${
                         directoryCategoryFilter === 'all'
-                          ? 'bg-slate-800 text-white'
-                          : 'text-slate-600 hover:text-slate-900'
+                          ? 'bg-[#2B4D5F] text-white'
+                          : 'text-[var(--app-text-muted)] hover:text-[var(--app-text)]'
                       }`}
                     >
                       Semua Kategori
@@ -1665,8 +1661,8 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                       onClick={() => setDirectoryCategoryFilter('wajib')}
                       className={`px-2 py-1 rounded-md font-bold transition cursor-pointer ${
                         directoryCategoryFilter === 'wajib'
-                          ? 'bg-sky-700 text-white'
-                          : 'text-slate-600 hover:text-slate-900'
+                          ? 'bg-[#2B4D5F] text-white'
+                          : 'text-[var(--app-text-muted)] hover:text-[var(--app-text)]'
                       }`}
                     >
                       Umum/Wajib
@@ -1677,21 +1673,21 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                       className={`px-2 py-1 rounded-md font-bold transition cursor-pointer ${
                         directoryCategoryFilter === 'pilihan'
                           ? 'bg-amber-600 text-white'
-                          : 'text-slate-600 hover:text-slate-900'
+                          : 'text-[var(--app-text-muted)] hover:text-[var(--app-text)]'
                       }`}
                     >
                       Pilihan/Lanjut
                     </button>
                   </div>
 
-                  <div className="flex items-center bg-white border border-slate-200 rounded-lg p-0.5">
+                  <div className="flex items-center bg-[var(--app-surface)] border border-[var(--app-border)] rounded-lg p-0.5">
                     <button
                       type="button"
                       onClick={() => setDirectorySlotFilter('all')}
                       className={`px-2 py-1 rounded-md font-bold transition cursor-pointer ${
                         directorySlotFilter === 'all'
-                          ? 'bg-slate-800 text-white'
-                          : 'text-slate-600 hover:text-slate-900'
+                          ? 'bg-[#2B4D5F] text-white'
+                          : 'text-[var(--app-text-muted)] hover:text-[var(--app-text)]'
                       }`}
                     >
                       Keduanya
@@ -1701,8 +1697,8 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                       onClick={() => setDirectorySlotFilter('primary')}
                       className={`px-2 py-1 rounded-md font-bold transition cursor-pointer ${
                         directorySlotFilter === 'primary'
-                          ? 'bg-indigo-600 text-white'
-                          : 'text-slate-600 hover:text-slate-900'
+                          ? 'bg-[#2B4D5F] text-white'
+                          : 'text-[var(--app-text-muted)] hover:text-[var(--app-text)]'
                       }`}
                     >
                       CP #1
@@ -1713,7 +1709,7 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                       className={`px-2 py-1 rounded-md font-bold transition cursor-pointer ${
                         directorySlotFilter === 'agama'
                           ? 'bg-emerald-600 text-white'
-                          : 'text-slate-600 hover:text-slate-900'
+                          : 'text-[var(--app-text-muted)] hover:text-[var(--app-text)]'
                       }`}
                     >
                       CP #2
@@ -1722,13 +1718,13 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
 
                       {bothCPsDirectory.all.length > 6 && (
                         <div className="relative">
-                          <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2 top-1/2 -translate-y-1/2" />
+                          <Search className="w-3.5 h-3.5 text-[var(--app-text-muted)] absolute left-2 top-1/2 -translate-y-1/2" />
                           <input
                             type="text"
                             value={directorySearch}
                             onChange={(e) => setDirectorySearch(e.target.value)}
                             placeholder="Cari mapel..."
-                            className="pl-7 pr-2.5 py-1 bg-white border border-slate-200 rounded-lg text-[11px] text-slate-800 placeholder-slate-400 focus:outline-none focus:border-blue-500 w-36"
+                            className="saas-input pl-7 pr-2.5 py-1 rounded-lg text-[11px] w-36"
                           />
                         </div>
                       )}
@@ -1755,7 +1751,7 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
 
                 if (filteredList.length === 0) {
                   return (
-                    <div className="p-4 rounded-xl bg-white border border-dashed border-slate-300 text-center text-xs text-slate-500">
+                    <div className="p-4 rounded-xl bg-[var(--app-surface)] border border-dashed border-[var(--app-border-strong)] text-center text-xs text-[var(--app-text-muted)]">
                       {bothCPsDirectory.all.length === 0
                         ? 'Belum ada file CP yang dianalisis & disinkronkan oleh Admin. Unggah CP #1 (Umum/Pilihan) dan CP #2 (Pendidikan Agama & Budi Pekerti) di menu Upload CP Master untuk menampilkan seluruh mata pelajaran di sini.'
                         : 'Tidak ada mata pelajaran yang cocok dengan filter pencarian Anda.'}
@@ -1792,19 +1788,19 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                           <span
                             className={
                               grp.accent === 'emerald'
-                                ? 'text-emerald-800'
+                                ? 'text-emerald-700 dark:text-emerald-400'
                                 : grp.accent === 'amber'
-                                ? 'text-amber-800'
-                                : 'text-blue-900'
+                                ? 'text-amber-700 dark:text-amber-400'
+                                : 'text-[#2B4D5F] dark:text-[#7EB3CC]'
                             }
                           >
                             {grp.title}
                           </span>
-                          <span className="text-[10px] text-slate-500 font-medium">
+                          <span className="text-[10px] text-[var(--app-text-muted)] font-medium">
                             Klik salah satu mapel untuk langsung memuat Bab Semester 1 &amp; 2
                           </span>
                         </div>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-64 overflow-y-auto pr-0.5">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-64 overflow-y-auto pr-0.5 custom-scrollbar">
                           {grp.items.map((item) => {
                             const isSelected =
                               isSameSubjectName(item.subject, subject) &&
@@ -1824,41 +1820,41 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                                 className={`p-2.5 rounded-xl border text-left transition cursor-pointer flex items-start justify-between gap-2 ${
                                   isSelected
                                     ? grp.accent === 'emerald'
-                                      ? 'bg-emerald-600 text-white border-emerald-700 shadow-sm'
+                                      ? 'bg-emerald-600 text-white border-emerald-700'
                                       : grp.accent === 'amber'
-                                      ? 'bg-amber-600 text-white border-amber-700 shadow-sm'
-                                      : 'bg-blue-600 text-white border-blue-700 shadow-sm'
-                                    : 'bg-white hover:bg-slate-50 text-slate-800 border-slate-200 hover:border-blue-300'
+                                      ? 'bg-amber-600 text-white border-amber-700'
+                                      : 'bg-[#2B4D5F] text-white border-[#2B4D5F]'
+                                    : 'bg-[var(--app-surface)] hover:bg-[var(--app-accent-soft)]/50 text-[var(--app-text)] border-[var(--app-border)] hover:border-[#2B4D5F] dark:hover:border-[#7EB3CC]'
                                 }`}
                               >
                                 <div className="min-w-0">
                                   <div className="text-[11px] font-extrabold leading-snug break-words">
                                     {item.subject}
                                   </div>
-                                  <div className={`text-[10px] mt-0.5 font-medium ${isSelected ? 'text-white/90' : 'text-slate-500'}`}>
+                                  <div className={`text-[10px] mt-0.5 font-medium tabular-nums ${isSelected ? 'text-white/90' : 'text-[var(--app-text-muted)]'}`}>
                                     {item.levelGroup} &bull; {phaseDisplay}
                                     {babCount > 0 ? ` • ${babCount} Bab` : ''}
                                   </div>
                                 </div>
                                 <div className="flex flex-col items-end gap-0.5 shrink-0">
                                   <span
-                                    className={`px-1.5 py-0.5 rounded text-[9px] font-bold ${
+                                    className={`px-1.5 py-0.5 rounded-md text-[9px] font-bold ${
                                       isSelected
                                         ? 'bg-white/20 text-white'
                                         : grp.accent === 'emerald'
-                                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                                        : 'bg-blue-50 text-blue-700 border border-blue-200'
+                                        ? 'bg-[var(--app-mint)] text-[var(--app-mint-ink)] border border-emerald-200 dark:border-emerald-800/60'
+                                        : 'bg-[var(--app-accent-soft)] text-[#2B4D5F] dark:text-[#7EB3CC] border border-[var(--app-border-strong)]'
                                     }`}
                                   >
                                     {item.slot === 'agama' ? 'CP #2' : 'CP #1'}
                                   </span>
                                   <span
-                                    className={`px-1.5 py-0.5 rounded text-[8px] font-bold ${
+                                    className={`px-1.5 py-0.5 rounded-md text-[8px] font-bold ${
                                       isSelected
                                         ? 'bg-white/20 text-white'
                                         : isPilihan
-                                        ? 'bg-amber-50 text-amber-800 border border-amber-200'
-                                        : 'bg-slate-100 text-slate-700 border border-slate-200'
+                                        ? 'bg-[var(--app-peach)] text-[var(--app-peach-ink)] border border-[var(--app-peach-border)]'
+                                        : 'bg-[var(--app-surface-muted)] text-[var(--app-text-muted)] border border-[var(--app-border)]'
                                     }`}
                                   >
                                     {isPilihan ? 'Pilihan' : 'Wajib'}
@@ -1877,24 +1873,24 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
           </div>
 
           {/* Card: Distribusi Bab Materi Pokok & Rumusan TP (Semester 1 & 2) */}
-          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-3">
+          <div className="bg-[var(--app-surface)] p-5 rounded-2xl border border-[var(--app-border)] space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--app-border)] pb-3">
               <div>
-                <h2 className="text-sm font-bold text-slate-900 flex items-center space-x-2">
-                  <BookOpen className="w-4 h-4 text-blue-600" />
+                <h2 className="text-sm font-bold text-[var(--app-text)] flex items-center space-x-2">
+                  <BookOpen className="w-4 h-4 text-[#2B4D5F] dark:text-[#7EB3CC]" />
                   <span>Bab Materi Pokok &amp; Rumusan TP (Semester 1 &amp; 2)</span>
                 </h2>
               </div>
 
               {/* Semester Switcher Tabs */}
-              <div className="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs font-semibold">
+              <div className="flex items-center bg-[var(--app-surface-muted)] p-1 rounded-xl border border-[var(--app-border)] text-xs font-semibold tabular-nums">
                 <button
                   type="button"
                   onClick={() => setActiveSemTab('sem1')}
-                  className={`px-3 py-1.5 rounded-lg transition ${
+                  className={`px-3 py-1.5 rounded-lg transition cursor-pointer ${
                     activeSemTab === 'sem1'
-                      ? 'bg-white text-blue-700 font-bold shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'bg-[#2B4D5F] text-white font-bold'
+                      : 'text-[var(--app-text-muted)] hover:text-[var(--app-text)]'
                   }`}
                 >
                   Sem 1 ({materialsSem1.length} Bab • {totalJPSem1} JP)
@@ -1902,10 +1898,10 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setActiveSemTab('sem2')}
-                  className={`px-3 py-1.5 rounded-lg transition ${
+                  className={`px-3 py-1.5 rounded-lg transition cursor-pointer ${
                     activeSemTab === 'sem2'
-                      ? 'bg-white text-blue-700 font-bold shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'bg-[#2B4D5F] text-white font-bold'
+                      : 'text-[var(--app-text-muted)] hover:text-[var(--app-text)]'
                   }`}
                 >
                   Sem 2 ({materialsSem2.length} Bab • {totalJPSem2} JP)
@@ -1913,10 +1909,10 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setActiveSemTab('both')}
-                  className={`px-3 py-1.5 rounded-lg transition ${
+                  className={`px-3 py-1.5 rounded-lg transition cursor-pointer ${
                     activeSemTab === 'both'
-                      ? 'bg-white text-slate-900 font-bold shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'bg-[#2B4D5F] text-white font-bold'
+                      : 'text-[var(--app-text-muted)] hover:text-[var(--app-text)]'
                   }`}
                 >
                   Semua ({materialsSem1.length + materialsSem2.length} Bab)
@@ -1926,19 +1922,19 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
 
             {/* SEMESTER 1 CHAPTERS */}
             {(activeSemTab === 'sem1' || activeSemTab === 'both') && (
-              <div className="bg-slate-50/70 p-4 rounded-xl border border-slate-200 space-y-3">
-                <div className="flex items-center justify-between pb-2 border-b border-slate-200">
+              <div className="bg-[var(--app-surface-muted)] p-4 rounded-xl border border-[var(--app-border)] space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--app-border)]">
                   <div className="flex items-center space-x-2">
-                    <span className="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
-                    <span className="text-xs font-bold text-slate-900">Semester 1 (Ganjil)</span>
-                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 font-bold">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#2B4D5F] dark:bg-[#7EB3CC]"></span>
+                    <span className="text-xs font-bold text-[var(--app-text)]">Semester 1 (Ganjil)</span>
+                    <span className="text-[10px] px-2 py-0.5 rounded-md bg-[var(--app-accent-soft)] text-[#2B4D5F] dark:text-[#7EB3CC] border border-[var(--app-border-strong)] font-bold tabular-nums">
                       {materialsSem1.length} Bab • {totalJPSem1} JP • {totalPertemuanSem1} Pertemuan
                     </span>
                   </div>
                   <button
                     type="button"
                     onClick={() => openAddChapterModal(1)}
-                    className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold flex items-center space-x-1.5 transition shadow-xs"
+                    className="px-3 py-1.5 bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white rounded-lg text-xs font-bold flex items-center space-x-1.5 transition cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>+ Tambah Bab Sem 1</span>
@@ -1946,12 +1942,12 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                 </div>
 
                 {materialsSem1.length === 0 ? (
-                  <div className="text-center py-6 bg-white rounded-xl border border-dashed border-slate-300 text-slate-500 text-xs">
+                  <div className="text-center py-6 bg-[var(--app-surface)] rounded-xl border border-dashed border-[var(--app-border-strong)] text-[var(--app-text-muted)] text-xs">
                     <p>Belum ada bab materi di Semester 1.</p>
                     <button
                       type="button"
                       onClick={() => openAddChapterModal(1)}
-                      className="mt-2 inline-flex items-center space-x-1 text-blue-600 hover:text-blue-700 font-bold text-xs"
+                      className="mt-2 inline-flex items-center space-x-1 text-[#2B4D5F] dark:text-[#7EB3CC] hover:underline font-bold text-xs cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>Tambah Bab Pertama Sekarang</span>
@@ -1965,11 +1961,11 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                       return (
                         <div
                           key={item.id || idx}
-                          className="bg-white p-3.5 rounded-xl border border-slate-200 hover:border-blue-300 shadow-xs transition space-y-2.5"
+                          className="bg-[var(--app-surface)] p-3.5 rounded-xl border border-[var(--app-border)] hover:border-[#2B4D5F] dark:hover:border-[#7EB3CC] transition space-y-2.5"
                         >
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <div className="flex items-center space-x-2">
-                              <span className="text-xs font-bold px-2.5 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200">
+                              <span className="text-xs font-bold px-2.5 py-0.5 rounded-md bg-[var(--app-accent-soft)] text-[#2B4D5F] dark:text-[#7EB3CC] border border-[var(--app-border-strong)]">
                                 {splitMat.babTitle || `Bab ${idx + 1}`}
                               </span>
                               <input
@@ -1979,13 +1975,13 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                                   handleDirectUpdateChapter(1, idx, 'tpCode', e.target.value)
                                 }
                                 placeholder="Kode TP"
-                                className="w-28 px-2 py-0.5 bg-white border border-slate-300 rounded-md text-xs font-mono text-blue-700 font-bold focus:outline-none focus:border-blue-600 text-center"
+                                className="saas-input w-28 px-2 py-0.5 rounded-md text-xs font-mono text-[#2B4D5F] dark:text-[#7EB3CC] font-bold text-center"
                               />
                             </div>
 
-                            <div className="flex items-center space-x-2">
+                            <div className="flex flex-wrap items-center gap-2">
                               <div className="flex items-center space-x-1">
-                                <span className="text-[10px] text-slate-500 font-semibold">Alokasi:</span>
+                                <span className="text-[10px] text-[var(--app-text-muted)] font-semibold">Alokasi:</span>
                                 <input
                                   type="number"
                                   min={0}
@@ -2000,17 +1996,17 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                                       parseNumberInput(e.target.value, 0, 0, 100)
                                     );
                                   }}
-                                  className="w-16 px-1.5 py-0.5 bg-white border border-slate-300 rounded text-xs font-mono text-emerald-700 font-bold text-center focus:outline-none focus:border-emerald-600"
+                                  className="saas-input w-16 px-1.5 py-0.5 rounded text-xs font-mono text-emerald-700 dark:text-emerald-400 font-bold text-center tabular-nums"
                                 />
-                                <span className="text-[10px] text-slate-500 font-bold">JP</span>
+                                <span className="text-[10px] text-[var(--app-text-muted)] font-bold">JP</span>
                               </div>
 
                               {/* Pertemuan Count Badge / Input */}
                               <div
-                                className="flex items-center space-x-1 px-2 py-0.5 bg-emerald-50 border border-emerald-200 rounded-lg text-xs font-bold text-emerald-800"
+                                className="flex items-center space-x-1 px-2 py-0.5 bg-[var(--app-mint)] border border-emerald-200 dark:border-emerald-800/60 rounded-lg text-xs font-bold text-[var(--app-mint-ink)] tabular-nums"
                                 title={`Jumlah Pertemuan = ${item.allocatedHours || 0} JP ÷ ${jpPerWeek} JP/Minggu = ${calculatedMeetings} Pertemuan`}
                               >
-                                <span className="text-[10px] text-emerald-700 font-bold">Pertemuan:</span>
+                                <span className="text-[10px] font-bold">Pertemuan:</span>
                                 <input
                                   type="number"
                                   min={1}
@@ -2025,10 +2021,10 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                                       parseNumberInput(e.target.value, 1, 1, 40)
                                     );
                                   }}
-                                  className="w-11 px-1 py-0.5 bg-white border border-emerald-300 rounded text-xs font-mono text-emerald-800 font-bold text-center focus:outline-none focus:border-emerald-600"
+                                  className="saas-input w-11 px-1 py-0.5 rounded text-xs font-mono text-emerald-700 dark:text-emerald-400 font-bold text-center tabular-nums"
                                   title="Ubah jumlah pertemuan (otomatis menyesuaikan alokasi JP = Pertemuan × JP/Mg)"
                                 />
-                                <span className="text-[10px] font-normal text-emerald-600">
+                                <span className="text-[10px] font-normal opacity-80">
                                   Kali ({item.allocatedHours || 0} JP ÷ {jpPerWeek} JP)
                                 </span>
                               </div>
@@ -2036,7 +2032,7 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                               <button
                                 type="button"
                                 onClick={() => handleDirectDeleteChapter(1, idx)}
-                                className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition"
+                                className="p-1.5 text-[var(--app-text-muted)] hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg transition cursor-pointer"
                                 title="Hapus Bab Ini"
                               >
                                 <Trash2 className="w-4 h-4" />
@@ -2047,10 +2043,10 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                           <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
                             <div className="sm:col-span-3 md:col-span-3">
                               <div className="flex items-center justify-between mb-0.5">
-                                <label className="block text-[10px] font-bold text-slate-600">
+                                <label className="block text-[10px] font-bold text-[var(--app-text-muted)]">
                                   BAB:
                                 </label>
-                                <span className="text-[9px] text-blue-600 font-semibold">Unit/Bab</span>
+                                <span className="text-[9px] text-[#2B4D5F] dark:text-[#7EB3CC] font-semibold">Unit/Bab</span>
                               </div>
                               <input
                                 type="text"
@@ -2059,22 +2055,22 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                                   handleDirectUpdateChapter(1, idx, 'babTitle', e.target.value)
                                 }
                                 placeholder={`Misal: Bab ${idx + 1}`}
-                                className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-bold text-blue-800 placeholder-slate-400 focus:outline-none focus:border-blue-600"
+                                className="saas-input w-full px-2.5 py-1.5 rounded-lg text-xs font-bold text-[#2B4D5F] dark:text-[#7EB3CC]"
                               />
                             </div>
 
                             <div className="sm:col-span-7 md:col-span-7">
                               <div className="flex items-center justify-between mb-0.5">
-                                <label className="block text-[10px] font-bold text-slate-600">
+                                <label className="block text-[10px] font-bold text-[var(--app-text-muted)]">
                                   Lingkup Materi Pokok yang Diajarkan:
                                 </label>
                                 <button
                                   type="button"
                                   onClick={() => handleAutoGenerateTPForChapter(1, idx)}
-                                  className="text-[10px] text-emerald-700 hover:text-emerald-800 font-bold flex items-center space-x-1 px-1.5 py-0.5 bg-emerald-50 hover:bg-emerald-100 rounded border border-emerald-200 transition"
+                                  className="text-[10px] text-[var(--app-mint-ink)] font-bold flex items-center space-x-1 px-1.5 py-0.5 bg-[var(--app-mint)] hover:opacity-90 rounded-md border border-emerald-200 dark:border-emerald-800/60 transition cursor-pointer"
                                   title="Perbarui rumusan TP otomatis agar sesuai dengan lingkup materi ini"
                                 >
-                                  <Sparkles className="w-3 h-3 text-emerald-600" />
+                                  <Sparkles className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
                                   <span>Auto TP Materi</span>
                                 </button>
                               </div>
@@ -2106,16 +2102,16 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                                   }
                                 }}
                                 placeholder={`Misal: Rincian lingkup materi ${subject}`}
-                                className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-600"
+                                className="saas-input w-full px-2.5 py-1.5 rounded-lg text-xs font-semibold"
                               />
                             </div>
 
                             <div className="sm:col-span-2 md:col-span-2">
                               <div className="flex items-center justify-between mb-0.5">
-                                <label className="block text-[10px] font-bold text-slate-600">
+                                <label className="block text-[10px] font-bold text-[var(--app-text-muted)]">
                                   Target TP:
                                 </label>
-                                <span className="text-[9px] text-blue-600 font-semibold">Jml</span>
+                                <span className="text-[9px] text-[#2B4D5F] dark:text-[#7EB3CC] font-semibold">Jml</span>
                               </div>
                               <div className="flex items-center space-x-1">
                                 <input
@@ -2132,21 +2128,21 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                                       parseNumberInput(e.target.value, 1, 1, 20)
                                     );
                                   }}
-                                  className="w-full px-2 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-mono text-blue-700 font-bold text-center focus:outline-none focus:border-blue-600"
+                                  className="saas-input w-full px-2 py-1.5 rounded-lg text-xs font-mono text-[#2B4D5F] dark:text-[#7EB3CC] font-bold text-center tabular-nums"
                                   title="Jumlah Target TP untuk Bab ini"
                                 />
-                                <span className="text-[10px] text-slate-500 font-bold shrink-0">TP</span>
+                                <span className="text-[10px] text-[var(--app-text-muted)] font-bold shrink-0">TP</span>
                               </div>
                             </div>
                           </div>
 
-                          <div className="space-y-1.5 pt-1 border-t border-slate-100">
-                            <div className="flex items-center justify-between">
+                          <div className="space-y-1.5 pt-1 border-t border-[var(--app-border)]">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
                               <div className="flex items-center space-x-1.5">
-                                <label className="text-[10px] font-bold text-slate-700">
+                                <label className="text-[10px] font-bold text-[var(--app-text)]">
                                   Rumusan Tujuan Pembelajaran (TP):
                                 </label>
-                                <span className="px-1.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-[9px] font-mono font-bold">
+                                <span className="px-1.5 py-0.5 rounded-md bg-[var(--app-accent-soft)] text-[#2B4D5F] dark:text-[#7EB3CC] border border-[var(--app-border-strong)] text-[9px] font-mono font-bold tabular-nums">
                                   {item.tpCount ?? 1} TP Otomatis
                                 </span>
                               </div>
@@ -2154,23 +2150,23 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => handleAutoGenerateTPForChapter(1, idx)}
-                                  className="px-2 py-0.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded text-[10px] font-bold flex items-center space-x-1 transition"
+                                  className="px-2 py-0.5 bg-[var(--app-mint)] hover:opacity-90 text-[var(--app-mint-ink)] border border-emerald-200 dark:border-emerald-800/60 rounded-md text-[10px] font-bold flex items-center space-x-1 transition cursor-pointer"
                                   title="Buat / sinkronkan TP otomatis sesuai materi yang diajarkan"
                                 >
-                                  <Sparkles className="w-3 h-3 text-emerald-600" />
+                                  <Sparkles className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
                                   <span>Auto TP Materi</span>
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => toggleCombinedView(item.id)}
-                                  className="text-[10px] text-slate-500 hover:text-blue-700 underline"
+                                  className="text-[10px] text-[var(--app-text-muted)] hover:text-[#2B4D5F] dark:hover:text-[#7EB3CC] underline cursor-pointer"
                                 >
                                   {viewCombinedText[item.id] ? 'Lihat Per Butir TP' : 'Mode Teks Bebas'}
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => handleAddTPToChapter(1, idx)}
-                                  className="px-1.5 py-0.5 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded text-[10px] font-bold transition"
+                                  className="px-1.5 py-0.5 bg-[var(--app-accent-soft)] hover:opacity-90 text-[#2B4D5F] dark:text-[#7EB3CC] border border-[var(--app-border-strong)] rounded-md text-[10px] font-bold transition cursor-pointer"
                                 >
                                   + TP
                                 </button>
@@ -2185,7 +2181,7 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                                   handleDirectUpdateChapter(1, idx, 'tpName', e.target.value)
                                 }
                                 placeholder="Ketik rumusan Tujuan Pembelajaran (TP) untuk bab ini..."
-                                className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-600 leading-relaxed resize-y font-normal"
+                                className="saas-input w-full px-2.5 py-1.5 rounded-lg text-xs leading-relaxed resize-y font-normal"
                               />
                             ) : (
                               <div className="space-y-1.5">
@@ -2197,9 +2193,9 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                                 ).map((tpText, tpIdx, arr) => (
                                   <div
                                     key={tpIdx}
-                                    className="flex items-start space-x-2 bg-slate-50 p-2 rounded-lg border border-slate-200 hover:border-blue-300 transition"
+                                    className="flex items-start space-x-2 bg-[var(--app-surface-muted)] p-2 rounded-lg border border-[var(--app-border)] hover:border-[#2B4D5F] dark:hover:border-[#7EB3CC] transition"
                                   >
-                                    <div className="w-7 h-6 rounded-md bg-blue-100 text-blue-700 border border-blue-200 flex items-center justify-center text-[10px] font-mono font-bold shrink-0 mt-0.5">
+                                    <div className="w-7 h-6 rounded-md bg-[var(--app-accent-soft)] text-[#2B4D5F] dark:text-[#7EB3CC] border border-[var(--app-border-strong)] flex items-center justify-center text-[10px] font-mono font-bold shrink-0 mt-0.5 tabular-nums">
                                       TP {tpIdx + 1}
                                     </div>
                                     <textarea
@@ -2209,13 +2205,13 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                                         handleUpdateIndividualTP(1, idx, tpIdx, e.target.value)
                                       }
                                       placeholder={`Ketik rumusan Tujuan Pembelajaran ke-${tpIdx + 1}...`}
-                                      className="flex-1 px-2 py-0.5 bg-transparent text-xs text-slate-900 placeholder-slate-400 focus:outline-none leading-relaxed resize-y"
+                                      className="flex-1 px-2 py-0.5 bg-transparent text-xs text-[var(--app-text)] placeholder-[var(--app-text-muted)] focus:outline-none leading-relaxed resize-y"
                                     />
                                     {arr.length > 1 && (
                                       <button
                                         type="button"
                                         onClick={() => handleRemoveTPFromChapter(1, idx, tpIdx)}
-                                        className="text-slate-400 hover:text-rose-600 p-1 shrink-0 transition rounded hover:bg-rose-50"
+                                        className="text-[var(--app-text-muted)] hover:text-rose-600 dark:hover:text-rose-400 p-1 shrink-0 transition rounded hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
                                         title={`Hapus TP ke-${tpIdx + 1}`}
                                       >
                                         <Trash2 className="w-3.5 h-3.5" />
@@ -2236,19 +2232,19 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
 
             {/* SEMESTER 2 CHAPTERS */}
             {(activeSemTab === 'sem2' || activeSemTab === 'both') && (
-              <div className="bg-slate-50/70 p-4 rounded-xl border border-slate-200 space-y-3">
-                <div className="flex items-center justify-between pb-2 border-b border-slate-200">
+              <div className="bg-[var(--app-surface-muted)] p-4 rounded-xl border border-[var(--app-border)] space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--app-border)]">
                   <div className="flex items-center space-x-2">
-                    <span className="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
-                    <span className="text-xs font-bold text-slate-900">Semester 2 (Genap)</span>
-                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 font-bold">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#2B4D5F] dark:bg-[#7EB3CC]"></span>
+                    <span className="text-xs font-bold text-[var(--app-text)]">Semester 2 (Genap)</span>
+                    <span className="text-[10px] px-2 py-0.5 rounded-md bg-[var(--app-accent-soft)] text-[#2B4D5F] dark:text-[#7EB3CC] border border-[var(--app-border-strong)] font-bold tabular-nums">
                       {materialsSem2.length} Bab • {totalJPSem2} JP • {totalPertemuanSem2} Pertemuan
                     </span>
                   </div>
                   <button
                     type="button"
                     onClick={() => openAddChapterModal(2)}
-                    className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold flex items-center space-x-1.5 transition shadow-xs"
+                    className="px-3 py-1.5 bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white rounded-lg text-xs font-bold flex items-center space-x-1.5 transition cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>+ Tambah Bab Sem 2</span>
@@ -2256,12 +2252,12 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                 </div>
 
                 {materialsSem2.length === 0 ? (
-                  <div className="text-center py-6 bg-white rounded-xl border border-dashed border-slate-300 text-slate-500 text-xs">
+                  <div className="text-center py-6 bg-[var(--app-surface)] rounded-xl border border-dashed border-[var(--app-border-strong)] text-[var(--app-text-muted)] text-xs">
                     <p>Belum ada bab materi di Semester 2.</p>
                     <button
                       type="button"
                       onClick={() => openAddChapterModal(2)}
-                      className="mt-2 inline-flex items-center space-x-1 text-blue-600 hover:text-blue-700 font-bold text-xs"
+                      className="mt-2 inline-flex items-center space-x-1 text-[#2B4D5F] dark:text-[#7EB3CC] hover:underline font-bold text-xs cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>Tambah Bab Pertama Sekarang</span>
@@ -2276,11 +2272,11 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                       return (
                         <div
                           key={item.id || idx}
-                          className="bg-white p-3.5 rounded-xl border border-slate-200 hover:border-blue-300 shadow-xs transition space-y-2.5"
+                          className="bg-[var(--app-surface)] p-3.5 rounded-xl border border-[var(--app-border)] hover:border-[var(--app-border-strong)] transition space-y-2.5"
                         >
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <div className="flex items-center space-x-2">
-                              <span className="text-xs font-bold px-2.5 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200">
+                              <span className="text-xs font-bold px-2.5 py-0.5 rounded-md bg-[var(--app-accent-soft)] text-[#2B4D5F] dark:text-[#7EB3CC] border border-[var(--app-border-strong)]">
                                 {splitMat.babTitle || `Bab ${globalBabNum}`}
                               </span>
                               <input
@@ -2290,13 +2286,13 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                                   handleDirectUpdateChapter(2, idx, 'tpCode', e.target.value)
                                 }
                                 placeholder="Kode TP"
-                                className="w-28 px-2 py-0.5 bg-white border border-slate-300 rounded-md text-xs font-mono text-blue-700 font-bold focus:outline-none focus:border-blue-600 text-center"
+                                className="saas-input w-28 px-2 py-0.5 rounded-md text-xs font-mono text-[#2B4D5F] dark:text-[#7EB3CC] font-bold text-center"
                               />
                             </div>
 
-                            <div className="flex items-center space-x-2">
+                            <div className="flex flex-wrap items-center gap-2">
                               <div className="flex items-center space-x-1">
-                                <span className="text-[10px] text-slate-500 font-semibold">Alokasi:</span>
+                                <span className="text-[10px] text-[var(--app-text-muted)] font-semibold">Alokasi:</span>
                                 <input
                                   type="number"
                                   min={0}
@@ -2311,17 +2307,17 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                                       parseNumberInput(e.target.value, 0, 0, 100)
                                     );
                                   }}
-                                  className="w-16 px-1.5 py-0.5 bg-white border border-slate-300 rounded text-xs font-mono text-emerald-700 font-bold text-center focus:outline-none focus:border-emerald-600"
+                                  className="saas-input w-16 px-1.5 py-0.5 rounded-md text-xs font-mono tabular-nums text-[var(--app-mint-ink)] font-bold text-center"
                                 />
-                                <span className="text-[10px] text-slate-500 font-bold">JP</span>
+                                <span className="text-[10px] text-[var(--app-text-muted)] font-bold">JP</span>
                               </div>
 
                               {/* Pertemuan Count Badge / Input */}
                               <div
-                                className="flex items-center space-x-1 px-2 py-0.5 bg-emerald-50 border border-emerald-200 rounded-lg text-xs font-bold text-emerald-800"
+                                className="flex items-center space-x-1 px-2 py-0.5 bg-[var(--app-mint)] border border-emerald-200 dark:border-emerald-800/60 rounded-lg text-xs font-bold text-[var(--app-mint-ink)]"
                                 title={`Jumlah Pertemuan = ${item.allocatedHours || 0} JP ÷ ${jpPerWeek} JP/Minggu = ${calculatedMeetings} Pertemuan`}
                               >
-                                <span className="text-[10px] text-emerald-700 font-bold">Pertemuan:</span>
+                                <span className="text-[10px] font-bold">Pertemuan:</span>
                                 <input
                                   type="number"
                                   min={1}
@@ -2336,10 +2332,10 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                                       parseNumberInput(e.target.value, 1, 1, 40)
                                     );
                                   }}
-                                  className="w-11 px-1 py-0.5 bg-white border border-emerald-300 rounded text-xs font-mono text-emerald-800 font-bold text-center focus:outline-none focus:border-emerald-600"
+                                  className="saas-input w-11 px-1 py-0.5 rounded text-xs font-mono tabular-nums font-bold text-center"
                                   title="Ubah jumlah pertemuan (otomatis menyesuaikan alokasi JP = Pertemuan × JP/Mg)"
                                 />
-                                <span className="text-[10px] font-normal text-emerald-600">
+                                <span className="text-[10px] font-normal opacity-80 tabular-nums">
                                   Kali ({item.allocatedHours || 0} JP ÷ {jpPerWeek} JP)
                                 </span>
                               </div>
@@ -2347,7 +2343,7 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                               <button
                                 type="button"
                                 onClick={() => handleDirectDeleteChapter(2, idx)}
-                                className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition"
+                                className="p-1.5 text-[var(--app-text-muted)] hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition cursor-pointer"
                                 title="Hapus Bab Ini"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
@@ -2358,10 +2354,10 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                           <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
                             <div className="sm:col-span-3 md:col-span-3">
                               <div className="flex items-center justify-between mb-0.5">
-                                <label className="block text-[10px] font-bold text-slate-600">
+                                <label className="block text-[10px] font-bold text-[var(--app-text-muted)]">
                                   BAB:
                                 </label>
-                                <span className="text-[9px] text-blue-600 font-semibold">Unit/Bab</span>
+                                <span className="text-[9px] text-[#2B4D5F] dark:text-[#7EB3CC] font-semibold">Unit/Bab</span>
                               </div>
                               <input
                                 type="text"
@@ -2370,22 +2366,22 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                                   handleDirectUpdateChapter(2, idx, 'babTitle', e.target.value)
                                 }
                                 placeholder={`Misal: Bab ${globalBabNum}`}
-                                className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-bold text-blue-800 placeholder-slate-400 focus:outline-none focus:border-blue-600"
+                                className="saas-input w-full px-2.5 py-1.5 rounded-lg text-xs font-bold text-[#2B4D5F] dark:text-[#7EB3CC]"
                               />
                             </div>
 
                             <div className="sm:col-span-7 md:col-span-7">
                               <div className="flex items-center justify-between mb-0.5">
-                                <label className="block text-[10px] font-bold text-slate-600">
+                                <label className="block text-[10px] font-bold text-[var(--app-text-muted)]">
                                   Lingkup Materi Pokok yang Diajarkan:
                                 </label>
                                 <button
                                   type="button"
                                   onClick={() => handleAutoGenerateTPForChapter(2, idx)}
-                                  className="text-[10px] text-emerald-700 hover:text-emerald-800 font-bold flex items-center space-x-1 px-1.5 py-0.5 bg-emerald-50 hover:bg-emerald-100 rounded border border-emerald-200 transition"
+                                  className="text-[10px] text-[var(--app-mint-ink)] font-bold flex items-center space-x-1 px-1.5 py-0.5 bg-[var(--app-mint)] hover:opacity-90 rounded-md border border-emerald-200 dark:border-emerald-800/60 transition cursor-pointer"
                                   title="Perbarui rumusan TP otomatis agar sesuai dengan lingkup materi ini"
                                 >
-                                  <Sparkles className="w-3 h-3 text-emerald-600" />
+                                  <Sparkles className="w-3 h-3" />
                                   <span>Auto TP Materi</span>
                                 </button>
                               </div>
@@ -2417,16 +2413,16 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                                   }
                                 }}
                                 placeholder={`Misal: Rincian lingkup materi ${subject}`}
-                                className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-600"
+                                className="saas-input w-full px-2.5 py-1.5 rounded-lg text-xs font-semibold"
                               />
                             </div>
 
                             <div className="sm:col-span-2 md:col-span-2">
                               <div className="flex items-center justify-between mb-0.5">
-                                <label className="block text-[10px] font-bold text-slate-600">
+                                <label className="block text-[10px] font-bold text-[var(--app-text-muted)]">
                                   Target TP:
                                 </label>
-                                <span className="text-[9px] text-blue-600 font-semibold">Jml</span>
+                                <span className="text-[9px] text-[#2B4D5F] dark:text-[#7EB3CC] font-semibold">Jml</span>
                               </div>
                               <div className="flex items-center space-x-1">
                                 <input
@@ -2443,21 +2439,21 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                                       parseNumberInput(e.target.value, 1, 1, 20)
                                     );
                                   }}
-                                  className="w-full px-2 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-mono text-blue-700 font-bold text-center focus:outline-none focus:border-blue-600"
+                                  className="saas-input w-full px-2 py-1.5 rounded-lg text-xs font-mono tabular-nums text-[#2B4D5F] dark:text-[#7EB3CC] font-bold text-center"
                                   title="Jumlah Target TP untuk Bab ini"
                                 />
-                                <span className="text-[10px] text-slate-500 font-bold shrink-0">TP</span>
+                                <span className="text-[10px] text-[var(--app-text-muted)] font-bold shrink-0">TP</span>
                               </div>
                             </div>
                           </div>
 
-                          <div className="space-y-1.5 pt-1 border-t border-slate-100">
-                            <div className="flex items-center justify-between">
+                          <div className="space-y-1.5 pt-2 border-t border-[var(--app-border)]">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
                               <div className="flex items-center space-x-1.5">
-                                <label className="text-[10px] font-bold text-slate-700">
+                                <label className="text-[10px] font-bold text-[var(--app-text)]">
                                   Rumusan Tujuan Pembelajaran (TP):
                                 </label>
-                                <span className="px-1.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-[9px] font-mono font-bold">
+                                <span className="px-1.5 py-0.5 rounded-md bg-[var(--app-accent-soft)] text-[#2B4D5F] dark:text-[#7EB3CC] border border-[var(--app-border-strong)] text-[9px] font-mono tabular-nums font-bold">
                                   {item.tpCount ?? 1} TP Otomatis
                                 </span>
                               </div>
@@ -2465,23 +2461,23 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => handleAutoGenerateTPForChapter(2, idx)}
-                                  className="px-2 py-0.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded text-[10px] font-bold flex items-center space-x-1 transition"
+                                  className="px-2 py-0.5 bg-[var(--app-mint)] hover:opacity-90 text-[var(--app-mint-ink)] border border-emerald-200 dark:border-emerald-800/60 rounded-md text-[10px] font-bold flex items-center space-x-1 transition cursor-pointer"
                                   title="Buat / sinkronkan TP otomatis sesuai materi yang diajarkan"
                                 >
-                                  <Sparkles className="w-3 h-3 text-emerald-600" />
+                                  <Sparkles className="w-3 h-3" />
                                   <span>Auto TP Materi</span>
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => toggleCombinedView(item.id)}
-                                  className="text-[10px] text-slate-500 hover:text-blue-700 underline"
+                                  className="text-[10px] text-[var(--app-text-muted)] hover:text-[#2B4D5F] dark:hover:text-[#7EB3CC] underline cursor-pointer"
                                 >
                                   {viewCombinedText[item.id] ? 'Lihat Per Butir TP' : 'Mode Teks Bebas'}
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => handleAddTPToChapter(2, idx)}
-                                  className="px-1.5 py-0.5 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded text-[10px] font-bold transition"
+                                  className="px-1.5 py-0.5 bg-[var(--app-accent-soft)] hover:opacity-90 text-[#2B4D5F] dark:text-[#7EB3CC] border border-[var(--app-border-strong)] rounded-md text-[10px] font-bold transition cursor-pointer"
                                 >
                                   + TP
                                 </button>
@@ -2496,7 +2492,7 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                                   handleDirectUpdateChapter(2, idx, 'tpName', e.target.value)
                                 }
                                 placeholder="Ketik rumusan Tujuan Pembelajaran (TP) untuk bab ini..."
-                                className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-600 leading-relaxed resize-y font-normal"
+                                className="saas-input w-full px-2.5 py-1.5 rounded-lg text-xs leading-relaxed resize-y font-normal"
                               />
                             ) : (
                               <div className="space-y-1.5">
@@ -2508,9 +2504,9 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                                 ).map((tpText, tpIdx, arr) => (
                                   <div
                                     key={tpIdx}
-                                    className="flex items-start space-x-2 bg-slate-50 p-2 rounded-lg border border-slate-200 hover:border-blue-300 transition"
+                                    className="flex items-start space-x-2 bg-[var(--app-surface-muted)] p-2 rounded-lg border border-[var(--app-border)] hover:border-[var(--app-border-strong)] transition"
                                   >
-                                    <div className="w-7 h-6 rounded-md bg-blue-100 text-blue-700 border border-blue-200 flex items-center justify-center text-[10px] font-mono font-bold shrink-0 mt-0.5">
+                                    <div className="w-8 h-6 rounded-md bg-[var(--app-accent-soft)] text-[#2B4D5F] dark:text-[#7EB3CC] border border-[var(--app-border-strong)] flex items-center justify-center text-[10px] font-mono tabular-nums font-bold shrink-0 mt-0.5">
                                       TP {tpIdx + 1}
                                     </div>
                                     <textarea
@@ -2520,13 +2516,13 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                                         handleUpdateIndividualTP(2, idx, tpIdx, e.target.value)
                                       }
                                       placeholder={`Ketik rumusan Tujuan Pembelajaran ke-${tpIdx + 1}...`}
-                                      className="flex-1 px-2 py-0.5 bg-transparent text-xs text-slate-900 placeholder-slate-400 focus:outline-none leading-relaxed resize-y"
+                                      className="flex-1 px-2 py-0.5 bg-transparent text-xs text-[var(--app-text)] placeholder-[var(--app-text-muted)] focus:outline-none leading-relaxed resize-y"
                                     />
                                     {arr.length > 1 && (
                                       <button
                                         type="button"
                                         onClick={() => handleRemoveTPFromChapter(2, idx, tpIdx)}
-                                        className="text-slate-400 hover:text-rose-600 p-1 shrink-0 transition rounded hover:bg-rose-50"
+                                        className="text-[var(--app-text-muted)] hover:text-rose-600 dark:hover:text-rose-400 p-1 shrink-0 transition rounded hover:bg-rose-500/10 cursor-pointer"
                                         title={`Hapus TP ke-${tpIdx + 1}`}
                                       >
                                         <Trash2 className="w-3.5 h-3.5" />
@@ -2550,67 +2546,67 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
         {/* RIGHT COLUMN: RECAPITULATION & SYNCHRONIZATION OVERVIEW */}
         <div className="lg:col-span-4 space-y-6">
           {/* Summary Card */}
-          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-            <h3 className="text-sm font-bold text-slate-900 flex items-center space-x-2 border-b border-slate-200 pb-3">
-              <Table className="w-4 h-4 text-emerald-600" />
+          <div className="bg-[var(--app-surface)] p-5 rounded-2xl border border-[var(--app-border)] space-y-4">
+            <h3 className="text-sm font-bold text-[var(--app-text)] flex items-center space-x-2 border-b border-[var(--app-border)] pb-3">
+              <Table className="w-4 h-4 text-[#2B4D5F] dark:text-[#7EB3CC]" />
               <span>Rekap Beban Belajar & Alokasi</span>
             </h3>
 
             <div className="space-y-2.5 text-xs">
-              <div className="p-3 bg-blue-50/70 border border-blue-200 rounded-xl space-y-1.5">
-                <div className="flex justify-between items-center text-slate-600">
+              <div className="p-3 bg-[var(--app-accent-soft)] border border-[var(--app-border-strong)] rounded-xl space-y-1.5">
+                <div className="flex justify-between items-center text-[var(--app-text-muted)]">
                   <span>Mata Pelajaran:</span>
-                  <span className="font-bold text-blue-900">{subject}</span>
+                  <span className="font-bold text-[#2B4D5F] dark:text-[#7EB3CC]">{subject}</span>
                 </div>
-                <div className="flex justify-between items-center text-slate-600">
+                <div className="flex justify-between items-center text-[var(--app-text-muted)]">
                   <span>Jenjang / Kelas:</span>
-                  <span className="font-bold text-slate-900">{level} - Kelas {grade}</span>
+                  <span className="font-bold text-[var(--app-text)]">{level} - Kelas {grade}</span>
                 </div>
-                <div className="flex justify-between items-center text-slate-600">
+                <div className="flex justify-between items-center text-[var(--app-text-muted)]">
                   <span>Fase Kurikulum:</span>
-                  <span className="font-bold text-blue-700">{phase}</span>
+                  <span className="font-bold text-[#2B4D5F] dark:text-[#7EB3CC]">{phase}</span>
                 </div>
-                <div className="flex justify-between items-center text-slate-600">
+                <div className="flex justify-between items-center text-[var(--app-text-muted)]">
                   <span>Beban Mingguan:</span>
-                  <span className="font-bold text-emerald-700">{jpPerWeek} JP / Minggu</span>
+                  <span className="font-bold text-[var(--app-mint-ink)] tabular-nums">{jpPerWeek} JP / Minggu</span>
                 </div>
-                <div className="flex justify-between items-center text-slate-600">
+                <div className="flex justify-between items-center text-[var(--app-text-muted)]">
                   <span>Alokasi Pertemuan:</span>
-                  <span className="font-semibold text-slate-900">{timeAllocationPerWeek}</span>
+                  <span className="font-semibold text-[var(--app-text)]">{timeAllocationPerWeek}</span>
                 </div>
               </div>
 
               {/* Semester 1 & 2 breakdown */}
               <div className="grid grid-cols-2 gap-2 pt-1">
-                <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl text-center space-y-1">
-                  <div className="text-[11px] font-bold text-slate-500 uppercase">Semester 1</div>
-                  <div className="text-lg font-black text-blue-700 font-mono">{totalJPSem1} JP</div>
-                  <div className="text-[10px] text-emerald-700 font-bold">{totalPertemuanSem1} Pertemuan</div>
-                  <div className="text-[10px] text-slate-500">{materialsSem1.length} Bab Materi</div>
+                <div className="p-3 bg-[var(--app-surface-muted)] border border-[var(--app-border)] rounded-xl text-center space-y-1">
+                  <div className="text-[11px] font-bold text-[var(--app-text-muted)] uppercase">Semester 1</div>
+                  <div className="text-lg font-black text-[#2B4D5F] dark:text-[#7EB3CC] font-mono tabular-nums">{totalJPSem1} JP</div>
+                  <div className="text-[10px] text-[var(--app-mint-ink)] font-bold tabular-nums">{totalPertemuanSem1} Pertemuan</div>
+                  <div className="text-[10px] text-[var(--app-text-muted)] tabular-nums">{materialsSem1.length} Bab Materi</div>
                 </div>
 
-                <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl text-center space-y-1">
-                  <div className="text-[11px] font-bold text-slate-500 uppercase">Semester 2</div>
-                  <div className="text-lg font-black text-indigo-700 font-mono">{totalJPSem2} JP</div>
-                  <div className="text-[10px] text-emerald-700 font-bold">{totalPertemuanSem2} Pertemuan</div>
-                  <div className="text-[10px] text-slate-500">{materialsSem2.length} Bab Materi</div>
+                <div className="p-3 bg-[var(--app-surface-muted)] border border-[var(--app-border)] rounded-xl text-center space-y-1">
+                  <div className="text-[11px] font-bold text-[var(--app-text-muted)] uppercase">Semester 2</div>
+                  <div className="text-lg font-black text-[#2B4D5F] dark:text-[#7EB3CC] font-mono tabular-nums">{totalJPSem2} JP</div>
+                  <div className="text-[10px] text-[var(--app-mint-ink)] font-bold tabular-nums">{totalPertemuanSem2} Pertemuan</div>
+                  <div className="text-[10px] text-[var(--app-text-muted)] tabular-nums">{materialsSem2.length} Bab Materi</div>
                 </div>
               </div>
 
               {/* Annual total */}
-              <div className="p-3.5 bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200 rounded-xl flex items-center justify-between">
+              <div className="p-3.5 bg-[var(--app-mint)] border border-emerald-200 dark:border-emerald-800/60 rounded-xl flex items-center justify-between">
                 <div>
-                  <div className="text-[11px] font-bold text-emerald-900">Total Beban 1 Tahun:</div>
-                  <div className="text-xs text-emerald-700">{materialsSem1.length + materialsSem2.length} Bab • {totalPertemuanSem1 + totalPertemuanSem2} Pertemuan</div>
+                  <div className="text-[11px] font-bold text-[var(--app-mint-ink)]">Total Beban 1 Tahun:</div>
+                  <div className="text-xs text-[var(--app-mint-ink)] opacity-85 tabular-nums">{materialsSem1.length + materialsSem2.length} Bab • {totalPertemuanSem1 + totalPertemuanSem2} Pertemuan</div>
                 </div>
-                <div className="text-xl font-black text-emerald-800 font-mono">{totalJPYear} JP</div>
+                <div className="text-xl font-black text-[var(--app-mint-ink)] font-mono tabular-nums">{totalJPYear} JP</div>
               </div>
             </div>
 
             <button
               type="button"
               onClick={handleSaveParameters}
-              className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs flex items-center justify-center space-x-2 shadow-sm transition active:scale-95"
+              className="w-full py-2.5 bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white font-bold rounded-xl text-xs flex items-center justify-center space-x-2 transition active:scale-[0.99] cursor-pointer"
             >
               <Save className="w-4 h-4" />
               <span>Simpan &amp; Sinkronkan</span>
@@ -2623,19 +2619,19 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
 
       {/* MODAL TAMBAH BAB & AUTO GENERATE TP SESUAI MATERI */}
       {addChapterModalSem && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto animate-fadeIn">
-          <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-xl w-full p-5 sm:p-6 space-y-4">
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto animate-fadeIn">
+          <div className="bg-[var(--app-surface)] rounded-2xl shadow-2xl border border-[var(--app-border)] max-w-xl w-full p-5 sm:p-6 space-y-4 text-[var(--app-text)]">
             {/* Modal Header */}
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div className="flex items-center justify-between border-b border-[var(--app-border)] pb-3">
               <div className="flex items-center space-x-2.5">
-                <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600">
+                <div className="w-9 h-9 rounded-xl bg-[var(--app-accent-soft)] border border-[var(--app-border-strong)] flex items-center justify-center text-[#2B4D5F] dark:text-[#7EB3CC]">
                   <Sparkles className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900">
-                    Tambah Bab Baru & Susun TP Otomatis
+                  <h3 className="text-sm font-bold text-[var(--app-text)]">
+                    Tambah Bab Baru &amp; Susun TP Otomatis
                   </h3>
-                  <p className="text-[11px] text-slate-500">
+                  <p className="text-[11px] text-[var(--app-text-muted)]">
                     {subject} ({level} Kelas {grade}) • Semester {addChapterModalSem === 1 ? '1 (Ganjil)' : '2 (Genap)'}
                   </p>
                 </div>
@@ -2643,7 +2639,7 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
               <button
                 type="button"
                 onClick={() => setAddChapterModalSem(null)}
-                className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition"
+                className="p-1.5 text-[var(--app-text-muted)] hover:text-[var(--app-text)] hover:bg-[var(--app-surface-muted)] rounded-lg transition cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -2653,7 +2649,7 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
             <div className="space-y-3.5">
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
                 <div className="sm:col-span-4">
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                  <label className="block text-xs font-bold text-[var(--app-text-muted)] mb-1">
                     BAB <span className="text-rose-500">*</span>
                   </label>
                   <input
@@ -2661,11 +2657,11 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                     value={modalBabInput}
                     onChange={(e) => setModalBabInput(e.target.value)}
                     placeholder={`Misal: Bab ${addChapterModalSem === 1 ? materialsSem1.length + 1 : materialsSem1.length + materialsSem2.length + 1}`}
-                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold text-blue-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition"
+                    className="saas-input w-full px-3 py-2 rounded-xl text-xs font-bold text-[#2B4D5F] dark:text-[#7EB3CC]"
                   />
                 </div>
                 <div className="sm:col-span-8">
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                  <label className="block text-xs font-bold text-[var(--app-text-muted)] mb-1">
                     Lingkup Materi Pokok yang Diajarkan <span className="text-rose-500">*</span>
                   </label>
                   <input
@@ -2673,7 +2669,7 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                     value={modalMaterialInput}
                     onChange={(e) => setModalMaterialInput(e.target.value)}
                     placeholder={`Misal: Konsep Dasar & Kajian ${subject}`}
-                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition"
+                    className="saas-input w-full px-3 py-2 rounded-xl text-xs font-semibold"
                     autoFocus
                   />
                 </div>
@@ -2687,7 +2683,7 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
 
                 return (
                   <div>
-                    <span className="block text-[10px] font-bold text-slate-500 mb-1">
+                    <span className="block text-[10px] font-bold text-[var(--app-text-muted)] mb-1">
                       Pilihan Materi dari Dokumen CP {subject} Kelas {grade}:
                     </span>
                     <div className="flex flex-wrap gap-1.5">
@@ -2706,9 +2702,9 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                               setModalTPCount(sugg.tpCount || 2);
                               setModalAllocatedHours(sugg.allocatedHours || jpPerWeek * 4);
                             }}
-                            className="px-2.5 py-1 bg-slate-100 hover:bg-blue-50 hover:text-blue-700 hover:border-blue-200 border border-slate-200 text-slate-700 rounded-lg text-[11px] font-medium transition text-left"
+                            className="px-2.5 py-1 bg-[var(--app-surface-muted)] hover:bg-[var(--app-accent-soft)] hover:text-[#2B4D5F] dark:hover:text-[#7EB3CC] hover:border-[var(--app-border-strong)] border border-[var(--app-border)] text-[var(--app-text)] rounded-lg text-[11px] font-medium transition text-left cursor-pointer"
                           >
-                            <span className="font-bold text-blue-700">{splitSugg.babTitle}:</span> {splitSugg.lingkupMateri}
+                            <span className="font-bold text-[#2B4D5F] dark:text-[#7EB3CC]">{splitSugg.babTitle}:</span> {splitSugg.lingkupMateri}
                           </button>
                         );
                       })}
@@ -2719,13 +2715,13 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                  <label className="block text-xs font-bold text-[var(--app-text-muted)] mb-1">
                     Target Jumlah TP:
                   </label>
                   <select
                     value={modalTPCount}
                     onChange={(e) => setModalTPCount(Number(e.target.value))}
-                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-blue-600"
+                    className="saas-input w-full px-3 py-2 rounded-xl text-xs font-semibold"
                   >
                     {[1, 2, 3, 4, 5, 6].map((num) => (
                       <option key={num} value={num}>
@@ -2736,7 +2732,7 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                  <label className="block text-xs font-bold text-[var(--app-text-muted)] mb-1">
                     Alokasi Jam (JP):
                   </label>
                   <div className="flex items-center space-x-2">
@@ -2746,26 +2742,26 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                       max="80"
                       value={modalAllocatedHours}
                       onChange={(e) => setModalAllocatedHours(Number(e.target.value))}
-                      className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-blue-600 font-mono"
+                      className="saas-input w-full px-3 py-2 rounded-xl text-xs font-semibold font-mono tabular-nums"
                     />
-                    <span className="text-xs font-bold text-slate-500">JP</span>
+                    <span className="text-xs font-bold text-[var(--app-text-muted)]">JP</span>
                   </div>
                 </div>
               </div>
 
               {/* Live Preview of Generated TP */}
-              <div className="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5 space-y-2">
-                <div className="flex items-center justify-between text-xs font-bold text-emerald-800">
+              <div className="bg-[var(--app-mint)] border border-emerald-200 dark:border-emerald-800/60 rounded-xl p-3.5 space-y-2">
+                <div className="flex items-center justify-between text-xs font-bold text-[var(--app-mint-ink)]">
                   <span className="flex items-center space-x-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
+                    <Sparkles className="w-3.5 h-3.5" />
                     <span>Pratinjau Rumusan TP Otomatis Sesuai Materi:</span>
                   </span>
-                  <span className="text-[10px] bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full font-bold">
+                  <span className="text-[10px] bg-[var(--app-surface)] text-[var(--app-mint-ink)] px-2 py-0.5 rounded-md font-bold tabular-nums border border-emerald-200 dark:border-emerald-800/60">
                     {modalTPCount} TP Terbentuk
                   </span>
                 </div>
 
-                <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
+                <div className="space-y-1.5 max-h-48 overflow-y-auto custom-scrollbar pr-1">
                   {parseTPList(
                     '',
                     modalTPCount,
@@ -2774,12 +2770,12 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                   ).map((tpText, tIdx) => (
                     <div
                       key={tIdx}
-                      className="flex items-start space-x-2 bg-white/90 p-2.5 rounded-lg border border-emerald-100 text-xs shadow-xs"
+                      className="flex items-start space-x-2 bg-[var(--app-surface)] p-2.5 rounded-lg border border-[var(--app-border)] text-xs"
                     >
-                      <span className="font-bold text-emerald-700 font-mono text-[10px] px-1.5 py-0.5 bg-emerald-100 rounded shrink-0">
+                      <span className="font-bold text-[#2B4D5F] dark:text-[#7EB3CC] font-mono tabular-nums text-[10px] px-1.5 py-0.5 bg-[var(--app-accent-soft)] rounded-md shrink-0">
                         TP {tIdx + 1}
                       </span>
-                      <span className="text-slate-700 leading-relaxed font-medium">
+                      <span className="text-[var(--app-text)] leading-relaxed font-medium">
                         {tpText}
                       </span>
                     </div>
@@ -2789,21 +2785,21 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
             </div>
 
             {/* Modal Actions */}
-            <div className="flex items-center justify-end space-x-2.5 pt-2 border-t border-slate-100">
+            <div className="flex items-center justify-end space-x-2.5 pt-2 border-t border-[var(--app-border)]">
               <button
                 type="button"
                 onClick={() => setAddChapterModalSem(null)}
-                className="px-3.5 py-2 text-slate-600 hover:text-slate-800 hover:bg-slate-100 rounded-xl text-xs font-semibold transition"
+                className="px-3.5 py-2 bg-[var(--app-surface-muted)] text-[var(--app-text)] hover:bg-[var(--app-accent-soft)] rounded-xl text-xs font-semibold transition cursor-pointer"
               >
                 Batal
               </button>
               <button
                 type="button"
                 onClick={handleConfirmAddChapterModal}
-                className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center space-x-1.5 transition shadow-sm"
+                className="px-4 py-2 bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white rounded-xl text-xs font-bold flex items-center space-x-1.5 transition cursor-pointer"
               >
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>Tambahkan Bab & Terapkan TP Otomatis</span>
+                <span>Tambahkan Bab &amp; Terapkan TP Otomatis</span>
               </button>
             </div>
           </div>

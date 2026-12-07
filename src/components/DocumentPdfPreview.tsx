@@ -193,18 +193,18 @@ export const DocumentPdfPreview: React.FC<DocumentPdfPreviewProps> = ({
       : 'E';
 
   const contentComponent = (
-    <div className="flex flex-col h-full bg-white">
+    <div className="flex flex-col h-full bg-[var(--app-surface)]">
       {/* Direct Download Banner */}
-      <div className="bg-slate-50 p-3.5 border-b border-slate-200">
+      <div className="bg-[var(--app-surface-muted)] p-3.5 border-b border-[var(--app-border)]">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
             <div className="flex items-center space-x-2">
-              <span className="w-2 h-2 rounded-full bg-blue-600"></span>
-              <h3 className="text-sm font-bold text-slate-900">
+              <FileCheck className="w-4 h-4 text-[#2B4D5F] dark:text-[#7EB3CC] shrink-0" />
+              <h3 className="text-sm font-bold text-[var(--app-text)]">
                 Dokumen Selesai Disusun
               </h3>
             </div>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-[var(--app-text-muted)] mt-0.5">
               Pilih format dokumen untuk langsung mengunduh ke perangkat Anda:
             </p>
           </div>
@@ -215,10 +215,10 @@ export const DocumentPdfPreview: React.FC<DocumentPdfPreviewProps> = ({
             <button
               type="button"
               onClick={handleManualSave}
-              className={`px-3 py-1.5 rounded-md font-semibold text-xs flex items-center space-x-1.5 transition ${
+              className={`px-3 py-1.5 rounded-lg font-semibold text-xs flex items-center space-x-1.5 transition cursor-pointer ${
                 savedSuccess
                   ? 'bg-emerald-700 text-white'
-                  : 'bg-indigo-600 hover:bg-indigo-700 text-white'
+                  : 'bg-[#2B4D5F] hover:bg-[#1F3B4A] dark:bg-[var(--app-accent)] dark:hover:bg-[var(--app-accent-hover)] text-white'
               }`}
               title="Simpan dokumen ini ke Riwayat & Bank Dokumen perangkat ajar"
             >
@@ -230,7 +230,7 @@ export const DocumentPdfPreview: React.FC<DocumentPdfPreviewProps> = ({
             <button
               type="button"
               onClick={handleExportWord}
-              className="px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs flex items-center space-x-1.5 transition"
+              className="px-3 py-1.5 rounded-lg bg-[#2B4D5F] hover:bg-[#1F3B4A] dark:bg-[var(--app-accent)] dark:hover:bg-[var(--app-accent-hover)] text-white font-semibold text-xs flex items-center space-x-1.5 transition cursor-pointer"
               title="Download langsung ke format Microsoft Word (.doc) yang dapat diedit"
             >
               <FileText className="w-3.5 h-3.5" />
@@ -241,7 +241,7 @@ export const DocumentPdfPreview: React.FC<DocumentPdfPreviewProps> = ({
             <button
               type="button"
               onClick={handlePrintPdf}
-              className="px-3 py-1.5 rounded-md bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs flex items-center space-x-1.5 transition"
+              className="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs flex items-center space-x-1.5 transition cursor-pointer"
               title="Download / Simpan berkas PDF resmi ber-Kop Sekolah"
             >
               <Printer className="w-3.5 h-3.5" />
@@ -252,7 +252,7 @@ export const DocumentPdfPreview: React.FC<DocumentPdfPreviewProps> = ({
             <button
               type="button"
               onClick={handleExportExcel}
-              className="px-3 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs flex items-center space-x-1.5 transition"
+              className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs flex items-center space-x-1.5 transition cursor-pointer"
               title="Download langsung ke format Microsoft Excel (.xlsx)"
             >
               <FileSpreadsheet className="w-3.5 h-3.5" />
@@ -263,10 +263,10 @@ export const DocumentPdfPreview: React.FC<DocumentPdfPreviewProps> = ({
             <button
               type="button"
               onClick={handleExportAll}
-              className="px-3 py-1.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 font-semibold text-xs flex items-center space-x-1.5 transition"
+              className="px-3 py-1.5 rounded-lg bg-[var(--app-surface)] hover:bg-[var(--app-accent-soft)] text-[var(--app-text)] border border-[var(--app-border)] font-semibold text-xs flex items-center space-x-1.5 transition cursor-pointer"
               title="Unduh sekaligus format Word dan Excel"
             >
-              <ArrowDownToLine className="w-3.5 h-3.5 text-slate-600" />
+              <ArrowDownToLine className="w-3.5 h-3.5 text-[var(--app-text-muted)]" />
               <span className="hidden sm:inline">Unduh Semua Format</span>
             </button>
           </div>
@@ -274,15 +274,15 @@ export const DocumentPdfPreview: React.FC<DocumentPdfPreviewProps> = ({
 
         {/* Download notification feedback */}
         {downloadNotice && (
-          <div className="mt-2.5 p-2 bg-emerald-50 border border-emerald-200 rounded-md text-emerald-800 text-xs font-medium flex items-center space-x-2">
-            <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+          <div className="mt-2.5 p-2 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 rounded-md text-emerald-800 dark:text-emerald-200 text-xs font-medium flex items-center space-x-2">
+            <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
             <span>{downloadNotice}</span>
           </div>
         )}
       </div>
 
       {/* Secondary Controls & View Mode Selector */}
-      <div className="bg-white border-b border-slate-200 p-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
+      <div className="bg-[var(--app-surface)] border-b border-[var(--app-border)] p-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
         {/* Left: Preview Visibility & View Mode Tabs */}
         <div className="flex flex-wrap items-center gap-2">
           <button
@@ -291,8 +291,8 @@ export const DocumentPdfPreview: React.FC<DocumentPdfPreviewProps> = ({
             onClick={() => setShowDocumentPreview((prev) => !prev)}
             className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center space-x-1.5 transition-all duration-150 border cursor-pointer shadow-2xs ${
               showDocumentPreview
-                ? 'bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-300'
-                : 'bg-blue-600 hover:bg-blue-700 text-white border-blue-700'
+                ? 'bg-[var(--app-peach)] hover:opacity-90 text-[var(--app-peach-ink)] border-[var(--app-peach-border)]'
+                : 'bg-[#2B4D5F] hover:bg-[#1F3B4A] dark:bg-[var(--app-accent)] dark:hover:bg-[var(--app-accent-hover)] text-white border-[#223E4D]'
             }`}
             title={showDocumentPreview ? 'Sembunyikan Tampilan Preview Dokumen' : 'Tampilkan Preview Dokumen'}
           >
@@ -301,13 +301,13 @@ export const DocumentPdfPreview: React.FC<DocumentPdfPreviewProps> = ({
           </button>
 
           {showDocumentPreview && (
-            <div className="bg-slate-100 p-0.5 rounded-lg border border-slate-200 flex items-center">
+            <div className="bg-[var(--app-surface-muted)] p-0.5 rounded-lg border border-[var(--app-border)] flex items-center">
               <button
                 onClick={() => setViewMode('pdf')}
-                className={`px-2.5 py-1 rounded text-xs font-medium transition flex items-center space-x-1 ${
+                className={`px-2.5 py-1 rounded text-xs font-medium transition flex items-center space-x-1 cursor-pointer ${
                   viewMode === 'pdf'
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-[var(--app-surface)] text-[var(--app-text)] shadow-sm'
+                    : 'text-[var(--app-text-muted)] hover:text-[var(--app-text)]'
                 }`}
               >
                 <School className="w-3.5 h-3.5" />
@@ -315,10 +315,10 @@ export const DocumentPdfPreview: React.FC<DocumentPdfPreviewProps> = ({
               </button>
               <button
                 onClick={() => setViewMode('raw')}
-                className={`px-2.5 py-1 rounded text-xs font-medium transition flex items-center space-x-1 ${
+                className={`px-2.5 py-1 rounded text-xs font-medium transition flex items-center space-x-1 cursor-pointer ${
                   viewMode === 'raw'
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-[var(--app-surface)] text-[var(--app-text)] shadow-sm'
+                    : 'text-[var(--app-text-muted)] hover:text-[var(--app-text)]'
                 }`}
               >
                 <Code className="w-3.5 h-3.5" />
@@ -328,19 +328,19 @@ export const DocumentPdfPreview: React.FC<DocumentPdfPreviewProps> = ({
           )}
 
           {showDocumentPreview && viewMode === 'pdf' && (
-            <div className="hidden sm:flex items-center space-x-1 bg-slate-100 px-2 py-0.5 rounded border border-slate-200 text-xs text-slate-700">
+            <div className="hidden sm:flex items-center space-x-1 bg-[var(--app-surface-muted)] px-2 py-0.5 rounded border border-[var(--app-border)] text-xs text-[var(--app-text)]">
               <button
                 onClick={() => setZoom((z) => Math.max(70, z - 10))}
-                className="p-1 hover:text-slate-900 disabled:opacity-30"
+                className="p-1 hover:text-[var(--app-accent)] disabled:opacity-30 cursor-pointer"
                 title="Zoom Out"
                 disabled={zoom <= 70}
               >
                 <ZoomOut className="w-3.5 h-3.5" />
               </button>
-              <span className="font-mono text-[11px] px-1 font-bold">{zoom}%</span>
+              <span className="font-mono text-[11px] px-1 font-bold tabular-nums">{zoom}%</span>
               <button
                 onClick={() => setZoom((z) => Math.min(140, z + 10))}
-                className="p-1 hover:text-slate-900 disabled:opacity-30"
+                className="p-1 hover:text-[var(--app-accent)] disabled:opacity-30 cursor-pointer"
                 title="Zoom In"
                 disabled={zoom >= 140}
               >
@@ -348,7 +348,7 @@ export const DocumentPdfPreview: React.FC<DocumentPdfPreviewProps> = ({
               </button>
               <button
                 onClick={() => setZoom(100)}
-                className="text-[10px] text-slate-500 hover:text-slate-900 ml-1 px-1 border-l border-slate-300"
+                className="text-[10px] text-[var(--app-text-muted)] hover:text-[var(--app-text)] ml-1 px-1 border-l border-[var(--app-border)] cursor-pointer"
               >
                 Reset
               </button>
@@ -359,15 +359,15 @@ export const DocumentPdfPreview: React.FC<DocumentPdfPreviewProps> = ({
         {/* Right: Quick actions */}
         <div className="flex items-center space-x-2 text-xs">
           {showDocumentPreview && viewMode === 'pdf' && (
-            <div className="flex items-center p-0.5 bg-slate-100 rounded-lg border border-slate-200">
+            <div className="flex items-center p-0.5 bg-[var(--app-surface-muted)] rounded-lg border border-[var(--app-border)]">
               <button
                 type="button"
                 id="btn-doc-1-kolom"
                 onClick={() => setColumnMode('1_kolom')}
                 className={`px-2 py-1 rounded text-xs font-semibold flex items-center space-x-1 transition cursor-pointer ${
                   columnMode === '1_kolom'
-                    ? 'bg-blue-600 text-white shadow-2xs font-bold'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-[#2B4D5F] text-white shadow-2xs font-bold'
+                    : 'text-[var(--app-text-muted)] hover:text-[var(--app-text)]'
                 }`}
                 title="Format Dokumen 1 Kolom"
               >
@@ -380,8 +380,8 @@ export const DocumentPdfPreview: React.FC<DocumentPdfPreviewProps> = ({
                 onClick={() => setColumnMode('2_kolom')}
                 className={`px-2 py-1 rounded text-xs font-semibold flex items-center space-x-1 transition cursor-pointer ${
                   columnMode === '2_kolom'
-                    ? 'bg-blue-600 text-white shadow-2xs font-bold'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-[#2B4D5F] text-white shadow-2xs font-bold'
+                    : 'text-[var(--app-text-muted)] hover:text-[var(--app-text)]'
                 }`}
                 title="Format Dokumen 2 Kolom"
               >
@@ -394,10 +394,10 @@ export const DocumentPdfPreview: React.FC<DocumentPdfPreviewProps> = ({
           {showDocumentPreview && viewMode === 'pdf' && (
             <button
               onClick={() => setWidthMode((w) => (w === 'full' ? 'standard' : 'full'))}
-              className={`px-2.5 py-1 rounded border transition flex items-center space-x-1 font-medium ${
+              className={`px-2.5 py-1 rounded border transition flex items-center space-x-1 font-medium cursor-pointer ${
                 widthMode === 'full'
-                  ? 'bg-blue-50 text-blue-700 border-blue-200'
-                  : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+                  ? 'bg-[var(--app-accent-soft)] text-[#2B4D5F] dark:text-[#7EB3CC] border-[var(--app-border-strong)]'
+                  : 'bg-[var(--app-surface)] text-[var(--app-text)] border-[var(--app-border)] hover:bg-[var(--app-surface-muted)]'
               }`}
               title={widthMode === 'full' ? 'Beralih ke Lebar A4 Standar' : 'Beralih ke Tampilan Lebar Penuh'}
             >
@@ -408,16 +408,16 @@ export const DocumentPdfPreview: React.FC<DocumentPdfPreviewProps> = ({
 
           <button
             onClick={handleCopy}
-            className="px-2.5 py-1 rounded bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 transition flex items-center space-x-1 font-medium"
+            className="px-2.5 py-1 rounded bg-[var(--app-surface)] hover:bg-[var(--app-surface-muted)] text-[var(--app-text)] border border-[var(--app-border)] transition flex items-center space-x-1 font-medium cursor-pointer"
             title="Salin Seluruh Teks Dokumen"
           >
-            {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+            {copied ? <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
             <span>{copied ? 'Tersalin' : 'Salin Teks'}</span>
           </button>
 
           <button
             onClick={() => setIsFullscreen(!isFullscreen)}
-            className="p-1.5 rounded bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 transition"
+            className="p-1.5 rounded bg-[var(--app-surface)] hover:bg-[var(--app-surface-muted)] text-[var(--app-text)] border border-[var(--app-border)] transition cursor-pointer"
             title={isFullscreen ? 'Keluar Layar Penuh' : 'Lihat Layar Penuh'}
           >
             {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
@@ -427,7 +427,7 @@ export const DocumentPdfPreview: React.FC<DocumentPdfPreviewProps> = ({
 
       {/* Main Document Body (Disembunyikan kecuali pengguna menekan Tampilkan Preview Dokumen) */}
       {showDocumentPreview && (
-        <div className={`flex-1 overflow-y-auto custom-scrollbar ${isAtp10Doc ? 'p-2 sm:p-4' : 'p-3 sm:p-6'} bg-slate-100`}>
+        <div className={`flex-1 overflow-y-auto custom-scrollbar ${isAtp10Doc ? 'p-2 sm:p-4' : 'p-3 sm:p-6'} bg-[var(--app-surface-muted)]`}>
         {viewMode === 'pdf' ? (
           /* A4 Sheet Print Preview Container */
           <div className="flex justify-center">
@@ -759,7 +759,7 @@ export const DocumentPdfPreview: React.FC<DocumentPdfPreviewProps> = ({
           </div>
         ) : (
           /* Raw Markdown View */
-          <div className="p-4 bg-white rounded-lg border border-slate-200 text-xs font-mono text-slate-800 whitespace-pre-wrap leading-relaxed">
+          <div className="p-4 bg-[var(--app-surface)] rounded-lg border border-[var(--app-border)] text-xs font-mono text-[var(--app-text)] whitespace-pre-wrap leading-relaxed">
             {rawMarkdown}
           </div>
         )}
@@ -770,8 +770,8 @@ export const DocumentPdfPreview: React.FC<DocumentPdfPreviewProps> = ({
 
   if (isFullscreen) {
     return (
-      <div className="fixed inset-0 z-50 bg-black/60 flex flex-col p-2 sm:p-4">
-        <div className="flex-1 bg-white border border-slate-300 rounded-lg overflow-hidden flex flex-col shadow-xl">
+      <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex flex-col p-2 sm:p-4">
+        <div className="flex-1 bg-[var(--app-surface)] border border-[var(--app-border)] rounded-xl overflow-hidden flex flex-col shadow-xl">
           {contentComponent}
         </div>
       </div>
@@ -779,7 +779,7 @@ export const DocumentPdfPreview: React.FC<DocumentPdfPreviewProps> = ({
   }
 
   return (
-    <div className="w-full h-full flex flex-col rounded-lg border border-slate-200 bg-white overflow-hidden shadow-sm">
+    <div className="w-full h-full flex flex-col rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] overflow-hidden shadow-xs">
       {contentComponent}
     </div>
   );

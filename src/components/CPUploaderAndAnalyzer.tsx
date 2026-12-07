@@ -1418,66 +1418,64 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
     <div className="space-y-6 animate-in fade-in duration-300">
       {/* 100% COMPLETION CELEBRATION MODAL */}
       {showCompletionModal && masterData && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-in fade-in">
-          <div className="bg-slate-900 border border-emerald-500/50 rounded-3xl p-6 max-w-2xl w-full shadow-2xl space-y-5 relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-80 h-80 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
-
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm animate-in fade-in">
+          <div className="bg-[var(--app-surface)] border border-[var(--app-border)] rounded-2xl p-6 max-w-2xl w-full shadow-2xl space-y-5 relative overflow-hidden">
             <div className="flex items-start justify-between relative z-10">
               <div className="flex items-center space-x-3">
-                <div className="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+                <div className="w-12 h-12 rounded-2xl bg-[var(--app-mint)] text-[var(--app-mint-ink)] border border-emerald-300/60 dark:border-emerald-700/50 flex items-center justify-center shadow-sm">
                   <CheckCheck className="w-7 h-7" />
                 </div>
                 <div>
                   <div className="flex items-center space-x-2">
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60">
                       PROGRES 100% SELESAI
                     </span>
-                    <span className="text-xs text-slate-400 font-mono">Tersinkronisasi Otomatis</span>
+                    <span className="text-xs text-[var(--app-text-muted)] font-mono">Tersinkronisasi Otomatis</span>
                   </div>
-                  <h3 className="text-lg sm:text-xl font-black text-white mt-0.5">
+                  <h3 className="text-lg sm:text-xl font-bold text-[var(--app-text)] mt-0.5">
                     Analisis CP Resmi Selesai Secara Mendalam
                   </h3>
                 </div>
               </div>
               <button
                 onClick={() => setShowCompletionModal(false)}
-                className="p-1.5 text-slate-400 hover:text-white rounded-xl bg-slate-800 hover:bg-slate-700 transition"
+                className="p-1.5 text-[var(--app-text-muted)] hover:text-[var(--app-text)] rounded-xl bg-[var(--app-surface-muted)] hover:bg-[var(--app-accent-soft)] border border-[var(--app-border)] transition cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {/* Curriculum Metadata Summary Card */}
-            <div className="p-4 rounded-2xl bg-slate-950/90 border border-slate-800 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+            <div className="p-4 rounded-2xl bg-[var(--app-surface-muted)] border border-[var(--app-border)] grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
               <div className="space-y-0.5">
-                <span className="text-[10px] text-slate-400 font-bold uppercase">Mata Pelajaran</span>
-                <p className="font-extrabold text-white truncate">{masterData.subject}</p>
+                <span className="text-[10px] text-[var(--app-text-muted)] font-bold uppercase">Mata Pelajaran</span>
+                <p className="font-bold text-[var(--app-text)] truncate">{masterData.subject}</p>
               </div>
               <div className="space-y-0.5">
-                <span className="text-[10px] text-slate-400 font-bold uppercase">Jenjang / Fase</span>
-                <p className="font-extrabold text-indigo-300">{masterData.level} - {masterData.phase}</p>
+                <span className="text-[10px] text-[var(--app-text-muted)] font-bold uppercase">Jenjang / Fase</span>
+                <p className="font-bold text-[#2B4D5F] dark:text-[#7EB3CC]">{masterData.level} - {masterData.phase}</p>
               </div>
               <div className="space-y-0.5">
-                <span className="text-[10px] text-slate-400 font-bold uppercase">Kelas Target</span>
-                <p className="font-extrabold text-white">Kelas {masterData.grade}</p>
+                <span className="text-[10px] text-[var(--app-text-muted)] font-bold uppercase">Kelas Target</span>
+                <p className="font-bold text-[var(--app-text)]">Kelas {masterData.grade}</p>
               </div>
               <div className="space-y-0.5">
-                <span className="text-[10px] text-slate-400 font-bold uppercase">Alokasi Waktu</span>
-                <p className="font-extrabold text-emerald-400 font-mono">{masterData.totalHoursPerYear} JP ({masterData.jpPerWeek} JP/Mgg)</p>
+                <span className="text-[10px] text-[var(--app-text-muted)] font-bold uppercase">Alokasi Waktu</span>
+                <p className="font-bold text-emerald-700 dark:text-emerald-300 font-mono tabular-nums">{masterData.totalHoursPerYear} JP ({masterData.jpPerWeek} JP/Mgg)</p>
               </div>
             </div>
 
             {/* PRIMARY SINKRONISASI KE PARAMETER KURIKULUM & 9 PERANGKAT BUTTON */}
-            <div className="p-4 rounded-2xl bg-gradient-to-r from-emerald-950/80 via-slate-950 to-indigo-950/80 border-2 border-emerald-500/50 space-y-3">
+            <div className="p-4 rounded-2xl bg-[var(--app-accent-soft)] border border-[var(--app-border-strong)] space-y-3">
               <div className="flex items-center justify-between text-xs">
-                <div className="flex items-center space-x-2 font-black text-white">
-                  <FolderSync className="w-4 h-4 text-emerald-400" />
+                <div className="flex items-center space-x-2 font-bold text-[var(--app-text)]">
+                  <FolderSync className="w-4 h-4 text-[#2B4D5F] dark:text-[#7EB3CC]" />
                   <span>Sinkronisasi Parameter Kurikulum Terpadu:</span>
                 </div>
-                <span className="text-[10px] text-emerald-300 font-mono font-bold">1-Klik ke 9 Modul</span>
+                <span className="text-[10px] text-emerald-700 dark:text-emerald-300 font-mono font-bold">1-Klik ke 9 Modul</span>
               </div>
-              <p className="text-[11px] text-slate-300 leading-relaxed">
-                Menyinkronkan hasil analisis CP (Mata Pelajaran, Bab &amp; Lingkup Materi Sem 1 &amp; 2, Jenjang Kelas, dan Alokasi Beban JP) langsung ke <strong>Parameter Kurikulum</strong> sehingga otomatis aktif di semua perangkat ajar (TP, ATP, PROTA, PROSEM, KKTP, RPM / Modul Ajar, LKPD, dan Rubrik).
+              <p className="text-[11px] text-[var(--app-text-muted)] leading-relaxed">
+                Menyinkronkan hasil analisis CP (Mata Pelajaran, Bab &amp; Lingkup Materi Sem 1 &amp; 2, Jenjang Kelas, dan Alokasi Beban JP) langsung ke <strong className="text-[var(--app-text)]">Parameter Kurikulum</strong> sehingga otomatis aktif di semua perangkat ajar (TP, ATP, PROTA, PROSEM, KKTP, RPM / Modul Ajar, LKPD, dan Rubrik).
               </p>
               <button
                 type="button"
@@ -1485,33 +1483,33 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
                   setShowCompletionModal(false);
                   handleSyncToCurriculumParameters(masterData);
                 }}
-                className="w-full py-3 bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-600 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black rounded-xl text-xs sm:text-sm flex items-center justify-center space-x-2 transition shadow-xl shadow-emerald-500/30 cursor-pointer transform active:scale-95"
+                className="w-full py-3 bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white font-bold rounded-xl text-xs sm:text-sm flex items-center justify-center space-x-2 transition shadow-sm cursor-pointer transform active:scale-95"
               >
-                <FolderSync className="w-4 h-4 text-slate-950" />
+                <FolderSync className="w-4 h-4" />
                 <span>Sinkronkan dengan Parameter Kurikulum &amp; Semua Perangkat Ajar</span>
               </button>
             </div>
 
             {/* Direct Quick Jump Buttons */}
             <div className="space-y-2">
-              <div className="text-[11px] font-bold text-slate-300">Lanjutkan Pembuatan Perangkat Ajar:</div>
+              <div className="text-[11px] font-bold text-[var(--app-text)]">Lanjutkan Pembuatan Perangkat Ajar:</div>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 <button
                   onClick={() => {
                     setShowCompletionModal(false);
                     handleNavigateTool('ai_tp');
                   }}
-                  className="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold flex items-center justify-between transition border border-slate-700"
+                  className="p-2.5 rounded-xl bg-[var(--app-surface-muted)] hover:bg-[var(--app-accent-soft)] text-[var(--app-text)] text-xs font-bold flex items-center justify-between transition border border-[var(--app-border)] cursor-pointer"
                 >
                   <span>Tujuan Pembelajaran (TP)</span>
-                  <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
+                  <ArrowRight className="w-3.5 h-3.5 text-[var(--app-text-muted)]" />
                 </button>
                 <button
                   onClick={() => {
                     setShowCompletionModal(false);
                     handleNavigateTool('ai_modul_ajar');
                   }}
-                  className="p-2.5 rounded-xl bg-purple-600/30 hover:bg-purple-600 border border-purple-500/40 text-purple-200 hover:text-white text-xs font-bold flex items-center justify-between transition"
+                  className="p-2.5 rounded-xl bg-purple-50 dark:bg-purple-950/35 hover:bg-purple-100 dark:hover:bg-purple-900/45 border border-purple-200 dark:border-purple-800/60 text-purple-800 dark:text-purple-200 text-xs font-bold flex items-center justify-between transition cursor-pointer"
                 >
                   <span>RPM (Rencana Pelaksanaan Modul)</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -1521,7 +1519,7 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
                     setShowCompletionModal(false);
                     handleNavigateTool('analisis_cp_distribusi');
                   }}
-                  className="p-2.5 rounded-xl bg-indigo-600/30 hover:bg-indigo-600 border border-indigo-500/40 text-indigo-200 hover:text-white text-xs font-bold flex items-center justify-between transition"
+                  className="p-2.5 rounded-xl bg-[var(--app-accent-soft)] hover:bg-[#2B4D5F] hover:text-white border border-[var(--app-border-strong)] text-[#2B4D5F] dark:text-[#7EB3CC] text-xs font-bold flex items-center justify-between transition cursor-pointer"
                 >
                   <span>Distribusi Sem 1 & 2</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -1536,17 +1534,17 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
                   setShowCompletionModal(false);
                   handleOpenPerangkatModal('modul_ajar');
                 }}
-                className="w-full py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black rounded-2xl text-xs sm:text-sm flex items-center justify-center space-x-2 transition shadow-xl shadow-amber-500/20 cursor-pointer"
+                className="w-full py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl text-xs sm:text-sm flex items-center justify-center space-x-2 transition shadow-sm cursor-pointer"
               >
                 <Zap className="w-4 h-4 fill-current text-slate-950" />
-                <span>⚡ Buat Perangkat Ajar Sesuai Format / Template Sekolah</span>
+                <span>Buat Perangkat Ajar Sesuai Format / Template Sekolah</span>
               </button>
             </div>
 
             <div className="flex justify-end">
               <button
                 onClick={() => setShowCompletionModal(false)}
-                className="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition"
+                className="px-5 py-2.5 rounded-xl bg-[var(--app-surface-muted)] hover:bg-[var(--app-accent-soft)] text-[var(--app-text)] border border-[var(--app-border)] text-xs font-bold transition cursor-pointer"
               >
                 Tutup & Lihat Hasil Analisis
               </button>
@@ -1557,30 +1555,28 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
 
       {/* SINKRONISASI PARAMETER KURIKULUM DETAIL SUCCESS MODAL */}
       {showSyncParamModal && syncParamDetails && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md animate-in fade-in">
-          <div className="bg-slate-900 border-2 border-emerald-500/60 rounded-3xl p-6 max-w-2xl w-full shadow-2xl space-y-5 relative overflow-hidden max-h-[90vh] flex flex-col">
-            <div className="absolute top-0 right-0 w-80 h-80 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none" />
-
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm animate-in fade-in">
+          <div className="bg-[var(--app-surface)] border border-[var(--app-border)] rounded-2xl p-6 max-w-2xl w-full shadow-2xl space-y-5 relative overflow-hidden max-h-[90vh] flex flex-col">
             <div className="flex items-start justify-between relative z-10 shrink-0">
               <div className="flex items-center space-x-3.5">
-                <div className="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 flex items-center justify-center shadow-lg shadow-emerald-500/20 shrink-0">
+                <div className="w-12 h-12 rounded-2xl bg-[var(--app-mint)] text-[var(--app-mint-ink)] border border-emerald-300/60 dark:border-emerald-700/50 flex items-center justify-center shadow-sm shrink-0">
                   <CheckCheck className="w-7 h-7" />
                 </div>
                 <div>
                   <div className="flex items-center space-x-2">
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60">
                       SINKRONISASI PARAMETER SUKSES
                     </span>
-                    <span className="text-xs text-slate-400 font-mono">100% Terkoneksi</span>
+                    <span className="text-xs text-[var(--app-text-muted)] font-mono">100% Terkoneksi</span>
                   </div>
-                  <h3 className="text-lg sm:text-xl font-black text-white mt-0.5">
+                  <h3 className="text-lg sm:text-xl font-bold text-[var(--app-text)] mt-0.5">
                     Tersinkron dengan Parameter Kurikulum &amp; 9 Perangkat Ajar
                   </h3>
                 </div>
               </div>
               <button
                 onClick={() => setShowSyncParamModal(false)}
-                className="p-1.5 text-slate-400 hover:text-white rounded-xl bg-slate-800 hover:bg-slate-700 transition"
+                className="p-1.5 text-[var(--app-text-muted)] hover:text-[var(--app-text)] rounded-xl bg-[var(--app-surface-muted)] hover:bg-[var(--app-accent-soft)] border border-[var(--app-border)] transition cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1589,48 +1585,48 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
             {/* Scrollable details */}
             <div className="overflow-y-auto space-y-4 pr-1 flex-1">
               {/* Parameter Metrics Grid */}
-              <div className="p-4 rounded-2xl bg-slate-950/90 border border-slate-800 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+              <div className="p-4 rounded-2xl bg-[var(--app-surface-muted)] border border-[var(--app-border)] grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
                 <div className="space-y-0.5">
-                  <span className="text-[10px] text-slate-400 font-bold uppercase">Mata Pelajaran</span>
-                  <p className="font-extrabold text-white text-sm truncate">{syncParamDetails.subject}</p>
+                  <span className="text-[10px] text-[var(--app-text-muted)] font-bold uppercase">Mata Pelajaran</span>
+                  <p className="font-bold text-[var(--app-text)] text-sm truncate">{syncParamDetails.subject}</p>
                 </div>
                 <div className="space-y-0.5">
-                  <span className="text-[10px] text-slate-400 font-bold uppercase">Jenjang &amp; Fase</span>
-                  <p className="font-extrabold text-indigo-300 text-sm">{syncParamDetails.level} ({syncParamDetails.phase})</p>
+                  <span className="text-[10px] text-[var(--app-text-muted)] font-bold uppercase">Jenjang &amp; Fase</span>
+                  <p className="font-bold text-[#2B4D5F] dark:text-[#7EB3CC] text-sm">{syncParamDetails.level} ({syncParamDetails.phase})</p>
                 </div>
                 <div className="space-y-0.5">
-                  <span className="text-[10px] text-slate-400 font-bold uppercase">Kelas Target</span>
-                  <p className="font-extrabold text-emerald-400 text-sm">Kelas {syncParamDetails.grade}</p>
+                  <span className="text-[10px] text-[var(--app-text-muted)] font-bold uppercase">Kelas Target</span>
+                  <p className="font-bold text-emerald-700 dark:text-emerald-300 text-sm">Kelas {syncParamDetails.grade}</p>
                 </div>
                 <div className="space-y-0.5">
-                  <span className="text-[10px] text-slate-400 font-bold uppercase">Total Alokasi Waktu</span>
-                  <p className="font-extrabold text-white text-sm font-mono">{syncParamDetails.totalHours} JP ({syncParamDetails.jpPerWeek} JP/Mgg)</p>
+                  <span className="text-[10px] text-[var(--app-text-muted)] font-bold uppercase">Total Alokasi Waktu</span>
+                  <p className="font-bold text-[var(--app-text)] text-sm font-mono tabular-nums">{syncParamDetails.totalHours} JP ({syncParamDetails.jpPerWeek} JP/Mgg)</p>
                 </div>
               </div>
 
               {/* Bab & Materi Distribution Breakdown */}
-              <div className="p-4 rounded-2xl bg-slate-950/90 border border-indigo-500/30 space-y-2.5 text-xs">
+              <div className="p-4 rounded-2xl bg-[var(--app-surface-muted)] border border-[var(--app-border)] space-y-2.5 text-xs">
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-white flex items-center space-x-1.5">
-                    <Layers className="w-4 h-4 text-indigo-400" />
+                  <span className="font-bold text-[var(--app-text)] flex items-center space-x-1.5">
+                    <Layers className="w-4 h-4 text-[#2B4D5F] dark:text-[#7EB3CC]" />
                     <span>Distribusi Bab &amp; Lingkup Materi Terpetakan:</span>
                   </span>
-                  <span className="px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 text-[10px] font-bold">
+                  <span className="px-2 py-0.5 rounded-full bg-[var(--app-accent-soft)] text-[#2B4D5F] dark:text-[#7EB3CC] border border-[var(--app-border-strong)] text-[10px] font-bold">
                     Total {syncParamDetails.totalBab} Bab ({syncParamDetails.totalTP} TP)
                   </span>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
                   {/* Semester 1 */}
-                  <div className="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-1.5">
-                    <div className="flex items-center justify-between font-bold text-indigo-300 border-b border-slate-800 pb-1">
+                  <div className="p-3 rounded-xl bg-[var(--app-surface)] border border-[var(--app-border)] space-y-1.5">
+                    <div className="flex items-center justify-between font-bold text-[#2B4D5F] dark:text-[#7EB3CC] border-b border-[var(--app-border)] pb-1">
                       <span>Semester 1 (Ganjil)</span>
-                      <span className="text-slate-400">{syncParamDetails.materialsSem1.length} Bab</span>
+                      <span className="text-[var(--app-text-muted)] tabular-nums">{syncParamDetails.materialsSem1.length} Bab</span>
                     </div>
-                    <ul className="space-y-1 text-slate-300">
+                    <ul className="space-y-1 text-[var(--app-text)]">
                       {syncParamDetails.materialsSem1.map((m, idx) => (
                         <li key={idx} className="flex items-start space-x-1.5 truncate">
-                          <span className="text-indigo-400 font-bold">•</span>
+                          <span className="text-[#2B4D5F] dark:text-[#7EB3CC] font-bold">•</span>
                           <span className="truncate">{m.essentialMaterial || m.tpName} ({m.allocatedHours} JP)</span>
                         </li>
                       ))}
@@ -1638,15 +1634,15 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
                   </div>
 
                   {/* Semester 2 */}
-                  <div className="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-1.5">
-                    <div className="flex items-center justify-between font-bold text-teal-300 border-b border-slate-800 pb-1">
+                  <div className="p-3 rounded-xl bg-[var(--app-surface)] border border-[var(--app-border)] space-y-1.5">
+                    <div className="flex items-center justify-between font-bold text-teal-700 dark:text-teal-300 border-b border-[var(--app-border)] pb-1">
                       <span>Semester 2 (Genap)</span>
-                      <span className="text-slate-400">{syncParamDetails.materialsSem2.length} Bab</span>
+                      <span className="text-[var(--app-text-muted)] tabular-nums">{syncParamDetails.materialsSem2.length} Bab</span>
                     </div>
-                    <ul className="space-y-1 text-slate-300">
+                    <ul className="space-y-1 text-[var(--app-text)]">
                       {syncParamDetails.materialsSem2.map((m, idx) => (
                         <li key={idx} className="flex items-start space-x-1.5 truncate">
-                          <span className="text-teal-400 font-bold">•</span>
+                          <span className="text-teal-600 dark:text-teal-400 font-bold">•</span>
                           <span className="truncate">{m.essentialMaterial || m.tpName} ({m.allocatedHours} JP)</span>
                         </li>
                       ))}
@@ -1656,35 +1652,35 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
               </div>
 
               {/* 9 Connected Teaching Tools Status Banner */}
-              <div className="p-4 rounded-2xl bg-emerald-950/40 border border-emerald-500/40 space-y-2 text-xs text-emerald-200">
-                <div className="font-bold flex items-center space-x-2 text-white">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+              <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 space-y-2 text-xs text-emerald-800 dark:text-emerald-200">
+                <div className="font-bold flex items-center space-x-2 text-emerald-900 dark:text-emerald-100">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                   <span>10 Modul Perangkat Ajar Terhubung Penuh &amp; Siap Digenerate:</span>
                 </div>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-[11px] text-slate-300">
-                  <span className="flex items-center space-x-1 text-emerald-300">✓ 1. Analisis Alokasi Waktu</span>
-                  <span className="flex items-center space-x-1 text-emerald-300">✓ 2. Analisis CP Elemen</span>
-                  <span className="flex items-center space-x-1 text-emerald-300">✓ 3. Tujuan Pembelajaran (TP)</span>
-                  <span className="flex items-center space-x-1 text-emerald-300">✓ 4. Alur Tujuan (ATP)</span>
-                  <span className="flex items-center space-x-1 text-emerald-300">✓ 5. Program Tahunan (PROTA)</span>
-                  <span className="flex items-center space-x-1 text-emerald-300">✓ 6. Program Semester (PROSEM)</span>
-                  <span className="flex items-center space-x-1 text-emerald-300">✓ 7. Kriteria Ketuntasan (KKTP)</span>
-                  <span className="flex items-center space-x-1 text-emerald-300">✓ 8. RPM (Rencana Pelaksanaan Modul)</span>
-                  <span className="flex items-center space-x-1 text-emerald-300">✓ 9. Lembar Kerja Siswa (LKPD)</span>
-                  <span className="flex items-center space-x-1 text-emerald-300">✓ 10. Rubrik Penilaian Terpadu</span>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-[11px] text-emerald-800 dark:text-emerald-200">
+                  <span className="flex items-center space-x-1">✓ 1. Analisis Alokasi Waktu</span>
+                  <span className="flex items-center space-x-1">✓ 2. Analisis CP Elemen</span>
+                  <span className="flex items-center space-x-1">✓ 3. Tujuan Pembelajaran (TP)</span>
+                  <span className="flex items-center space-x-1">✓ 4. Alur Tujuan (ATP)</span>
+                  <span className="flex items-center space-x-1">✓ 5. Program Tahunan (PROTA)</span>
+                  <span className="flex items-center space-x-1">✓ 6. Program Semester (PROSEM)</span>
+                  <span className="flex items-center space-x-1">✓ 7. Kriteria Ketuntasan (KKTP)</span>
+                  <span className="flex items-center space-x-1">✓ 8. RPM (Rencana Pelaksanaan Modul)</span>
+                  <span className="flex items-center space-x-1">✓ 9. Lembar Kerja Siswa (LKPD)</span>
+                  <span className="flex items-center space-x-1">✓ 10. Rubrik Penilaian Terpadu</span>
                 </div>
               </div>
             </div>
 
             {/* Footer Navigation Actions */}
-            <div className="pt-2 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 shrink-0">
+            <div className="pt-2 border-t border-[var(--app-border)] flex flex-wrap items-center justify-between gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => {
                   setShowSyncParamModal(false);
                   handleNavigateTool('parameter_kurikulum');
                 }}
-                className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center space-x-1.5 transition shadow-md cursor-pointer"
+                className="px-4 py-2.5 rounded-xl bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white text-xs font-bold flex items-center space-x-1.5 transition shadow-sm cursor-pointer"
               >
                 <Sliders className="w-4 h-4" />
                 <span>Buka Parameter Kurikulum</span>
@@ -1697,15 +1693,15 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
                     setShowSyncParamModal(false);
                     handleNavigateTool('ai_modul_ajar');
                   }}
-                  className="px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold flex items-center space-x-1.5 transition shadow-md cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold flex items-center space-x-1.5 transition shadow-sm cursor-pointer"
                 >
-                  <Zap className="w-4 h-4 text-amber-300" />
+                  <Zap className="w-4 h-4" />
                   <span>Buka RPM / Modul Ajar</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowSyncParamModal(false)}
-                  className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl bg-[var(--app-surface-muted)] hover:bg-[var(--app-accent-soft)] border border-[var(--app-border)] text-[var(--app-text)] text-xs font-bold transition cursor-pointer"
                 >
                   Tutup
                 </button>
@@ -1716,45 +1712,43 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
       )}
 
       {/* HEADER BANNER */}
-      <div className="bg-slate-900 p-6 rounded-3xl border border-indigo-500/30 shadow-xl relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
-
+      <div className="bg-[var(--app-surface)] p-5 sm:p-6 rounded-2xl border border-[var(--app-border)] shadow-sm relative overflow-hidden">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
           <div className="flex items-center space-x-3.5">
-            <div className="w-12 h-12 rounded-2xl bg-indigo-600/20 text-indigo-400 border border-indigo-500/30 flex items-center justify-center shadow-lg shadow-indigo-600/20 shrink-0">
+            <div className="w-12 h-12 rounded-2xl bg-[var(--app-accent-soft)] text-[#2B4D5F] dark:text-[#7EB3CC] border border-[var(--app-border-strong)] flex items-center justify-center shrink-0">
               <Sparkles className="w-6 h-6" />
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-xl font-black text-white tracking-tight">
+                <h2 className="text-xl font-bold text-[var(--app-text)] tracking-tight">
                   {customTitle || (isTeacherMode ? 'Upload & Sinkronkan CP Milik Guru' : 'Upload & Analisis Mendalam CP Resmi')}
                 </h2>
                 {isAdmin ? (
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center gap-1">
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 flex items-center gap-1">
                     <ShieldCheck className="w-3 h-3" /> Akses Khusus Admin Aktif
                   </span>
                 ) : isTeacherMode ? (
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center gap-1">
-                    <Sparkles className="w-3 h-3 text-amber-300" /> Mode Guru Mandiri (Auto-Sync 9 Perangkat)
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 flex items-center gap-1">
+                    <Sparkles className="w-3 h-3 text-amber-500" /> Mode Guru Mandiri (Auto-Sync 9 Perangkat)
                   </span>
                 ) : (
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 flex items-center gap-1">
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 flex items-center gap-1">
                     <Lock className="w-3 h-3" /> Mode Guru / Client (Hanya Lihat)
                   </span>
                 )}
               </div>
-              <p className="text-xs text-slate-300 mt-1 max-w-3xl leading-relaxed">
+              <p className="text-xs text-[var(--app-text-muted)] mt-1 max-w-3xl leading-relaxed">
                 {customDescription || 'Menu upload dokumen resmi Capaian Pembelajaran (CP) format PDF, Word (.docx), Excel (.xlsx), atau salin teks. Analisis mendalam otomatis berjalan dengan progres 0 - 100% dan otomatis tersinkronisasi ke seluruh 9 perangkat ajar.'}
               </p>
             </div>
           </div>
 
           {masterData && (
-            <div className="flex items-center space-x-2 bg-emerald-950/70 border border-emerald-600/50 px-3.5 py-2 rounded-2xl shrink-0">
-              <ShieldCheck className="w-5 h-5 text-emerald-400 shrink-0" />
+            <div className="flex items-center space-x-2 bg-[var(--app-mint)] border border-emerald-300/60 dark:border-emerald-700/50 px-3.5 py-2 rounded-2xl shrink-0">
+              <ShieldCheck className="w-5 h-5 text-[var(--app-mint-ink)] shrink-0" />
               <div className="text-left">
-                <div className="text-[10px] text-emerald-300 font-extrabold uppercase">CP Master Aktif</div>
-                <div className="text-xs font-bold text-white truncate max-w-[170px]">
+                <div className="text-[10px] text-[var(--app-mint-ink)] font-bold uppercase">CP Master Aktif</div>
+                <div className="text-xs font-bold text-[var(--app-text)] truncate max-w-[170px]">
                   {masterData.subject} ({masterData.phase})
                 </div>
               </div>
@@ -1765,10 +1759,10 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
 
       {/* ACCESS RESTRICTION NOTICE ONLY WHEN CANNOT UPLOAD */}
       {!canUpload && (
-        <div className="bg-amber-950/40 border border-amber-500/40 p-4 rounded-2xl flex items-start space-x-3 text-xs text-amber-200">
-          <Lock className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+        <div className="bg-[var(--app-peach)] border border-[var(--app-peach-border)] p-4 rounded-2xl flex items-start space-x-3 text-xs text-[var(--app-peach-ink)]">
+          <Lock className="w-5 h-5 shrink-0 mt-0.5" />
           <div className="space-y-1">
-            <div className="font-extrabold text-amber-300">Informasi Otoritas Pengunggahan CP Resmi</div>
+            <div className="font-bold">Informasi Otoritas Pengunggahan CP Resmi</div>
             <p className="leading-relaxed">
               Menu pengunggahan berkas CP master acuan sekolah dikelola oleh <strong>Administrator</strong>. Anda dapat mengunggah berkas CP milik sendiri pada tab <strong>Upload & Sinkron CP Saya (Guru)</strong> atau mengadopsi CP dari katalog sekolah.
             </p>
@@ -1778,14 +1772,14 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
 
       {/* SYNCHRONIZATION SUCCESS NOTIFICATION */}
       {syncedNotification && (
-        <div className="bg-emerald-950/80 border border-emerald-500/50 p-4 rounded-2xl flex items-center justify-between text-xs text-emerald-200 animate-in slide-in-from-top duration-200">
+        <div className="bg-emerald-50 dark:bg-emerald-950/35 border border-emerald-200 dark:border-emerald-800/60 p-4 rounded-2xl flex items-center justify-between text-xs text-emerald-800 dark:text-emerald-200 animate-in slide-in-from-top duration-200">
           <div className="flex items-center space-x-2.5">
-            <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
+            <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
             <span className="font-semibold">{syncedNotification}</span>
           </div>
           <button
             onClick={() => setSyncedNotification('')}
-            className="text-emerald-400 hover:text-white font-bold text-[11px] ml-4"
+            className="text-emerald-700 dark:text-emerald-300 hover:underline font-bold text-[11px] ml-4 cursor-pointer"
           >
             Tutup
           </button>
@@ -1794,8 +1788,8 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
 
       {/* ERROR ALERT */}
       {errorMsg && (
-        <div className="bg-rose-950/80 border border-rose-500/50 p-4 rounded-2xl flex items-center space-x-3 text-xs text-rose-200">
-          <AlertCircle className="w-5 h-5 text-rose-400 shrink-0" />
+        <div className="bg-rose-50 dark:bg-rose-950/35 border border-rose-200 dark:border-rose-800/60 p-4 rounded-2xl flex items-center space-x-3 text-xs text-rose-800 dark:text-rose-200">
+          <AlertCircle className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0" />
           <span>{errorMsg}</span>
         </div>
       )}
@@ -1804,28 +1798,28 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
       {/* 0 - 100% REAL-TIME ANIMATED PROGRESS BAR CARD (DURING & AFTER ANALYSIS) */}
       {/* ========================================================================= */}
       {(isAnalyzing || progressPercent === 100) && (
-        <div className="bg-slate-900 p-5 rounded-3xl border border-indigo-500/40 shadow-2xl space-y-4 animate-in fade-in duration-300 relative overflow-hidden">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3">
+        <div className="bg-[var(--app-surface)] p-5 rounded-2xl border border-[var(--app-border)] shadow-sm space-y-4 animate-in fade-in duration-300 relative overflow-hidden">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--app-border)] pb-3">
             <div className="flex items-center space-x-2.5">
               {progressPercent === 100 ? (
-                <div className="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center border border-emerald-500/40">
+                <div className="w-8 h-8 rounded-xl bg-[var(--app-mint)] text-[var(--app-mint-ink)] flex items-center justify-center border border-emerald-300/60 dark:border-emerald-700/50">
                   <CheckCheck className="w-5 h-5" />
                 </div>
               ) : (
-                <div className="w-8 h-8 rounded-xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center border border-indigo-500/40">
-                  <RefreshCw className="w-4 h-4 animate-spin text-indigo-400" />
+                <div className="w-8 h-8 rounded-xl bg-[var(--app-accent-soft)] text-[#2B4D5F] dark:text-[#7EB3CC] flex items-center justify-center border border-[var(--app-border-strong)]">
+                  <RefreshCw className="w-4 h-4 animate-spin" />
                 </div>
               )}
               <div>
-                <h4 className="text-sm font-black text-white flex items-center gap-2">
+                <h4 className="text-sm font-bold text-[var(--app-text)] flex items-center gap-2">
                   <span>{progressPercent === 100 ? 'Analisis Selesai 100%' : 'Sedang Menganalisis Dokumen CP...'}</span>
                 </h4>
-                <p className="text-[11px] text-slate-400">{currentPhaseTitle}</p>
+                <p className="text-[11px] text-[var(--app-text-muted)]">{currentPhaseTitle}</p>
               </div>
             </div>
 
             <div className="flex items-center space-x-2">
-              <span className={`text-2xl font-black font-mono ${progressPercent === 100 ? 'text-emerald-400' : 'text-indigo-300'}`}>
+              <span className={`text-2xl font-bold font-mono tabular-nums ${progressPercent === 100 ? 'text-emerald-600 dark:text-emerald-400' : 'text-[#2B4D5F] dark:text-[#7EB3CC]'}`}>
                 {progressPercent}%
               </span>
             </div>
@@ -1833,64 +1827,64 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
 
           {/* Progress Bar Container */}
           <div className="space-y-2">
-            <div className="w-full h-3.5 bg-slate-950 rounded-full overflow-hidden p-0.5 border border-slate-800 shadow-inner">
+            <div className="w-full h-3.5 bg-[var(--app-surface-muted)] rounded-full overflow-hidden p-0.5 border border-[var(--app-border)]">
               <div
                 className={`h-full rounded-full transition-all duration-300 ${
                   progressPercent === 100
-                    ? 'bg-emerald-500 shadow-lg shadow-emerald-500/50'
-                    : 'bg-blue-600 animate-pulse shadow-lg shadow-blue-600/50'
+                    ? 'bg-emerald-500'
+                    : 'bg-[#2B4D5F] dark:bg-[#49829E]'
                 }`}
                 style={{ width: `${progressPercent}%` }}
               />
             </div>
-            <div className="flex items-center justify-between text-[11px] text-slate-400">
+            <div className="flex items-center justify-between text-[11px] text-[var(--app-text-muted)]">
               <span className="truncate max-w-[80%]">{currentPhaseDetail}</span>
-              <span className="font-mono shrink-0 font-semibold text-slate-300">{progressPercent}/100%</span>
+              <span className="font-mono tabular-nums shrink-0 font-semibold text-[var(--app-text)]">{progressPercent}/100%</span>
             </div>
           </div>
 
           {/* 100% COMPLETION: TOMBOL SINKRONKAN KE PARAMETER KURIKULUM & 9 PERANGKAT AJAR */}
           {progressPercent === 100 && (
-            <div className="mt-4 p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-emerald-950/90 via-slate-950 to-indigo-950/90 border-2 border-emerald-500/60 shadow-2xl space-y-4 animate-in slide-in-from-top-2 duration-300">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-emerald-500/30 pb-3">
+            <div className="mt-4 p-4 sm:p-5 rounded-2xl bg-[var(--app-accent-soft)] border border-[var(--app-border-strong)] space-y-4 animate-in slide-in-from-top-2 duration-300">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--app-border)] pb-3">
                 <div className="flex items-center space-x-2.5">
-                  <div className="p-2 bg-emerald-500/20 text-emerald-300 rounded-xl border border-emerald-500/40">
-                    <FolderSync className="w-5 h-5 text-emerald-400" />
+                  <div className="p-2 bg-[var(--app-mint)] text-[var(--app-mint-ink)] rounded-xl border border-emerald-300/60 dark:border-emerald-700/50">
+                    <FolderSync className="w-5 h-5" />
                   </div>
                   <div>
-                    <h5 className="text-sm font-black text-white flex items-center gap-2">
+                    <h5 className="text-sm font-bold text-[var(--app-text)] flex items-center gap-2">
                       <span>Proses Analisis 100% Selesai!</span>
-                      <span className="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                      <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60">
                         Siap Disinkronkan
                       </span>
                     </h5>
-                    <p className="text-[11px] text-emerald-200/90">
+                    <p className="text-[11px] text-[var(--app-text-muted)]">
                       Klik tombol di bawah untuk menyinkronkan seluruh parameter hasil analisis ke Parameter Kurikulum.
                     </p>
                   </div>
                 </div>
-                <div className="text-[10px] text-slate-400 font-mono self-start sm:self-center">
+                <div className="text-[10px] text-[var(--app-text-muted)] font-mono self-start sm:self-center">
                   9 Modul Perangkat Terhubung
                 </div>
               </div>
 
               {/* Badges of Synchronized Parameters */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-                <div className="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 space-y-0.5">
-                  <span className="text-[10px] text-slate-400 font-bold uppercase block">Mata Pelajaran</span>
-                  <p className="font-extrabold text-white truncate text-xs">{masterData?.subject || subject}</p>
+                <div className="p-2.5 rounded-xl bg-[var(--app-surface)] border border-[var(--app-border)] space-y-0.5">
+                  <span className="text-[10px] text-[var(--app-text-muted)] font-bold uppercase block">Mata Pelajaran</span>
+                  <p className="font-bold text-[var(--app-text)] truncate text-xs">{masterData?.subject || subject}</p>
                 </div>
-                <div className="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 space-y-0.5">
-                  <span className="text-[10px] text-slate-400 font-bold uppercase block">Jenjang & Kelas</span>
-                  <p className="font-extrabold text-indigo-300 text-xs">{(masterData?.level || level)} Kelas {(masterData?.grade || grade)}</p>
+                <div className="p-2.5 rounded-xl bg-[var(--app-surface)] border border-[var(--app-border)] space-y-0.5">
+                  <span className="text-[10px] text-[var(--app-text-muted)] font-bold uppercase block">Jenjang & Kelas</span>
+                  <p className="font-bold text-[#2B4D5F] dark:text-[#7EB3CC] text-xs">{(masterData?.level || level)} Kelas {(masterData?.grade || grade)}</p>
                 </div>
-                <div className="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 space-y-0.5">
-                  <span className="text-[10px] text-slate-400 font-bold uppercase block">Fase Kurikulum</span>
-                  <p className="font-extrabold text-teal-300 text-xs">{masterData?.phase || phase}</p>
+                <div className="p-2.5 rounded-xl bg-[var(--app-surface)] border border-[var(--app-border)] space-y-0.5">
+                  <span className="text-[10px] text-[var(--app-text-muted)] font-bold uppercase block">Fase Kurikulum</span>
+                  <p className="font-bold text-teal-700 dark:text-teal-300 text-xs">{masterData?.phase || phase}</p>
                 </div>
-                <div className="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 space-y-0.5">
-                  <span className="text-[10px] text-slate-400 font-bold uppercase block">BAB & Ruang Lingkup</span>
-                  <p className="font-extrabold text-emerald-400 text-xs font-mono">
+                <div className="p-2.5 rounded-xl bg-[var(--app-surface)] border border-[var(--app-border)] space-y-0.5">
+                  <span className="text-[10px] text-[var(--app-text-muted)] font-bold uppercase block">BAB & Ruang Lingkup</span>
+                  <p className="font-bold text-emerald-700 dark:text-emerald-300 text-xs font-mono tabular-nums">
                     {((masterData?.materialsSem1?.length || 0) + (masterData?.materialsSem2?.length || 0))} Bab ({((masterData?.materialsSem1?.length || 0))} Sem 1 & {((masterData?.materialsSem2?.length || 0))} Sem 2)
                   </p>
                 </div>
@@ -1901,24 +1895,24 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
                 <button
                   type="button"
                   onClick={() => handleSyncToCurriculumParameters(masterData || undefined)}
-                  className="flex-1 py-3 px-4 bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-600 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black rounded-xl text-xs sm:text-sm flex items-center justify-center space-x-2 transition shadow-xl shadow-emerald-500/30 cursor-pointer transform active:scale-95 border border-emerald-300/40"
+                  className="flex-1 py-3 px-4 bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white font-bold rounded-xl text-xs sm:text-sm flex items-center justify-center space-x-2 transition shadow-sm cursor-pointer transform active:scale-95"
                 >
-                  <FolderSync className="w-4 h-4 text-slate-950" />
-                  <span>⚡ SINKRONKAN DENGAN PARAMETER KURIKULUM</span>
+                  <FolderSync className="w-4 h-4" />
+                  <span>SINKRONKAN DENGAN PARAMETER KURIKULUM</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => handleNavigateTool('parameter_kurikulum')}
-                  className="px-4 py-3 bg-slate-900 hover:bg-slate-800 border border-slate-700 text-indigo-300 hover:text-white rounded-xl text-xs font-bold transition flex items-center justify-center space-x-1.5"
+                  className="px-4 py-3 bg-[var(--app-surface)] hover:bg-[var(--app-surface-muted)] border border-[var(--app-border)] text-[var(--app-text)] rounded-xl text-xs font-bold transition flex items-center justify-center space-x-1.5 cursor-pointer"
                 >
-                  <Sliders className="w-4 h-4" />
+                  <Sliders className="w-4 h-4 text-[#2B4D5F] dark:text-[#7EB3CC]" />
                   <span>Buka Parameter Kurikulum</span>
                 </button>
               </div>
 
-              <p className="text-[10px] text-slate-400 text-center leading-relaxed">
-                Sinkronisasi ini langsung memperbarui <strong className="text-slate-200">Mata Pelajaran, BAB, Ruang Lingkup Materi, Jenjang Kelas, dan Fase</strong> di Parameter Kurikulum sehingga otomatis aktif di seluruh perangkat ajar (TP, ATP, PROTA, PROSEM, KKTP, RPM Deep Learning, LKPD, Rubrik Penilaian, & Analisis CP).
+              <p className="text-[10px] text-[var(--app-text-muted)] text-center leading-relaxed">
+                Sinkronisasi ini langsung memperbarui <strong className="text-[var(--app-text)]">Mata Pelajaran, BAB, Ruang Lingkup Materi, Jenjang Kelas, dan Fase</strong> di Parameter Kurikulum sehingga otomatis aktif di seluruh perangkat ajar (TP, ATP, PROTA, PROSEM, KKTP, RPM Deep Learning, LKPD, Rubrik Penilaian, & Analisis CP).
               </p>
             </div>
           )}
@@ -1934,13 +1928,13 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
         {/* ========================================================================= */}
         <div className="lg:col-span-5 space-y-4">
           {/* UPLOAD DROPZONE CARD */}
-          <div className="bg-slate-900 p-5 rounded-3xl border border-slate-800 space-y-4 shadow-xl">
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-extrabold text-white flex items-center space-x-2">
-                <FileSearch className="w-4 h-4 text-indigo-400" />
+          <div className="bg-[var(--app-surface)] p-5 rounded-2xl border border-[var(--app-border)] space-y-4 shadow-sm">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-sm font-bold text-[var(--app-text)] flex items-center space-x-2">
+                <FileSearch className="w-4 h-4 text-[#2B4D5F] dark:text-[#7EB3CC]" />
                 <span>1. Pilih Dokumen CP Resmi</span>
               </h3>
-              <span className="text-[10px] text-emerald-400 font-mono font-bold">Semua Format (Word, Excel, PDF, Gambar, Teks)</span>
+              <span className="text-[10px] text-emerald-700 dark:text-emerald-300 font-mono font-bold">Semua Format (Word, Excel, PDF, Gambar, Teks)</span>
             </div>
 
             {/* Hidden Inputs: Single File & Folder CP */}
@@ -1971,19 +1965,19 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
                 }}
                 className={`border-2 border-dashed rounded-2xl p-6 text-center space-y-3 transition-all ${
                   canUpload
-                    ? 'border-slate-700 hover:border-indigo-500 bg-slate-950/70 hover:bg-slate-950 cursor-pointer group'
-                    : 'border-slate-800 bg-slate-950/40 opacity-70 cursor-not-allowed'
+                    ? 'border-[var(--app-border-strong)] hover:border-[#2B4D5F] bg-[var(--app-surface-muted)] hover:bg-[var(--app-accent-soft)] cursor-pointer group'
+                    : 'border-[var(--app-border)] bg-[var(--app-surface-muted)] opacity-70 cursor-not-allowed'
                 }`}
               >
-                <div className="w-12 h-12 mx-auto rounded-2xl bg-indigo-600/15 text-indigo-400 group-hover:bg-indigo-600/25 group-hover:scale-110 transition flex items-center justify-center border border-indigo-500/30">
-                  {canUpload ? <UploadCloud className="w-6 h-6" /> : <Lock className="w-6 h-6 text-slate-400" />}
+                <div className="w-12 h-12 mx-auto rounded-2xl bg-[var(--app-accent-soft)] text-[#2B4D5F] dark:text-[#7EB3CC] group-hover:scale-105 transition flex items-center justify-center border border-[var(--app-border-strong)]">
+                  {canUpload ? <UploadCloud className="w-6 h-6" /> : <Lock className="w-6 h-6 text-[var(--app-text-muted)]" />}
                 </div>
                 <div>
-                  <p className="text-xs font-bold text-white">
+                  <p className="text-xs font-bold text-[var(--app-text)]">
                     {canUpload ? 'Klik atau seret file / folder CP ke sini' : 'Pengunggahan Dibatasi untuk Administrator'}
                   </p>
-                  <p className="text-[11px] text-slate-400 mt-1">
-                    Mendukung file tunggal maupun <span className="text-amber-300 font-semibold">Folder CP</span>: <span className="text-indigo-300">Word (.docx/.doc), Excel (.xlsx/.xls/.csv), PDF, PowerPoint, Gambar / Scan, dan Teks</span>
+                  <p className="text-[11px] text-[var(--app-text-muted)] mt-1">
+                    Mendukung file tunggal maupun <span className="text-amber-700 dark:text-amber-300 font-semibold">Folder CP</span>: <span className="text-[#2B4D5F] dark:text-[#7EB3CC] font-semibold">Word (.docx/.doc), Excel (.xlsx/.xls/.csv), PDF, PowerPoint, Gambar / Scan, dan Teks</span>
                   </p>
                 </div>
                 {canUpload && (
@@ -1994,9 +1988,9 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
                         e.stopPropagation();
                         fileInputRef.current?.click();
                       }}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-800 hover:bg-indigo-600/40 rounded-xl text-[11px] text-slate-200 font-semibold border border-slate-700 hover:border-indigo-500/50 transition cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[var(--app-surface)] hover:bg-[var(--app-accent-soft)] rounded-xl text-[11px] text-[var(--app-text)] font-semibold border border-[var(--app-border)] hover:border-[var(--app-border-strong)] transition cursor-pointer"
                     >
-                      <FileText className="w-3.5 h-3.5 text-indigo-400" />
+                      <FileText className="w-3.5 h-3.5 text-[#2B4D5F] dark:text-[#7EB3CC]" />
                       <span>Pilih File CP</span>
                     </button>
                     <button
@@ -2005,24 +1999,24 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
                         e.stopPropagation();
                         folderInputRef.current?.click();
                       }}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-500/15 hover:bg-amber-500/30 rounded-xl text-[11px] text-amber-300 font-bold border border-amber-500/40 transition cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-900/50 rounded-xl text-[11px] text-amber-800 dark:text-amber-200 font-bold border border-amber-200 dark:border-amber-800/60 transition cursor-pointer"
                     >
-                      <FolderOpen className="w-3.5 h-3.5 text-amber-400" />
+                      <FolderOpen className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
                       <span>Upload Folder CP</span>
                     </button>
                   </div>
                 )}
               </div>
             ) : (
-              <div className="bg-slate-950 p-4 rounded-2xl border border-indigo-500/40 space-y-3">
+              <div className="bg-[var(--app-surface-muted)] p-4 rounded-2xl border border-[var(--app-border-strong)] space-y-3">
                 <div className="flex items-start justify-between">
                   <div className="flex items-center space-x-3">
-                    <div className="w-10 h-10 rounded-xl bg-indigo-600/20 text-indigo-400 flex items-center justify-center border border-indigo-500/30">
-                      {folderFiles.length > 0 ? <FolderOpen className="w-5 h-5 text-amber-400" /> : <FileText className="w-5 h-5" />}
+                    <div className="w-10 h-10 rounded-xl bg-[var(--app-accent-soft)] text-[#2B4D5F] dark:text-[#7EB3CC] flex items-center justify-center border border-[var(--app-border-strong)]">
+                      {folderFiles.length > 0 ? <FolderOpen className="w-5 h-5 text-amber-600 dark:text-amber-400" /> : <FileText className="w-5 h-5" />}
                     </div>
                     <div className="min-w-0">
-                      <p className="text-xs font-bold text-white truncate max-w-[200px]">{fileName || file.name}</p>
-                      <p className="text-[10px] text-slate-400 font-mono">
+                      <p className="text-xs font-bold text-[var(--app-text)] truncate max-w-[200px]">{fileName || file.name}</p>
+                      <p className="text-[10px] text-[var(--app-text-muted)] font-mono tabular-nums">
                         {(fileSize / 1024).toFixed(1)} KB • {(fileName || file.name).split('.').pop()?.toUpperCase()}
                         {folderName ? ` • Folder: ${folderName}` : ''}
                       </p>
@@ -2033,14 +2027,14 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
                       <button
                         type="button"
                         onClick={() => folderInputRef.current?.click()}
-                        className="px-2 py-1 text-[10px] font-bold text-amber-300 bg-amber-500/10 hover:bg-amber-500/25 border border-amber-500/30 rounded-lg transition"
+                        className="px-2 py-1 text-[10px] font-bold text-amber-800 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 border border-amber-200 dark:border-amber-800/60 rounded-lg transition cursor-pointer"
                         title="Pilih Folder CP Lain"
                       >
                         Ganti Folder
                       </button>
                       <button
                         onClick={handleClearFile}
-                        className="p-1.5 text-slate-400 hover:text-rose-400 hover:bg-slate-800 rounded-lg transition"
+                        className="p-1.5 text-[var(--app-text-muted)] hover:text-rose-600 dark:hover:text-rose-400 hover:bg-[var(--app-surface)] rounded-lg transition cursor-pointer"
                         title="Hapus / Ganti File"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -2051,13 +2045,13 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
 
                 {/* Daftar File di dalam Folder CP yang Diupload */}
                 {folderFiles.length > 0 && (
-                  <div className="p-2.5 rounded-xl bg-slate-900/90 border border-amber-500/30 space-y-1.5">
-                    <div className="flex items-center justify-between text-[10px] font-bold text-amber-300">
+                  <div className="p-2.5 rounded-xl bg-[var(--app-surface)] border border-[var(--app-border)] space-y-1.5">
+                    <div className="flex items-center justify-between text-[10px] font-bold text-amber-700 dark:text-amber-300">
                       <span className="flex items-center gap-1">
                         <FolderOpen className="w-3.5 h-3.5" />
                         <span>Isi Folder &ldquo;{folderName}&rdquo; ({folderFiles.length} file)</span>
                       </span>
-                      <span className="text-emerald-400">Klik file untuk dianalisis</span>
+                      <span className="text-emerald-700 dark:text-emerald-300">Klik file untuk dianalisis</span>
                     </div>
                     <div className="max-h-36 overflow-y-auto space-y-1 pr-1">
                       {folderFiles.map((f, idx) => {
@@ -2067,19 +2061,23 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
                             key={`${f.name}-${idx}`}
                             type="button"
                             onClick={() => processSelectedFile(f, folderName)}
-                            className={`w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg text-[11px] transition text-left ${
+                            className={`w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg text-[11px] transition text-left cursor-pointer ${
                               isSelected
-                                ? 'bg-indigo-600/30 border border-indigo-400/50 text-white font-bold'
-                                : 'bg-slate-950/70 hover:bg-slate-800 border border-slate-800 text-slate-300'
+                                ? 'bg-[#2B4D5F] text-white font-bold'
+                                : 'bg-[var(--app-surface-muted)] hover:bg-[var(--app-accent-soft)] border border-[var(--app-border)] text-[var(--app-text)]'
                             }`}
                           >
                             <span className="flex items-center gap-1.5 min-w-0">
-                              <span className="px-1.5 py-0.5 rounded bg-emerald-600/20 text-emerald-300 font-mono text-[10px] shrink-0">
+                              <span className={`px-1.5 py-0.5 rounded font-mono text-[10px] shrink-0 ${
+                                isSelected
+                                  ? 'bg-white/20 text-white'
+                                  : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300'
+                              }`}>
                                 No. {idx + 1}
                               </span>
                               <span className="truncate">{f.name}</span>
                             </span>
-                            <span className="text-[10px] text-slate-400 font-mono shrink-0">
+                            <span className={`text-[10px] font-mono tabular-nums shrink-0 ${isSelected ? 'text-white/80' : 'text-[var(--app-text-muted)]'}`}>
                               {(f.size / 1024).toFixed(0)} KB
                             </span>
                           </button>
@@ -2089,8 +2087,8 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
                   </div>
                 )}
 
-                <div className="flex items-center space-x-2 text-[11px] text-emerald-400 bg-emerald-950/40 p-2 rounded-xl border border-emerald-800/40">
-                  <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                <div className="flex items-center space-x-2 text-[11px] text-emerald-800 dark:text-emerald-200 bg-emerald-50 dark:bg-emerald-950/35 p-2 rounded-xl border border-emerald-200 dark:border-emerald-800/60">
+                  <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
                   <span>File siap diekstrak &amp; dianalisis mendalam progres 0 - 100%</span>
                 </div>
               </div>
@@ -2099,8 +2097,8 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
             {/* Mengisi Nama File CP & Nomor Dokumen */}
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 pt-1">
               <div className="sm:col-span-7 space-y-1">
-                <label className="block text-slate-300 text-[11px] font-bold">
-                  Nama File CP <span className="text-emerald-400 font-normal">(Bisa diisi / diedit manual)</span>
+                <label className="block text-[var(--app-text)] text-[11px] font-bold">
+                  Nama File CP <span className="text-emerald-700 dark:text-emerald-300 font-normal">(Bisa diisi / diedit manual)</span>
                 </label>
                 <input
                   type="text"
@@ -2113,13 +2111,13 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
                     const meta = detectCPMetadataFromName(val);
                     if (meta.subject !== subject) setSubject(meta.subject);
                   }}
-                  className="w-full p-2 bg-slate-950 border border-slate-800 rounded-xl text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500 text-xs disabled:opacity-60"
+                  className="saas-input w-full p-2 text-xs disabled:opacity-60"
                 />
               </div>
 
               <div className="sm:col-span-5 space-y-1">
-                <label className="block text-slate-300 text-[11px] font-bold">
-                  No. / Nomor CP <span className="text-slate-500 font-normal">(Opsional)</span>
+                <label className="block text-[var(--app-text)] text-[11px] font-bold">
+                  No. / Nomor CP <span className="text-[var(--app-text-muted)] font-normal">(Opsional)</span>
                 </label>
                 <input
                   type="text"
@@ -2127,7 +2125,7 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
                   placeholder="Contoh: 020/H/KR/2026 atau 01"
                   value={docNumber}
                   onChange={(e) => setDocNumber(e.target.value)}
-                  className="w-full p-2 bg-slate-950 border border-slate-800 rounded-xl text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500 text-xs disabled:opacity-60"
+                  className="saas-input w-full p-2 text-xs disabled:opacity-60"
                 />
               </div>
             </div>
@@ -2138,7 +2136,7 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
                   type="button"
                   onClick={handleSaveManualFileNameAndNo}
                   disabled={!fileName.trim()}
-                  className="px-3 py-1.5 bg-emerald-600/20 hover:bg-emerald-600/35 disabled:opacity-40 text-emerald-300 border border-emerald-500/40 rounded-xl text-[11px] font-bold transition flex items-center gap-1.5 cursor-pointer"
+                  className="px-3 py-1.5 bg-emerald-50 dark:bg-emerald-950/35 hover:bg-emerald-100 disabled:opacity-40 text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800/60 rounded-xl text-[11px] font-bold transition flex items-center gap-1.5 cursor-pointer"
                 >
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   <span>Simpan Nama File &amp; No. ke Ucapan Selamat</span>
@@ -2146,7 +2144,7 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
                 <button
                   type="button"
                   onClick={() => folderInputRef.current?.click()}
-                  className="px-3 py-1.5 bg-amber-500/15 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 rounded-xl text-[11px] font-bold transition flex items-center gap-1.5 cursor-pointer"
+                  className="px-3 py-1.5 bg-amber-50 dark:bg-amber-950/35 hover:bg-amber-100 text-amber-800 dark:text-amber-200 border border-amber-200 dark:border-amber-800/60 rounded-xl text-[11px] font-bold transition flex items-center gap-1.5 cursor-pointer"
                 >
                   <FolderOpen className="w-3.5 h-3.5" />
                   <span>Upload Folder CP</span>
@@ -2156,9 +2154,9 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
 
             {/* Manual Paste Text Alternative */}
             <div className="space-y-1.5 pt-1">
-              <label className="text-[11px] font-bold text-slate-300 flex items-center justify-between">
+              <label className="text-[11px] font-bold text-[var(--app-text)] flex items-center justify-between">
                 <span>Atau Tempel Rumusan Teks CP Resmi:</span>
-                <span className="text-[10px] text-slate-500 font-normal">Opsional</span>
+                <span className="text-[10px] text-[var(--app-text-muted)] font-normal">Opsional</span>
               </label>
               <textarea
                 rows={3}
@@ -2166,20 +2164,20 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
                 value={rawTextContent}
                 onChange={(e) => setRawTextContent(e.target.value)}
                 placeholder={canUpload ? 'Tuliskan atau salin rumusan CP utuh dari dokumen BSKAP jika tidak menggunakan upload file...' : 'Hanya Administrator atau Guru yang dapat mengedit teks CP.'}
-                className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500 text-xs leading-relaxed disabled:opacity-60"
+                className="saas-input w-full p-2.5 text-xs leading-relaxed disabled:opacity-60"
               />
             </div>
 
             {/* Custom Focus Notes (Optional) */}
             <div className="space-y-1.5 pt-1">
-              <label className="block text-slate-400 text-[10px] font-bold">Catatan Fokus Analisis (Opsional)</label>
+              <label className="block text-[var(--app-text-muted)] text-[10px] font-bold">Catatan Fokus Analisis (Opsional)</label>
               <input
                 type="text"
                 disabled={!canUpload}
                 placeholder="Contoh: Fokus praktikum kontekstual, asesmen proyek 6C, asesmen diagnostik..."
                 value={customPrompt}
                 onChange={(e) => setCustomPrompt(e.target.value)}
-                className="w-full p-2 bg-slate-950 border border-slate-800 rounded-xl text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500 text-xs disabled:opacity-60"
+                className="saas-input w-full p-2 text-xs disabled:opacity-60"
               />
             </div>
 
@@ -2200,7 +2198,7 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
                 type="button"
                 onClick={handleStartAnalysis}
                 disabled={!canUpload || isAnalyzing || (!file && !rawTextContent.trim() && !fileName.trim() && !subject.trim())}
-                className="w-full py-3.5 bg-blue-600 hover:bg-blue-500 text-white rounded-2xl font-bold flex items-center justify-center space-x-2 transition shadow-lg shadow-blue-600/30 disabled:opacity-50 text-xs sm:text-sm"
+                className="w-full py-3.5 bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white rounded-2xl font-bold flex items-center justify-center space-x-2 transition shadow-sm disabled:opacity-50 text-xs sm:text-sm cursor-pointer"
               >
                 {isAnalyzing ? (
                   <>
@@ -2215,27 +2213,27 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
                 ) : (
                   <>
                     <Sparkles className="w-4 h-4 text-amber-300" />
-                    <span>{isTeacherMode ? '⚡ Analisis & Sinkronkan ke Semua Perangkat Ajar' : 'Mulai Analisis Mendalam (0 - 100%)'}</span>
+                    <span>{isTeacherMode ? 'Analisis & Sinkronkan ke Semua Perangkat Ajar' : 'Mulai Analisis Mendalam (0 - 100%)'}</span>
                   </>
                 )}
               </button>
-              <p className="text-[10px] text-slate-500 text-center mt-2">
-                Sistem akan mendeteksi otomatis <span className="text-slate-300">Jenjang, Fase, Kelas, Mapel, Elemen CP, Alokasi JP</span>, dan <span className="text-slate-300">Distribusi Materi Sem 1 & 2</span> langsung dari dokumen.
+              <p className="text-[10px] text-[var(--app-text-muted)] text-center mt-2">
+                Sistem akan mendeteksi otomatis <span className="text-[var(--app-text)] font-medium">Jenjang, Fase, Kelas, Mapel, Elemen CP, Alokasi JP</span>, dan <span className="text-[var(--app-text)] font-medium">Distribusi Materi Sem 1 & 2</span> langsung dari dokumen.
               </p>
             </div>
           </div>
 
           {/* DAFTAR FILE CP ADMIN YANG TAMPIL DI UCAPAN SELAMAT */}
           {isAdmin && adminUploadedCPs.length > 0 && (
-            <div className="bg-slate-900 p-4 rounded-3xl border border-emerald-500/30 space-y-3 shadow-xl">
-              <div className="flex items-center justify-between border-b border-slate-800 pb-2.5">
+            <div className="bg-[var(--app-surface)] p-4 rounded-2xl border border-[var(--app-border)] space-y-3 shadow-sm">
+              <div className="flex items-center justify-between border-b border-[var(--app-border)] pb-2.5">
                 <div className="flex items-center gap-2">
-                  <FileText className="w-4 h-4 text-emerald-400" />
-                  <span className="text-xs font-extrabold text-white">
+                  <FileText className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                  <span className="text-xs font-bold text-[var(--app-text)]">
                     Daftar File CP Admin ({adminUploadedCPs.length})
                   </span>
                 </div>
-                <span className="text-[10px] text-emerald-400 font-semibold">
+                <span className="text-[10px] text-emerald-700 dark:text-emerald-300 font-semibold">
                   Tampil di Ucapan Selamat
                 </span>
               </div>
@@ -2243,20 +2241,20 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
                 {adminUploadedCPs.map((item) => (
                   <div
                     key={item.id || `${item.no}-${item.fileName}`}
-                    className="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-950 border border-slate-800 text-xs"
+                    className="flex items-center justify-between gap-2 p-2 rounded-xl bg-[var(--app-surface-muted)] border border-[var(--app-border)] text-xs"
                   >
                     <div className="flex items-center gap-2 min-w-0">
-                      <span className="px-2 py-0.5 rounded-md bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 font-mono font-bold text-[10px] shrink-0">
+                      <span className="px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300 font-mono font-bold text-[10px] shrink-0">
                         No. {item.no}
                       </span>
                       <div className="min-w-0">
-                        <p className="font-semibold text-slate-200 truncate text-[11px]" title={item.fileName}>
+                        <p className="font-semibold text-[var(--app-text)] truncate text-[11px]" title={item.fileName}>
                           {item.fileName}
                         </p>
-                        <div className="flex flex-wrap items-center gap-1.5 text-[10px] text-slate-400">
+                        <div className="flex flex-wrap items-center gap-1.5 text-[10px] text-[var(--app-text-muted)]">
                           {item.docNumber && <span>No. Dok: {item.docNumber}</span>}
                           {item.folderName && (
-                            <span className="text-amber-300">• Folder: {item.folderName}</span>
+                            <span className="text-amber-700 dark:text-amber-300">• Folder: {item.folderName}</span>
                           )}
                         </div>
                       </div>
@@ -2264,7 +2262,7 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
                     <button
                       type="button"
                       onClick={() => setAdminUploadedCPs(StorageService.removeAdminUploadedCP(item.id))}
-                      className="p-1.5 text-slate-500 hover:text-rose-400 hover:bg-slate-800 rounded-lg transition shrink-0"
+                      className="p-1.5 text-[var(--app-text-muted)] hover:text-rose-600 dark:hover:text-rose-400 hover:bg-[var(--app-surface)] rounded-lg transition shrink-0 cursor-pointer"
                       title="Hapus dari daftar Ucapan Selamat"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -2283,30 +2281,30 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
           {masterData ? (
             <div className="space-y-4">
               {/* MASTER SYNCHRONIZATION BANNER */}
-              <div className="bg-slate-900 p-5 rounded-3xl border border-emerald-500/40 shadow-xl space-y-3">
+              <div className="bg-[var(--app-surface)] p-5 rounded-2xl border border-[var(--app-border)] shadow-sm space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center space-x-2">
-                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
-                    <span className="text-xs font-extrabold text-emerald-400 uppercase tracking-wide">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                    <span className="text-xs font-bold text-emerald-700 dark:text-emerald-300 uppercase tracking-wide">
                       Master Acuan Tersinkronisasi Otomatis
                     </span>
                   </div>
-                  <span className="text-[10px] text-slate-400">
+                  <span className="text-[10px] text-[var(--app-text-muted)]">
                     Update: {new Date(masterData.uploadedAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
                   </span>
                 </div>
 
                 <div>
-                  <h3 className="text-base sm:text-lg font-black text-white">
+                  <h3 className="text-base sm:text-lg font-bold text-[var(--app-text)]">
                     {masterData.subject} ({masterData.level} - {masterData.phase}, Kelas {masterData.grade})
                   </h3>
                   {masterData.subLevelLabel && (
-                    <p className="text-[11px] text-cyan-300 font-semibold mt-0.5">
+                    <p className="text-[11px] text-[#2B4D5F] dark:text-[#7EB3CC] font-semibold mt-0.5">
                       Jenjang: {masterData.subLevelLabel}
                     </p>
                   )}
-                  <p className="text-xs text-slate-300 mt-1">
-                    Dokumen: <span className="text-indigo-300 font-semibold">{masterData.fileName}</span> • Total Alokasi: <span className="text-emerald-400 font-bold">{masterData.totalHoursPerYear} JP/Tahun ({masterData.jpPerWeek} JP/Minggu)</span>
+                  <p className="text-xs text-[var(--app-text-muted)] mt-1">
+                    Dokumen: <span className="text-[#2B4D5F] dark:text-[#7EB3CC] font-semibold">{masterData.fileName}</span> • Total Alokasi: <span className="text-emerald-700 dark:text-emerald-300 font-bold tabular-nums">{masterData.totalHoursPerYear} JP/Tahun ({masterData.jpPerWeek} JP/Minggu)</span>
                   </p>
                   {masterData.analyzedSubjects && masterData.analyzedSubjects.length > 0 && (
                     <div className="mt-2.5 space-y-2">
@@ -2333,19 +2331,19 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
                               }
                               className={`px-2.5 py-1.5 rounded-xl border flex items-center justify-between gap-1 text-left transition-colors cursor-pointer ${
                                 isExpanded
-                                  ? 'bg-slate-800 border-emerald-500/60'
-                                  : 'bg-slate-800/90 border-slate-700 hover:border-slate-500'
+                                  ? 'bg-[var(--app-accent-soft)] border-[var(--app-border-strong)]'
+                                  : 'bg-[var(--app-surface-muted)] border-[var(--app-border)] hover:border-[var(--app-border-strong)]'
                               }`}
                             >
-                              <span className="flex items-center gap-1 min-w-0 text-[10px] font-bold text-slate-200 truncate">
+                              <span className="flex items-center gap-1 min-w-0 text-[10px] font-bold text-[var(--app-text)] truncate">
                                 {isExpanded ? (
-                                  <ChevronDown className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                                  <ChevronDown className="w-3.5 h-3.5 text-[#2B4D5F] dark:text-[#7EB3CC] shrink-0" />
                                 ) : (
-                                  <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                                  <ChevronRight className="w-3.5 h-3.5 text-[var(--app-text-muted)] shrink-0" />
                                 )}
                                 <span className="truncate">Mata Pelajaran ({card.aliases})</span>
                               </span>
-                              <span className={`text-[10px] font-extrabold px-1.5 py-0.2 rounded tabular-nums shrink-0 ${subsInTier.length > 0 ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-slate-700 text-slate-400'}`}>
+                              <span className={`text-[10px] font-bold px-1.5 py-0.2 rounded tabular-nums shrink-0 ${subsInTier.length > 0 ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60' : 'bg-[var(--app-surface)] text-[var(--app-text-muted)] border border-[var(--app-border)]'}`}>
                                 {subsInTier.length} Mapel
                               </span>
                             </button>
@@ -2364,12 +2362,12 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
                               ).values()
                             );
                             return (
-                              <div key={`cpa-list-${card.group}`} className="p-2.5 rounded-xl bg-slate-800/70 border border-slate-700 space-y-1.5">
-                                <div className="text-[10px] font-bold text-slate-300">
+                              <div key={`cpa-list-${card.group}`} className="p-2.5 rounded-xl bg-[var(--app-surface-muted)] border border-[var(--app-border)] space-y-1.5">
+                                <div className="text-[10px] font-bold text-[var(--app-text)]">
                                   Mata Pelajaran ({card.aliases}) · {uniqueTierSubs.length} Mapel
                                 </div>
                                 {uniqueTierSubs.length === 0 ? (
-                                  <p className="text-[10px] text-slate-400">Belum ada mata pelajaran pada jenjang ini.</p>
+                                  <p className="text-[10px] text-[var(--app-text-muted)]">Belum ada mata pelajaran pada jenjang ini.</p>
                                 ) : (
                                   <div className="flex flex-wrap gap-1.5">
                                     {uniqueTierSubs.map((subItem, idx) => {
@@ -2404,7 +2402,7 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
                                           className={`text-[10px] px-2 py-1 rounded-md border font-semibold transition cursor-pointer ${
                                             isCurrent
                                               ? 'bg-emerald-600 border-emerald-500 text-white'
-                                              : 'bg-slate-900 border-slate-700 text-slate-200 hover:border-emerald-500/60 hover:text-emerald-200'
+                                              : 'bg-[var(--app-surface)] border-[var(--app-border)] text-[var(--app-text)] hover:border-emerald-500/60'
                                           }`}
                                         >
                                           {subItem.subject} · Sem 1: {subItem.materialsSem1?.length || 0} Bab · Sem 2: {subItem.materialsSem2?.length || 0} Bab
@@ -2423,161 +2421,161 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
                 </div>
 
                 {/* SINKRONISASI KE SELURUH PERANGKAT AJAR BUTTONS */}
-                <div className="pt-2 border-t border-slate-800">
-                  <div className="text-[11px] font-bold text-slate-300 mb-2 flex items-center justify-between">
+                <div className="pt-2 border-t border-[var(--app-border)]">
+                  <div className="text-[11px] font-bold text-[var(--app-text)] mb-2 flex items-center justify-between">
                     <span className="flex items-center space-x-1.5">
-                      <Zap className="w-3.5 h-3.5 text-amber-400" />
+                      <Zap className="w-3.5 h-3.5 text-amber-500" />
                       <span>Pusat Sinkronisasi Otomatis Seluruh Perangkat Ajar:</span>
                     </span>
-                    <span className="text-[10px] text-emerald-400 font-mono font-bold">9 Dokumen Terkoneksi</span>
+                    <span className="text-[10px] text-emerald-700 dark:text-emerald-300 font-mono font-bold">9 Dokumen Terkoneksi</span>
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                     <button
                       onClick={() => handleNavigateTool('analisis_cp_distribusi')}
-                      className="p-2.5 bg-blue-600/20 hover:bg-blue-600/40 border border-blue-500/40 rounded-xl text-left transition group"
+                      className="p-2.5 bg-[var(--app-surface-muted)] hover:bg-[var(--app-accent-soft)] border border-[var(--app-border)] hover:border-[var(--app-border-strong)] rounded-xl text-left transition group cursor-pointer"
                     >
-                      <div className="flex items-center justify-between text-blue-300 text-xs font-bold">
+                      <div className="flex items-center justify-between text-[#2B4D5F] dark:text-[#7EB3CC] text-xs font-bold">
                         <span>1. Distribusi CP</span>
                         <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition" />
                       </div>
-                      <p className="text-[10px] text-slate-400 mt-0.5">Pemetaan Sem 1 & 2</p>
+                      <p className="text-[10px] text-[var(--app-text-muted)] mt-0.5">Pemetaan Sem 1 & 2</p>
                     </button>
 
                     <button
                       onClick={() => handleNavigateTool('ai_tp')}
-                      className="p-2.5 bg-indigo-600/20 hover:bg-indigo-600/40 border border-indigo-500/40 rounded-xl text-left transition group"
+                      className="p-2.5 bg-[var(--app-surface-muted)] hover:bg-[var(--app-accent-soft)] border border-[var(--app-border)] hover:border-[var(--app-border-strong)] rounded-xl text-left transition group cursor-pointer"
                     >
-                      <div className="flex items-center justify-between text-indigo-300 text-xs font-bold">
+                      <div className="flex items-center justify-between text-[#2B4D5F] dark:text-[#7EB3CC] text-xs font-bold">
                         <span>2. Rumusan TP</span>
                         <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition" />
                       </div>
-                      <p className="text-[10px] text-slate-400 mt-0.5">ABCD & HOTS C4-C6</p>
+                      <p className="text-[10px] text-[var(--app-text-muted)] mt-0.5">ABCD & HOTS C4-C6</p>
                     </button>
 
                     <button
                       onClick={() => handleNavigateTool('ai_atp')}
-                      className="p-2.5 bg-cyan-600/20 hover:bg-cyan-600/40 border border-cyan-500/40 rounded-xl text-left transition group"
+                      className="p-2.5 bg-[var(--app-surface-muted)] hover:bg-cyan-50 dark:hover:bg-cyan-950/35 border border-[var(--app-border)] hover:border-cyan-300 dark:hover:border-cyan-800/60 rounded-xl text-left transition group cursor-pointer"
                     >
-                      <div className="flex items-center justify-between text-cyan-300 text-xs font-bold">
+                      <div className="flex items-center justify-between text-cyan-700 dark:text-cyan-300 text-xs font-bold">
                         <span>3. Alur TP (ATP)</span>
                         <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition" />
                       </div>
-                      <p className="text-[10px] text-slate-400 mt-0.5">Urutan & Alokasi JP</p>
+                      <p className="text-[10px] text-[var(--app-text-muted)] mt-0.5">Urutan & Alokasi JP</p>
                     </button>
 
                     <button
                       onClick={() => handleNavigateTool('ai_prota')}
-                      className="p-2.5 bg-amber-600/20 hover:bg-amber-600/40 border border-amber-500/40 rounded-xl text-left transition group"
+                      className="p-2.5 bg-[var(--app-surface-muted)] hover:bg-amber-50 dark:hover:bg-amber-950/35 border border-[var(--app-border)] hover:border-amber-300 dark:hover:border-amber-800/60 rounded-xl text-left transition group cursor-pointer"
                     >
-                      <div className="flex items-center justify-between text-amber-300 text-xs font-bold">
+                      <div className="flex items-center justify-between text-amber-700 dark:text-amber-300 text-xs font-bold">
                         <span>4. PROTA</span>
                         <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition" />
                       </div>
-                      <p className="text-[10px] text-slate-400 mt-0.5">Distribusi Tahunan</p>
+                      <p className="text-[10px] text-[var(--app-text-muted)] mt-0.5">Distribusi Tahunan</p>
                     </button>
 
                     <button
                       onClick={() => handleNavigateTool('ai_prosem')}
-                      className="p-2.5 bg-emerald-600/20 hover:bg-emerald-600/40 border border-emerald-500/40 rounded-xl text-left transition group"
+                      className="p-2.5 bg-[var(--app-surface-muted)] hover:bg-emerald-50 dark:hover:bg-emerald-950/35 border border-[var(--app-border)] hover:border-emerald-300 dark:hover:border-emerald-800/60 rounded-xl text-left transition group cursor-pointer"
                     >
-                      <div className="flex items-center justify-between text-emerald-300 text-xs font-bold">
+                      <div className="flex items-center justify-between text-emerald-700 dark:text-emerald-300 text-xs font-bold">
                         <span>5. PROSEM</span>
                         <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition" />
                       </div>
-                      <p className="text-[10px] text-slate-400 mt-0.5">Matriks Pekan Efektif</p>
+                      <p className="text-[10px] text-[var(--app-text-muted)] mt-0.5">Matriks Pekan Efektif</p>
                     </button>
 
                     <button
                       onClick={() => handleNavigateTool('ai_kktp')}
-                      className="p-2.5 bg-teal-600/20 hover:bg-teal-600/40 border border-teal-500/40 rounded-xl text-left transition group"
+                      className="p-2.5 bg-[var(--app-surface-muted)] hover:bg-teal-50 dark:hover:bg-teal-950/35 border border-[var(--app-border)] hover:border-teal-300 dark:hover:border-teal-800/60 rounded-xl text-left transition group cursor-pointer"
                     >
-                      <div className="flex items-center justify-between text-teal-300 text-xs font-bold">
+                      <div className="flex items-center justify-between text-teal-700 dark:text-teal-300 text-xs font-bold">
                         <span>6. KKTP</span>
                         <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition" />
                       </div>
-                      <p className="text-[10px] text-slate-400 mt-0.5">Interval & Rubrik</p>
+                      <p className="text-[10px] text-[var(--app-text-muted)] mt-0.5">Interval & Rubrik</p>
                     </button>
 
                     <button
                       onClick={() => handleNavigateTool('ai_modul_ajar')}
-                      className="p-2.5 bg-purple-600/20 hover:bg-purple-600/40 border border-purple-500/40 rounded-xl text-left transition group"
+                      className="p-2.5 bg-[var(--app-surface-muted)] hover:bg-purple-50 dark:hover:bg-purple-950/35 border border-[var(--app-border)] hover:border-purple-300 dark:hover:border-purple-800/60 rounded-xl text-left transition group cursor-pointer"
                     >
-                      <div className="flex items-center justify-between text-purple-300 text-xs font-bold">
-                        <span>7. RPM (Rencana Pelaksanaan Modul)</span>
+                      <div className="flex items-center justify-between text-purple-700 dark:text-purple-300 text-xs font-bold">
+                        <span>7. RPM (Modul Ajar)</span>
                         <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition" />
                       </div>
-                      <p className="text-[10px] text-slate-400 mt-0.5">Sintaks Deep Learning</p>
+                      <p className="text-[10px] text-[var(--app-text-muted)] mt-0.5">Sintaks Deep Learning</p>
                     </button>
 
                     <button
                       onClick={() => handleNavigateTool('ai_lkpd')}
-                      className="p-2.5 bg-violet-600/20 hover:bg-violet-600/40 border border-violet-500/40 rounded-xl text-left transition group"
+                      className="p-2.5 bg-[var(--app-surface-muted)] hover:bg-violet-50 dark:hover:bg-violet-950/35 border border-[var(--app-border)] hover:border-violet-300 dark:hover:border-violet-800/60 rounded-xl text-left transition group cursor-pointer"
                     >
-                      <div className="flex items-center justify-between text-violet-300 text-xs font-bold">
+                      <div className="flex items-center justify-between text-violet-700 dark:text-violet-300 text-xs font-bold">
                         <span>8. LKPD Siswa</span>
                         <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition" />
                       </div>
-                      <p className="text-[10px] text-slate-400 mt-0.5">Lembar Kerja Siswa</p>
+                      <p className="text-[10px] text-[var(--app-text-muted)] mt-0.5">Lembar Kerja Siswa</p>
                     </button>
 
                     <button
                       onClick={() => handleNavigateTool('ai_rubrik_penilaian')}
-                      className="p-2.5 bg-pink-600/20 hover:bg-pink-600/40 border border-pink-500/40 rounded-xl text-left transition group"
+                      className="p-2.5 bg-[var(--app-surface-muted)] hover:bg-rose-50 dark:hover:bg-rose-950/35 border border-[var(--app-border)] hover:border-rose-300 dark:hover:border-rose-800/60 rounded-xl text-left transition group cursor-pointer"
                     >
-                      <div className="flex items-center justify-between text-pink-300 text-xs font-bold">
+                      <div className="flex items-center justify-between text-rose-700 dark:text-rose-300 text-xs font-bold">
                         <span>9. Rubrik Penilaian</span>
                         <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition" />
                       </div>
-                      <p className="text-[10px] text-slate-400 mt-0.5">Sikap 6C & Kinerja</p>
+                      <p className="text-[10px] text-[var(--app-text-muted)] mt-0.5">Sikap 6C & Kinerja</p>
                     </button>
                   </div>
                 </div>
               </div>
 
               {/* BUAT PERANGKAT SESUAI FORMAT SEKOLAH BANNER */}
-              <div className="bg-slate-900 border border-amber-500/40 p-4 sm:p-5 rounded-3xl shadow-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div className="bg-[var(--app-peach)] border border-[var(--app-peach-border)] p-4 sm:p-5 rounded-2xl shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div className="flex items-start sm:items-center space-x-3.5">
-                  <div className="w-12 h-12 rounded-2xl bg-amber-500/20 text-amber-300 border border-amber-500/40 flex items-center justify-center shrink-0 shadow-lg shadow-amber-500/10">
+                  <div className="w-12 h-12 rounded-2xl bg-[var(--app-surface)] text-[var(--app-peach-ink)] border border-[var(--app-peach-border)] flex items-center justify-center shrink-0">
                     <Sparkles className="w-6 h-6" />
                   </div>
                   <div>
                     <div className="flex items-center space-x-2 flex-wrap gap-1">
-                      <h4 className="text-sm sm:text-base font-black text-white">
+                      <h4 className="text-sm sm:text-base font-bold text-[var(--app-text)]">
                         Buat Perangkat Sesuai Format / Template Sekolah
                       </h4>
                       {customFormatConfig.useCustomFormat ? (
-                        <span className="px-2 py-0.5 rounded-full text-[9px] font-black bg-amber-500/30 text-amber-300 border border-amber-500/50">
+                        <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-amber-500/20 text-amber-800 dark:text-amber-200 border border-amber-400/50">
                           Format Kustom Aktif
                         </span>
                       ) : (
-                        <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-slate-800 text-slate-400 border border-slate-700">
+                        <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-[var(--app-surface)] text-[var(--app-text-muted)] border border-[var(--app-border)]">
                           Standar Kemendikdasmen
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-slate-300 mt-0.5">
+                    <p className="text-xs text-[var(--app-text-muted)] mt-0.5">
                       Generate 9 perangkat kurikulum (RPM / Modul Ajar, TP, ATP, PROTA, PROSEM, KKTP, LKPD, Rubrik) secara otomatis mengikuti struktur atau file template sekolah Anda.
                     </p>
                   </div>
                 </div>
                 <button
                   onClick={() => handleOpenPerangkatModal('modul_ajar')}
-                  className="w-full sm:w-auto px-5 py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black rounded-2xl text-xs sm:text-sm flex items-center justify-center space-x-2 transition shadow-xl shadow-amber-500/20 shrink-0"
+                  className="w-full sm:w-auto px-5 py-3 bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white font-bold rounded-xl text-xs sm:text-sm flex items-center justify-center space-x-2 transition shadow-sm shrink-0 cursor-pointer"
                 >
-                  <Zap className="w-4 h-4 fill-current text-slate-950" />
-                  <span>⚡ Buat Perangkat Sekarang</span>
+                  <Zap className="w-4 h-4 fill-current text-amber-300" />
+                  <span>Buat Perangkat Sekarang</span>
                 </button>
               </div>
 
               {/* TABS OF ANALYSIS RESULT */}
-              <div className="bg-slate-900 p-2 rounded-2xl border border-slate-800 flex flex-wrap items-center justify-between gap-1.5">
+              <div className="bg-[var(--app-surface)] p-2 rounded-2xl border border-[var(--app-border)] flex flex-wrap items-center justify-between gap-1.5">
                 <div className="flex items-center space-x-1 flex-wrap gap-1">
                   <button
                     onClick={() => setActiveResultTab('summary')}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center space-x-1.5 ${
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center space-x-1.5 cursor-pointer ${
                       activeResultTab === 'summary'
-                        ? 'bg-indigo-600 text-white shadow'
-                        : 'text-slate-400 hover:text-white hover:bg-slate-800'
+                        ? 'bg-[#2B4D5F] text-white shadow-sm'
+                        : 'text-[var(--app-text-muted)] hover:text-[var(--app-text)] hover:bg-[var(--app-surface-muted)]'
                     }`}
                   >
                     <Sparkles className="w-3 h-3" />
@@ -2586,10 +2584,10 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
 
                   <button
                     onClick={() => setActiveResultTab('elements')}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center space-x-1.5 ${
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center space-x-1.5 cursor-pointer ${
                       activeResultTab === 'elements'
-                        ? 'bg-indigo-600 text-white shadow'
-                        : 'text-slate-400 hover:text-white hover:bg-slate-800'
+                        ? 'bg-[#2B4D5F] text-white shadow-sm'
+                        : 'text-[var(--app-text-muted)] hover:text-[var(--app-text)] hover:bg-[var(--app-surface-muted)]'
                     }`}
                   >
                     <Layers className="w-3 h-3" />
@@ -2598,10 +2596,10 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
 
                   <button
                     onClick={() => setActiveResultTab('materials')}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center space-x-1.5 ${
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center space-x-1.5 cursor-pointer ${
                       activeResultTab === 'materials'
-                        ? 'bg-indigo-600 text-white shadow'
-                        : 'text-slate-400 hover:text-white hover:bg-slate-800'
+                        ? 'bg-[#2B4D5F] text-white shadow-sm'
+                        : 'text-[var(--app-text-muted)] hover:text-[var(--app-text)] hover:bg-[var(--app-surface-muted)]'
                     }`}
                   >
                     <Calendar className="w-3 h-3" />
@@ -2610,10 +2608,10 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
 
                   <button
                     onClick={() => setActiveResultTab('kktp')}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center space-x-1.5 ${
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center space-x-1.5 cursor-pointer ${
                       activeResultTab === 'kktp'
-                        ? 'bg-indigo-600 text-white shadow'
-                        : 'text-slate-400 hover:text-white hover:bg-slate-800'
+                        ? 'bg-[#2B4D5F] text-white shadow-sm'
+                        : 'text-[var(--app-text-muted)] hover:text-[var(--app-text)] hover:bg-[var(--app-surface-muted)]'
                     }`}
                   >
                     <Award className="w-3 h-3" />
@@ -2622,10 +2620,10 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
 
                   <button
                     onClick={() => setActiveResultTab('report')}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center space-x-1.5 ${
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center space-x-1.5 cursor-pointer ${
                       activeResultTab === 'report'
-                        ? 'bg-indigo-600 text-white shadow'
-                        : 'text-slate-400 hover:text-white hover:bg-slate-800'
+                        ? 'bg-[#2B4D5F] text-white shadow-sm'
+                        : 'text-[var(--app-text-muted)] hover:text-[var(--app-text)] hover:bg-[var(--app-surface-muted)]'
                     }`}
                   >
                     <FileText className="w-3 h-3" />
@@ -2634,65 +2632,65 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
 
                   <button
                     onClick={() => handleOpenPerangkatModal('modul_ajar')}
-                    className="px-3 py-1.5 rounded-xl text-xs font-black transition flex items-center space-x-1.5 bg-amber-500/20 text-amber-300 hover:bg-amber-500 hover:text-slate-950 border border-amber-500/40"
+                    className="px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center space-x-1.5 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200 hover:bg-amber-500 hover:text-slate-950 border border-amber-200 dark:border-amber-800/60 cursor-pointer"
                   >
                     <Zap className="w-3 h-3" />
-                    <span>⚡ Buat Perangkat Sekolah</span>
+                    <span>Buat Perangkat Sekolah</span>
                   </button>
                 </div>
 
                 <div className="flex items-center space-x-1">
                   <button
                     onClick={handleDownloadWord}
-                    className="p-1.5 bg-slate-800 hover:bg-slate-700 text-indigo-300 rounded-lg transition"
+                    className="p-1.5 bg-[var(--app-surface-muted)] hover:bg-[var(--app-accent-soft)] border border-[var(--app-border)] text-[#2B4D5F] dark:text-[#7EB3CC] rounded-lg transition cursor-pointer"
                     title="Unduh Laporan Word"
                   >
                     <Download className="w-3.5 h-3.5" />
                   </button>
                   <button
                     onClick={handleCopyReport}
-                    className="p-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg transition"
+                    className="p-1.5 bg-[var(--app-surface-muted)] hover:bg-[var(--app-accent-soft)] border border-[var(--app-border)] text-[var(--app-text-muted)] hover:text-[var(--app-text)] rounded-lg transition cursor-pointer"
                     title="Salin Teks"
                   >
-                    {copiedReport ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                    {copiedReport ? <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
                   </button>
                 </div>
               </div>
 
               {/* RESULT TAB 1: EXECUTIVE SUMMARY & DEEP LEARNING */}
               {activeResultTab === 'summary' && (
-                <div className="bg-slate-900 p-5 rounded-3xl border border-slate-800 space-y-4 text-xs">
-                  <div className="bg-indigo-950/40 border border-indigo-500/30 p-4 rounded-2xl space-y-2">
-                    <h4 className="font-extrabold text-indigo-300 text-sm flex items-center space-x-2">
-                      <Sparkles className="w-4 h-4 text-amber-300" />
+                <div className="bg-[var(--app-surface)] p-5 rounded-2xl border border-[var(--app-border)] space-y-4 text-xs shadow-sm">
+                  <div className="bg-[var(--app-accent-soft)] border border-[var(--app-border-strong)] p-4 rounded-2xl space-y-2">
+                    <h4 className="font-bold text-[#2B4D5F] dark:text-[#7EB3CC] text-sm flex items-center space-x-2">
+                      <Sparkles className="w-4 h-4 text-amber-500" />
                       <span>Ringkasan Eksekutif Analisis CP</span>
                     </h4>
-                    <p className="text-slate-200 leading-relaxed">
+                    <p className="text-[var(--app-text)] leading-relaxed">
                       {masterData.executiveSummary || 'Analisis mendalam Capaian Pembelajaran Kurikulum Berbasis Deep Learning (Mindful, Meaningful, & Joyful Learning).'}
                     </p>
                   </div>
 
                   {/* 3 PILAR DEEP LEARNING MATRIX */}
                   <div className="space-y-2">
-                    <h4 className="font-extrabold text-white text-xs uppercase tracking-wide">
+                    <h4 className="font-bold text-[var(--app-text)] text-xs uppercase tracking-wide">
                       Implementasi 3 Pilar Deep Learning Kemendikdasmen:
                     </h4>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                      <div className="bg-slate-950 p-3 rounded-2xl border border-slate-800 space-y-1">
-                        <div className="font-bold text-sky-300 text-[11px]">1. Mindful Learning</div>
-                        <p className="text-[10px] text-slate-400 leading-relaxed">
+                      <div className="bg-[var(--app-surface-muted)] p-3 rounded-2xl border border-[var(--app-border)] space-y-1">
+                        <div className="font-bold text-[#2B4D5F] dark:text-[#7EB3CC] text-[11px]">1. Mindful Learning</div>
+                        <p className="text-[10px] text-[var(--app-text-muted)] leading-relaxed">
                           Menumbuhkan kesadaran penuh, fokus, dan refleksi mendalam terhadap hakikat keilmuan {masterData.subject}.
                         </p>
                       </div>
-                      <div className="bg-slate-950 p-3 rounded-2xl border border-slate-800 space-y-1">
-                        <div className="font-bold text-amber-300 text-[11px]">2. Meaningful Learning</div>
-                        <p className="text-[10px] text-slate-400 leading-relaxed">
+                      <div className="bg-[var(--app-surface-muted)] p-3 rounded-2xl border border-[var(--app-border)] space-y-1">
+                        <div className="font-bold text-amber-700 dark:text-amber-300 text-[11px]">2. Meaningful Learning</div>
+                        <p className="text-[10px] text-[var(--app-text-muted)] leading-relaxed">
                           Menghubungkan materi secara kontekstual dengan masalah nyata dan kehidupan sehari-hari peserta didik.
                         </p>
                       </div>
-                      <div className="bg-slate-950 p-3 rounded-2xl border border-slate-800 space-y-1">
-                        <div className="font-bold text-emerald-300 text-[11px]">3. Joyful Learning</div>
-                        <p className="text-[10px] text-slate-400 leading-relaxed">
+                      <div className="bg-[var(--app-surface-muted)] p-3 rounded-2xl border border-[var(--app-border)] space-y-1">
+                        <div className="font-bold text-emerald-700 dark:text-emerald-300 text-[11px]">3. Joyful Learning</div>
+                        <p className="text-[10px] text-[var(--app-text-muted)] leading-relaxed">
                           Menciptakan pengalaman belajar interaktif, eksperimen eksploratif, dan kolaborasi yang menyenangkan.
                         </p>
                       </div>
@@ -2703,40 +2701,40 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
 
               {/* RESULT TAB 2: ELEMEN CP */}
               {activeResultTab === 'elements' && (
-                <div className="bg-slate-900 p-5 rounded-3xl border border-slate-800 space-y-3 text-xs">
-                  <h4 className="font-extrabold text-white text-sm flex items-center space-x-2">
-                    <Layers className="w-4 h-4 text-indigo-400" />
+                <div className="bg-[var(--app-surface)] p-5 rounded-2xl border border-[var(--app-border)] space-y-3 text-xs shadow-sm">
+                  <h4 className="font-bold text-[var(--app-text)] text-sm flex items-center space-x-2">
+                    <Layers className="w-4 h-4 text-[#2B4D5F] dark:text-[#7EB3CC]" />
                     <span>Dekomposisi Elemen Capaian Pembelajaran</span>
                   </h4>
                   <div className="space-y-3">
                     {masterData.elements?.map((el, i) => (
-                      <div key={i} className="bg-slate-950 p-3.5 rounded-2xl border border-slate-800 space-y-2">
+                      <div key={i} className="bg-[var(--app-surface-muted)] p-3.5 rounded-2xl border border-[var(--app-border)] space-y-2">
                         <div className="flex items-center justify-between">
-                          <span className="font-bold text-indigo-300 text-xs">
+                          <span className="font-bold text-[#2B4D5F] dark:text-[#7EB3CC] text-xs">
                             Elemen {i + 1}: {el.name}
                           </span>
-                          <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-indigo-900/50 text-indigo-300">
+                          <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-[var(--app-accent-soft)] text-[#2B4D5F] dark:text-[#7EB3CC] border border-[var(--app-border-strong)]">
                             Teridentifikasi
                           </span>
                         </div>
-                        <p className="text-slate-300 leading-relaxed text-[11px]">{el.description}</p>
+                        <p className="text-[var(--app-text)] leading-relaxed text-[11px]">{el.description}</p>
                         {el.competencies && el.competencies.length > 0 && (
                           <div className="flex flex-wrap gap-1 pt-1">
                             {el.competencies.map((c, ci) => (
-                              <span key={ci} className="px-2 py-0.5 bg-slate-800 text-slate-300 rounded text-[9px] font-mono">
+                              <span key={ci} className="px-2 py-0.5 bg-[var(--app-surface)] border border-[var(--app-border)] text-[var(--app-text-muted)] rounded text-[9px] font-mono">
                                 • {c}
                               </span>
                             ))}
                           </div>
                         )}
                         {el.essentialMaterials && el.essentialMaterials.length > 0 && (
-                          <div className="pt-1.5 border-t border-slate-800/70">
-                            <span className="text-[9px] uppercase tracking-wider font-bold text-emerald-400 block mb-1">
+                          <div className="pt-1.5 border-t border-[var(--app-border)]">
+                            <span className="text-[9px] uppercase tracking-wider font-bold text-emerald-700 dark:text-emerald-300 block mb-1">
                               Lingkup Materi Ajar Sesuai CP:
                             </span>
                             <div className="flex flex-wrap gap-1">
                               {el.essentialMaterials.map((em, ei) => (
-                                <span key={ei} className="px-2 py-0.5 bg-emerald-950/60 border border-emerald-700/40 text-emerald-300 rounded text-[10px] font-semibold">
+                                <span key={ei} className="px-2 py-0.5 bg-emerald-50 dark:bg-emerald-950/35 border border-emerald-200 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-200 rounded text-[10px] font-semibold">
                                   {em}
                                 </span>
                               ))}
@@ -2751,30 +2749,30 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
 
               {/* RESULT TAB 3: MATRIKS DISTRIBUSI SEMESTER 1 & 2 */}
               {activeResultTab === 'materials' && (
-                <div className="bg-slate-900 p-5 rounded-3xl border border-slate-800 space-y-4 text-xs">
+                <div className="bg-[var(--app-surface)] p-5 rounded-2xl border border-[var(--app-border)] space-y-4 text-xs shadow-sm">
                   {/* Semester 1 */}
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="font-bold text-indigo-300 text-xs flex items-center space-x-1.5">
-                        <span className="w-2 h-2 rounded-full bg-indigo-400" />
+                      <span className="font-bold text-[#2B4D5F] dark:text-[#7EB3CC] text-xs flex items-center space-x-1.5">
+                        <Layers className="w-3.5 h-3.5" />
                         <span>Semester 1 (Ganjil) — {masterData.materialsSem1.length} Bab/TP ({masterData.materialsSem1.reduce((s, m) => s + (Number(m.allocatedHours) || 0), 0)} JP)</span>
                       </span>
                     </div>
                     <div className="space-y-2">
                       {masterData.materialsSem1.map((m, idx) => (
-                        <div key={idx} className="bg-slate-950 p-3 rounded-2xl border border-slate-800/80 space-y-1">
+                        <div key={idx} className="bg-[var(--app-surface-muted)] p-3 rounded-2xl border border-[var(--app-border)] space-y-1">
                           <div className="flex items-center justify-between gap-2">
-                            <span className="font-bold text-white text-xs">{m.tpCode}: {m.essentialMaterial}</span>
-                            <span className="text-[10px] font-mono text-emerald-400 font-bold shrink-0">{m.allocatedHours} JP</span>
+                            <span className="font-bold text-[var(--app-text)] text-xs">{m.tpCode}: {m.essentialMaterial}</span>
+                            <span className="text-[10px] font-mono tabular-nums text-emerald-700 dark:text-emerald-300 font-bold shrink-0">{m.allocatedHours} JP</span>
                           </div>
                           {m.elementName && (
-                            <span className="inline-block px-2 py-0.5 rounded bg-indigo-950/70 border border-indigo-700/40 text-indigo-300 text-[10px] font-semibold">
+                            <span className="inline-block px-2 py-0.5 rounded bg-[var(--app-accent-soft)] border border-[var(--app-border-strong)] text-[#2B4D5F] dark:text-[#7EB3CC] text-[10px] font-semibold">
                               Elemen: {m.elementName}
                             </span>
                           )}
-                          <p className="text-[11px] text-slate-300 leading-relaxed">{m.tpName}</p>
-                          <div className="flex flex-wrap gap-2 text-[10px] text-slate-400 pt-1">
-                            <span>Asesmen: <span className="text-slate-300">{m.assessmentStrategy}</span></span>
+                          <p className="text-[11px] text-[var(--app-text)] leading-relaxed">{m.tpName}</p>
+                          <div className="flex flex-wrap gap-2 text-[10px] text-[var(--app-text-muted)] pt-1">
+                            <span>Asesmen: <span className="text-[var(--app-text)] font-medium">{m.assessmentStrategy}</span></span>
                           </div>
                         </div>
                       ))}
@@ -2782,28 +2780,28 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
                   </div>
 
                   {/* Semester 2 */}
-                  <div className="space-y-2 pt-2 border-t border-slate-800">
+                  <div className="space-y-2 pt-2 border-t border-[var(--app-border)]">
                     <div className="flex items-center justify-between">
-                      <span className="font-bold text-violet-300 text-xs flex items-center space-x-1.5">
-                        <span className="w-2 h-2 rounded-full bg-violet-400" />
+                      <span className="font-bold text-teal-700 dark:text-teal-300 text-xs flex items-center space-x-1.5">
+                        <Layers className="w-3.5 h-3.5" />
                         <span>Semester 2 (Genap) — {masterData.materialsSem2.length} Bab/TP ({masterData.materialsSem2.reduce((s, m) => s + (Number(m.allocatedHours) || 0), 0)} JP)</span>
                       </span>
                     </div>
                     <div className="space-y-2">
                       {masterData.materialsSem2.map((m, idx) => (
-                        <div key={idx} className="bg-slate-950 p-3 rounded-2xl border border-slate-800/80 space-y-1">
+                        <div key={idx} className="bg-[var(--app-surface-muted)] p-3 rounded-2xl border border-[var(--app-border)] space-y-1">
                           <div className="flex items-center justify-between gap-2">
-                            <span className="font-bold text-white text-xs">{m.tpCode}: {m.essentialMaterial}</span>
-                            <span className="text-[10px] font-mono text-emerald-400 font-bold shrink-0">{m.allocatedHours} JP</span>
+                            <span className="font-bold text-[var(--app-text)] text-xs">{m.tpCode}: {m.essentialMaterial}</span>
+                            <span className="text-[10px] font-mono tabular-nums text-emerald-700 dark:text-emerald-300 font-bold shrink-0">{m.allocatedHours} JP</span>
                           </div>
                           {m.elementName && (
-                            <span className="inline-block px-2 py-0.5 rounded bg-violet-950/70 border border-violet-700/40 text-violet-300 text-[10px] font-semibold">
+                            <span className="inline-block px-2 py-0.5 rounded bg-teal-50 dark:bg-teal-950/35 border border-teal-200 dark:border-teal-800/60 text-teal-700 dark:text-teal-300 text-[10px] font-semibold">
                               Elemen: {m.elementName}
                             </span>
                           )}
-                          <p className="text-[11px] text-slate-300 leading-relaxed">{m.tpName}</p>
-                          <div className="flex flex-wrap gap-2 text-[10px] text-slate-400 pt-1">
-                            <span>Asesmen: <span className="text-slate-300">{m.assessmentStrategy}</span></span>
+                          <p className="text-[11px] text-[var(--app-text)] leading-relaxed">{m.tpName}</p>
+                          <div className="flex flex-wrap gap-2 text-[10px] text-[var(--app-text-muted)] pt-1">
+                            <span>Asesmen: <span className="text-[var(--app-text)] font-medium">{m.assessmentStrategy}</span></span>
                           </div>
                         </div>
                       ))}
@@ -2814,42 +2812,42 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
 
               {/* RESULT TAB 4: KKTP & 6C */}
               {activeResultTab === 'kktp' && (
-                <div className="bg-slate-900 p-5 rounded-3xl border border-slate-800 space-y-4 text-xs">
+                <div className="bg-[var(--app-surface)] p-5 rounded-2xl border border-[var(--app-border)] space-y-4 text-xs shadow-sm">
                   <div className="space-y-2">
-                    <h4 className="font-extrabold text-white text-xs uppercase tracking-wide">
+                    <h4 className="font-bold text-[var(--app-text)] text-xs uppercase tracking-wide">
                       Kriteria Ketercapaian Tujuan Pembelajaran (KKTP):
                     </h4>
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                      <div className="bg-slate-950 p-3 rounded-2xl border border-rose-800/40 text-center space-y-0.5">
-                        <div className="text-[10px] text-rose-400 font-bold">Perlu Bimbingan</div>
-                        <div className="text-sm font-bold text-white font-mono">&lt; 65</div>
-                        <p className="text-[9px] text-slate-400">Intervensi khusus</p>
+                      <div className="bg-rose-50 dark:bg-rose-950/30 p-3 rounded-2xl border border-rose-200 dark:border-rose-800/60 text-center space-y-0.5">
+                        <div className="text-[10px] text-rose-700 dark:text-rose-300 font-bold">Perlu Bimbingan</div>
+                        <div className="text-sm font-bold text-[var(--app-text)] font-mono tabular-nums">&lt; 65</div>
+                        <p className="text-[9px] text-[var(--app-text-muted)]">Intervensi khusus</p>
                       </div>
-                      <div className="bg-slate-950 p-3 rounded-2xl border border-amber-800/40 text-center space-y-0.5">
-                        <div className="text-[10px] text-amber-400 font-bold">Cukup</div>
-                        <div className="text-sm font-bold text-white font-mono">65 - 74</div>
-                        <p className="text-[9px] text-slate-400">Remedial indikator</p>
+                      <div className="bg-amber-50 dark:bg-amber-950/30 p-3 rounded-2xl border border-amber-200 dark:border-amber-800/60 text-center space-y-0.5">
+                        <div className="text-[10px] text-amber-700 dark:text-amber-300 font-bold">Cukup</div>
+                        <div className="text-sm font-bold text-[var(--app-text)] font-mono tabular-nums">65 - 74</div>
+                        <p className="text-[9px] text-[var(--app-text-muted)]">Remedial indikator</p>
                       </div>
-                      <div className="bg-slate-950 p-3 rounded-2xl border border-sky-800/40 text-center space-y-0.5">
-                        <div className="text-[10px] text-sky-400 font-bold">Baik</div>
-                        <div className="text-sm font-bold text-white font-mono">75 - 87</div>
-                        <p className="text-[9px] text-slate-400">Tuntas tujuan</p>
+                      <div className="bg-[var(--app-accent-soft)] p-3 rounded-2xl border border-[var(--app-border-strong)] text-center space-y-0.5">
+                        <div className="text-[10px] text-[#2B4D5F] dark:text-[#7EB3CC] font-bold">Baik</div>
+                        <div className="text-sm font-bold text-[var(--app-text)] font-mono tabular-nums">75 - 87</div>
+                        <p className="text-[9px] text-[var(--app-text-muted)]">Tuntas tujuan</p>
                       </div>
-                      <div className="bg-slate-950 p-3 rounded-2xl border border-emerald-800/40 text-center space-y-0.5">
-                        <div className="text-[10px] text-emerald-400 font-bold">Sangat Baik</div>
-                        <div className="text-sm font-bold text-white font-mono">88 - 100</div>
-                        <p className="text-[9px] text-slate-400">Pengayaan mandiri</p>
+                      <div className="bg-emerald-50 dark:bg-emerald-950/30 p-3 rounded-2xl border border-emerald-200 dark:border-emerald-800/60 text-center space-y-0.5">
+                        <div className="text-[10px] text-emerald-700 dark:text-emerald-300 font-bold">Sangat Baik</div>
+                        <div className="text-sm font-bold text-[var(--app-text)] font-mono tabular-nums">88 - 100</div>
+                        <p className="text-[9px] text-[var(--app-text-muted)]">Pengayaan mandiri</p>
                       </div>
                     </div>
                   </div>
 
-                  <div className="space-y-2 pt-2 border-t border-slate-800">
-                    <h4 className="font-extrabold text-white text-xs uppercase tracking-wide">
+                  <div className="space-y-2 pt-2 border-t border-[var(--app-border)]">
+                    <h4 className="font-bold text-[var(--app-text)] text-xs uppercase tracking-wide">
                       Penguatan 6 Dimensi Karakter (6C) Kemendikdasmen:
                     </h4>
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                       {['Character (Karakter Mulia)', 'Citizenship (Kewargaan)', 'Critical Thinking (Nalar Kritis)', 'Creativity (Kreativitas)', 'Collaboration (Kolaborasi)', 'Communication (Komunikasi)'].map((c, idx) => (
-                        <div key={idx} className="bg-slate-950 p-2.5 rounded-xl border border-slate-800/80 text-[10px] font-semibold text-slate-200">
+                        <div key={idx} className="bg-[var(--app-surface-muted)] p-2.5 rounded-xl border border-[var(--app-border)] text-[10px] font-semibold text-[var(--app-text)]">
                           ✓ {c}
                         </div>
                       ))}
@@ -2860,33 +2858,33 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
 
               {/* RESULT TAB 5: FULL REPORT MARKDOWN */}
               {activeResultTab === 'report' && (
-                <div className="bg-slate-900 p-5 rounded-3xl border border-slate-800 space-y-3 text-xs">
+                <div className="bg-[var(--app-surface)] p-5 rounded-2xl border border-[var(--app-border)] space-y-3 text-xs shadow-sm">
                   <div className="flex items-center justify-between">
-                    <h4 className="font-extrabold text-white text-sm">Laporan Hasil Analisis Utuh</h4>
+                    <h4 className="font-bold text-[var(--app-text)] text-sm">Laporan Hasil Analisis Utuh</h4>
                     <button
                       onClick={handleCopyReport}
-                      className="text-xs text-indigo-400 hover:text-white font-bold flex items-center space-x-1"
+                      className="text-xs text-[#2B4D5F] dark:text-[#7EB3CC] hover:underline font-bold flex items-center space-x-1 cursor-pointer"
                     >
                       <Copy className="w-3.5 h-3.5" />
                       <span>{copiedReport ? 'Tersalin!' : 'Salin Semua'}</span>
                     </button>
                   </div>
-                  <pre className="p-4 bg-slate-950 rounded-2xl border border-slate-800 text-slate-300 font-mono text-[11px] leading-relaxed overflow-x-auto max-h-[400px] overflow-y-auto whitespace-pre-wrap">
+                  <pre className="p-4 bg-[var(--app-surface-muted)] rounded-2xl border border-[var(--app-border)] text-[var(--app-text)] font-mono text-[11px] leading-relaxed overflow-x-auto max-h-[400px] overflow-y-auto whitespace-pre-wrap">
                     {masterData.fullMarkdownReport || masterData.executiveSummary}
                   </pre>
                 </div>
               )}
             </div>
           ) : (
-            <div className="bg-slate-900/60 border border-slate-800 rounded-3xl p-10 text-center space-y-4 flex flex-col items-center justify-center min-h-[380px]">
-              <div className="w-16 h-16 rounded-3xl bg-indigo-600/10 text-indigo-400 flex items-center justify-center border border-indigo-500/20">
+            <div className="bg-[var(--app-surface)] border border-[var(--app-border)] rounded-2xl p-10 text-center space-y-4 flex flex-col items-center justify-center min-h-[380px] shadow-sm">
+              <div className="w-16 h-16 rounded-2xl bg-[var(--app-accent-soft)] text-[#2B4D5F] dark:text-[#7EB3CC] flex items-center justify-center border border-[var(--app-border-strong)]">
                 <FileSearch className="w-8 h-8" />
               </div>
               <div className="max-w-md space-y-1">
-                <h3 className="text-base font-extrabold text-white">Belum Ada Dokumen CP Dianalisis</h3>
-                <p className="text-xs text-slate-400">
+                <h3 className="text-base font-bold text-[var(--app-text)]">Belum Ada Dokumen CP Dianalisis</h3>
+                <p className="text-xs text-[var(--app-text-muted)]">
                   {isAdmin
-                    ? 'Unggah file CP resmi Anda di kolom sebelah kiri untuk memulai analisis mendalam berbasis AMD Engine dan menjadikannya master acuan seluruh perangkat ajar.'
+                    ? 'Unggah file CP resmi Anda di kolom sebelah kiri untuk memulai analisis mendalam dan menjadikannya master acuan seluruh perangkat ajar.'
                     : 'Administrator belum mengunggah berkas CP resmi acuan. Silakan hubungi Administrator untuk sinkronisasi kurikulum.'}
                 </p>
               </div>
@@ -2898,31 +2896,31 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
       {/* MODAL: BUAT PERANGKAT AJAR SESUAI FORMAT / TEMPLATE SEKOLAH */}
       {/* ========================================================================= */}
       {showPerangkatModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/85 backdrop-blur-md animate-in fade-in overflow-y-auto">
-          <div className="bg-slate-900 border border-slate-700 rounded-3xl max-w-6xl w-full shadow-2xl flex flex-col max-h-[92vh] overflow-hidden my-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/65 backdrop-blur-sm animate-in fade-in overflow-y-auto">
+          <div className="bg-[var(--app-surface)] border border-[var(--app-border)] rounded-2xl max-w-6xl w-full shadow-2xl flex flex-col max-h-[92vh] overflow-hidden my-auto">
             {/* Modal Header */}
-            <div className="p-4 sm:p-5 border-b border-slate-800 bg-slate-950/70 flex items-center justify-between gap-3">
+            <div className="p-4 sm:p-5 border-b border-[var(--app-border)] bg-gradient-to-r from-[#2B4D5F] to-[#223E4D] text-white flex items-center justify-between gap-3">
               <div className="flex items-center space-x-3">
-                <div className="w-10 h-10 rounded-2xl bg-amber-500/20 text-amber-300 border border-amber-500/40 flex items-center justify-center shadow-lg shadow-amber-500/10 shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-white/15 text-amber-300 border border-white/25 flex items-center justify-center shrink-0">
                   <Sparkles className="w-5 h-5" />
                 </div>
                 <div>
                   <div className="flex items-center space-x-2">
-                    <span className="px-2 py-0.5 rounded-full text-[9px] font-black bg-amber-500/30 text-amber-300 border border-amber-500/50">
+                    <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-amber-400/20 text-amber-200 border border-amber-300/40">
                       FORMAT SEKOLAH
                     </span>
-                    <span className="text-xs text-slate-400 font-mono">
+                    <span className="text-xs text-white/80 font-mono">
                       {masterData?.subject || subject} • {masterData?.phase || phase} • Kelas {masterData?.grade || grade} • TA {masterData?.academicYear || '2025/2026'}
                     </span>
                   </div>
-                  <h3 className="text-base sm:text-lg font-black text-white mt-0.5">
+                  <h3 className="text-base sm:text-lg font-bold text-white mt-0.5">
                     Buat Perangkat Pembelajaran Sesuai Format / Template Sekolah
                   </h3>
                 </div>
               </div>
               <button
                 onClick={() => setShowPerangkatModal(false)}
-                className="p-2 text-slate-400 hover:text-white rounded-xl bg-slate-800 hover:bg-slate-700 transition"
+                className="p-2 text-white/80 hover:text-white rounded-xl bg-white/10 hover:bg-white/20 transition cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -2931,10 +2929,10 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
             {/* Modal Body: 2 Columns */}
             <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 overflow-y-auto">
               {/* LEFT COLUMN: Controls & Document Selection (5 Cols) */}
-              <div className="lg:col-span-5 p-4 sm:p-5 border-b lg:border-b-0 lg:border-r border-slate-800 space-y-4 bg-slate-950/40">
+              <div className="lg:col-span-5 p-4 sm:p-5 border-b lg:border-b-0 lg:border-r border-[var(--app-border)] space-y-4 bg-[var(--app-surface-muted)]">
                 {/* School Format Settings */}
                 <div className="space-y-2">
-                  <label className="text-xs font-black text-amber-300 uppercase tracking-wider flex items-center space-x-1.5">
+                  <label className="text-xs font-bold text-amber-700 dark:text-amber-300 uppercase tracking-wider flex items-center space-x-1.5">
                     <Sliders className="w-3.5 h-3.5" />
                     <span>Format & Template Acuan:</span>
                   </label>
@@ -2962,8 +2960,8 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
                 {/* Parameters */}
                 <div className="grid grid-cols-2 gap-2 text-xs">
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 mb-1">Semester</label>
-                    <div className="grid grid-cols-3 gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
+                    <label className="block text-[10px] font-bold text-[var(--app-text-muted)] mb-1">Semester</label>
+                    <div className="grid grid-cols-3 gap-1 bg-[var(--app-surface)] p-1 rounded-xl border border-[var(--app-border)]">
                       {(['Semester 1', 'Semester 2', '1 Tahun'] as const).map((sem) => (
                         <button
                           key={sem}
@@ -2972,10 +2970,10 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
                             setSelectedDocSemester(sem);
                             triggerGenerateDoc(selectedDocType, sem);
                           }}
-                          className={`py-1.5 px-1 rounded-lg text-[11px] font-bold transition text-center ${
+                          className={`py-1.5 px-1 rounded-lg text-[11px] font-bold transition text-center cursor-pointer ${
                             selectedDocSemester === sem
-                              ? 'bg-indigo-600 text-white shadow'
-                              : 'text-slate-400 hover:text-white'
+                              ? 'bg-[#2B4D5F] text-white shadow-sm'
+                              : 'text-[var(--app-text-muted)] hover:text-[var(--app-text)]'
                           }`}
                         >
                           {sem}
@@ -2985,14 +2983,14 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
                   </div>
 
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 mb-1">Model Belajar</label>
+                    <label className="block text-[10px] font-bold text-[var(--app-text-muted)] mb-1">Model Belajar</label>
                     <select
                       value={selectedLearningModel}
                       onChange={(e) => {
                         setSelectedLearningModel(e.target.value);
                         setTimeout(() => triggerGenerateDoc(selectedDocType, selectedDocSemester), 100);
                       }}
-                      className="w-full p-2 bg-slate-950 border border-slate-800 rounded-xl text-white text-xs focus:outline-none focus:border-indigo-500"
+                      className="saas-input w-full p-2 text-xs"
                     >
                       <option value="Problem-Based Learning (PBL)">Problem-Based Learning</option>
                       <option value="Project-Based Learning (PjBL)">Project-Based Learning</option>
@@ -3005,7 +3003,7 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
 
                 {/* Topic Selector from CP Distribution */}
                 <div className="space-y-1 text-xs">
-                  <label className="block text-[10px] font-bold text-slate-400">
+                  <label className="block text-[10px] font-bold text-[var(--app-text-muted)]">
                     Fokus Topik / Materi Pembelajaran ({selectedDocSemester}):
                   </label>
                   <select
@@ -3014,7 +3012,7 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
                       setSelectedTopic(e.target.value);
                       setTimeout(() => triggerGenerateDoc(selectedDocType, selectedDocSemester), 100);
                     }}
-                    className="w-full p-2 bg-slate-950 border border-slate-800 rounded-xl text-white text-xs focus:outline-none focus:border-indigo-500"
+                    className="saas-input w-full p-2 text-xs"
                   >
                     <option value="">Semua Materi / Otomatis dari CP ({selectedDocSemester})</option>
                     {(selectedDocSemester === 'Semester 1'
@@ -3031,10 +3029,10 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
                 </div>
 
                 {/* 9 Document List Selection */}
-                <div className="space-y-1.5 pt-2 border-t border-slate-800">
-                  <label className="text-[11px] font-bold text-slate-300 flex items-center justify-between">
+                <div className="space-y-1.5 pt-2 border-t border-[var(--app-border)]">
+                  <label className="text-[11px] font-bold text-[var(--app-text)] flex items-center justify-between">
                     <span>Pilih Jenis Perangkat Ajar:</span>
-                    <span className="text-[10px] text-indigo-400 font-mono">10 Jenis</span>
+                    <span className="text-[10px] text-[#2B4D5F] dark:text-[#7EB3CC] font-mono">10 Jenis</span>
                   </label>
                   <div className="space-y-1 max-h-[260px] overflow-y-auto pr-1">
                     {[
@@ -3056,20 +3054,20 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
                           setSelectedDocType(doc.id);
                           triggerGenerateDoc(doc.id, selectedDocSemester);
                         }}
-                        className={`w-full p-2.5 rounded-xl text-left transition flex items-center justify-between border ${
+                        className={`w-full p-2.5 rounded-xl text-left transition flex items-center justify-between border cursor-pointer ${
                           selectedDocType === doc.id
-                            ? 'bg-amber-500/20 border-amber-500/50 text-white shadow-md'
-                            : 'bg-slate-950/60 hover:bg-slate-800/80 border-slate-800 text-slate-300'
+                            ? 'bg-[var(--app-accent-soft)] border-[var(--app-border-strong)] text-[var(--app-text)] shadow-sm'
+                            : 'bg-[var(--app-surface)] hover:bg-[var(--app-accent-soft)]/50 border-[var(--app-border)] text-[var(--app-text)]'
                         }`}
                       >
                         <div>
-                          <div className={`text-xs font-bold ${selectedDocType === doc.id ? 'text-amber-300' : 'text-slate-200'}`}>
+                          <div className={`text-xs font-bold ${selectedDocType === doc.id ? 'text-[#2B4D5F] dark:text-[#7EB3CC]' : 'text-[var(--app-text)]'}`}>
                             {doc.label}
                           </div>
-                          <div className="text-[10px] text-slate-400">{doc.desc}</div>
+                          <div className="text-[10px] text-[var(--app-text-muted)]">{doc.desc}</div>
                         </div>
                         {selectedDocType === doc.id && (
-                          <Check className="w-4 h-4 text-amber-400 shrink-0" />
+                          <Check className="w-4 h-4 text-[#2B4D5F] dark:text-[#7EB3CC] shrink-0" />
                         )}
                       </button>
                     ))}
@@ -3080,16 +3078,16 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
                   type="button"
                   onClick={() => triggerGenerateDoc(selectedDocType, selectedDocSemester)}
                   disabled={isGeneratingDoc}
-                  className="w-full py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black rounded-xl text-xs flex items-center justify-center space-x-2 transition shadow-lg disabled:opacity-50"
+                  className="w-full py-3 bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white font-bold rounded-xl text-xs flex items-center justify-center space-x-2 transition shadow-sm disabled:opacity-50 cursor-pointer"
                 >
                   {isGeneratingDoc ? (
                     <>
-                      <RefreshCw className="w-4 h-4 animate-spin text-slate-950" />
+                      <RefreshCw className="w-4 h-4 animate-spin" />
                       <span>Menyusun Dokumen Format Sekolah...</span>
                     </>
                   ) : (
                     <>
-                      <Sparkles className="w-4 h-4 text-slate-950" />
+                      <Sparkles className="w-4 h-4 text-amber-300" />
                       <span>Terapkan Format & Susun Ulang Dokumen</span>
                     </>
                   )}
@@ -3097,14 +3095,14 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
               </div>
 
               {/* RIGHT COLUMN: Live Document Preview & Export Toolbar (7 Cols) */}
-              <div className="lg:col-span-7 p-4 sm:p-5 flex flex-col space-y-3 bg-slate-900 overflow-hidden">
+              <div className="lg:col-span-7 p-4 sm:p-5 flex flex-col space-y-3 bg-[var(--app-surface)] overflow-hidden">
                 {/* Export Action Bar */}
-                <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 bg-slate-950 rounded-2xl border border-slate-800">
+                <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 bg-[var(--app-surface-muted)] rounded-2xl border border-[var(--app-border)]">
                   <div className="flex items-center space-x-2">
-                    <span className="w-2 h-2 rounded-full bg-emerald-400" />
-                    <span className="text-xs font-bold text-white">Preview Dokumen</span>
+                    <FileText className="w-4 h-4 text-[#2B4D5F] dark:text-[#7EB3CC]" />
+                    <span className="text-xs font-bold text-[var(--app-text)]">Preview Dokumen</span>
                     {customFormatConfig.useCustomFormat && (
-                      <span className="px-2 py-0.5 rounded-full text-[9px] bg-amber-500/30 text-amber-300 font-bold border border-amber-500/50">
+                      <span className="px-2 py-0.5 rounded-full text-[9px] bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 font-bold border border-amber-200 dark:border-amber-800/60">
                         Template Sekolah
                       </span>
                     )}
@@ -3113,7 +3111,7 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
                   <div className="flex items-center space-x-1.5">
                     <button
                       onClick={handleDownloadPerangkatWord}
-                      className="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold flex items-center space-x-1.5 transition shadow"
+                      className="px-3 py-1.5 bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white rounded-xl text-xs font-bold flex items-center space-x-1.5 transition shadow-sm cursor-pointer"
                       title="Unduh Microsoft Word (.doc)"
                     >
                       <Download className="w-3.5 h-3.5" />
@@ -3122,7 +3120,7 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
 
                     <button
                       onClick={handleDownloadPerangkatExcel}
-                      className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold flex items-center space-x-1.5 transition shadow"
+                      className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center space-x-1.5 transition shadow-sm cursor-pointer"
                       title="Unduh Spreadsheet Excel (.xlsx)"
                     >
                       <FileSpreadsheetIcon className="w-3.5 h-3.5" />
@@ -3131,7 +3129,7 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
 
                     <button
                       onClick={handlePrintPerangkatPdf}
-                      className="p-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl transition"
+                      className="p-1.5 bg-[var(--app-surface)] hover:bg-[var(--app-accent-soft)] border border-[var(--app-border)] text-[var(--app-text)] rounded-xl transition cursor-pointer"
                       title="Cetak atau Simpan PDF"
                     >
                       <Printer className="w-3.5 h-3.5" />
@@ -3139,38 +3137,38 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
 
                     <button
                       onClick={handleCopyPerangkat}
-                      className="p-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl transition"
+                      className="p-1.5 bg-[var(--app-surface)] hover:bg-[var(--app-accent-soft)] border border-[var(--app-border)] text-[var(--app-text)] rounded-xl transition cursor-pointer"
                       title="Salin Teks"
                     >
-                      {copiedDoc ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                      {copiedDoc ? <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
                     </button>
                   </div>
                 </div>
 
-                {/* Live Document Render Card */}
-                <div className="flex-1 bg-slate-950 rounded-2xl border border-slate-800 p-4 sm:p-6 overflow-y-auto max-h-[500px] text-xs font-sans space-y-4">
+                {/* Live Document Render Card (Printable Paper Sheet) */}
+                <div className="flex-1 bg-white text-slate-900 rounded-2xl border border-[var(--app-border)] p-4 sm:p-6 overflow-y-auto max-h-[500px] text-xs font-sans space-y-4 shadow-sm">
                   {isGeneratingDoc ? (
-                    <div className="h-64 flex flex-col items-center justify-center space-y-3 text-slate-400">
-                      <RefreshCw className="w-8 h-8 animate-spin text-amber-400" />
+                    <div className="h-64 flex flex-col items-center justify-center space-y-3 text-slate-500">
+                      <RefreshCw className="w-8 h-8 animate-spin text-[#2B4D5F]" />
                       <p className="text-xs">Menyusun dokumen berdasarkan format / template sekolah...</p>
                     </div>
                   ) : generatedDocContent ? (
                     <div className="space-y-4">
                       {/* Kop Sekolah Preview */}
-                      <div className="text-center pb-3 border-b-2 border-slate-700 space-y-0.5">
-                        <div className="font-extrabold text-xs uppercase tracking-widest text-slate-400">
+                      <div className="text-center pb-3 border-b-2 border-slate-800 space-y-0.5">
+                        <div className="font-bold text-xs uppercase tracking-widest text-slate-600">
                           PEMERINTAH PROVINSI MALUKU / DINAS PENDIDIKAN
                         </div>
-                        <div className="font-black text-sm uppercase text-white">
+                        <div className="font-black text-sm uppercase text-slate-950">
                           {masterData?.schoolName || schoolName}
                         </div>
-                        <div className="text-[10px] text-slate-400">
+                        <div className="text-[10px] text-slate-600">
                           Jl. Pendidikan No. 30, Maluku Tengah • Akreditasi A • Tahun Ajaran {masterData?.academicYear || '2025/2026'}
                         </div>
                       </div>
 
                       {/* Markdown Document Content */}
-                      <pre className="text-slate-300 font-mono text-[11px] leading-relaxed whitespace-pre-wrap">
+                      <pre className="text-slate-800 font-mono text-[11px] leading-relaxed whitespace-pre-wrap">
                         {generatedDocContent}
                       </pre>
                     </div>
@@ -3185,14 +3183,14 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
             </div>
 
             {/* Modal Footer */}
-            <div className="p-4 bg-slate-950 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+            <div className="p-4 bg-[var(--app-surface-muted)] border-t border-[var(--app-border)] flex items-center justify-between text-xs text-[var(--app-text-muted)]">
               <div className="flex items-center space-x-2">
-                <CheckCheck className="w-4 h-4 text-emerald-400" />
+                <CheckCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                 <span>Dokumen otomatis tersinkronisasi dengan analisis CP & Kalender Pendidikan</span>
               </div>
               <button
                 onClick={() => setShowPerangkatModal(false)}
-                className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl font-bold transition"
+                className="px-4 py-2 bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white rounded-xl font-bold transition cursor-pointer"
               >
                 Selesai
               </button>

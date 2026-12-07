@@ -96,23 +96,23 @@ export const ThemeCustomizerModal: React.FC<ThemeCustomizerModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 md:p-6 overflow-y-auto">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs transition-opacity"
+        className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm transition-opacity"
         onClick={handleCancel}
       />
 
       {/* Modal Container */}
-      <div className="relative w-full max-w-3xl rounded-xl bg-white border border-slate-200 shadow-xl overflow-hidden flex flex-col max-h-[92dvh] z-10">
+      <div className="relative w-full max-w-3xl rounded-2xl bg-[var(--app-surface)] text-[var(--app-text)] border border-[var(--app-border)] shadow-2xl overflow-hidden flex flex-col max-h-[92dvh] z-10">
         {/* Modal Header */}
-        <div className="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-[var(--app-border)] bg-[var(--app-canvas)]/70 flex items-center justify-between gap-2 shrink-0">
+        <div className="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-[var(--app-border)] bg-[var(--app-surface-muted)] flex items-center justify-between gap-2 shrink-0">
           <div className="flex items-center space-x-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-lg bg-[#2B4D5F] text-white flex items-center justify-center shadow-xs shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-[#2B4D5F] text-white flex items-center justify-center shrink-0">
               <Palette className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <h2 className="text-sm font-bold text-slate-900 leading-tight">
+              <h2 className="text-sm font-bold text-[var(--app-text)] leading-tight">
                 Pengaturan Tema &amp; Tampilan Antarmuka
               </h2>
-              <p className="text-[11px] text-slate-500 leading-tight">
+              <p className="text-[11px] text-[var(--app-text-muted)] leading-tight">
                 Sesuaikan skema warna, jenis font, posisi tata letak menu, dan kepadatan aplikasi.
               </p>
             </div>

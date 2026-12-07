@@ -1739,12 +1739,12 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
   return (
     <div className="max-w-7xl mx-auto space-y-6 pb-12">
       {/* Header Workspace */}
-      <div className="bg-white border border-slate-200 rounded-xl p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div className="bg-[var(--app-surface)] border border-[var(--app-border)] rounded-2xl p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-2xl font-bold tracking-tight text-[var(--app-text)]">
             Upload &amp; Analisis Mendalam Capaian Pembelajaran
           </h1>
-          <p className="text-sm text-slate-600 max-w-3xl">
+          <p className="text-sm text-[var(--app-text-muted)] max-w-3xl">
             Unggah dokumen resmi Capaian Pembelajaran, jalankan analisis terstruktur berdasarkan
             tingkat sekolah, kelas/fase, mata pelajaran, serta lingkup materi, lalu sinkronkan
             otomatis ke Menu Profil Guru dan Menu Parameter Kurikulum.
@@ -1756,9 +1756,9 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
               type="button"
               onClick={handleResetWorkspace}
               disabled={isResettingCP}
-              className="h-10 px-4 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-sm font-medium inline-flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors disabled:opacity-60"
+              className="h-10 px-4 rounded-xl border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-950/70 text-rose-700 dark:text-rose-300 text-sm font-medium inline-flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors disabled:opacity-60 cursor-pointer"
             >
-              <RefreshCw className={`w-4 h-4 text-rose-600 ${isResettingCP ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`w-4 h-4 ${isResettingCP ? 'animate-spin' : ''}`} />
               {isResettingCP ? 'Mereset CP...' : 'Hapus & Reset Seluruh CP'}
             </button>
           </div>
@@ -1766,16 +1766,16 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
       </div>
 
       {resetNotice && (
-        <div className="p-4 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-900 text-sm flex items-center justify-between gap-3">
+        <div className="p-4 rounded-xl border border-emerald-300/60 dark:border-emerald-700/60 bg-[var(--app-mint)] text-[var(--app-mint-ink)] text-sm flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <CheckCircle2 className="w-5 h-5 text-emerald-700 shrink-0" />
+            <CheckCircle2 className="w-5 h-5 shrink-0" />
             <span className="font-medium">{resetNotice}</span>
           </div>
           <button
             type="button"
             onClick={() => setResetNotice('')}
             aria-label="Tutup pemberitahuan reset"
-            className="p-1 rounded-md text-emerald-700 hover:bg-emerald-100 transition-colors"
+            className="p-1 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -1783,13 +1783,13 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
       )}
 
       {/* Bagian 1: Upload File CP & Penamaan Dokumen */}
-      <section className="bg-white border border-slate-200 rounded-xl p-6 space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-4 border-b border-slate-100">
+      <section className="bg-[var(--app-surface)] border border-[var(--app-border)] rounded-2xl p-6 space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-4 border-b border-[var(--app-border)]">
           <div>
-            <h2 className="text-base font-semibold text-slate-900">
+            <h2 className="text-base font-semibold text-[var(--app-text)]">
               1. Upload File CP &amp; Penamaan Dokumen
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-[var(--app-text-muted)] mt-0.5">
               Format yang didukung: PDF, Word (DOCX/DOC), Excel (XLSX/XLS/CSV), TXT, JSON, atau Folder CP.
             </p>
           </div>
@@ -1797,7 +1797,7 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
             <button
               type="button"
               onClick={handleClearPickedFile}
-              className="h-9 px-3 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 self-start sm:self-auto"
+              className="h-9 px-3 rounded-xl border border-[var(--app-border)] bg-[var(--app-surface-muted)] hover:bg-[var(--app-accent-soft)] text-[var(--app-text)] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 self-start sm:self-auto transition-colors cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
               Hapus Pilihan Berkas
@@ -1815,12 +1815,12 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
               }}
               onDragLeave={() => setIsDragging(false)}
               onDrop={handleDrop}
-              className={`rounded-xl border-2 border-dashed p-6 transition-colors text-center ${
+              className={`rounded-2xl border-2 border-dashed p-6 transition-colors text-center ${
                 isDragging
-                  ? 'border-blue-500 bg-blue-50/60'
+                  ? 'border-[#2B4D5F] bg-[var(--app-accent-soft)]'
                   : selectedFile
-                  ? 'border-slate-300 bg-slate-50/70'
-                  : 'border-slate-300 bg-slate-50/40 hover:border-blue-400'
+                  ? 'border-[var(--app-border-strong)] bg-[var(--app-surface-muted)]'
+                  : 'border-[var(--app-border-strong)] bg-[var(--app-surface-muted)] hover:border-[#2B4D5F]'
               }`}
             >
               <input
@@ -1839,7 +1839,7 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
                 className="hidden"
               />
 
-              <div className="mx-auto w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mb-3">
+              <div className="mx-auto w-11 h-11 rounded-xl bg-[var(--app-accent-soft)] border border-[var(--app-border-strong)] text-[#2B4D5F] dark:text-[#7EB3CC] flex items-center justify-center mb-3">
                 {folderFiles.length > 1 ? (
                   <FolderOpen className="w-5 h-5" />
                 ) : selectedFile ? (
@@ -1851,12 +1851,12 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
 
               {selectedFile ? (
                 <div className="space-y-1.5">
-                  <p className="text-sm font-semibold text-slate-900 break-all">
+                  <p className="text-sm font-semibold text-[var(--app-text)] break-all">
                     {folderFiles.length > 1
                       ? `${folderName || 'Folder CP'} (${folderFiles.length} berkas)`
                       : fileName}
                   </p>
-                  <p className="text-xs text-slate-500 tabular-nums">
+                  <p className="text-xs text-[var(--app-text-muted)] tabular-nums">
                     {formatFileSize(fileSize)}
                     {isReadingFile
                       ? ' · Membaca keseluruhan berkas...'
@@ -1867,10 +1867,10 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
                 </div>
               ) : (
                 <div className="space-y-1">
-                  <p className="text-sm font-medium text-slate-800">
+                  <p className="text-sm font-medium text-[var(--app-text)]">
                     Tarik dan lepas file CP di sini
                   </p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-[var(--app-text-muted)]">
                     atau pilih berkas dokumen tunggal maupun satu folder sekaligus
                   </p>
                 </div>
@@ -1880,17 +1880,17 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="h-10 px-4 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 text-sm font-medium inline-flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors"
+                  className="h-10 px-4 rounded-xl bg-[var(--app-surface)] border border-[var(--app-border)] hover:bg-[var(--app-accent-soft)] text-[var(--app-text)] text-sm font-medium inline-flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
                 >
-                  <UploadCloud className="w-4 h-4 text-blue-600" />
+                  <UploadCloud className="w-4 h-4 text-[#2B4D5F] dark:text-[#7EB3CC]" />
                   Pilih File CP
                 </button>
                 <button
                   type="button"
                   onClick={() => folderInputRef.current?.click()}
-                  className="h-10 px-4 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 text-sm font-medium inline-flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors"
+                  className="h-10 px-4 rounded-xl bg-[var(--app-surface)] border border-[var(--app-border)] hover:bg-[var(--app-accent-soft)] text-[var(--app-text)] text-sm font-medium inline-flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
                 >
-                  <FolderOpen className="w-4 h-4 text-slate-600" />
+                  <FolderOpen className="w-4 h-4 text-[var(--app-text-muted)]" />
                   Pilih Folder CP
                 </button>
               </div>
@@ -1902,9 +1902,9 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
             <div>
               <label
                 htmlFor="cp-doc-name"
-                className="block text-sm font-medium text-slate-800 mb-1.5"
+                className="block text-sm font-medium text-[var(--app-text)] mb-1.5"
               >
-                Nama Dokumen CP <span className="text-rose-600">*</span>
+                Nama Dokumen CP <span className="text-rose-600 dark:text-rose-400">*</span>
               </label>
               <input
                 id="cp-doc-name"
@@ -1912,14 +1912,14 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
                 value={docName}
                 onChange={(e) => setDocName(e.target.value)}
                 placeholder="Contoh: CP BSKAP No. 046/H/KR/2025 Semua Jenjang"
-                className="w-full h-10 px-3.5 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                className="saas-input w-full h-10 px-3.5 rounded-xl text-sm"
               />
             </div>
 
             <div>
               <label
                 htmlFor="cp-doc-number"
-                className="block text-sm font-medium text-slate-800 mb-1.5"
+                className="block text-sm font-medium text-[var(--app-text)] mb-1.5"
               >
                 Nomor / Kode Dokumen SK (Opsional)
               </label>
@@ -1929,7 +1929,7 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
                 value={docNumber}
                 onChange={(e) => setDocNumber(e.target.value)}
                 placeholder="Contoh: 046/H/KR/2025"
-                className="w-full h-10 px-3.5 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                className="saas-input w-full h-10 px-3.5 rounded-xl text-sm"
               />
             </div>
 
@@ -1938,7 +1938,7 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
                 type="button"
                 onClick={handleDeepAnalysis}
                 disabled={isAnalyzing}
-                className="h-11 px-5 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-sm font-semibold inline-flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors"
+                className="h-11 px-5 rounded-xl bg-[#2B4D5F] hover:bg-[#1F3B4A] disabled:opacity-60 text-white text-sm font-semibold inline-flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
               >
                 {isAnalyzing ? (
                   <>
@@ -1947,25 +1947,25 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
                   </>
                 ) : (
                   <>
-                    <Sparkles className="w-4 h-4" />
+                    <Sparkles className="w-4 h-4 text-amber-300" />
                     Analisis Secara Mendalam
                   </>
                 )}
               </button>
-              <span className="text-xs text-slate-500">
+              <span className="text-xs text-[var(--app-text-muted)]">
                 Mengekstrak 3 tingkat sekolah (SD, SMP, SMA), kelas/fase, mata pelajaran &amp; lingkup materi.
               </span>
             </div>
 
             {isAnalyzing && (
               <div className="pt-2 space-y-2">
-                <div className="flex items-center justify-between text-xs text-slate-600">
+                <div className="flex items-center justify-between text-xs text-[var(--app-text-muted)]">
                   <span className="font-medium truncate pr-3">{analysisStepText}</span>
                   <span className="font-semibold tabular-nums shrink-0">{progressPercent}%</span>
                 </div>
-                <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div className="w-full h-2 bg-[var(--app-surface-muted)] border border-[var(--app-border)] rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-blue-600 transition-all duration-200"
+                    className="h-full bg-[#2B4D5F] transition-all duration-200"
                     style={{ width: `${progressPercent}%` }}
                   />
                 </div>
@@ -1973,8 +1973,8 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
             )}
 
             {errorMsg && (
-              <div className="p-3 rounded-lg border border-rose-200 bg-rose-50 text-rose-800 text-xs flex items-start gap-2">
-                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600" />
+              <div className="p-3 rounded-xl border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-200 text-xs flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" />
                 <span>{errorMsg}</span>
               </div>
             )}
@@ -1982,18 +1982,18 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
         </div>
 
         {/* Bagian 1B: Upload CP ke-2 Khusus Mata Pelajaran Pendidikan Agama & Budi Pekerti */}
-        <div className="pt-6 border-t border-slate-200 space-y-4">
+        <div className="pt-6 border-t border-[var(--app-border)] space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-base font-semibold text-slate-900">
+                <h2 className="text-base font-semibold text-[var(--app-text)]">
                   1B. Upload CP ke-2: Khusus Pendidikan Agama &amp; Budi Pekerti
                 </h2>
-                <span className="px-2 py-0.5 rounded bg-teal-50 text-teal-800 border border-teal-200 text-xs font-semibold">
+                <span className="px-2 py-0.5 rounded-lg bg-[var(--app-mint)] text-[var(--app-mint-ink)] border border-emerald-300/60 dark:border-emerald-700/60 text-xs font-semibold">
                   Gabung Non-Destruktif · Tersimpan Paten
                 </span>
               </div>
-              <p className="text-xs text-slate-600 mt-0.5">
+              <p className="text-xs text-[var(--app-text-muted)] mt-0.5">
                 Unggah dokumen CP khusus Pendidikan Agama &amp; Budi Pekerti (Islam, Kristen, Katolik, Hindu, Buddha, Khonghucu) agar digabungkan langsung ke SD (Fase A–C), SMP (Fase D), &amp; SMA (Fase E–F) tanpa menghapus mapel umum CP #1.
               </p>
             </div>
@@ -2010,7 +2010,7 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
                   setAgamaErrorMsg('');
                   if (agamaFileInputRef.current) agamaFileInputRef.current.value = '';
                 }}
-                className="h-9 px-3 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 self-start sm:self-auto"
+                className="h-9 px-3 rounded-xl border border-[var(--app-border)] bg-[var(--app-surface-muted)] hover:bg-[var(--app-accent-soft)] text-[var(--app-text)] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 self-start sm:self-auto transition-colors cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
                 Hapus Berkas CP Agama
@@ -2018,9 +2018,9 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
             )}
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start p-4 rounded-xl border border-teal-200 bg-teal-50/35">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start p-4 rounded-2xl border border-[var(--app-border-strong)] bg-[var(--app-accent-soft)]">
             <div className="lg:col-span-5 space-y-3">
-              <div className="rounded-xl border-2 border-dashed border-teal-300 bg-white p-5 text-center space-y-2.5">
+              <div className="rounded-xl border-2 border-dashed border-[var(--app-border-strong)] bg-[var(--app-surface)] p-5 text-center space-y-2.5">
                 <input
                   ref={agamaFileInputRef}
                   type="file"
@@ -2031,13 +2031,13 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
                   }}
                   className="hidden"
                 />
-                <div className="mx-auto w-10 h-10 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center">
+                <div className="mx-auto w-10 h-10 rounded-xl bg-[var(--app-accent-soft)] border border-[var(--app-border-strong)] text-[#2B4D5F] dark:text-[#7EB3CC] flex items-center justify-center">
                   <BookOpen className="w-5 h-5" />
                 </div>
                 {agamaFile ? (
                   <div className="space-y-1">
-                    <p className="text-sm font-semibold text-slate-900 break-all">{agamaFileName}</p>
-                    <p className="text-xs text-slate-500 tabular-nums">
+                    <p className="text-sm font-semibold text-[var(--app-text)] break-all">{agamaFileName}</p>
+                    <p className="text-xs text-[var(--app-text-muted)] tabular-nums">
                       {formatFileSize(agamaFileSize)}
                       {isReadingAgamaFile
                         ? ' · Membaca berkas Agama...'
@@ -2048,10 +2048,10 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
                   </div>
                 ) : (
                   <div className="space-y-0.5">
-                    <p className="text-sm font-medium text-slate-800">
+                    <p className="text-sm font-medium text-[var(--app-text)]">
                       Unggah File CP Agama &amp; Budi Pekerti (CP #2)
                     </p>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-[var(--app-text-muted)]">
                       PDF, Word (DOCX/DOC), Excel, atau TXT
                     </p>
                   </div>
@@ -2059,9 +2059,9 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
                 <button
                   type="button"
                   onClick={() => agamaFileInputRef.current?.click()}
-                  className="h-9 px-4 rounded-lg bg-white border border-teal-300 hover:bg-teal-50 text-teal-900 text-xs font-semibold inline-flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors"
+                  className="h-9 px-4 rounded-xl bg-[var(--app-surface-muted)] border border-[var(--app-border)] hover:bg-[var(--app-accent-soft)] text-[var(--app-text)] text-xs font-semibold inline-flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
                 >
-                  <UploadCloud className="w-4 h-4 text-teal-700" />
+                  <UploadCloud className="w-4 h-4 text-[#2B4D5F] dark:text-[#7EB3CC]" />
                   Pilih File CP Pendidikan Agama
                 </button>
               </div>
@@ -2070,13 +2070,13 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
             <div className="lg:col-span-7 space-y-3">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-800 mb-1">
+                  <label className="block text-xs font-semibold text-[var(--app-text)] mb-1">
                     Fokus Mapel Pendidikan Agama
                   </label>
                   <select
                     value={agamaFocusSubject}
                     onChange={(e) => setAgamaFocusSubject(e.target.value)}
-                    className="w-full h-10 px-3 rounded-lg border border-slate-300 bg-white text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600"
+                    className="saas-input w-full h-10 px-3 rounded-xl text-xs font-medium"
                   >
                     <option value="AUTO">Otomatis Semua Agama dari Dokumen</option>
                     <option value="Pendidikan Agama Islam & Budi Pekerti">
@@ -2100,7 +2100,7 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-800 mb-1">
+                  <label className="block text-xs font-semibold text-[var(--app-text)] mb-1">
                     Nama Dokumen CP Agama
                   </label>
                   <input
@@ -2108,7 +2108,7 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
                     value={agamaDocName}
                     onChange={(e) => setAgamaDocName(e.target.value)}
                     placeholder="Contoh: CP Pendidikan Agama Islam & Budi Pekerti BSKAP"
-                    className="w-full h-10 px-3 rounded-lg border border-slate-300 bg-white text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600"
+                    className="saas-input w-full h-10 px-3 rounded-xl text-xs"
                   />
                 </div>
               </div>
@@ -2118,7 +2118,7 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
                   type="button"
                   onClick={handleAnalyzeAndMergeAgamaCP}
                   disabled={isAnalyzingAgama}
-                  className="h-10 px-5 rounded-lg bg-teal-700 hover:bg-teal-800 disabled:opacity-60 text-white text-xs font-semibold inline-flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors"
+                  className="h-10 px-5 rounded-xl bg-[#2B4D5F] hover:bg-[#1F3B4A] disabled:opacity-60 text-white text-xs font-semibold inline-flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
                 >
                   {isAnalyzingAgama ? (
                     <>
@@ -2127,25 +2127,25 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
                     </>
                   ) : (
                     <>
-                      <Sparkles className="w-4 h-4" />
+                      <Sparkles className="w-4 h-4 text-amber-300" />
                       Analisis &amp; Gabungkan CP Agama ke Aplikasi (Paten)
                     </>
                   )}
                 </button>
-                <span className="text-xs text-slate-600">
+                <span className="text-xs text-[var(--app-text-muted)]">
                   Otomatis memetakan ke SD (Fase A–C), SMP (Fase D), SMA (Fase E–F), Profil Guru &amp; Parameter Kurikulum.
                 </span>
               </div>
 
               {isAnalyzingAgama && (
                 <div className="space-y-1.5">
-                  <div className="flex items-center justify-between text-xs text-slate-600">
+                  <div className="flex items-center justify-between text-xs text-[var(--app-text-muted)]">
                     <span className="font-medium truncate pr-2">{agamaStepText}</span>
                     <span className="font-semibold tabular-nums">{agamaProgress}%</span>
                   </div>
-                  <div className="w-full h-1.5 bg-teal-100 rounded-full overflow-hidden">
+                  <div className="w-full h-1.5 bg-[var(--app-surface)] border border-[var(--app-border)] rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-teal-600 transition-all duration-200"
+                      className="h-full bg-[#2B4D5F] transition-all duration-200"
                       style={{ width: `${agamaProgress}%` }}
                     />
                   </div>
@@ -2153,20 +2153,20 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
               )}
 
               {agamaErrorMsg && (
-                <div className="p-2.5 rounded-lg border border-rose-200 bg-rose-50 text-rose-800 text-xs flex items-start gap-2">
-                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600" />
+                <div className="p-2.5 rounded-xl border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-200 text-xs flex items-start gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" />
                   <span>{agamaErrorMsg}</span>
                 </div>
               )}
 
               {agamaSyncSuccess && (
-                <div className="p-3 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-900 text-xs flex items-start gap-2">
-                  <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-emerald-700" />
+                <div className="p-3 rounded-xl border border-emerald-300/60 dark:border-emerald-700/60 bg-[var(--app-mint)] text-[var(--app-mint-ink)] text-xs flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
                   <div>
                     <p className="font-semibold">
                       CP ke-2 Pendidikan Agama &amp; Budi Pekerti Tersimpan Paten
                     </p>
-                    <p className="text-emerald-800 mt-0.5">
+                    <p className="opacity-90 mt-0.5">
                       &ldquo;{agamaSyncSuccess.docName}&rdquo; ({agamaSyncSuccess.subjectsPreview.join(', ')}) telah digabungkan lintas {agamaSyncSuccess.levelCount} jenjang tanpa menimpa CP Utama #1.
                     </p>
                   </div>
@@ -2178,16 +2178,16 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
 
         {/* Arsip Berkas CP Tersimpan (ditampilkan bila ada) */}
         {adminUploadedCPs.length > 0 && (
-          <div className="pt-4 border-t border-slate-100 space-y-3">
+          <div className="pt-4 border-t border-[var(--app-border)] space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-semibold text-slate-800">
+              <h3 className="text-sm font-semibold text-[var(--app-text)] tabular-nums">
                 Daftar File CP Tersimpan Paten ({adminUploadedCPs.length})
               </h3>
             </div>
-            <div className="overflow-x-auto border border-slate-200 rounded-lg">
+            <div className="overflow-x-auto custom-scrollbar border border-[var(--app-border)] rounded-xl">
               <table className="w-full text-left border-collapse text-sm">
                 <thead>
-                  <tr className="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">
+                  <tr className="bg-[var(--app-surface-muted)] border-b border-[var(--app-border)] text-xs font-semibold text-[var(--app-text-muted)]">
                     <th className="py-2.5 px-3 w-12">No</th>
                     <th className="py-2.5 px-3">Slot &amp; Status</th>
                     <th className="py-2.5 px-3">Nama File / Dokumen CP</th>
@@ -2197,32 +2197,32 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
                     <th className="py-2.5 px-3 text-right w-20">Hapus</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[var(--app-border)] bg-[var(--app-surface)]">
                   {adminUploadedCPs.map((item, idx) => (
-                    <tr key={item.id} className="hover:bg-slate-50/70">
-                      <td className="py-2.5 px-3 text-slate-500 tabular-nums">{idx + 1}</td>
+                    <tr key={item.id} className="hover:bg-[var(--app-surface-muted)] transition-colors">
+                      <td className="py-2.5 px-3 text-[var(--app-text-muted)] tabular-nums">{idx + 1}</td>
                       <td className="py-2.5 px-3">
                         <div className="flex flex-wrap items-center gap-1">
                           <span
-                            className={`px-2 py-0.5 rounded text-xs font-semibold ${
+                            className={`px-2 py-0.5 rounded-lg text-xs font-semibold border ${
                               item.slot === 'agama'
-                                ? 'bg-teal-50 text-teal-800 border border-teal-200'
-                                : 'bg-blue-50 text-blue-800 border border-blue-200'
+                                ? 'bg-[var(--app-peach)] text-[var(--app-peach-ink)] border-[var(--app-peach-border)]'
+                                : 'bg-[var(--app-accent-soft)] text-[#2B4D5F] dark:text-[#7EB3CC] border-[var(--app-border-strong)]'
                             }`}
                           >
                             {item.slot === 'agama' ? 'CP #2: Agama & BP' : 'CP Utama #1'}
                           </span>
-                          <span className="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-medium">
+                          <span className="px-1.5 py-0.5 rounded-lg bg-[var(--app-mint)] text-[var(--app-mint-ink)] border border-emerald-300/60 dark:border-emerald-700/60 text-xs font-medium">
                             Paten
                           </span>
                         </div>
                       </td>
-                      <td className="py-2.5 px-3 font-medium text-slate-900">{item.fileName}</td>
-                      <td className="py-2.5 px-3 text-slate-600">{item.docNumber || '—'}</td>
-                      <td className="py-2.5 px-3 text-slate-600">
+                      <td className="py-2.5 px-3 font-medium text-[var(--app-text)]">{item.fileName}</td>
+                      <td className="py-2.5 px-3 text-[var(--app-text-muted)]">{item.docNumber || '—'}</td>
+                      <td className="py-2.5 px-3 text-[var(--app-text-muted)]">
                         {[item.level, item.phase, item.subject].filter(Boolean).join(' · ') || 'Semua Jenjang'}
                       </td>
-                      <td className="py-2.5 px-3 text-slate-500 text-xs tabular-nums">
+                      <td className="py-2.5 px-3 text-[var(--app-text-muted)] text-xs tabular-nums">
                         {formatDateID(item.uploadedAt)}
                       </td>
                       <td className="py-2.5 px-3 text-right">
@@ -2230,7 +2230,7 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
                           type="button"
                           onClick={() => handleDeleteUploadedRecord(item.id)}
                           aria-label={`Hapus ${item.fileName}`}
-                          className="p-1.5 rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
+                          className="p-1.5 rounded-lg text-[var(--app-text-muted)] hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors cursor-pointer"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -2246,29 +2246,29 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
 
       {/* Bagian 2: Hasil Analisis Mendalam Berdasarkan Prioritas */}
       {!analysisDraft ? (
-        <section className="bg-white border border-slate-200 rounded-xl p-10 text-center space-y-3">
-          <div className="mx-auto w-12 h-12 rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center">
+        <section className="bg-[var(--app-surface)] border border-[var(--app-border)] rounded-2xl p-10 text-center space-y-3">
+          <div className="mx-auto w-12 h-12 rounded-xl bg-[var(--app-surface-muted)] border border-[var(--app-border)] text-[var(--app-text-muted)] flex items-center justify-center">
             <BookOpen className="w-6 h-6" />
           </div>
-          <h2 className="text-base font-semibold text-slate-900">
+          <h2 className="text-base font-semibold text-[var(--app-text)]">
             Belum Ada Hasil Analisis Dokumen CP
           </h2>
-          <p className="text-sm text-slate-600 max-w-xl mx-auto">
+          <p className="text-sm text-[var(--app-text-muted)] max-w-xl mx-auto">
             Unggah file CP pada formulir di atas, isi penamaan dokumen, lalu klik tombol{' '}
-            <span className="font-semibold text-slate-800">Analisis Secara Mendalam</span> untuk
+            <span className="font-semibold text-[var(--app-text)]">Analisis Secara Mendalam</span> untuk
             memetakan tingkat sekolah, kelas/fase, mata pelajaran, dan lingkup materi ajar.
           </p>
         </section>
       ) : (
         <>
-          <section className="bg-white border border-slate-200 rounded-xl p-6 space-y-6">
+          <section className="bg-[var(--app-surface)] border border-[var(--app-border)] rounded-2xl p-6 space-y-6">
             {/* Judul Hasil Analisis + Mode Tampilan */}
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-slate-100">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-[var(--app-border)]">
               <div>
-                <h2 className="text-base font-semibold text-slate-900">
+                <h2 className="text-base font-semibold text-[var(--app-text)]">
                   2. Hasil Analisis Mendalam: {analysisDraft.docName}
                 </h2>
-                <p className="text-xs text-slate-500 mt-0.5 tabular-nums">
+                <p className="text-xs text-[var(--app-text-muted)] mt-0.5 tabular-nums">
                   {analysisDraft.docNumber ? `No. SK: ${analysisDraft.docNumber} · ` : ''}
                   {analysisDraft.rawText
                     ? `Total ${analysisDraft.rawText.length.toLocaleString('id-ID')} karakter dokumen dianalisis · `
@@ -2277,8 +2277,8 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
                   <span
                     className={
                       analysisDraft.isSynced
-                        ? 'text-emerald-700 font-semibold'
-                        : 'text-amber-700 font-semibold'
+                        ? 'text-emerald-700 dark:text-emerald-400 font-semibold'
+                        : 'text-amber-700 dark:text-amber-400 font-semibold'
                     }
                   >
                     {analysisDraft.isSynced
@@ -2287,14 +2287,14 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
                   </span>
                 </p>
               </div>
-              <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1 shrink-0">
+              <div className="inline-flex rounded-xl border border-[var(--app-border)] bg-[var(--app-surface-muted)] p-1 shrink-0">
                 <button
                   type="button"
                   onClick={() => setResultViewMode('detail')}
-                  className={`h-8 px-3 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${
+                  className={`h-8 px-3 rounded-lg text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
                     resultViewMode === 'detail'
-                      ? 'bg-white text-slate-900 shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'bg-[#2B4D5F] text-white'
+                      : 'text-[var(--app-text-muted)] hover:text-[var(--app-text)]'
                   }`}
                 >
                   Detail per Jenjang &amp; Kelas
@@ -2302,10 +2302,10 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
                 <button
                   type="button"
                   onClick={() => setResultViewMode('matrix')}
-                  className={`h-8 px-3 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${
+                  className={`h-8 px-3 rounded-lg text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
                     resultViewMode === 'matrix'
-                      ? 'bg-white text-slate-900 shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'bg-[#2B4D5F] text-white'
+                      : 'text-[var(--app-text-muted)] hover:text-[var(--app-text)]'
                   }`}
                 >
                   Ringkasan 3 Jenjang (SD–SMA)
@@ -2315,13 +2315,13 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
 
             {/* Banner Kelengkapan Pembacaan Dokumen (Anti-Halusinasi) */}
             {analysisDraft.coverageReport && (
-              <div className="p-3.5 rounded-lg border border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+              <div className="p-3.5 rounded-xl border border-[var(--app-border)] bg-[var(--app-surface-muted)] flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
                 <div className="flex items-start gap-2.5">
-                  <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
+                  <ShieldCheck className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5" />
                   <div className="space-y-1 text-xs">
-                    <p className="font-semibold text-slate-800">
+                    <p className="font-semibold text-[var(--app-text)]">
                       Verifikasi Sumber Tunggal (Anti-Halusinasi):{' '}
-                      <span className="font-normal text-slate-600 tabular-nums">
+                      <span className="font-normal text-[var(--app-text-muted)] tabular-nums">
                         {analysisDraft.coverageReport.totalCharacters.toLocaleString('id-ID')} karakter
                         {analysisDraft.coverageReport.totalPdfPages
                           ? ` (${analysisDraft.coverageReport.totalPdfPages} halaman PDF)`
@@ -2333,7 +2333,7 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
                       </span>
                     </p>
                     {analysisDraft.coverageReport.unreadOrTruncatedNotice && (
-                      <p className="text-amber-800 font-medium">
+                      <p className="text-amber-700 dark:text-amber-400 font-medium">
                         Catatan Cakupan: {analysisDraft.coverageReport.unreadOrTruncatedNotice}
                       </p>
                     )}
@@ -2346,38 +2346,38 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
               <div className="space-y-6">
                 {/* BAGIAN 1: RINGKASAN & ANALISIS MENDALAM DOKUMEN */}
                 {analysisDraft.documentInsights && (
-                  <div className="border border-slate-200 rounded-xl overflow-hidden bg-white">
-                    <div className="px-4 py-3 bg-slate-50 border-b border-slate-200">
-                      <h3 className="text-sm font-bold text-slate-900">
+                  <div className="border border-[var(--app-border)] rounded-2xl overflow-hidden bg-[var(--app-surface)]">
+                    <div className="px-4 py-3 bg-[var(--app-surface-muted)] border-b border-[var(--app-border)]">
+                      <h3 className="text-sm font-bold text-[var(--app-text)]">
                         Bagian 1: Ringkasan &amp; Analisis Mendalam Dokumen
                       </h3>
-                      <p className="text-xs text-slate-500 mt-0.5">
+                      <p className="text-xs text-[var(--app-text-muted)] mt-0.5">
                         Ketentuan diktum, dasar hukum, pencabutan aturan sebelumnya, pembagian Lampiran I–V beserta rentang halaman, paradigma pembelajaran mendalam, dan kesinambungan fase berdasarkan bukti teks PDF.
                       </p>
                     </div>
                     <div className="p-4 space-y-4 text-xs">
                       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                        <div className="p-3 rounded-lg border border-slate-200 bg-slate-50/40 space-y-1.5">
-                          <p className="font-semibold text-slate-900">Ketentuan Umum &amp; Diktum Penetapan</p>
-                          <p className="text-slate-700 leading-relaxed">
+                        <div className="p-3 rounded-xl border border-[var(--app-border)] bg-[var(--app-surface-muted)] space-y-1.5">
+                          <p className="font-semibold text-[var(--app-text)]">Ketentuan Umum &amp; Diktum Penetapan</p>
+                          <p className="text-[var(--app-text-muted)] leading-relaxed">
                             {analysisDraft.documentInsights.diktumSummary || 'Belum ditemukan diktum penetapan eksplisit pada teks yang terbaca.'}
                           </p>
                         </div>
-                        <div className="p-3 rounded-lg border border-slate-200 bg-slate-50/40 space-y-1.5">
-                          <p className="font-semibold text-slate-900">Pencabutan Aturan Sebelumnya &amp; Dasar Hukum</p>
+                        <div className="p-3 rounded-xl border border-[var(--app-border)] bg-[var(--app-surface-muted)] space-y-1.5">
+                          <p className="font-semibold text-[var(--app-text)]">Pencabutan Aturan Sebelumnya &amp; Dasar Hukum</p>
                           {analysisDraft.documentInsights.revokedRegulations &&
                           analysisDraft.documentInsights.revokedRegulations.length > 0 ? (
-                            <p className="text-slate-700">
-                              <span className="font-semibold">Pencabutan:</span>{' '}
+                            <p className="text-[var(--app-text-muted)]">
+                              <span className="font-semibold text-[var(--app-text)]">Pencabutan:</span>{' '}
                               {analysisDraft.documentInsights.revokedRegulations.join(' | ')}
                             </p>
                           ) : (
-                            <p className="text-slate-600">Klausul pencabutan belum ditemukan pada potongan teks yang terbaca.</p>
+                            <p className="text-[var(--app-text-muted)]">Klausul pencabutan belum ditemukan pada potongan teks yang terbaca.</p>
                           )}
                           {analysisDraft.documentInsights.legalBasis &&
                             analysisDraft.documentInsights.legalBasis.length > 0 && (
-                              <p className="text-slate-700">
-                                <span className="font-semibold">Dasar Hukum:</span>{' '}
+                              <p className="text-[var(--app-text-muted)]">
+                                <span className="font-semibold text-[var(--app-text)]">Dasar Hukum:</span>{' '}
                                 {analysisDraft.documentInsights.legalBasis.join(' | ')}
                               </p>
                             )}
@@ -2386,21 +2386,21 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
 
                       {analysisDraft.documentInsights.lampiranMap &&
                         analysisDraft.documentInsights.lampiranMap.length > 0 && (
-                          <div className="border border-slate-200 rounded-lg overflow-hidden">
+                          <div className="border border-[var(--app-border)] rounded-xl overflow-hidden">
                             <table className="w-full text-left border-collapse text-xs">
                               <thead>
-                                <tr className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold">
+                                <tr className="bg-[var(--app-surface-muted)] border-b border-[var(--app-border)] text-[var(--app-text-muted)] font-semibold">
                                   <th className="py-2 px-3 w-36">Lampiran</th>
                                   <th className="py-2 px-3">Judul / Cakupan Lampiran</th>
                                   <th className="py-2 px-3 w-32 text-right tabular-nums">Rentang Halaman</th>
                                 </tr>
                               </thead>
-                              <tbody className="divide-y divide-slate-100 bg-white">
+                              <tbody className="divide-y divide-[var(--app-border)] bg-[var(--app-surface)]">
                                 {analysisDraft.documentInsights.lampiranMap.map((lm, lIdx) => (
                                   <tr key={`${lm.lampiran}-${lIdx}`}>
-                                    <td className="py-2 px-3 font-semibold text-slate-900">{lm.lampiran}</td>
-                                    <td className="py-2 px-3 text-slate-700">{lm.title}</td>
-                                    <td className="py-2 px-3 text-right text-slate-600 tabular-nums">
+                                    <td className="py-2 px-3 font-semibold text-[var(--app-text)]">{lm.lampiran}</td>
+                                    <td className="py-2 px-3 text-[var(--app-text-muted)]">{lm.title}</td>
+                                    <td className="py-2 px-3 text-right text-[var(--app-text-muted)] tabular-nums">
                                       {lm.pageRange || '—'}
                                     </td>
                                   </tr>
@@ -2411,20 +2411,20 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
                         )}
 
                       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                        <div className="p-3 rounded-lg border border-slate-200 bg-white space-y-1">
-                          <p className="font-semibold text-slate-900">
+                        <div className="p-3 rounded-xl border border-[var(--app-border)] bg-[var(--app-surface-muted)] space-y-1">
+                          <p className="font-semibold text-[var(--app-text)]">
                             Pembelajaran Mendalam &amp; 8 Dimensi Profil Lulusan
                           </p>
-                          <p className="text-slate-700 leading-relaxed">
+                          <p className="text-[var(--app-text-muted)] leading-relaxed">
                             {analysisDraft.documentInsights.deepLearningAndDimensions ||
                               'Belum ditemukan uraian eksplisit pada potongan teks yang terbaca.'}
                           </p>
                         </div>
-                        <div className="p-3 rounded-lg border border-slate-200 bg-white space-y-1">
-                          <p className="font-semibold text-slate-900">
+                        <div className="p-3 rounded-xl border border-[var(--app-border)] bg-[var(--app-surface-muted)] space-y-1">
+                          <p className="font-semibold text-[var(--app-text)]">
                             Kesinambungan Fase (Fondasi &amp; Fase A–F) &amp; Pendekatan Jenjang
                           </p>
-                          <p className="text-slate-700 leading-relaxed">
+                          <p className="text-[var(--app-text-muted)] leading-relaxed">
                             {analysisDraft.documentInsights.phaseContinuityNotes ||
                               'Mengikuti kemunculan tajuk fase pada tiap jenjang dalam dokumen.'}
                           </p>
@@ -2435,19 +2435,19 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
                 )}
 
                 {/* BAGIAN 2: REKAPITULASI JUMLAH MATA PELAJARAN PER JENJANG & FASE */}
-                <div className="border border-slate-200 rounded-xl overflow-hidden bg-white">
-                  <div className="px-4 py-3 bg-slate-50 border-b border-slate-200">
-                    <h3 className="text-sm font-bold text-slate-900">
+                <div className="border border-[var(--app-border)] rounded-2xl overflow-hidden bg-[var(--app-surface)]">
+                  <div className="px-4 py-3 bg-[var(--app-surface-muted)] border-b border-[var(--app-border)]">
+                    <h3 className="text-sm font-bold text-[var(--app-text)]">
                       Bagian 2: Rekapitulasi Jumlah Mata Pelajaran per Jenjang (SD, SMP, SMA)
                     </h3>
-                    <p className="text-xs text-slate-500 mt-0.5">
+                    <p className="text-xs text-[var(--app-text-muted)] mt-0.5">
                       Pemetaan Mata Pelajaran Umum/Wajib dan Pilihan/Tingkat Lanjut pada jenjang SD/MI/Paket A, SMP/MTs/Paket B, serta SMA/MA/Paket C beserta rujukan halaman dokumen.
                     </p>
                   </div>
-                  <div className="overflow-x-auto">
+                  <div className="overflow-x-auto custom-scrollbar">
                     <table className="w-full text-left border-collapse text-xs">
                       <thead>
-                        <tr className="bg-slate-50/70 border-b border-slate-200 text-slate-600 font-semibold">
+                        <tr className="bg-[var(--app-surface-muted)] border-b border-[var(--app-border)] text-[var(--app-text-muted)] font-semibold">
                           <th className="py-2.5 px-3">Jenjang &amp; Rujukan</th>
                           <th className="py-2.5 px-3">Fase &amp; Pemetaan Kelas</th>
                           <th className="py-2.5 px-3 text-right tabular-nums">Umum/Wajib (Lamp. II)</th>
@@ -2456,7 +2456,7 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
                           <th className="py-2.5 px-3">Catatan Pengecualian</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100 bg-white">
+                      <tbody className="divide-y divide-[var(--app-border)] bg-[var(--app-surface)]">
                         {phaseDirectory.map((lvlDir) => {
                           const phaseMappingLabel =
                             lvlDir.group === 'SD'
@@ -2467,26 +2467,26 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
                           return (
                             <tr key={`summary-${lvlDir.group}`} className="align-top">
                               <td className="py-2.5 px-3">
-                                <span className="font-semibold text-slate-900 block">
+                                <span className="font-semibold text-[var(--app-text)] block">
                                   {lvlDir.number}. {lvlDir.title}
                                 </span>
                                 {lvlDir.lampiranRef && (
-                                  <span className="text-[11px] text-slate-500 block mt-0.5">
+                                  <span className="text-[11px] text-[var(--app-text-muted)] block mt-0.5">
                                     {lvlDir.lampiranRef}
                                   </span>
                                 )}
                               </td>
-                              <td className="py-2.5 px-3 text-slate-700">{phaseMappingLabel}</td>
-                              <td className="py-2.5 px-3 text-right font-medium text-slate-700 tabular-nums">
+                              <td className="py-2.5 px-3 text-[var(--app-text-muted)]">{phaseMappingLabel}</td>
+                              <td className="py-2.5 px-3 text-right font-medium text-[var(--app-text)] tabular-nums">
                                 {lvlDir.generalSubjectCount}
                               </td>
-                              <td className="py-2.5 px-3 text-right font-medium text-slate-700 tabular-nums">
+                              <td className="py-2.5 px-3 text-right font-medium text-[var(--app-text)] tabular-nums">
                                 {lvlDir.electiveOrVocationalCount}
                               </td>
-                              <td className="py-2.5 px-3 text-right font-bold text-slate-900 tabular-nums">
+                              <td className="py-2.5 px-3 text-right font-bold text-[#2B4D5F] dark:text-[#7EB3CC] tabular-nums">
                                 {lvlDir.totalUniqueSubjectCount}
                               </td>
-                              <td className="py-2.5 px-3 text-slate-600">
+                              <td className="py-2.5 px-3 text-[var(--app-text-muted)]">
                                 {lvlDir.specialNotes.length > 0
                                   ? lvlDir.specialNotes.join(' ')
                                   : lvlDir.totalUniqueSubjectCount > 0
@@ -2504,10 +2504,10 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
                 {/* DAFTAR RINCI MATA PELAJARAN & RUANG LINGKUP MATERI */}
                 <div className="space-y-4">
                   <div className="px-1">
-                    <h3 className="text-sm font-bold text-slate-900">
+                    <h3 className="text-sm font-bold text-[var(--app-text)]">
                       Daftar Rinci Mata Pelajaran &amp; Ruang Lingkup Materi per Jenjang &amp; Fase
                     </h3>
-                    <p className="text-xs text-slate-500 mt-0.5">
+                    <p className="text-xs text-[var(--app-text-muted)] mt-0.5">
                       Disusun per Jenjang, Fase, dan Mata Pelajaran lengkap dengan Rujukan Bagian/Halaman, Elemen CP, Ruang Lingkup Materi per Elemen, dan Catatan Khusus.
                     </p>
                   </div>
@@ -2517,21 +2517,21 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
                     return (
                       <div
                         key={lvlDir.group}
-                        className="border border-slate-200 rounded-xl overflow-hidden bg-white"
+                        className="border border-[var(--app-border)] rounded-2xl overflow-hidden bg-[var(--app-surface)]"
                       >
-                        <div className="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                        <div className="px-4 py-3 bg-[var(--app-surface-muted)] border-b border-[var(--app-border)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                           <div>
-                            <h4 className="text-sm font-bold text-slate-900">
+                            <h4 className="text-sm font-bold text-[var(--app-text)]">
                               {lvlDir.number}. {lvlDir.title}
                             </h4>
                             {lvlDir.specialNotes.length > 0 && (
-                              <p className="text-xs text-slate-600 mt-0.5">
+                              <p className="text-xs text-[var(--app-text-muted)] mt-0.5">
                                 Catatan Khusus: {lvlDir.specialNotes.join(' ')}
                               </p>
                             )}
                           </div>
                           <div className="flex items-center gap-3 shrink-0">
-                            <span className="text-xs font-semibold text-slate-700 tabular-nums">
+                            <span className="text-xs font-semibold text-[var(--app-text)] tabular-nums">
                               {recap ? recap.uniqueSubjectCount : lvlDir.totalUniqueSubjectCount} Mata Pelajaran
                             </span>
                             <button
@@ -2540,21 +2540,21 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
                                 setSelectedLevelGroup(lvlDir.group);
                                 setResultViewMode('detail');
                               }}
-                              className="h-8 px-3 rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 whitespace-nowrap"
+                              className="h-8 px-3 rounded-lg border border-[var(--app-border)] bg-[var(--app-surface)] hover:bg-[var(--app-accent-soft)] text-xs font-medium text-[var(--app-text)] whitespace-nowrap transition-colors cursor-pointer"
                             >
                               Tinjau Materi
                             </button>
                           </div>
                         </div>
 
-                        <div className="divide-y divide-slate-100">
+                        <div className="divide-y divide-[var(--app-border)]">
                           {lvlDir.phases.map((phGroup) => (
                             <div key={phGroup.phaseTitle} className="p-4 space-y-3">
-                              <h5 className="text-xs font-semibold uppercase tracking-wide text-slate-600">
+                              <h5 className="text-xs font-semibold uppercase tracking-wide text-[#2B4D5F] dark:text-[#7EB3CC]">
                                 {lvlDir.title} — {phGroup.phaseTitle}
                               </h5>
                               {phGroup.subjects.length === 0 ? (
-                                <p className="text-xs text-slate-500">
+                                <p className="text-xs text-[var(--app-text-muted)]">
                                   Tidak ada mata pelajaran pada {phGroup.phaseTitle} dalam dokumen yang terbaca.
                                 </p>
                               ) : (
@@ -2562,24 +2562,24 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
                                   {phGroup.subjects.map((row, rIdx) => (
                                     <div
                                       key={`${row.subject}-${row.grade}-${rIdx}`}
-                                      className="p-3.5 rounded-lg border border-slate-200 bg-white space-y-2 text-xs"
+                                      className="p-3.5 rounded-xl border border-[var(--app-border)] bg-[var(--app-surface-muted)] space-y-2 text-xs"
                                     >
                                       <div className="flex flex-wrap items-baseline justify-between gap-2">
-                                        <p className="font-bold text-slate-900 text-sm">
+                                        <p className="font-bold text-[var(--app-text)] text-sm">
                                           {row.number}. {row.subject}{' '}
-                                          <span className="text-xs font-medium text-slate-500">
+                                          <span className="text-xs font-medium text-[var(--app-text-muted)]">
                                             ({row.categoryTag} · Kelas {row.grade})
                                           </span>
                                         </p>
-                                        <span className="text-[11px] font-medium text-slate-500">
+                                        <span className="text-[11px] font-medium text-[var(--app-text-muted)]">
                                           Rujukan: {row.locationRef}
                                         </span>
                                       </div>
 
                                       {row.elements.length > 0 && (
                                         <div>
-                                          <span className="font-semibold text-slate-700">Elemen CP: </span>
-                                          <span className="text-slate-600">
+                                          <span className="font-semibold text-[var(--app-text)]">Elemen CP: </span>
+                                          <span className="text-[var(--app-text-muted)]">
                                             {row.elements
                                               .map((el) =>
                                                 el.focus ? `${el.name} (${el.focus})` : el.name
@@ -2590,14 +2590,14 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
                                       )}
 
                                       <div className="space-y-1">
-                                        <p className="font-semibold text-slate-700">
+                                        <p className="font-semibold text-[var(--app-text)]">
                                           Ruang Lingkup Materi:
                                         </p>
                                         {row.scopeByElement.length > 0 ? (
-                                          <ul className="list-disc pl-5 space-y-1 text-slate-700">
+                                          <ul className="list-disc pl-5 space-y-1 text-[var(--app-text-muted)]">
                                             {row.scopeByElement.map((sc, sIdx) => (
                                               <li key={`${sc.elementName}-${sIdx}`}>
-                                                <span className="font-semibold text-slate-800">
+                                                <span className="font-semibold text-[var(--app-text)]">
                                                   {sc.elementName}:
                                                 </span>{' '}
                                                 {sc.details}
@@ -2605,7 +2605,7 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
                                             ))}
                                           </ul>
                                         ) : (
-                                          <p className="text-slate-600">
+                                          <p className="text-[var(--app-text-muted)]">
                                             {row.scopes.length > 0
                                               ? row.scopes.join(' · ')
                                               : 'Mengikuti deskripsi capaian pada teks dokumen CP.'}
@@ -2614,8 +2614,8 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
                                       </div>
 
                                       {row.specialNotes && (
-                                        <p className="text-[11px] text-slate-600 pt-1 border-t border-slate-100">
-                                          <span className="font-semibold text-slate-700">Catatan Khusus:</span>{' '}
+                                        <p className="text-[11px] text-[var(--app-text-muted)] pt-1 border-t border-[var(--app-border)]">
+                                          <span className="font-semibold text-[var(--app-text)]">Catatan Khusus:</span>{' '}
                                           {row.specialNotes}
                                         </p>
                                       )}
@@ -2633,34 +2633,34 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
 
                 {/* BAGIAN 3: METODOLOGI PENGHITUNGAN & CATATAN AMBIGUITAS / KETERBATASAN PDF */}
                 {analysisDraft.documentInsights?.countingMethodology && (
-                  <div className="border border-slate-200 rounded-xl overflow-hidden bg-white">
-                    <div className="px-4 py-3 bg-slate-50 border-b border-slate-200">
-                      <h3 className="text-sm font-bold text-slate-900">
+                  <div className="border border-[var(--app-border)] rounded-2xl overflow-hidden bg-[var(--app-surface)]">
+                    <div className="px-4 py-3 bg-[var(--app-surface-muted)] border-b border-[var(--app-border)]">
+                      <h3 className="text-sm font-bold text-[var(--app-text)]">
                         Bagian 3: Metodologi Penghitungan &amp; Catatan Ambiguitas / Keterbatasan Data pada PDF
                       </h3>
-                      <p className="text-xs text-slate-500 mt-0.5">
+                      <p className="text-xs text-[var(--app-text-muted)] mt-0.5">
                         Transparansi aturan penghitungan rumusan CP serta catatan keterbatasan teks PDF yang terbaca.
                       </p>
                     </div>
-                    <div className="p-4 space-y-2.5 text-xs text-slate-700">
+                    <div className="p-4 space-y-2.5 text-xs text-[var(--app-text-muted)]">
                       <p>
-                        <span className="font-semibold text-slate-900">1. Pendidikan Agama &amp; Kepercayaan:</span>{' '}
+                        <span className="font-semibold text-[var(--app-text)]">1. Pendidikan Agama &amp; Kepercayaan:</span>{' '}
                         {analysisDraft.documentInsights.countingMethodology.religionRule}
                       </p>
                       <p>
-                        <span className="font-semibold text-slate-900">2. Mata Pelajaran Tingkat Lanjut / Pilihan Fase F:</span>{' '}
+                        <span className="font-semibold text-[var(--app-text)]">2. Mata Pelajaran Tingkat Lanjut / Pilihan Fase F:</span>{' '}
                         {analysisDraft.documentInsights.countingMethodology.advancedPhaseFRule}
                       </p>
                       <p>
-                        <span className="font-semibold text-slate-900">3. Status IPA / IPS / IPAS:</span>{' '}
+                        <span className="font-semibold text-[var(--app-text)]">3. Status IPA / IPS / IPAS:</span>{' '}
                         {analysisDraft.documentInsights.countingMethodology.scienceSocialSplitRule}
                       </p>
                       <p>
-                        <span className="font-semibold text-slate-900">4. Status Informatika di SD:</span>{' '}
+                        <span className="font-semibold text-[var(--app-text)]">4. Status Informatika di SD:</span>{' '}
                         {analysisDraft.documentInsights.countingMethodology.informatikaSDRule}
                       </p>
                       {analysisDraft.documentInsights.countingMethodology.ambiguitiesOrLimitations.length > 0 && (
-                        <div className="p-3 rounded-lg border border-amber-200 bg-amber-50/70 text-amber-900 space-y-1">
+                        <div className="p-3 rounded-xl border border-[var(--app-peach-border)] bg-[var(--app-peach)] text-[var(--app-peach-ink)] space-y-1">
                           <p className="font-semibold">Catatan Ambiguitas / Keterbatasan Data PDF:</p>
                           <ul className="list-disc pl-5 space-y-0.5">
                             {analysisDraft.documentInsights.countingMethodology.ambiguitiesOrLimitations.map((note, nIdx) => (
@@ -2677,27 +2677,27 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
 
             {/* 4 KPI Ringkasan Flat */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="p-4 rounded-lg border border-slate-200 bg-slate-50/50">
-                <p className="text-xs font-medium text-slate-500">Tingkat Sekolah Terdeteksi</p>
-                <p className="text-2xl font-bold text-slate-900 mt-1 tabular-nums">
+              <div className="p-4 rounded-2xl border border-[var(--app-border)] bg-[var(--app-surface)]">
+                <p className="text-xs font-semibold text-[var(--app-text-muted)]">Tingkat Sekolah Terdeteksi</p>
+                <p className="text-2xl font-bold text-[var(--app-text)] mt-1 tabular-nums">
                   {activeLevelCount} / 3
                 </p>
               </div>
-              <div className="p-4 rounded-lg border border-slate-200 bg-slate-50/50">
-                <p className="text-xs font-medium text-slate-500">Total Mata Pelajaran Resmi</p>
-                <p className="text-2xl font-bold text-slate-900 mt-1 tabular-nums">
+              <div className="p-4 rounded-2xl border border-[var(--app-border)] bg-[var(--app-surface)]">
+                <p className="text-xs font-semibold text-[var(--app-text-muted)]">Total Mata Pelajaran Resmi</p>
+                <p className="text-2xl font-bold text-[var(--app-text)] mt-1 tabular-nums">
                   {totalUniqueSubjects}
                 </p>
               </div>
-              <div className="p-4 rounded-lg border border-slate-200 bg-slate-50/50">
-                <p className="text-xs font-medium text-slate-500">Kelas &amp; Fase Aktif</p>
-                <p className="text-2xl font-bold text-slate-900 mt-1 tabular-nums">
+              <div className="p-4 rounded-2xl border border-[var(--app-border)] bg-[var(--app-surface)]">
+                <p className="text-xs font-semibold text-[var(--app-text-muted)]">Kelas &amp; Fase Aktif</p>
+                <p className="text-2xl font-bold text-[var(--app-text)] mt-1 tabular-nums">
                   Kelas {selectedGrade} · {selectedPhase}
                 </p>
               </div>
-              <div className="p-4 rounded-lg border border-slate-200 bg-slate-50/50">
-                <p className="text-xs font-medium text-slate-500">Lingkup Materi Mapel Ini</p>
-                <p className="text-2xl font-bold text-slate-900 mt-1 tabular-nums">
+              <div className="p-4 rounded-2xl border border-[var(--app-border)] bg-[var(--app-surface)]">
+                <p className="text-xs font-semibold text-[var(--app-text-muted)]">Lingkup Materi Mapel Ini</p>
+                <p className="text-2xl font-bold text-[var(--app-text)] mt-1 tabular-nums">
                   {activeSubjectInspection
                     ? activeSubjectInspection.materialsSem1.length +
                       activeSubjectInspection.materialsSem2.length
@@ -2709,8 +2709,8 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
 
             {/* Prioritas 1: 3 Tingkat Sekolah */}
             <div className="space-y-2.5">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
-                <GraduationCap className="w-4 h-4 text-slate-400" />
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[var(--app-text-muted)]">
+                <GraduationCap className="w-4 h-4 text-[#2B4D5F] dark:text-[#7EB3CC]" />
                 Tingkat Sekolah
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -2722,30 +2722,30 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
                       key={card.group}
                       type="button"
                       onClick={() => setSelectedLevelGroup(card.group)}
-                      className={`text-left p-4 rounded-xl border transition-colors ${
+                      className={`cursor-pointer text-left p-4 rounded-xl border transition-colors ${
                         isActive
-                          ? 'border-blue-600 bg-blue-50/60'
-                          : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/60'
+                          ? 'border-[#2B4D5F] bg-[var(--app-accent-soft)]'
+                          : 'border-[var(--app-border)] bg-[var(--app-surface)] hover:border-[var(--app-border-strong)] hover:bg-[var(--app-surface-muted)]'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span
                           className={`text-sm font-bold ${
-                            isActive ? 'text-blue-700' : 'text-slate-900'
+                            isActive ? 'text-[#2B4D5F] dark:text-[#7EB3CC]' : 'text-[var(--app-text)]'
                           }`}
                         >
                           {card.aliases}
                         </span>
                         <span
                           className={`text-xs font-semibold tabular-nums ${
-                            isActive ? 'text-blue-700' : 'text-slate-600'
+                            isActive ? 'text-[#2B4D5F] dark:text-[#7EB3CC]' : 'text-[var(--app-text-muted)]'
                           }`}
                         >
                           {count} Mapel
                         </span>
                       </div>
-                      <p className="text-xs text-slate-600 mt-1">{card.title}</p>
-                      <p className="text-xs text-slate-500 mt-1.5">
+                      <p className="text-xs text-[var(--app-text-muted)] mt-1">{card.title}</p>
+                      <p className="text-xs text-[var(--app-text-muted)] opacity-80 mt-1.5">
                         {card.phaseDetails.join(' · ')}
                       </p>
                     </button>
@@ -2755,9 +2755,9 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
             </div>
 
             {/* Prioritas 2: Jenjang Kelas / Fase */}
-            <div className="space-y-2.5 pt-2 border-t border-slate-100">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
-                <Layers className="w-4 h-4 text-slate-400" />
+            <div className="space-y-2.5 pt-3 border-t border-[var(--app-border)]">
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[var(--app-text-muted)]">
+                <Layers className="w-4 h-4 text-[#2B4D5F] dark:text-[#7EB3CC]" />
                 Jenjang Kelas &amp; Fase ({getSchoolLevelDisplay(selectedLevelGroup).shortLabel})
               </div>
               <div className="flex flex-wrap gap-2">
@@ -2768,10 +2768,10 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
                       key={opt.grade}
                       type="button"
                       onClick={() => setSelectedGrade(opt.grade)}
-                      className={`h-10 px-4 rounded-lg border text-sm font-medium whitespace-nowrap shrink-0 transition-colors tabular-nums ${
+                      className={`cursor-pointer h-10 px-4 rounded-xl border text-sm font-semibold whitespace-nowrap shrink-0 transition-colors tabular-nums ${
                         isActive
-                          ? 'bg-blue-600 border-blue-600 text-white'
-                          : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'
+                          ? 'bg-[#2B4D5F] border-[#2B4D5F] text-white'
+                          : 'bg-[var(--app-surface)] border-[var(--app-border)] text-[var(--app-text)] hover:bg-[var(--app-surface-muted)]'
                       }`}
                     >
                       Kelas {opt.grade} · {opt.phase}
@@ -2782,33 +2782,33 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
             </div>
 
             {/* Prioritas 3 & 4: Daftar Mata Pelajaran + Lingkup Materi Spesifik Kelas/Fase */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-2 border-t border-slate-100">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-3 border-t border-[var(--app-border)]">
               {/* Kolom Kiri: Mata Pelajaran pada Tingkat Sekolah */}
               <div className="lg:col-span-4 space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-sm font-semibold text-slate-900">
+                  <h3 className="text-sm font-bold text-[var(--app-text)] tabular-nums">
                     Mata Pelajaran ({subjectsByLevelMap[selectedLevelGroup].length})
                   </h3>
                 </div>
 
                 <div className="relative">
-                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <Search className="w-4 h-4 text-[var(--app-text-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="text"
                     value={subjectSearch}
                     onChange={(e) => setSubjectSearch(e.target.value)}
                     placeholder="Cari mata pelajaran..."
-                    className="w-full h-10 pl-9 pr-3 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                    className="saas-input w-full h-10 pl-9 pr-3 text-sm"
                   />
                 </div>
 
                 {subjectsInSelectedLevel.length === 0 ? (
-                  <div className="p-4 rounded-lg border border-slate-200 bg-slate-50 text-xs text-slate-600">
+                  <div className="p-4 rounded-xl border border-[var(--app-border)] bg-[var(--app-surface-muted)] text-xs text-[var(--app-text-muted)]">
                     Tidak ada mata pelajaran yang terdeteksi pada tingkat{' '}
                     {getSchoolLevelDisplay(selectedLevelGroup).shortLabel} di berkas CP ini.
                   </div>
                 ) : (
-                  <div className="border border-slate-200 rounded-lg divide-y divide-slate-100 max-h-[520px] overflow-y-auto">
+                  <div className="border border-[var(--app-border)] rounded-xl divide-y divide-[var(--app-border)] max-h-[520px] overflow-y-auto custom-scrollbar bg-[var(--app-surface)]">
                     {subjectsInSelectedLevel.map((entry, idx) => {
                       const isActive =
                         entry.subject.toLowerCase() === selectedSubjectName.toLowerCase();
@@ -2817,15 +2817,15 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
                           key={`${entry.subject}-${idx}`}
                           type="button"
                           onClick={() => setSelectedSubjectName(entry.subject)}
-                          className={`w-full text-left px-3.5 py-3 flex items-center justify-between gap-2 transition-colors ${
+                          className={`cursor-pointer w-full text-left px-3.5 py-3 flex items-center justify-between gap-2 transition-colors ${
                             isActive
-                              ? 'bg-blue-50 text-blue-800'
-                              : 'bg-white hover:bg-slate-50 text-slate-800'
+                              ? 'bg-[var(--app-accent-soft)] text-[#2B4D5F] dark:text-[#7EB3CC]'
+                              : 'bg-[var(--app-surface)] hover:bg-[var(--app-surface-muted)] text-[var(--app-text)]'
                           }`}
                         >
                           <div className="min-w-0">
                             <p className="text-sm font-semibold truncate">{entry.subject}</p>
-                            <p className="text-xs text-slate-500 tabular-nums mt-0.5">
+                            <p className="text-xs text-[var(--app-text-muted)] tabular-nums mt-0.5">
                               {entry.jpPerWeek || 3} JP/minggu ·{' '}
                               {(entry.materialsSem1?.length || 0) +
                                 (entry.materialsSem2?.length || 0)}{' '}
@@ -2834,7 +2834,7 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
                           </div>
                           <ArrowRight
                             className={`w-4 h-4 shrink-0 ${
-                              isActive ? 'text-blue-600' : 'text-slate-300'
+                              isActive ? 'text-[#2B4D5F] dark:text-[#7EB3CC]' : 'text-[var(--app-text-muted)] opacity-50'
                             }`}
                           />
                         </button>
@@ -2847,18 +2847,18 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
               {/* Kolom Kanan: Lingkup Materi yang Diajarkan untuk Jenjang Kelas/Fase Terpilih */}
               <div className="lg:col-span-8 space-y-4">
                 {!activeSubjectInspection ? (
-                  <div className="p-8 rounded-lg border border-slate-200 bg-slate-50 text-center text-sm text-slate-500">
+                  <div className="p-8 rounded-xl border border-[var(--app-border)] bg-[var(--app-surface-muted)] text-center text-sm text-[var(--app-text-muted)]">
                     Pilih mata pelajaran di sebelah kiri untuk melihat lingkup materi spesifik
                     untuk Kelas {selectedGrade} ({selectedPhase}).
                   </div>
                 ) : (
                   <>
-                    <div className="p-4 rounded-lg border border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                    <div className="p-4 rounded-xl border border-[var(--app-border)] bg-[var(--app-surface-muted)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                       <div>
-                        <h3 className="text-base font-bold text-slate-900">
+                        <h3 className="text-base font-bold text-[var(--app-text)]">
                           Lingkup Materi: {activeSubjectInspection.subject}
                         </h3>
-                        <p className="text-xs text-slate-600 mt-0.5 tabular-nums">
+                        <p className="text-xs text-[var(--app-text-muted)] mt-0.5 tabular-nums">
                           {getSchoolLevelDisplay(selectedLevelGroup).shortLabel} · Kelas{' '}
                           {activeSubjectInspection.grade} ({activeSubjectInspection.phase}) ·{' '}
                           {activeSubjectInspection.jpPerWeek} JP/minggu · Total{' '}
@@ -2881,13 +2881,13 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
                       ] as const).map((semBlock) => (
                         <div
                           key={semBlock.title}
-                          className="border border-slate-200 rounded-lg overflow-hidden"
+                          className="border border-[var(--app-border)] rounded-xl overflow-hidden bg-[var(--app-surface)]"
                         >
-                          <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-                            <h4 className="text-sm font-semibold text-slate-800">
+                          <div className="px-4 py-2.5 bg-[var(--app-surface-muted)] border-b border-[var(--app-border)] flex items-center justify-between">
+                            <h4 className="text-sm font-semibold text-[var(--app-text)]">
                               {semBlock.title}
                             </h4>
-                            <span className="text-xs font-medium text-slate-500 tabular-nums">
+                            <span className="text-xs font-semibold text-[var(--app-text-muted)] tabular-nums">
                               {semBlock.items.length} Bab ·{' '}
                               {semBlock.items.reduce(
                                 (sum, m) => sum + (Number(m.allocatedHours) || 0),
@@ -2897,40 +2897,40 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
                             </span>
                           </div>
                           {semBlock.items.length === 0 ? (
-                            <p className="p-4 text-xs text-slate-500">
+                            <p className="p-4 text-xs text-[var(--app-text-muted)]">
                               Belum ada lingkup materi pada {semBlock.title}.
                             </p>
                           ) : (
-                            <div className="overflow-x-auto">
+                            <div className="overflow-x-auto custom-scrollbar">
                               <table className="w-full text-left border-collapse text-sm">
                                 <thead>
-                                  <tr className="border-b border-slate-200 text-xs font-semibold text-slate-600 bg-white">
-                                    <th className="py-2 px-3 w-12">No</th>
-                                    <th className="py-2 px-3">Bab / Lingkup Materi Pokok</th>
-                                    <th className="py-2 px-3">Elemen CP</th>
-                                    <th className="py-2 px-3">Rumusan Tujuan Pembelajaran</th>
-                                    <th className="py-2 px-3 text-right w-16">JP</th>
+                                  <tr className="border-b border-[var(--app-border)] text-xs font-semibold text-[var(--app-text-muted)] bg-[var(--app-surface-muted)]">
+                                    <th className="py-2.5 px-3 w-12">No</th>
+                                    <th className="py-2.5 px-3">Bab / Lingkup Materi Pokok</th>
+                                    <th className="py-2.5 px-3">Elemen CP</th>
+                                    <th className="py-2.5 px-3">Rumusan Tujuan Pembelajaran</th>
+                                    <th className="py-2.5 px-3 text-right w-16">JP</th>
                                   </tr>
                                 </thead>
-                                <tbody className="divide-y divide-slate-100 bg-white">
+                                <tbody className="divide-y divide-[var(--app-border)] bg-[var(--app-surface)]">
                                   {semBlock.items.map((mat, mIdx) => (
-                                    <tr key={mat.id || mIdx} className="align-top">
-                                      <td className="py-2.5 px-3 text-slate-500 tabular-nums">
+                                    <tr key={mat.id || mIdx} className="align-top hover:bg-[var(--app-surface-muted)] transition-colors">
+                                      <td className="py-2.5 px-3 text-[var(--app-text-muted)] tabular-nums">
                                         {mIdx + 1}
                                       </td>
-                                      <td className="py-2.5 px-3 font-medium text-slate-900">
+                                      <td className="py-2.5 px-3 font-medium text-[var(--app-text)]">
                                         {mat.essentialMaterial}
                                       </td>
-                                      <td className="py-2.5 px-3 text-xs text-slate-600">
+                                      <td className="py-2.5 px-3 text-xs text-[var(--app-text-muted)]">
                                         {mat.elementName || 'Pemahaman Konsep'}
                                       </td>
-                                      <td className="py-2.5 px-3 text-xs text-slate-600">
-                                        <span className="font-semibold text-slate-800 tabular-nums">
+                                      <td className="py-2.5 px-3 text-xs text-[var(--app-text-muted)]">
+                                        <span className="font-semibold text-[var(--app-text)] tabular-nums">
                                           {mat.tpCode}
                                         </span>{' '}
                                         — {mat.tpName}
                                       </td>
-                                      <td className="py-2.5 px-3 text-right font-semibold text-slate-800 tabular-nums">
+                                      <td className="py-2.5 px-3 text-right font-semibold text-[var(--app-text)] tabular-nums">
                                         {mat.allocatedHours}
                                       </td>
                                     </tr>
@@ -2946,15 +2946,15 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
                     {/* Elemen CP Mapel */}
                     {activeSubjectInspection.elements &&
                       activeSubjectInspection.elements.length > 0 && (
-                        <div className="border border-slate-200 rounded-lg p-4 space-y-2.5">
-                          <h4 className="text-sm font-semibold text-slate-800">
+                        <div className="border border-[var(--app-border)] bg-[var(--app-surface)] rounded-xl p-4 space-y-2.5">
+                          <h4 className="text-sm font-semibold text-[var(--app-text)] tabular-nums">
                             Elemen Capaian Pembelajaran ({activeSubjectInspection.elements.length})
                           </h4>
-                          <div className="divide-y divide-slate-100">
+                          <div className="divide-y divide-[var(--app-border)]">
                             {activeSubjectInspection.elements.map((el, elIdx) => (
-                              <div key={elIdx} className="py-2 first:pt-0 last:pb-0">
-                                <p className="text-sm font-medium text-slate-900">{el.name}</p>
-                                <p className="text-xs text-slate-600 mt-0.5">{el.description}</p>
+                              <div key={elIdx} className="py-2.5 first:pt-0 last:pb-0">
+                                <p className="text-sm font-medium text-[var(--app-text)]">{el.name}</p>
+                                <p className="text-xs text-[var(--app-text-muted)] mt-0.5">{el.description}</p>
                               </div>
                             ))}
                           </div>
@@ -2967,20 +2967,20 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
           </section>
 
           {/* Bagian 3: Tombol Sinkronisasi Otomatis ke Menu Profil Guru & Parameter Kurikulum */}
-          <section className="bg-white border border-slate-200 rounded-xl p-6 space-y-5">
+          <section className="bg-[var(--app-surface)] border border-[var(--app-border)] rounded-2xl p-6 space-y-5">
             <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
               <div className="space-y-1">
-                <h2 className="text-base font-semibold text-slate-900">
+                <h2 className="text-base font-bold text-[var(--app-text)]">
                   3. Sinkronkan Otomatis ke Aplikasi
                 </h2>
-                <p className="text-sm text-slate-600 max-w-3xl">
+                <p className="text-sm text-[var(--app-text-muted)] max-w-3xl">
                   Terapkan hasil analisis file CP{' '}
-                  <span className="font-semibold text-slate-900">{docName || analysisDraft.docName}</span>{' '}
-                  secara otomatis ke <span className="font-semibold text-slate-900">Menu Profil Guru</span>{' '}
+                  <span className="font-semibold text-[var(--app-text)]">{docName || analysisDraft.docName}</span>{' '}
+                  secara otomatis ke <span className="font-semibold text-[var(--app-text)]">Menu Profil Guru</span>{' '}
                   ({activeSubjectInspection?.subject || analysisDraft.primarySubject} ·{' '}
                   {getSchoolLevelDisplay(selectedLevelGroup).shortLabel} · Kelas {selectedGrade} /{' '}
-                  {selectedPhase}) dan <span className="font-semibold text-slate-900">Menu Parameter Kurikulum</span>{' '}
-                  ({totalUniqueSubjects} mata pelajaran di {activeLevelCount} tingkat sekolah).
+                  {selectedPhase}) dan <span className="font-semibold text-[var(--app-text)]">Menu Parameter Kurikulum</span>{' '}
+                  (<span className="tabular-nums">{totalUniqueSubjects}</span> mata pelajaran di <span className="tabular-nums">{activeLevelCount}</span> tingkat sekolah).
                 </p>
               </div>
 
@@ -2988,7 +2988,7 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
                 type="button"
                 onClick={handleSyncToApp}
                 disabled={isSyncing}
-                className="h-11 px-6 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-sm font-semibold inline-flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors"
+                className="cursor-pointer h-11 px-6 rounded-xl bg-[#2B4D5F] hover:bg-[#1F3B4A] disabled:opacity-60 text-white text-sm font-semibold inline-flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors"
               >
                 <FileCheck className="w-4 h-4" />
                 {isSyncing
@@ -2998,14 +2998,14 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
             </div>
 
             {syncSuccessInfo && (
-              <div className="p-4 rounded-lg border border-emerald-200 bg-emerald-50 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+              <div className="p-4 rounded-xl border border-emerald-300/60 dark:border-emerald-700/60 bg-[var(--app-mint)] text-[var(--app-mint-ink)] flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                 <div className="flex items-start gap-3">
-                  <CheckCircle2 className="w-5 h-5 text-emerald-700 shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-5 h-5 text-[var(--app-mint-ink)] shrink-0 mt-0.5" />
                   <div className="space-y-0.5 text-sm">
-                    <p className="font-semibold text-emerald-950">
+                    <p className="font-bold">
                       Sinkronisasi Paten Berhasil Disimpan
                     </p>
-                    <p className="text-xs text-emerald-800 tabular-nums">
+                    <p className="text-xs opacity-90 tabular-nums">
                       Dokumen &ldquo;{syncSuccessInfo.docName}&rdquo; · {syncSuccessInfo.totalSubjects} mata
                       pelajaran lintas {syncSuccessInfo.levelCount} tingkat sekolah tersinkron paten ke Parameter
                       Kurikulum · Profil Guru diperbarui ke {syncSuccessInfo.profileSubject} (
@@ -3020,7 +3020,7 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
                     <button
                       type="button"
                       onClick={() => onNavigate('profil_guru_mapel')}
-                      className="h-10 px-4 rounded-lg bg-white border border-emerald-300 hover:bg-emerald-100 text-emerald-900 text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+                      className="cursor-pointer h-10 px-4 rounded-xl bg-[var(--app-surface)] border border-[var(--app-border)] hover:bg-[var(--app-surface-muted)] text-[var(--app-text)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
                     >
                       Buka Menu Profil Guru
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -3028,7 +3028,7 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
                     <button
                       type="button"
                       onClick={() => onNavigate('parameter_kurikulum')}
-                      className="h-10 px-4 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+                      className="cursor-pointer h-10 px-4 rounded-xl bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
                     >
                       Buka Parameter Kurikulum
                       <ArrowRight className="w-3.5 h-3.5" />

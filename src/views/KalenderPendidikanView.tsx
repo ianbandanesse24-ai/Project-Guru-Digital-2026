@@ -224,22 +224,22 @@ export const KalenderPendidikanView: React.FC<KalenderPendidikanViewProps> = ({
       {/* ========================================================================= */}
       {/* 1. HEADER BANNER: UPLOAD KALENDER PENDIDIKAN */}
       {/* ========================================================================= */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs">
+      <div className="bg-[var(--app-surface)] border border-[var(--app-border)] rounded-2xl p-5 shadow-sm">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-start space-x-3.5">
-            <div className="p-2.5 bg-blue-50 border border-blue-200 rounded-xl text-blue-600 shadow-xs shrink-0">
+            <div className="p-2.5 bg-[var(--app-accent-soft)] border border-[var(--app-border)] rounded-xl text-[#2B4D5F] dark:text-[#7EB3CC] shrink-0">
               <CalendarDays className="w-6 h-6" />
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-lg md:text-xl font-bold text-slate-900 tracking-tight">
+                <h1 className="text-lg md:text-xl font-bold text-[var(--app-text)] tracking-tight">
                   Upload Kalender Pendidikan
                 </h1>
-                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 flex items-center gap-1">
-                  <Calendar className="w-3 h-3 text-blue-600" />
+                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-lg bg-[var(--app-accent-soft)] text-[#2B4D5F] dark:text-[#7EB3CC] border border-[var(--app-border)] flex items-center gap-1">
+                  <Calendar className="w-3 h-3" />
                   Kaldik Sekolah
                 </span>
-                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-lg bg-[var(--app-surface-muted)] text-[var(--app-text-muted)] border border-[var(--app-border)] tabular-nums">
                   TP {academicYear}
                 </span>
               </div>
@@ -253,7 +253,7 @@ export const KalenderPendidikanView: React.FC<KalenderPendidikanViewProps> = ({
               id="btn-sinkron-ke-alokasi-waktu"
               onClick={handleSaveAndSyncToAlokasiWaktu}
               disabled={isSyncing}
-              className="nav-living-btn px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 border border-emerald-600 border-b-2 border-b-emerald-800 text-white font-bold text-xs flex items-center space-x-1.5 shadow-sm hover:shadow-md hover:shadow-emerald-500/25 cursor-pointer disabled:opacity-50"
+              className="nav-living-btn px-4 py-2 rounded-xl bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white font-bold text-xs flex items-center space-x-1.5 shadow-sm cursor-pointer disabled:opacity-50 transition"
               title="Simpan dan sinkronkan data kalender ke Analisis Alokasi Waktu"
             >
               {isSyncing ? (
@@ -267,25 +267,25 @@ export const KalenderPendidikanView: React.FC<KalenderPendidikanViewProps> = ({
         </div>
 
         {/* Sumber Kalender Status Bar */}
-        <div className="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div className="mt-4 pt-3 border-t border-[var(--app-border)] flex flex-wrap items-center justify-between gap-3 text-xs">
           <div className="flex items-center space-x-2">
-            <span className="text-slate-500 font-semibold flex items-center gap-1">
-              <Calendar className="w-3.5 h-3.5 text-blue-600" />
+            <span className="text-[var(--app-text-muted)] font-semibold flex items-center gap-1">
+              <Calendar className="w-3.5 h-3.5 text-[#2B4D5F] dark:text-[#7EB3CC]" />
               Sumber Rujukan Kaldik:
             </span>
             {activeFileName ? (
-              <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold gap-1.5 text-[11px]">
-                <FileCheck className="w-3.5 h-3.5 text-emerald-600" />
+              <span className="inline-flex items-center px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/35 border border-emerald-200 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-200 font-bold gap-1.5 text-[11px]">
+                <FileCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                 <span>Dokumen Sekolah: {activeFileName}</span>
                 {activeFileSize && (
-                  <span className="text-[10px] text-emerald-700 font-normal">
+                  <span className="text-[10px] text-emerald-700 dark:text-emerald-300 font-normal tabular-nums">
                     ({(activeFileSize / 1024).toFixed(1)} KB)
                   </span>
                 )}
               </span>
             ) : (
-              <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-800 font-bold gap-1.5 text-[11px]">
-                <CheckCircle2 className="w-3.5 h-3.5 text-blue-600" />
+              <span className="inline-flex items-center px-2.5 py-1 rounded-lg bg-[var(--app-accent-soft)] border border-[var(--app-border-strong)] text-[#2B4D5F] dark:text-[#7EB3CC] font-bold gap-1.5 text-[11px]">
+                <CheckCircle2 className="w-3.5 h-3.5" />
                 <span>Kalender Pendidikan Standar Resmi Kemendikdasmen TP {academicYear}</span>
               </span>
             )}
@@ -295,15 +295,15 @@ export const KalenderPendidikanView: React.FC<KalenderPendidikanViewProps> = ({
 
       {/* Save Notification Toast */}
       {saveToast && (
-        <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs flex items-center justify-between gap-3 shadow-xs animate-in fade-in">
+        <div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/35 border border-emerald-200 dark:border-emerald-800/60 text-emerald-900 dark:text-emerald-200 text-xs flex items-center justify-between gap-3 shadow-sm animate-in fade-in">
           <div className="flex items-center space-x-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
             <span className="font-semibold">{saveToast}</span>
           </div>
           <button
             type="button"
             onClick={() => setSaveToast(null)}
-            className="text-emerald-700 hover:text-emerald-900 font-bold text-xs cursor-pointer"
+            className="text-emerald-700 dark:text-emerald-300 hover:opacity-80 font-bold text-xs cursor-pointer"
           >
             ✕
           </button>
@@ -313,20 +313,20 @@ export const KalenderPendidikanView: React.FC<KalenderPendidikanViewProps> = ({
       {/* ========================================================================= */}
       {/* 2. ZONA UPLOAD DOKUMEN KALENDER PENDIDIKAN */}
       {/* ========================================================================= */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+      <div className="bg-[var(--app-surface)] border border-[var(--app-border)] rounded-2xl p-6 shadow-sm space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--app-border)] pb-3">
           <div>
-            <h2 className="text-base font-bold text-slate-900 flex items-center space-x-2">
-              <UploadCloud className="w-5 h-5 text-blue-600" />
+            <h2 className="text-base font-bold text-[var(--app-text)] flex items-center space-x-2">
+              <UploadCloud className="w-5 h-5 text-[#2B4D5F] dark:text-[#7EB3CC]" />
               <span>Unggah Berkas Kalender Pendidikan Satuan Pendidikan</span>
             </h2>
           </div>
           <div className="flex items-center space-x-2">
-            <label className="text-xs font-bold text-slate-600">Tahun Ajaran:</label>
+            <label className="text-xs font-bold text-[var(--app-text-muted)]">Tahun Ajaran:</label>
             <select
               value={academicYear}
               onChange={(e) => setAcademicYear(e.target.value)}
-              className="bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs font-bold text-blue-700 focus:outline-none"
+              className="saas-input rounded-xl px-2.5 py-1.5 text-xs font-bold text-[#2B4D5F] dark:text-[#7EB3CC]"
             >
               <option value="2024/2025">2024/2025</option>
               <option value="2025/2026">2025/2026</option>
@@ -347,8 +347,8 @@ export const KalenderPendidikanView: React.FC<KalenderPendidikanViewProps> = ({
           onClick={() => fileInputRef.current?.click()}
           className={`border-2 border-dashed rounded-2xl p-8 text-center transition-all cursor-pointer ${
             isDragOver
-              ? 'border-blue-600 bg-blue-50/70 scale-[1.01]'
-              : 'border-slate-300 hover:border-blue-400 bg-slate-50/50 hover:bg-blue-50/20'
+              ? 'border-[#2B4D5F] bg-[var(--app-accent-soft)] scale-[1.01]'
+              : 'border-[var(--app-border-strong)] hover:border-[#2B4D5F] bg-[var(--app-surface-muted)]/60 hover:bg-[var(--app-accent-soft)]/50'
           }`}
         >
           <input
@@ -364,19 +364,19 @@ export const KalenderPendidikanView: React.FC<KalenderPendidikanViewProps> = ({
           />
 
           <div className="flex flex-col items-center justify-center space-y-3">
-            <div className="p-3.5 bg-blue-100 rounded-2xl text-blue-600 transition">
+            <div className="p-3.5 bg-[var(--app-accent-soft)] border border-[var(--app-border)] rounded-2xl text-[#2B4D5F] dark:text-[#7EB3CC] transition">
               <UploadCloud className="w-8 h-8" />
             </div>
             <div>
-              <p className="text-sm font-bold text-slate-800">
-                <span className="text-blue-600 underline">Klik untuk memilih berkas</span> atau seret &amp; lepas berkas di sini
+              <p className="text-sm font-bold text-[var(--app-text)]">
+                <span className="text-[#2B4D5F] dark:text-[#7EB3CC] underline">Klik untuk memilih berkas</span> atau seret &amp; lepas berkas di sini
               </p>
             </div>
           </div>
 
           {isUploading && (
-            <div className="mt-4 p-3 bg-blue-50 rounded-xl border border-blue-200 flex items-center justify-center space-x-2 text-xs font-bold text-blue-700">
-              <RefreshCw className="w-4 h-4 animate-spin text-blue-600" />
+            <div className="mt-4 p-3 bg-[var(--app-accent-soft)] rounded-xl border border-[var(--app-border-strong)] flex items-center justify-center space-x-2 text-xs font-bold text-[#2B4D5F] dark:text-[#7EB3CC]">
+              <RefreshCw className="w-4 h-4 animate-spin" />
               <span>Memproses dan mengekstrak berkas Kalender Pendidikan...</span>
             </div>
           )}
@@ -384,22 +384,22 @@ export const KalenderPendidikanView: React.FC<KalenderPendidikanViewProps> = ({
 
         {/* Upload Success Alert */}
         {uploadSuccessMsg && (
-          <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center space-x-2 animate-in fade-in">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+          <div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/35 border border-emerald-200 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-200 text-xs flex items-center space-x-2 animate-in fade-in">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
             <span className="font-semibold">{uploadSuccessMsg}</span>
           </div>
         )}
 
         {/* Active Uploaded File Card */}
         {activeFileName ? (
-          <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="bg-[var(--app-surface-muted)] border border-[var(--app-border)] rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center space-x-3 min-w-0">
-              <div className="p-2.5 bg-emerald-100 rounded-xl text-emerald-700 shrink-0">
+              <div className="p-2.5 bg-emerald-50 dark:bg-emerald-950/35 border border-emerald-200 dark:border-emerald-800/60 rounded-xl text-emerald-700 dark:text-emerald-300 shrink-0">
                 <FileCheck className="w-5 h-5" />
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-bold text-slate-800 truncate">{activeFileName}</p>
-                <p className="text-[11px] text-slate-500">
+                <p className="text-xs font-bold text-[var(--app-text)] truncate">{activeFileName}</p>
+                <p className="text-[11px] text-[var(--app-text-muted)] tabular-nums">
                   {activeFileSize ? `Ukuran: ${(activeFileSize / 1024).toFixed(1)} KB` : ''}
                   {activeUploadedAt ? ` • Diunggah: ${new Date(activeUploadedAt).toLocaleDateString('id-ID')}` : ''}
                 </p>
@@ -410,14 +410,14 @@ export const KalenderPendidikanView: React.FC<KalenderPendidikanViewProps> = ({
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="px-3.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold transition cursor-pointer"
+                className="px-3.5 py-1.5 rounded-xl bg-[var(--app-surface)] hover:bg-[var(--app-accent-soft)] text-[var(--app-text)] border border-[var(--app-border)] text-xs font-semibold transition cursor-pointer"
               >
                 Ganti Berkas
               </button>
               <button
                 type="button"
                 onClick={handleRemoveFile}
-                className="p-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs flex items-center space-x-1 transition cursor-pointer"
+                className="p-2 rounded-xl bg-rose-50 dark:bg-rose-950/35 hover:bg-rose-100 dark:hover:bg-rose-900/45 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800/60 text-xs flex items-center space-x-1 transition cursor-pointer"
                 title="Hapus berkas dan gunakan standar resmi"
               >
                 <Trash2 className="w-3.5 h-3.5" />
@@ -426,17 +426,17 @@ export const KalenderPendidikanView: React.FC<KalenderPendidikanViewProps> = ({
             </div>
           </div>
         ) : (
-          <div className="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-xs text-slate-600 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div className="bg-[var(--app-surface-muted)] border border-[var(--app-border)] rounded-2xl p-3.5 text-xs text-[var(--app-text-muted)] flex flex-col sm:flex-row items-center justify-between gap-3">
             <div className="flex items-center space-x-2 text-left">
-              <Info className="w-4 h-4 text-blue-600 shrink-0" />
+              <Info className="w-4 h-4 text-[#2B4D5F] dark:text-[#7EB3CC] shrink-0" />
               <span>
-                Belum ada dokumen yang diunggah. Sistem aktif menggunakan acuan <strong>Kalender Pendidikan Standar Resmi Kemendikdasmen TP {academicYear}</strong>.
+                Belum ada dokumen yang diunggah. Sistem aktif menggunakan acuan <strong className="text-[var(--app-text)]">Kalender Pendidikan Standar Resmi Kemendikdasmen TP {academicYear}</strong>.
               </span>
             </div>
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shrink-0 transition cursor-pointer"
+              className="px-3.5 py-1.5 rounded-xl bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white font-bold text-xs shrink-0 transition cursor-pointer"
             >
               Upload Dokumen Sekolah
             </button>
@@ -445,7 +445,7 @@ export const KalenderPendidikanView: React.FC<KalenderPendidikanViewProps> = ({
 
         {/* Catatan Khusus Agenda Sekolah */}
         <div className="space-y-1.5 pt-2">
-          <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+          <label className="block text-xs font-bold text-[var(--app-text)] uppercase tracking-wider">
             Catatan Khusus Agenda &amp; Hari Libur Sekolah (Opsional)
           </label>
           <textarea
@@ -453,7 +453,7 @@ export const KalenderPendidikanView: React.FC<KalenderPendidikanViewProps> = ({
             value={uploadNotes}
             onChange={(e) => setUploadNotes(e.target.value)}
             placeholder="Contoh: Tanggal 14–16 Juli MPLS, Pekan ke-3 September Sumatif Tengah Semester, Pekan ke-3 Oktober Gelar Karya P5, Libur Semester 1 dimulai 22 Desember..."
-            className="w-full bg-white border border-slate-300 rounded-xl p-3 text-xs text-slate-800 focus:border-blue-600 focus:outline-none placeholder-slate-400"
+            className="saas-input w-full rounded-xl p-3 text-xs"
           />
         </div>
       </div>
@@ -461,23 +461,23 @@ export const KalenderPendidikanView: React.FC<KalenderPendidikanViewProps> = ({
       {/* ========================================================================= */}
       {/* 3. MATRIKS PEKAN KALENDER PENDIDIKAN & AGENDA PER BULAN */}
       {/* ========================================================================= */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
-          <div className="flex items-center space-x-3">
+      <div className="bg-[var(--app-surface)] border border-[var(--app-border)] rounded-2xl p-5 shadow-sm space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--app-border)] pb-3">
+          <div className="flex flex-wrap items-center space-x-3 gap-y-2">
             <div className="flex items-center space-x-2">
-              <Calendar className="w-4 h-4 text-blue-600" />
-              <h2 className="text-sm font-bold text-slate-900">
+              <Calendar className="w-4 h-4 text-[#2B4D5F] dark:text-[#7EB3CC]" />
+              <h2 className="text-sm font-bold text-[var(--app-text)]">
                 Matriks Pekan Kalender Pendidikan TP {academicYear}
               </h2>
             </div>
-            <div className="flex items-center gap-1 p-0.5 bg-slate-100 rounded-xl border border-slate-200">
+            <div className="flex items-center gap-1 p-1 bg-[var(--app-surface-muted)] rounded-xl border border-[var(--app-border)]">
               <button
                 type="button"
                 onClick={() => setSelectedSemester('Ganjil')}
                 className={`px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
                   selectedSemester === 'Ganjil'
-                    ? 'bg-blue-600 text-white shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-[#2B4D5F] text-white shadow-sm'
+                    : 'text-[var(--app-text-muted)] hover:text-[var(--app-text)]'
                 }`}
               >
                 Semester 1 (Ganjil)
@@ -487,8 +487,8 @@ export const KalenderPendidikanView: React.FC<KalenderPendidikanViewProps> = ({
                 onClick={() => setSelectedSemester('Genap')}
                 className={`px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
                   selectedSemester === 'Genap'
-                    ? 'bg-blue-600 text-white shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-[#2B4D5F] text-white shadow-sm'
+                    : 'text-[var(--app-text-muted)] hover:text-[var(--app-text)]'
                 }`}
               >
                 Semester 2 (Genap)
@@ -496,15 +496,15 @@ export const KalenderPendidikanView: React.FC<KalenderPendidikanViewProps> = ({
             </div>
           </div>
 
-          <div className="text-xs font-semibold text-slate-500">
-            Total Pekan Kalender: <strong className="text-slate-900">{activeSemData.totalWeeks} Pekan</strong>
+          <div className="text-xs font-semibold text-[var(--app-text-muted)] tabular-nums">
+            Total Pekan Kalender: <strong className="text-[var(--app-text)]">{activeSemData.totalWeeks} Pekan</strong>
           </div>
         </div>
 
         {/* Monthly Breakdown Table */}
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs text-slate-700">
-            <thead className="bg-slate-50 text-slate-600 uppercase text-[11px] font-semibold tracking-wider border-b border-slate-200">
+          <table className="w-full text-left text-xs text-[var(--app-text)]">
+            <thead className="bg-[var(--app-surface-muted)] text-[var(--app-text-muted)] uppercase text-[10px] font-semibold tracking-wider border-b border-[var(--app-border)]">
               <tr>
                 <th className="p-3 w-12 text-center">No</th>
                 <th className="p-3 w-44">Bulan</th>
@@ -512,12 +512,12 @@ export const KalenderPendidikanView: React.FC<KalenderPendidikanViewProps> = ({
                 <th className="p-3">Keterangan Agenda Kegiatan Sekolah &amp; Hari Libur</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 font-medium">
+            <tbody className="divide-y divide-[var(--app-border)] font-medium">
               {activeSemData.months.map((m, idx) => (
-                <tr key={idx} className="hover:bg-slate-50/80 transition">
-                  <td className="p-3 text-center text-slate-400 font-bold">{idx + 1}</td>
-                  <td className="p-3 font-bold text-slate-900 flex items-center space-x-2">
-                    <CalendarDays className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                <tr key={idx} className="hover:bg-[var(--app-surface-muted)]/60 transition">
+                  <td className="p-3 text-center text-[var(--app-text-muted)] font-bold tabular-nums">{idx + 1}</td>
+                  <td className="p-3 font-bold text-[var(--app-text)] flex items-center space-x-2">
+                    <CalendarDays className="w-3.5 h-3.5 text-[#2B4D5F] dark:text-[#7EB3CC] shrink-0" />
                     <span>{m.monthName}</span>
                   </td>
                   <td className="p-3 text-center">
@@ -535,7 +535,7 @@ export const KalenderPendidikanView: React.FC<KalenderPendidikanViewProps> = ({
                           String(parseNumberInput(e.target.value, 0, 0, 6))
                         )
                       }
-                      className="w-16 text-center bg-white border border-slate-300 rounded-lg py-1 px-1.5 text-xs text-slate-900 font-bold focus:border-blue-600 focus:outline-none"
+                      className="saas-input w-16 text-center rounded-lg py-1 px-1.5 text-xs font-bold tabular-nums"
                     />
                   </td>
                   <td className="p-3">
@@ -551,19 +551,19 @@ export const KalenderPendidikanView: React.FC<KalenderPendidikanViewProps> = ({
                         )
                       }
                       placeholder="Agenda kegiatan / libur bulan ini..."
-                      className="w-full bg-white border border-slate-300 rounded-lg py-1.5 px-2.5 text-xs text-slate-800 focus:border-blue-600 focus:outline-none"
+                      className="saas-input w-full rounded-lg py-1.5 px-2.5 text-xs"
                     />
                   </td>
                 </tr>
               ))}
-              <tr className="bg-slate-50 font-bold text-slate-900 border-t-2 border-slate-200">
-                <td colSpan={2} className="p-3 text-right uppercase tracking-wider text-blue-700">
+              <tr className="bg-[var(--app-surface-muted)] font-bold text-[var(--app-text)] border-t-2 border-[var(--app-border-strong)]">
+                <td colSpan={2} className="p-3 text-right uppercase tracking-wider text-[#2B4D5F] dark:text-[#7EB3CC]">
                   Total Pekan Kalender Semester {selectedSemester}:
                 </td>
-                <td className="p-3 text-center text-sm font-black text-blue-800">
+                <td className="p-3 text-center text-sm font-black text-[#2B4D5F] dark:text-[#7EB3CC] tabular-nums">
                   {activeSemData.totalWeeks} Pekan
                 </td>
-                <td className="p-3 text-xs text-slate-500 font-medium">
+                <td className="p-3 text-xs text-[var(--app-text-muted)] font-medium">
                   {selectedSemester === 'Ganjil'
                     ? 'Semester Ganjil: Juli s.d. Desember'
                     : 'Semester Genap: Januari s.d. Juni'}

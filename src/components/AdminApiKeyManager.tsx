@@ -320,22 +320,22 @@ export const AdminApiKeyManager: React.FC = () => {
   return (
     <div className="space-y-4">
       {/* Header Card: Manajemen API Key AMD */}
-      <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+      <div className="bg-[var(--app-surface)] p-5 rounded-2xl border border-[var(--app-border)] shadow-xs">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center space-x-3.5">
-            <div className="w-12 h-12 rounded-xl bg-slate-900 border border-emerald-900/50 flex items-center justify-center p-1.5 shrink-0 shadow-md">
+            <div className="w-12 h-12 rounded-xl bg-[#2B4D5F] border border-white/15 flex items-center justify-center p-1.5 shrink-0 shadow-xs">
               <AMDLogo size="sm" />
             </div>
             <div>
               <div className="flex items-center space-x-2">
-                <h2 className="text-base font-extrabold text-slate-900">
+                <h2 className="text-base font-extrabold text-[var(--app-text)]">
                   Manajemen API Key AMD Core
                 </h2>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-600 text-white shadow-xs">
+                <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-[#DDF3E8] text-[#1E4B3B]">
                   AMD Core
                 </span>
               </div>
-              <p className="text-xs text-slate-500 mt-0.5 max-w-2xl">
+              <p className="text-xs text-[var(--app-text-muted)] mt-0.5 max-w-2xl">
                 Konfigurasi kunci API resmi AMD Engine (Google Cloud Engine) untuk pemrosesan pembuatan perangkat ajar kurikulum secara otomatis.
               </p>
             </div>
@@ -344,19 +344,19 @@ export const AdminApiKeyManager: React.FC = () => {
           {/* Quick Status Badge */}
           <div className="flex items-center space-x-2 shrink-0">
             {isLoadingStatus ? (
-              <div className="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 text-xs font-medium flex items-center space-x-1.5">
+              <div className="px-3 py-1.5 rounded-xl bg-[var(--app-surface-muted)] border border-[var(--app-border)] text-[var(--app-text-muted)] text-xs font-medium flex items-center space-x-1.5">
                 <RefreshCw className="w-3.5 h-3.5 animate-spin" />
                 <span>Memeriksa Status...</span>
               </div>
             ) : keyStatus?.configured ? (
-              <div className="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center space-x-1.5 shadow-xs">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+              <div className="px-3 py-1.5 rounded-xl bg-[var(--app-mint)] border border-emerald-300/60 dark:border-emerald-700/60 text-[var(--app-mint-ink)] text-xs font-bold flex items-center space-x-1.5">
+                <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
                 <span>Server Cloud Tersinkronisasi ({keyStatus.preferredModel || 'Gemini'})</span>
               </div>
             ) : (
-              <div className="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold flex items-center space-x-1.5">
-                <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
+              <div className="px-3 py-1.5 rounded-xl bg-[var(--app-peach)] border border-[var(--app-peach-border)] text-[var(--app-peach-ink)] text-xs font-bold flex items-center space-x-1.5">
+                <AlertCircle className="w-4 h-4 shrink-0" />
                 <span>Kunci Belum Dikonfigurasi</span>
               </div>
             )}
@@ -369,21 +369,21 @@ export const AdminApiKeyManager: React.FC = () => {
         <div
           className={`p-3.5 rounded-xl border flex items-center justify-between text-xs ${
             feedback.type === 'success'
-              ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-              : 'bg-rose-50 border-rose-200 text-rose-900'
+              ? 'bg-[var(--app-mint)] border-emerald-300/60 dark:border-emerald-700/60 text-[var(--app-mint-ink)]'
+              : 'bg-rose-500/15 border-rose-500/30 text-rose-700 dark:text-rose-300'
           }`}
         >
           <div className="flex items-center space-x-2">
             {feedback.type === 'success' ? (
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
             ) : (
-              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+              <AlertCircle className="w-4 h-4 shrink-0" />
             )}
             <span className="font-semibold">{feedback.text}</span>
           </div>
           <button
             onClick={() => setFeedback(null)}
-            className="text-slate-500 hover:text-slate-800 font-medium text-xs ml-4"
+            className="cursor-pointer opacity-75 hover:opacity-100 font-semibold text-xs ml-4"
           >
             Tutup
           </button>
@@ -394,14 +394,14 @@ export const AdminApiKeyManager: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
           {/* Left Column: API Key Input & Actions */}
           <div className="lg:col-span-7 space-y-4">
-            <div className="bg-white p-5 rounded-2xl border border-slate-200 space-y-4 shadow-sm">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                <h3 className="text-xs font-bold text-slate-800 flex items-center space-x-2">
-                  <Key className="w-4 h-4 text-blue-600" />
-                  <span>Input & Sinkronisasi API Key</span>
+            <div className="bg-[var(--app-surface)] p-5 rounded-2xl border border-[var(--app-border)] space-y-4 shadow-xs">
+              <div className="flex items-center justify-between border-b border-[var(--app-border)] pb-3">
+                <h3 className="text-xs font-bold text-[var(--app-text)] flex items-center space-x-2">
+                  <Key className="w-4 h-4 text-[#2B4D5F] dark:text-[#8FB9CE]" />
+                  <span>Input &amp; Sinkronisasi API Key</span>
                 </h3>
                 {keyStatus?.maskedKey && (
-                  <span className="text-[11px] font-mono text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 font-bold">
+                  <span className="text-[11px] font-mono text-emerald-700 dark:text-emerald-300 bg-[#DDF3E8] dark:bg-emerald-950/50 px-2 py-0.5 rounded border border-emerald-200 dark:border-emerald-800 font-bold">
                     Aktif: {keyStatus.maskedKey}
                   </span>
                 )}
@@ -409,7 +409,7 @@ export const AdminApiKeyManager: React.FC = () => {
 
               {/* Input Form */}
               <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-slate-700">
+                <label className="block text-xs font-semibold text-[var(--app-text)]">
                   Google Cloud Gemini API Key
                 </label>
                 <div className="relative">
@@ -418,18 +418,18 @@ export const AdminApiKeyManager: React.FC = () => {
                     value={apiKeyInput}
                     onChange={(e) => setApiKeyInput(e.target.value)}
                     placeholder="Tempelkan API Key Anda di sini (misal: AIzaSy...)"
-                    className="w-full pl-3 pr-10 py-2.5 bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-600 text-xs font-mono"
+                    className="saas-input w-full pl-3 pr-10 py-2.5 text-xs font-mono"
                   />
                   <button
                     type="button"
                     onClick={() => setShowKey(!showKey)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[var(--app-text-muted)] hover:text-[var(--app-text)]"
                     title={showKey ? 'Sembunyikan' : 'Tampilkan'}
                   >
                     {showKey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
-                <p className="text-[11px] text-slate-500">
+                <p className="text-[11px] text-[var(--app-text-muted)]">
                   Kunci ini akan digunakan server untuk memproses seluruh pembuatan perangkat kurikulum (CP, TP, ATP, PROTA, PROSEM, KKTP, RPM, LKPD, Rubrik).
                 </p>
               </div>
@@ -440,7 +440,7 @@ export const AdminApiKeyManager: React.FC = () => {
                   type="button"
                   onClick={handleSaveAndSync}
                   disabled={isSaving || !apiKeyInput.trim()}
-                  className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center space-x-1.5 transition shadow-xs disabled:opacity-50"
+                  className="px-4 py-2 rounded-xl bg-[#2B4D5F] hover:bg-[#1F3A48] text-white text-xs font-bold flex items-center space-x-1.5 transition shadow-xs disabled:opacity-50"
                 >
                   {isSaving ? (
                     <>
@@ -450,7 +450,7 @@ export const AdminApiKeyManager: React.FC = () => {
                   ) : (
                     <>
                       <Zap className="w-3.5 h-3.5 text-amber-300" />
-                      <span>Simpan & Singkronkan Kunci</span>
+                      <span>Simpan &amp; Singkronkan Kunci</span>
                     </>
                   )}
                 </button>
@@ -459,17 +459,17 @@ export const AdminApiKeyManager: React.FC = () => {
                   type="button"
                   onClick={handleRunPingTest}
                   disabled={isTestingPing || !keyStatus?.configured}
-                  className="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-bold flex items-center space-x-1.5 transition disabled:opacity-50"
+                  className="px-3.5 py-2 rounded-xl bg-[var(--app-surface)] hover:bg-[var(--app-surface-muted)] text-[var(--app-text)] border border-[var(--app-border)] text-xs font-bold flex items-center space-x-1.5 transition disabled:opacity-50"
                   title="Uji respon dan latensi koneksi API Gemini saat ini"
                 >
                   {isTestingPing ? (
                     <>
-                      <RefreshCw className="w-3.5 h-3.5 animate-spin text-blue-600" />
+                      <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#2B4D5F] dark:text-[#8FB9CE]" />
                       <span>Menguji Ping...</span>
                     </>
                   ) : (
                     <>
-                      <Activity className="w-3.5 h-3.5 text-blue-600" />
+                      <Activity className="w-3.5 h-3.5 text-[#2B4D5F] dark:text-[#8FB9CE]" />
                       <span>Uji Koneksi (Ping)</span>
                     </>
                   )}
@@ -479,7 +479,7 @@ export const AdminApiKeyManager: React.FC = () => {
                   <button
                     type="button"
                     onClick={handleResetToDefault}
-                    className="px-3 py-2 rounded-xl bg-white hover:bg-rose-50 text-slate-600 hover:text-rose-700 border border-slate-300 text-xs font-semibold flex items-center space-x-1 transition ml-auto"
+                    className="px-3 py-2 rounded-xl bg-[var(--app-surface)] hover:bg-rose-50 text-[var(--app-text-muted)] hover:text-rose-700 border border-[var(--app-border)] text-xs font-semibold flex items-center space-x-1 transition ml-auto"
                     title="Kembalikan ke kunci sistem bawaan"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
@@ -493,8 +493,8 @@ export const AdminApiKeyManager: React.FC = () => {
                 <div
                   className={`p-3 rounded-xl border text-xs space-y-1.5 transition ${
                     testResult.success
-                      ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-                      : 'bg-rose-50 border-rose-200 text-rose-900'
+                      ? 'bg-[#DDF3E8]/60 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800 text-[#1E4B3B] dark:text-emerald-200'
+                      : 'bg-rose-50 dark:bg-rose-950/30 border-rose-200 dark:border-rose-800 text-rose-900 dark:text-rose-200'
                   }`}
                 >
                   <div className="flex items-center justify-between font-bold">
@@ -513,7 +513,7 @@ export const AdminApiKeyManager: React.FC = () => {
                     )}
                   </div>
                   {testResult.reply && (
-                    <div className="text-[11px] font-mono bg-white/80 p-2 rounded border border-slate-200 text-slate-800 whitespace-pre-wrap">
+                    <div className="text-[11px] font-mono bg-[var(--app-surface)] p-2 rounded border border-[var(--app-border)] text-[var(--app-text)] whitespace-pre-wrap">
                       {testResult.reply}
                     </div>
                   )}
@@ -522,23 +522,23 @@ export const AdminApiKeyManager: React.FC = () => {
             </div>
 
             {/* Model & Architecture Info */}
-            <div className="bg-white p-4 rounded-2xl border border-slate-200 space-y-2.5 shadow-sm">
-              <h4 className="text-xs font-bold text-slate-800 flex items-center space-x-1.5">
-                <Cpu className="w-4 h-4 text-blue-600" />
-                <span>Spesifikasi & Model Sistem yang Tersedia</span>
+            <div className="bg-[var(--app-surface)] p-4 rounded-2xl border border-[var(--app-border)] space-y-2.5 shadow-xs">
+              <h4 className="text-xs font-bold text-[var(--app-text)] flex items-center space-x-1.5">
+                <Cpu className="w-4 h-4 text-[#2B4D5F] dark:text-[#8FB9CE]" />
+                <span>Spesifikasi &amp; Model Sistem yang Tersedia</span>
               </h4>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
-                <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-0.5">
-                  <span className="text-[10px] text-slate-500 block font-semibold">Model Utama</span>
-                  <span className="font-bold text-slate-800 font-mono">{keyStatus?.preferredModel || 'gemini-3.8-flash'}</span>
+                <div className="p-2.5 rounded-xl bg-[var(--app-surface-muted)] border border-[var(--app-border)] space-y-0.5">
+                  <span className="text-[10px] text-[var(--app-text-muted)] block font-semibold">Model Utama</span>
+                  <span className="font-bold text-[var(--app-text)] font-mono">{keyStatus?.preferredModel || 'gemini-3.8-flash'}</span>
                 </div>
-                <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-0.5">
-                  <span className="text-[10px] text-slate-500 block font-semibold">Model Ringan (Fallback)</span>
-                  <span className="font-bold text-slate-800 font-mono">gemini-3.1-flash-lite</span>
+                <div className="p-2.5 rounded-xl bg-[var(--app-surface-muted)] border border-[var(--app-border)] space-y-0.5">
+                  <span className="text-[10px] text-[var(--app-text-muted)] block font-semibold">Model Ringan (Fallback)</span>
+                  <span className="font-bold text-[var(--app-text)] font-mono">gemini-3.1-flash-lite</span>
                 </div>
-                <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-0.5">
-                  <span className="text-[10px] text-slate-500 block font-semibold">Status Kunci Aktif</span>
-                  <span className="font-bold text-emerald-700">
+                <div className="p-2.5 rounded-xl bg-[var(--app-surface-muted)] border border-[var(--app-border)] space-y-0.5">
+                  <span className="text-[10px] text-[var(--app-text-muted)] block font-semibold">Status Kunci Aktif</span>
+                  <span className="font-bold text-emerald-700 dark:text-emerald-400">
                     {keyStatus?.source === 'custom'
                       ? 'Kustom Admin'
                       : keyStatus?.source === 'env'
@@ -552,30 +552,30 @@ export const AdminApiKeyManager: React.FC = () => {
 
           {/* Right Column: Guide & Quick Tutorial */}
           <div className="lg:col-span-5 space-y-4">
-            <div className="bg-white p-5 rounded-2xl border border-slate-200 space-y-3.5 shadow-sm">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                <h3 className="text-xs font-bold text-slate-800 flex items-center space-x-1.5">
-                  <ShieldCheck className="w-4 h-4 text-blue-600" />
+            <div className="bg-[var(--app-surface)] p-5 rounded-2xl border border-[var(--app-border)] space-y-3.5 shadow-xs">
+              <div className="flex items-center justify-between border-b border-[var(--app-border)] pb-3">
+                <h3 className="text-xs font-bold text-[var(--app-text)] flex items-center space-x-1.5">
+                  <ShieldCheck className="w-4 h-4 text-[#2B4D5F] dark:text-[#8FB9CE]" />
                   <span>Panduan Mendapatkan API Key</span>
                 </h3>
-                <span className="text-[10px] font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200">
+                <span className="text-[10px] font-bold text-[#1E4B3B] bg-[#DDF3E8] px-2 py-0.5 rounded-md">
                   Gratis
                 </span>
               </div>
 
-              <p className="text-xs text-slate-600 leading-relaxed">
+              <p className="text-xs text-[var(--app-text-muted)] leading-relaxed">
                 Google Cloud menyediakan akses API resmi Gemini tanpa dipungut biaya untuk keperluan edukasi. Ikuti 3 langkah berikut:
               </p>
 
               <div className="space-y-2.5 text-xs">
-                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                <div className="p-3 rounded-xl bg-[var(--app-surface-muted)] border border-[var(--app-border)] space-y-1">
                   <div className="flex items-center space-x-2">
-                    <span className="w-4 h-4 rounded-full bg-blue-600 text-white font-bold text-[10px] flex items-center justify-center shrink-0">
+                    <span className="w-4 h-4 rounded-full bg-[#2B4D5F] text-white font-bold text-[10px] flex items-center justify-center shrink-0">
                       1
                     </span>
-                    <span className="font-bold text-slate-800">Buka Portal Google Studio</span>
+                    <span className="font-bold text-[var(--app-text)]">Buka Portal Google Studio</span>
                   </div>
-                  <p className="text-[11px] text-slate-500 pl-6">
+                  <p className="text-[11px] text-[var(--app-text-muted)] pl-6">
                     Masuk dengan akun Google Anda ke portal pengembang Google Studio.
                   </p>
                   <div className="pl-6 pt-1">
@@ -583,7 +583,7 @@ export const AdminApiKeyManager: React.FC = () => {
                       href="https://aistudio.google.com/app/apikey"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center space-x-1 text-blue-600 hover:text-blue-800 font-bold text-[11px] underline"
+                      className="inline-flex items-center space-x-1 text-[#2B4D5F] dark:text-[#8FB9CE] hover:underline font-bold text-[11px]"
                     >
                       <span>Buka aistudio.google.com</span>
                       <ExternalLink className="w-3 h-3" />
@@ -591,27 +591,27 @@ export const AdminApiKeyManager: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                <div className="p-3 rounded-xl bg-[var(--app-surface-muted)] border border-[var(--app-border)] space-y-1">
                   <div className="flex items-center space-x-2">
-                    <span className="w-4 h-4 rounded-full bg-blue-600 text-white font-bold text-[10px] flex items-center justify-center shrink-0">
+                    <span className="w-4 h-4 rounded-full bg-[#2B4D5F] text-white font-bold text-[10px] flex items-center justify-center shrink-0">
                       2
                     </span>
-                    <span className="font-bold text-slate-800">Klik "Create API Key"</span>
+                    <span className="font-bold text-[var(--app-text)]">Klik &ldquo;Create API Key&rdquo;</span>
                   </div>
-                  <p className="text-[11px] text-slate-500 pl-6">
+                  <p className="text-[11px] text-[var(--app-text-muted)] pl-6">
                     Pilih proyek Google Cloud Anda atau buat baru dalam satu klik, lalu salin kuncinya.
                   </p>
                 </div>
 
-                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                <div className="p-3 rounded-xl bg-[var(--app-surface-muted)] border border-[var(--app-border)] space-y-1">
                   <div className="flex items-center space-x-2">
-                    <span className="w-4 h-4 rounded-full bg-blue-600 text-white font-bold text-[10px] flex items-center justify-center shrink-0">
+                    <span className="w-4 h-4 rounded-full bg-[#2B4D5F] text-white font-bold text-[10px] flex items-center justify-center shrink-0">
                       3
                     </span>
-                    <span className="font-bold text-slate-800">Tempel & Singkronkan</span>
+                    <span className="font-bold text-[var(--app-text)]">Tempel &amp; Singkronkan</span>
                   </div>
-                  <p className="text-[11px] text-slate-500 pl-6">
-                    Tempelkan kunci pada formulir di sebelah kiri dan klik <strong>Simpan & Singkronkan</strong>.
+                  <p className="text-[11px] text-[var(--app-text-muted)] pl-6">
+                    Tempelkan kunci pada formulir di sebelah kiri dan klik <strong>Simpan &amp; Singkronkan</strong>.
                   </p>
                 </div>
               </div>

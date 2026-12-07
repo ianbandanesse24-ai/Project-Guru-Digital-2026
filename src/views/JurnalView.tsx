@@ -471,14 +471,14 @@ export const JurnalView: React.FC = () => {
       <OfflineAdminNotice menuTitle="Jurnal Harian Mengajar Guru" />
 
       {/* Header Bar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-[var(--app-surface)] p-5 rounded-2xl border border-[var(--app-border)] shadow-sm">
         <div className="flex items-center space-x-3">
-          <div className="p-2.5 rounded-lg bg-teal-50 border border-teal-200 text-teal-600">
+          <div className="p-2.5 rounded-xl bg-[var(--app-accent-soft)] border border-[var(--app-border-strong)] text-[#2B4D5F] dark:text-[#7EB3CC]">
             <BookOpen className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-lg font-bold text-slate-900">Jurnal Harian Mengajar Guru</h1>
-            <p className="text-xs text-slate-500">
+            <h1 className="text-lg font-bold text-[var(--app-text)]">Jurnal Harian Mengajar Guru</h1>
+            <p className="text-xs text-[var(--app-text-muted)]">
               Dokumentasi materi ajar, capaian TP, rekapitulasi kehadiran (Sakit, Izin, Alpa, Bolos), kendala kelas, dan solusi pedagogik.
             </p>
           </div>
@@ -487,29 +487,29 @@ export const JurnalView: React.FC = () => {
         <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={handleExportExcel}
-            className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-300 transition"
+            className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[var(--app-surface-muted)] text-[var(--app-text)] hover:bg-[var(--app-accent-soft)] border border-[var(--app-border)] transition cursor-pointer"
           >
-            <FileSpreadsheet className="w-3.5 h-3.5 text-slate-600" />
+            <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
             <span>Excel</span>
           </button>
           <button
             onClick={handleExportWord}
-            className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-300 transition"
+            className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[var(--app-surface-muted)] text-[var(--app-text)] hover:bg-[var(--app-accent-soft)] border border-[var(--app-border)] transition cursor-pointer"
           >
-            <FileText className="w-3.5 h-3.5 text-slate-600" />
+            <FileText className="w-3.5 h-3.5 text-[#2B4D5F] dark:text-[#7EB3CC]" />
             <span>Word</span>
           </button>
           <button
             onClick={handlePrintPdf}
-            className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-300 transition"
+            className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[var(--app-surface-muted)] text-[var(--app-text)] hover:bg-[var(--app-accent-soft)] border border-[var(--app-border)] transition cursor-pointer"
           >
-            <Printer className="w-3.5 h-3.5 text-slate-600" />
+            <Printer className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
             <span>Cetak / PDF</span>
           </button>
           <button
             id="btn-add-journal"
             onClick={handleOpenAdd}
-            className="flex items-center space-x-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition"
+            className="flex items-center space-x-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white shadow-sm transition cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>+ Tulis Jurnal Baru</span>
@@ -519,80 +519,80 @@ export const JurnalView: React.FC = () => {
 
       {/* Summary Stat Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-1">
-          <div className="flex items-center justify-between text-slate-500 text-xs font-medium">
+        <div className="bg-[var(--app-surface)] p-4 rounded-2xl border border-[var(--app-border)] shadow-sm space-y-1">
+          <div className="flex items-center justify-between text-[var(--app-text-muted)] text-xs font-medium">
             <span>Total Jurnal</span>
-            <BookOpen className="w-4 h-4 text-blue-600" />
+            <BookOpen className="w-4 h-4 text-[#2B4D5F] dark:text-[#7EB3CC]" />
           </div>
-          <div className="text-xl font-bold text-slate-900">{journals.length}</div>
-          <p className="text-[11px] text-slate-400">Pertemuan tercatat</p>
+          <div className="text-xl font-bold text-[var(--app-text)] tabular-nums">{journals.length}</div>
+          <p className="text-[11px] text-[var(--app-text-muted)]">Pertemuan tercatat</p>
         </div>
 
-        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-1">
-          <div className="flex items-center justify-between text-slate-500 text-xs font-medium">
+        <div className="bg-[var(--app-surface)] p-4 rounded-2xl border border-[var(--app-border)] shadow-sm space-y-1">
+          <div className="flex items-center justify-between text-[var(--app-text-muted)] text-xs font-medium">
             <span>Total Sakit (S)</span>
-            <span className="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+            <span className="px-1.5 py-0.5 rounded bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 text-[10px] font-bold">S</span>
           </div>
-          <div className="text-xl font-bold text-amber-600">{totalSakit}</div>
-          <p className="text-[11px] text-slate-400">Siswa izin sakit</p>
+          <div className="text-xl font-bold text-amber-600 dark:text-amber-400 tabular-nums">{totalSakit}</div>
+          <p className="text-[11px] text-[var(--app-text-muted)]">Siswa izin sakit</p>
         </div>
 
-        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-1">
-          <div className="flex items-center justify-between text-slate-500 text-xs font-medium">
+        <div className="bg-[var(--app-surface)] p-4 rounded-2xl border border-[var(--app-border)] shadow-sm space-y-1">
+          <div className="flex items-center justify-between text-[var(--app-text-muted)] text-xs font-medium">
             <span>Total Izin (I)</span>
-            <span className="w-2.5 h-2.5 rounded-full bg-sky-500"></span>
+            <span className="px-1.5 py-0.5 rounded bg-[var(--app-accent-soft)] text-[#2B4D5F] dark:text-[#7EB3CC] text-[10px] font-bold">I</span>
           </div>
-          <div className="text-xl font-bold text-sky-600">{totalIzin}</div>
-          <p className="text-[11px] text-slate-400">Izin keperluan</p>
+          <div className="text-xl font-bold text-[#2B4D5F] dark:text-[#7EB3CC] tabular-nums">{totalIzin}</div>
+          <p className="text-[11px] text-[var(--app-text-muted)]">Izin keperluan</p>
         </div>
 
-        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-1">
-          <div className="flex items-center justify-between text-slate-500 text-xs font-medium">
+        <div className="bg-[var(--app-surface)] p-4 rounded-2xl border border-[var(--app-border)] shadow-sm space-y-1">
+          <div className="flex items-center justify-between text-[var(--app-text-muted)] text-xs font-medium">
             <span>Total Alpa (A)</span>
-            <span className="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+            <span className="px-1.5 py-0.5 rounded bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 text-[10px] font-bold">A</span>
           </div>
-          <div className="text-xl font-bold text-rose-600">{totalAlpa}</div>
-          <p className="text-[11px] text-slate-400">Tanpa keterangan</p>
+          <div className="text-xl font-bold text-rose-600 dark:text-rose-400 tabular-nums">{totalAlpa}</div>
+          <p className="text-[11px] text-[var(--app-text-muted)]">Tanpa keterangan</p>
         </div>
 
-        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-1">
-          <div className="flex items-center justify-between text-slate-500 text-xs font-medium">
+        <div className="bg-[var(--app-surface)] p-4 rounded-2xl border border-[var(--app-border)] shadow-sm space-y-1">
+          <div className="flex items-center justify-between text-[var(--app-text-muted)] text-xs font-medium">
             <span>Total Bolos (B)</span>
-            <span className="w-2.5 h-2.5 rounded-full bg-purple-500"></span>
+            <span className="px-1.5 py-0.5 rounded bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 text-[10px] font-bold">B</span>
           </div>
-          <div className="text-xl font-bold text-purple-600">{totalBolos}</div>
-          <p className="text-[11px] text-slate-400">Keluar kelas/bolos</p>
+          <div className="text-xl font-bold text-purple-600 dark:text-purple-400 tabular-nums">{totalBolos}</div>
+          <p className="text-[11px] text-[var(--app-text-muted)]">Keluar kelas/bolos</p>
         </div>
 
-        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-1">
-          <div className="flex items-center justify-between text-slate-500 text-xs font-medium">
+        <div className="bg-[var(--app-surface)] p-4 rounded-2xl border border-[var(--app-border)] shadow-sm space-y-1">
+          <div className="flex items-center justify-between text-[var(--app-text-muted)] text-xs font-medium">
             <span>Total Absen</span>
-            <UserX className="w-4 h-4 text-rose-500" />
+            <UserX className="w-4 h-4 text-rose-600 dark:text-rose-400" />
           </div>
-          <div className="text-xl font-bold text-slate-800">{totalTidakHadir}</div>
-          <p className="text-[11px] text-slate-400">Akumulasi ketidakhadiran</p>
+          <div className="text-xl font-bold text-[var(--app-text)] tabular-nums">{totalTidakHadir}</div>
+          <p className="text-[11px] text-[var(--app-text-muted)]">Akumulasi ketidakhadiran</p>
         </div>
       </div>
 
       {/* Filter & Search Toolbar */}
-      <div className="flex flex-col sm:flex-row gap-3 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <div className="flex flex-col sm:flex-row gap-3 bg-[var(--app-surface)] p-4 rounded-2xl border border-[var(--app-border)] shadow-sm">
         <div className="relative flex-1">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--app-text-muted)]" />
           <input
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Cari materi, TP, tanggal, kelas, atau nama siswa absen..."
-            className="w-full pl-9 pr-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
+            className="saas-input w-full pl-9 pr-3 py-2 text-xs"
           />
         </div>
 
         <div className="flex items-center space-x-2">
-          <Filter className="w-4 h-4 text-slate-500" />
+          <Filter className="w-4 h-4 text-[var(--app-text-muted)]" />
           <select
             value={filterClass}
             onChange={(e) => setFilterClass(e.target.value)}
-            className="px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-800 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
+            className="saas-input px-3 py-2 text-xs"
           >
             <option value="ALL">Semua Kelas / Rombel</option>
             {classes.map((cls) => (
@@ -607,12 +607,12 @@ export const JurnalView: React.FC = () => {
       {/* Journal Cards List */}
       <div className="space-y-4">
         {filteredJournals.length === 0 ? (
-          <div className="p-12 text-center bg-white rounded-xl border border-slate-200 text-slate-400 text-xs space-y-2 shadow-sm">
-            <BookOpen className="w-8 h-8 mx-auto text-slate-300 mb-2" />
+          <div className="p-12 text-center bg-[var(--app-surface)] rounded-2xl border border-[var(--app-border)] text-[var(--app-text-muted)] text-xs space-y-2 shadow-sm">
+            <BookOpen className="w-8 h-8 mx-auto opacity-40 mb-2" />
             <p>Belum ada catatan jurnal mengajar yang sesuai filter.</p>
             <button
               onClick={handleOpenAdd}
-              className="inline-flex items-center space-x-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold shadow-sm"
+              className="inline-flex items-center space-x-1.5 px-3 py-1.5 bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white rounded-xl text-xs font-semibold shadow-sm cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Tulis Jurnal Sekarang</span>
@@ -629,36 +629,36 @@ export const JurnalView: React.FC = () => {
             return (
               <div
                 key={j.id}
-                className="bg-white p-5 rounded-xl border border-slate-200 hover:border-slate-300 hover:shadow-md transition space-y-4 shadow-sm"
+                className="bg-[var(--app-surface)] p-5 rounded-2xl border border-[var(--app-border)] hover:border-[var(--app-border-strong)] hover:shadow-md transition space-y-4 shadow-sm"
               >
                 {/* Header Card */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--app-border)] pb-3">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="px-2.5 py-0.5 rounded-md text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                    <span className="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-[var(--app-accent-soft)] text-[#2B4D5F] dark:text-[#7EB3CC] border border-[var(--app-border-strong)]">
                       {j.className}
                     </span>
-                    <span className="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">
+                    <span className="px-2.5 py-0.5 rounded-lg text-xs font-semibold bg-[var(--app-surface-muted)] text-[var(--app-text)] border border-[var(--app-border)]">
                       {j.subject}
                     </span>
-                    <span className="flex items-center space-x-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                      <ShieldCheck className="w-3 h-3 text-emerald-600" />
+                    <span className="flex items-center space-x-1 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-emerald-50 dark:bg-emerald-950/35 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60">
+                      <ShieldCheck className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
                       <span>Paraf Terverifikasi</span>
                     </span>
                   </div>
-                  <div className="flex items-center space-x-2 text-xs text-slate-500">
-                    <span className="font-medium text-slate-700">📅 {j.date}</span>
+                  <div className="flex items-center space-x-2 text-xs text-[var(--app-text-muted)]">
+                    <span className="font-medium text-[var(--app-text)] tabular-nums">{j.date}</span>
                     <div className="flex space-x-1 pl-2">
                       <button
                         onClick={() => handleOpenEdit(j)}
                         title="Edit Jurnal"
-                        className="p-1.5 rounded-md text-slate-400 hover:text-blue-600 hover:bg-blue-50 transition"
+                        className="p-1.5 rounded-lg text-[var(--app-text-muted)] hover:text-[#2B4D5F] dark:hover:text-[#7EB3CC] hover:bg-[var(--app-accent-soft)] transition cursor-pointer"
                       >
                         <Edit2 className="w-3.5 h-3.5" />
                       </button>
                       <button
                         onClick={() => handleDelete(j.id)}
                         title="Hapus Jurnal"
-                        className="p-1.5 rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
+                        className="p-1.5 rounded-lg text-[var(--app-text-muted)] hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -669,65 +669,65 @@ export const JurnalView: React.FC = () => {
                 {/* Materi yang Diajarkan & TP Covered */}
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
                   {/* Materi Box */}
-                  <div className="md:col-span-6 bg-amber-50/60 p-3.5 rounded-lg border border-amber-200/80 space-y-1">
-                    <div className="flex items-center space-x-1.5 text-xs font-bold text-amber-800">
-                      <Layers className="w-3.5 h-3.5 text-amber-700" />
+                  <div className="md:col-span-6 bg-amber-50 dark:bg-amber-950/30 p-3.5 rounded-xl border border-amber-200 dark:border-amber-800/60 space-y-1">
+                    <div className="flex items-center space-x-1.5 text-xs font-bold text-amber-800 dark:text-amber-300">
+                      <Layers className="w-3.5 h-3.5" />
                       <span>Materi yang Diajarkan / Pokok Bahasan:</span>
                     </div>
-                    <p className="text-xs text-slate-900 font-semibold">
+                    <p className="text-xs text-[var(--app-text)] font-semibold">
                       {j.material || j.materi || '(Materi belum ditentukan)'}
                     </p>
                   </div>
 
                   {/* TP Box */}
-                  <div className="md:col-span-6 bg-indigo-50/60 p-3.5 rounded-lg border border-indigo-200/80 space-y-1">
-                    <div className="flex items-center space-x-1.5 text-xs font-bold text-indigo-800">
-                      <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
+                  <div className="md:col-span-6 bg-[var(--app-accent-soft)] p-3.5 rounded-xl border border-[var(--app-border-strong)] space-y-1">
+                    <div className="flex items-center space-x-1.5 text-xs font-bold text-[#2B4D5F] dark:text-[#7EB3CC]">
+                      <Sparkles className="w-3.5 h-3.5" />
                       <span>Tujuan Pembelajaran (TP) yang Dicapai:</span>
                     </div>
-                    <p className="text-xs text-slate-800 font-medium">
+                    <p className="text-xs text-[var(--app-text)] font-medium">
                       {j.tpCovered}
                     </p>
                   </div>
                 </div>
 
                 {/* Kehadiran / Absensi Siswa Bar */}
-                <div className="bg-slate-50 p-3 rounded-lg border border-slate-200 space-y-2">
+                <div className="bg-[var(--app-surface-muted)] p-3 rounded-xl border border-[var(--app-border)] space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-[11px] font-bold text-slate-700 flex items-center space-x-1.5">
-                      <Users className="w-3.5 h-3.5 text-teal-600" />
+                    <span className="text-[11px] font-bold text-[var(--app-text)] flex items-center space-x-1.5">
+                      <Users className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
                       <span>Rekapitulasi Kehadiran Siswa Pertemuan Ini:</span>
                     </span>
 
-                    <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-                      <span className="px-2 py-0.5 rounded-md font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center space-x-1">
-                        <UserCheck className="w-3 h-3 text-emerald-600" />
+                    <div className="flex flex-wrap items-center gap-1.5 text-[11px] tabular-nums">
+                      <span className="px-2 py-0.5 rounded-lg font-bold bg-emerald-50 dark:bg-emerald-950/35 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 flex items-center space-x-1">
+                        <UserCheck className="w-3 h-3" />
                         <span>Hadir: {hadirCount}</span>
                       </span>
 
-                      <span className={`px-2 py-0.5 rounded-md font-bold border ${sakitCount > 0 ? 'bg-amber-50 text-amber-800 border-amber-300' : 'bg-white text-slate-500 border-slate-200'}`}>
+                      <span className={`px-2 py-0.5 rounded-lg font-bold border ${sakitCount > 0 ? 'bg-amber-50 dark:bg-amber-950/35 text-amber-800 dark:text-amber-200 border-amber-300 dark:border-amber-800/60' : 'bg-[var(--app-surface)] text-[var(--app-text-muted)] border-[var(--app-border)]'}`}>
                         Sakit: {sakitCount}
                       </span>
 
-                      <span className={`px-2 py-0.5 rounded-md font-bold border ${izinCount > 0 ? 'bg-sky-50 text-sky-800 border-sky-300' : 'bg-white text-slate-500 border-slate-200'}`}>
+                      <span className={`px-2 py-0.5 rounded-lg font-bold border ${izinCount > 0 ? 'bg-[var(--app-accent-soft)] text-[#2B4D5F] dark:text-[#7EB3CC] border-[var(--app-border-strong)]' : 'bg-[var(--app-surface)] text-[var(--app-text-muted)] border-[var(--app-border)]'}`}>
                         Izin: {izinCount}
                       </span>
 
-                      <span className={`px-2 py-0.5 rounded-md font-bold border ${alpaCount > 0 ? 'bg-rose-50 text-rose-800 border-rose-300' : 'bg-white text-slate-500 border-slate-200'}`}>
+                      <span className={`px-2 py-0.5 rounded-lg font-bold border ${alpaCount > 0 ? 'bg-rose-50 dark:bg-rose-950/35 text-rose-800 dark:text-rose-200 border-rose-300 dark:border-rose-800/60' : 'bg-[var(--app-surface)] text-[var(--app-text-muted)] border-[var(--app-border)]'}`}>
                         Alpa: {alpaCount}
                       </span>
 
-                      <span className={`px-2 py-0.5 rounded-md font-bold border ${bolosCount > 0 ? 'bg-purple-50 text-purple-800 border-purple-300' : 'bg-white text-slate-500 border-slate-200'}`}>
+                      <span className={`px-2 py-0.5 rounded-lg font-bold border ${bolosCount > 0 ? 'bg-purple-50 dark:bg-purple-950/35 text-purple-800 dark:text-purple-200 border-purple-300 dark:border-purple-800/60' : 'bg-[var(--app-surface)] text-[var(--app-text-muted)] border-[var(--app-border)]'}`}>
                         Bolos: {bolosCount}
                       </span>
                     </div>
                   </div>
 
                   {j.absentNames && (
-                    <div className="text-[11px] text-slate-600 pt-1.5 border-t border-slate-200 flex items-start space-x-1.5">
-                      <AlertCircle className="w-3.5 h-3.5 text-amber-600 mt-0.5 shrink-0" />
+                    <div className="text-[11px] text-[var(--app-text-muted)] pt-1.5 border-t border-[var(--app-border)] flex items-start space-x-1.5">
+                      <AlertCircle className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 mt-0.5 shrink-0" />
                       <span>
-                        <strong className="text-slate-800">Rincian Siswa Tidak Hadir / Bolos:</strong> {j.absentNames}
+                        <strong className="text-[var(--app-text)]">Rincian Siswa Tidak Hadir / Bolos:</strong> {j.absentNames}
                       </span>
                     </div>
                   )}
@@ -735,40 +735,40 @@ export const JurnalView: React.FC = () => {
 
                 {/* Progress / Hasil Belajar */}
                 <div className="space-y-1 text-xs">
-                  <span className="font-semibold text-slate-700">Hasil & Kemajuan Belajar Siswa:</span>
-                  <p className="text-slate-700 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+                  <span className="font-semibold text-[var(--app-text)]">Hasil & Kemajuan Belajar Siswa:</span>
+                  <p className="text-[var(--app-text)] bg-[var(--app-surface-muted)] p-2.5 rounded-xl border border-[var(--app-border)]">
                     {j.learningProgress}
                   </p>
                 </div>
 
                 {/* Obstacle vs Solution Box */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-                  <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 space-y-1">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-rose-700 flex items-center">
-                      <AlertTriangle className="w-3 h-3 mr-1 text-rose-600" /> Kendala / Hambatan di Kelas:
+                  <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/60 space-y-1">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-rose-700 dark:text-rose-300 flex items-center">
+                      <AlertTriangle className="w-3 h-3 mr-1" /> Kendala / Hambatan di Kelas:
                     </span>
-                    <p className="text-slate-700">{j.obstacles || 'Tidak ada kendala berarti.'}</p>
+                    <p className="text-[var(--app-text)]">{j.obstacles || 'Tidak ada kendala berarti.'}</p>
                   </div>
 
-                  <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 space-y-1">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 flex items-center">
-                      <CheckCircle2 className="w-3 h-3 mr-1 text-emerald-600" /> Solusi & Tindak Lanjut Pedagogik:
+                  <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 space-y-1">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300 flex items-center">
+                      <CheckCircle2 className="w-3 h-3 mr-1" /> Solusi & Tindak Lanjut Pedagogik:
                     </span>
-                    <p className="text-slate-700">{j.solution || 'Pembelajaran berjalan lancar dan interaktif.'}</p>
+                    <p className="text-[var(--app-text)]">{j.solution || 'Pembelajaran berjalan lancar dan interaktif.'}</p>
                   </div>
                 </div>
 
                 {/* Teacher Notes & Supervisor Notes */}
                 {(j.teacherNotes || j.supervisorNotes) && (
-                  <div className="flex flex-col sm:flex-row gap-2 text-[11px] text-slate-600 pt-1">
+                  <div className="flex flex-col sm:flex-row gap-2 text-[11px] text-[var(--app-text-muted)] pt-1">
                     {j.teacherNotes && (
-                      <div className="flex-1 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200">
-                        <strong className="text-slate-800">Catatan Guru:</strong> {j.teacherNotes}
+                      <div className="flex-1 bg-[var(--app-surface-muted)] px-3 py-1.5 rounded-xl border border-[var(--app-border)]">
+                        <strong className="text-[var(--app-text)]">Catatan Guru:</strong> {j.teacherNotes}
                       </div>
                     )}
                     {j.supervisorNotes && (
-                      <div className="bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200">
-                        <strong className="text-slate-800">Catatan Verifikasi:</strong> {j.supervisorNotes}
+                      <div className="bg-[var(--app-surface-muted)] px-3 py-1.5 rounded-xl border border-[var(--app-border)]">
+                        <strong className="text-[var(--app-text)]">Catatan Verifikasi:</strong> {j.supervisorNotes}
                       </div>
                     )}
                   </div>
@@ -781,19 +781,19 @@ export const JurnalView: React.FC = () => {
 
       {/* Modal Add/Edit Journal */}
       {showModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white border border-slate-200 rounded-xl max-w-2xl w-full p-6 space-y-4 shadow-xl max-h-[92vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-[var(--app-surface)] border border-[var(--app-border)] rounded-2xl max-w-2xl w-full p-6 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-[var(--app-border)] pb-3">
               <div className="flex items-center space-x-2">
-                <BookOpen className="w-5 h-5 text-blue-600" />
-                <h3 className="text-sm font-bold text-slate-900">
+                <BookOpen className="w-5 h-5 text-[#2B4D5F] dark:text-[#7EB3CC]" />
+                <h3 className="text-sm font-bold text-[var(--app-text)]">
                   {editingItem ? 'Edit Jurnal Harian Mengajar' : 'Tulis Jurnal Harian Mengajar Baru'}
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setShowModal(false)}
-                className="text-slate-400 hover:text-slate-700 text-xs font-bold"
+                className="text-[var(--app-text-muted)] hover:text-[var(--app-text)] text-xs font-bold cursor-pointer"
               >
                 ✕
               </button>
@@ -803,7 +803,7 @@ export const JurnalView: React.FC = () => {
               {/* Row 1: Tanggal, Kelas, Mapel */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-slate-700 font-semibold mb-1">Tanggal KBM</label>
+                  <label className="block text-[var(--app-text)] font-semibold mb-1">Tanggal KBM</label>
                   <input
                     type="date"
                     required
@@ -812,19 +812,19 @@ export const JurnalView: React.FC = () => {
                       setDate(e.target.value);
                       handleAutoSyncAttendance(className, e.target.value);
                     }}
-                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
+                    className="saas-input w-full px-3 py-2"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-slate-700 font-semibold mb-1">Pilih Kelas / Rombel</label>
+                  <label className="block text-[var(--app-text)] font-semibold mb-1">Pilih Kelas / Rombel</label>
                   <select
                     value={className}
                     onChange={(e) => {
                       setClassName(e.target.value);
                       handleAutoSyncAttendance(e.target.value, date);
                     }}
-                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
+                    className="saas-input w-full px-3 py-2"
                   >
                     {classes.map((cls) => (
                       <option key={cls.id} value={cls.name}>
@@ -838,11 +838,11 @@ export const JurnalView: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-slate-700 font-semibold mb-1">Mata Pelajaran</label>
+                  <label className="block text-[var(--app-text)] font-semibold mb-1">Mata Pelajaran</label>
                   <select
                     value={subject}
                     onChange={(e) => setSubject(e.target.value)}
-                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
+                    className="saas-input w-full px-3 py-2"
                   >
                     {SUBJECT_LIST.map((subj) => (
                       <option key={subj} value={subj}>
@@ -856,15 +856,15 @@ export const JurnalView: React.FC = () => {
 
               {/* Quick TP Picker */}
               {availableTPs.length > 0 && (
-                <div className="bg-blue-50/60 p-3 rounded-lg border border-blue-200 space-y-1.5">
-                  <div className="flex items-center space-x-1.5 text-blue-800 font-bold text-[11px]">
-                    <Sparkles className="w-3.5 h-3.5 text-blue-600" />
+                <div className="bg-[var(--app-accent-soft)] p-3 rounded-xl border border-[var(--app-border-strong)] space-y-1.5">
+                  <div className="flex items-center space-x-1.5 text-[#2B4D5F] dark:text-[#7EB3CC] font-bold text-[11px]">
+                    <Sparkles className="w-3.5 h-3.5" />
                     <span>Pilih Cepat Tujuan Pembelajaran & Materi (Bank TP Master):</span>
                   </div>
                   <select
                     defaultValue=""
                     onChange={handleSelectQuickTP}
-                    className="w-full px-2.5 py-1.5 bg-white border border-blue-300 rounded-lg text-slate-900 text-xs focus:outline-none focus:border-blue-600"
+                    className="saas-input w-full px-2.5 py-1.5 text-xs"
                   >
                     <option value="">-- Pilih TP dari Bank Data Pembagian Materi CP --</option>
                     {availableTPs.map((tp, idx) => (
@@ -879,8 +879,8 @@ export const JurnalView: React.FC = () => {
               {/* Materi yang Diajarkan & TP Covered */}
               <div className="space-y-3">
                 <div>
-                  <label className="block text-slate-700 font-bold mb-1 flex items-center space-x-1">
-                    <Layers className="w-3.5 h-3.5 text-blue-600" />
+                  <label className="block text-[var(--app-text)] font-bold mb-1 flex items-center space-x-1">
+                    <Layers className="w-3.5 h-3.5 text-[#2B4D5F] dark:text-[#7EB3CC]" />
                     <span>Materi yang Diajarkan / Pokok Bahasan</span>
                   </label>
                   <input
@@ -889,34 +889,34 @@ export const JurnalView: React.FC = () => {
                     value={material}
                     onChange={(e) => setMaterial(e.target.value)}
                     placeholder="Contoh: Pengukuran Besaran Fisika & Angka Penting..."
-                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-slate-900 font-medium focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
+                    className="saas-input w-full px-3 py-2 font-medium"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-slate-700 font-semibold mb-1">Capaian / Tujuan Pembelajaran (TP) yang Diajarkan</label>
+                  <label className="block text-[var(--app-text)] font-semibold mb-1">Capaian / Tujuan Pembelajaran (TP) yang Diajarkan</label>
                   <textarea
                     rows={2}
                     required
                     value={tpCovered}
                     onChange={(e) => setTpCovered(e.target.value)}
                     placeholder="Contoh: TP.10.1: Mengidentifikasi macam-macam alat ukur besaran panjang dan mengolah data hasil pengukuran..."
-                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
+                    className="saas-input w-full px-3 py-2"
                   />
                 </div>
               </div>
 
               {/* Rekapitulasi Kehadiran Siswa (Sakit, Izin, Alpa, Bolos, Hadir) */}
-              <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+              <div className="bg-[var(--app-surface-muted)] p-4 rounded-xl border border-[var(--app-border)] space-y-3">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <div className="flex items-center space-x-1.5 text-slate-800 font-bold text-xs">
-                    <Users className="w-4 h-4 text-blue-600" />
+                  <div className="flex items-center space-x-1.5 text-[var(--app-text)] font-bold text-xs">
+                    <Users className="w-4 h-4 text-[#2B4D5F] dark:text-[#7EB3CC]" />
                     <span>Rekapitulasi Jumlah Kehadiran Siswa:</span>
                   </div>
                   <button
                     type="button"
                     onClick={() => handleAutoSyncAttendance(className, date)}
-                    className="flex items-center space-x-1 text-[11px] font-semibold text-blue-700 hover:text-blue-800 bg-white hover:bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-300 shadow-xs transition"
+                    className="flex items-center space-x-1 text-[11px] font-semibold text-[#2B4D5F] dark:text-[#7EB3CC] bg-[var(--app-surface)] hover:bg-[var(--app-accent-soft)] px-2.5 py-1 rounded-xl border border-[var(--app-border)] shadow-2xs transition cursor-pointer"
                   >
                     <RefreshCw className="w-3 h-3" />
                     <span>Tarik Data dari Absensi Kelas</span>
@@ -924,81 +924,81 @@ export const JurnalView: React.FC = () => {
                 </div>
 
                 {syncFeedback && (
-                  <p className="text-[11px] text-slate-600 bg-white p-2 rounded-lg border border-slate-200">
-                    ℹ️ {syncFeedback}
+                  <p className="text-[11px] text-[var(--app-text-muted)] bg-[var(--app-surface)] p-2 rounded-xl border border-[var(--app-border)]">
+                    {syncFeedback}
                   </p>
                 )}
 
                 {/* 5 Attendance Counters */}
                 <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
                   {/* Hadir */}
-                  <div className="bg-emerald-50/70 p-2.5 rounded-lg border border-emerald-200 space-y-1">
-                    <label className="block text-[10px] font-bold text-emerald-800">🟢 Hadir (H)</label>
+                  <div className="bg-emerald-50 dark:bg-emerald-950/35 p-2.5 rounded-xl border border-emerald-200 dark:border-emerald-800/60 space-y-1">
+                    <label className="block text-[10px] font-bold text-emerald-800 dark:text-emerald-300">Hadir (H)</label>
                     <input
                       type="number"
                       min={0}
                       value={hadir}
                       onFocus={handleNumberInputFocus}
                       onChange={(e) => setHadir(parseNumberInput(e.target.value, 0, 0, 100))}
-                      className="w-full px-2 py-1 bg-white border border-emerald-300 rounded-md text-slate-900 font-bold text-center focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                      className="saas-input w-full px-2 py-1 font-bold text-center tabular-nums"
                     />
                   </div>
 
                   {/* Sakit */}
-                  <div className="bg-amber-50/70 p-2.5 rounded-lg border border-amber-200 space-y-1">
-                    <label className="block text-[10px] font-bold text-amber-800">🟡 Sakit (S)</label>
+                  <div className="bg-amber-50 dark:bg-amber-950/35 p-2.5 rounded-xl border border-amber-200 dark:border-amber-800/60 space-y-1">
+                    <label className="block text-[10px] font-bold text-amber-800 dark:text-amber-300">Sakit (S)</label>
                     <input
                       type="number"
                       min={0}
                       value={sakit}
                       onFocus={handleNumberInputFocus}
                       onChange={(e) => setSakit(parseNumberInput(e.target.value, 0, 0, 100))}
-                      className="w-full px-2 py-1 bg-white border border-amber-300 rounded-md text-slate-900 font-bold text-center focus:outline-none focus:ring-1 focus:ring-amber-500"
+                      className="saas-input w-full px-2 py-1 font-bold text-center tabular-nums"
                     />
                   </div>
 
                   {/* Izin */}
-                  <div className="bg-sky-50/70 p-2.5 rounded-lg border border-sky-200 space-y-1">
-                    <label className="block text-[10px] font-bold text-sky-800">🔵 Izin (I)</label>
+                  <div className="bg-[var(--app-accent-soft)] p-2.5 rounded-xl border border-[var(--app-border-strong)] space-y-1">
+                    <label className="block text-[10px] font-bold text-[#2B4D5F] dark:text-[#7EB3CC]">Izin (I)</label>
                     <input
                       type="number"
                       min={0}
                       value={izin}
                       onFocus={handleNumberInputFocus}
                       onChange={(e) => setIzin(parseNumberInput(e.target.value, 0, 0, 100))}
-                      className="w-full px-2 py-1 bg-white border border-sky-300 rounded-md text-slate-900 font-bold text-center focus:outline-none focus:ring-1 focus:ring-sky-500"
+                      className="saas-input w-full px-2 py-1 font-bold text-center tabular-nums"
                     />
                   </div>
 
                   {/* Alpa */}
-                  <div className="bg-rose-50/70 p-2.5 rounded-lg border border-rose-200 space-y-1">
-                    <label className="block text-[10px] font-bold text-rose-800">🔴 Alpa (A)</label>
+                  <div className="bg-rose-50 dark:bg-rose-950/35 p-2.5 rounded-xl border border-rose-200 dark:border-rose-800/60 space-y-1">
+                    <label className="block text-[10px] font-bold text-rose-800 dark:text-rose-300">Alpa (A)</label>
                     <input
                       type="number"
                       min={0}
                       value={alpa}
                       onFocus={handleNumberInputFocus}
                       onChange={(e) => setAlpa(parseNumberInput(e.target.value, 0, 0, 100))}
-                      className="w-full px-2 py-1 bg-white border border-rose-300 rounded-md text-slate-900 font-bold text-center focus:outline-none focus:ring-1 focus:ring-rose-500"
+                      className="saas-input w-full px-2 py-1 font-bold text-center tabular-nums"
                     />
                   </div>
 
                   {/* Bolos */}
-                  <div className="bg-purple-50/70 p-2.5 rounded-lg border border-purple-200 space-y-1 col-span-2 sm:col-span-1">
-                    <label className="block text-[10px] font-bold text-purple-800">🟣 Bolos (B)</label>
+                  <div className="bg-purple-50 dark:bg-purple-950/35 p-2.5 rounded-xl border border-purple-200 dark:border-purple-800/60 space-y-1 col-span-2 sm:col-span-1">
+                    <label className="block text-[10px] font-bold text-purple-800 dark:text-purple-300">Bolos (B)</label>
                     <input
                       type="number"
                       min={0}
                       value={bolos}
                       onFocus={handleNumberInputFocus}
                       onChange={(e) => setBolos(parseNumberInput(e.target.value, 0, 0, 100))}
-                      className="w-full px-2 py-1 bg-white border border-purple-300 rounded-md text-slate-900 font-bold text-center focus:outline-none focus:ring-1 focus:ring-purple-500"
+                      className="saas-input w-full px-2 py-1 font-bold text-center tabular-nums"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-slate-700 font-semibold mb-1">
+                  <label className="block text-[var(--app-text)] font-semibold mb-1">
                     Rincian Nama Siswa Tidak Hadir / Keterangan Bolos (Opsional)
                   </label>
                   <input
@@ -1006,80 +1006,80 @@ export const JurnalView: React.FC = () => {
                     value={absentNames}
                     onChange={(e) => setAbsentNames(e.target.value)}
                     placeholder="Contoh: Ahmad Faisal (Sakit), Siti Rahma (Izin), Dedi (Alpa), Rian (Bolos di jam ke-2)"
-                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-slate-900 text-xs focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
+                    className="saas-input w-full px-3 py-2 text-xs"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-slate-700 font-semibold mb-1">Hasil & Kemajuan Belajar Siswa</label>
+                <label className="block text-[var(--app-text)] font-semibold mb-1">Hasil & Kemajuan Belajar Siswa</label>
                 <textarea
                   rows={2}
                   required
                   value={learningProgress}
                   onChange={(e) => setLearningProgress(e.target.value)}
                   placeholder="Kemajuan pemahaman konsep dan capaian asesmen formatif siswa..."
-                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
+                  className="saas-input w-full px-3 py-2"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-700 font-semibold mb-1">Kendala / Masalah yang Ditemui</label>
+                  <label className="block text-[var(--app-text)] font-semibold mb-1">Kendala / Masalah yang Ditemui</label>
                   <textarea
                     rows={2}
                     value={obstacles}
                     onChange={(e) => setObstacles(e.target.value)}
                     placeholder="Kendala pemahaman, sarana, atau perilaku di kelas..."
-                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
+                    className="saas-input w-full px-3 py-2"
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-700 font-semibold mb-1">Solusi / Pemecahan Masalah</label>
+                  <label className="block text-[var(--app-text)] font-semibold mb-1">Solusi / Pemecahan Masalah</label>
                   <textarea
                     rows={2}
                     value={solution}
                     onChange={(e) => setSolution(e.target.value)}
                     placeholder="Tindakan korektif guru, scaffolding, atau penguatan..."
-                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
+                    className="saas-input w-full px-3 py-2"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-700 font-semibold mb-1">Catatan Tambahan Guru</label>
+                  <label className="block text-[var(--app-text)] font-semibold mb-1">Catatan Tambahan Guru</label>
                   <input
                     type="text"
                     value={teacherNotes}
                     onChange={(e) => setTeacherNotes(e.target.value)}
                     placeholder="Catatan suasana kelas atau perlengkapan sarana..."
-                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
+                    className="saas-input w-full px-3 py-2"
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-700 font-semibold mb-1">Catatan Verifikasi Supervisor / Kepsek</label>
+                  <label className="block text-[var(--app-text)] font-semibold mb-1">Catatan Verifikasi Supervisor / Kepsek</label>
                   <input
                     type="text"
                     value={supervisorNotes}
                     onChange={(e) => setSupervisorNotes(e.target.value)}
                     placeholder="Telah diperiksa dan diverifikasi..."
-                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
+                    className="saas-input w-full px-3 py-2"
                   />
                 </div>
               </div>
 
-              <div className="flex justify-end space-x-2 pt-3 border-t border-slate-200">
+              <div className="flex justify-end space-x-2 pt-3 border-t border-[var(--app-border)]">
                 <button
                   type="button"
                   onClick={() => setShowModal(false)}
-                  className="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition"
+                  className="px-4 py-2 rounded-xl bg-[var(--app-surface-muted)] hover:bg-[var(--app-accent-soft)] text-[var(--app-text)] border border-[var(--app-border)] font-semibold transition cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold flex items-center space-x-1.5 shadow-sm transition"
+                  className="px-4 py-2 rounded-xl bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white font-semibold flex items-center space-x-1.5 shadow-sm transition cursor-pointer"
                 >
                   <Save className="w-4 h-4" />
                   <span>Simpan Jurnal Mengajar</span>

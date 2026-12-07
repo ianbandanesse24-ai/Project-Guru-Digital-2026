@@ -103,14 +103,14 @@ export const SaranView: React.FC<SaranViewProps> = ({ currentUser }) => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-900 p-6 rounded-2xl border border-slate-800 shadow-sm">
-        <div className="flex items-center space-x-2.5">
-          <div className="p-2.5 rounded-xl bg-rose-500/10 text-rose-400 border border-rose-500/20">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-[var(--app-surface)] p-6 rounded-2xl border border-[var(--app-border)] shadow-sm">
+        <div className="flex items-center space-x-3">
+          <div className="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/35 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800/60">
             <MessageSquareHeart className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-xl font-black text-white tracking-tight">Kotak Saran & Masukan Guru Kreatif</h1>
-            <p className="text-xs text-slate-400">
+            <h1 className="text-lg font-bold text-[var(--app-text)] tracking-tight">Kotak Saran &amp; Masukan Guru Kreatif</h1>
+            <p className="text-xs text-[var(--app-text-muted)]">
               Sampaikan ide pengembangan aplikasi, request fitur kurikulum, atau masukan pengalaman penggunaan.
             </p>
           </div>
@@ -119,26 +119,26 @@ export const SaranView: React.FC<SaranViewProps> = ({ currentUser }) => {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Form Left */}
-        <div className="lg:col-span-5 bg-slate-900 p-5 rounded-2xl border border-slate-800 space-y-4 text-xs">
-          <h3 className="font-bold text-white flex items-center">
-            <Send className="w-4 h-4 mr-1.5 text-rose-400" />
-            Tuliskan Saran & Aspirasi Anda:
+        <div className="lg:col-span-5 bg-[var(--app-surface)] p-5 rounded-2xl border border-[var(--app-border)] shadow-sm space-y-4 text-xs self-start">
+          <h3 className="font-bold text-[var(--app-text)] flex items-center">
+            <Send className="w-4 h-4 mr-1.5 text-[#2B4D5F] dark:text-[#7EB3CC]" />
+            Tuliskan Saran &amp; Aspirasi Anda:
           </h3>
 
           {submitted && (
-            <div className="p-3 bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 rounded-xl flex items-center space-x-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+            <div className="p-3 bg-emerald-50 dark:bg-emerald-950/35 border border-emerald-200 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-200 rounded-xl flex items-center space-x-2">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
               <span>Terima kasih! Saran Anda telah diteruskan langsung ke Administrator.</span>
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="space-y-3">
             <div>
-              <label className="block text-slate-400 font-semibold mb-1">Kategori Masukan</label>
+              <label className="block text-[var(--app-text)] font-semibold mb-1">Kategori Masukan</label>
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value as any)}
-                className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white font-semibold focus:outline-none focus:border-indigo-500"
+                className="saas-input w-full px-3 py-2 rounded-xl font-semibold"
               >
                 <option value="Kurikulum Deep Learning">Kurikulum Deep Learning</option>
                 <option value="Format Cetak Laporan">Format Cetak Laporan (Excel/Word/PDF)</option>
@@ -149,20 +149,20 @@ export const SaranView: React.FC<SaranViewProps> = ({ currentUser }) => {
             </div>
 
             <div>
-              <label className="block text-slate-400 font-semibold mb-1">Pesan / Saran Masukan</label>
+              <label className="block text-[var(--app-text)] font-semibold mb-1">Pesan / Saran Masukan</label>
               <textarea
                 rows={5}
                 required
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder="Tuliskan aspirasi Anda untuk memajukan pendidikan kreatif..."
-                className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+                className="saas-input w-full px-3 py-2 rounded-xl"
               />
             </div>
 
             <button
               type="submit"
-              className="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-lg shadow-blue-600/30 transition flex items-center justify-center space-x-1.5"
+              className="w-full py-2.5 px-4 rounded-xl bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white font-bold text-xs shadow-sm transition flex items-center justify-center space-x-1.5"
             >
               <Send className="w-3.5 h-3.5" />
               <span>Kirimkan Saran</span>
@@ -172,9 +172,9 @@ export const SaranView: React.FC<SaranViewProps> = ({ currentUser }) => {
 
         {/* Feedback List Right */}
         <div className="lg:col-span-7 space-y-3">
-          <div className="flex items-center justify-between text-xs text-slate-400">
-            <span className="font-bold text-white flex items-center">
-              <MessageSquare className="w-4 h-4 mr-1 text-indigo-400" />
+          <div className="flex items-center justify-between text-xs text-[var(--app-text-muted)]">
+            <span className="font-bold text-[var(--app-text)] flex items-center tabular-nums">
+              <MessageSquare className="w-4 h-4 mr-1.5 text-[#2B4D5F] dark:text-[#7EB3CC]" />
               Aspirasi Komunitas Guru ({feedbacks.length})
             </span>
           </div>
@@ -183,34 +183,34 @@ export const SaranView: React.FC<SaranViewProps> = ({ currentUser }) => {
             {feedbacks.map((fb) => (
               <div
                 key={fb.id}
-                className="bg-slate-900 p-4 rounded-2xl border border-slate-800 hover:border-slate-700 transition space-y-2.5"
+                className="bg-[var(--app-surface)] p-4 rounded-2xl border border-[var(--app-border)] hover:border-[var(--app-border-strong)] shadow-sm transition space-y-2.5"
               >
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center space-x-2">
-                    <div className="w-7 h-7 rounded-lg bg-indigo-600/40 text-indigo-300 font-bold flex items-center justify-center text-xs">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center space-x-2.5">
+                    <div className="w-8 h-8 rounded-xl bg-[var(--app-accent-soft)] border border-[var(--app-border)] text-[#2B4D5F] dark:text-[#7EB3CC] font-bold flex items-center justify-center text-xs shrink-0">
                       {fb.senderName.charAt(0)}
                     </div>
                     <div>
-                      <div className="text-xs font-bold text-white">{fb.senderName}</div>
-                      <div className="text-[10px] text-slate-400">{fb.school} • {fb.createdAt}</div>
+                      <div className="text-xs font-bold text-[var(--app-text)]">{fb.senderName}</div>
+                      <div className="text-[10px] text-[var(--app-text-muted)] tabular-nums">{fb.school} • {fb.createdAt}</div>
                     </div>
                   </div>
 
-                  <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-indigo-300 border border-slate-700">
+                  <span className="px-2.5 py-0.5 rounded-lg text-[10px] font-bold bg-[var(--app-accent-soft)] text-[#2B4D5F] dark:text-[#7EB3CC] border border-[var(--app-border)]">
                     {fb.category}
                   </span>
                 </div>
 
-                <p className="text-xs text-slate-200 leading-relaxed bg-slate-950/60 p-3 rounded-xl border border-slate-800/80">
+                <p className="text-xs text-[var(--app-text)] leading-relaxed bg-[var(--app-surface-muted)] p-3 rounded-xl border border-[var(--app-border)]">
                   "{fb.message}"
                 </p>
 
                 <div className="flex justify-end">
                   <button
                     onClick={() => handleLike(fb.id)}
-                    className="flex items-center space-x-1 text-[11px] text-slate-400 hover:text-rose-400 transition"
+                    className="flex items-center space-x-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold text-[var(--app-text-muted)] hover:text-[#2B4D5F] dark:hover:text-[#7EB3CC] hover:bg-[var(--app-accent-soft)] transition tabular-nums"
                   >
-                    <ThumbsUp className="w-3 h-3" />
+                    <ThumbsUp className="w-3.5 h-3.5" />
                     <span>Dukung ({fb.likes})</span>
                   </button>
                 </div>
