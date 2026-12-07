@@ -19,29 +19,26 @@ import {
   Database,
   Key,
   MessageSquareHeart,
-  ChevronRight,
   UserCheck,
   Search,
   X,
-  Bot,
-  HeartHandshake,
   BookMarked,
   CalendarDays,
   RefreshCw,
   Palette,
-  FileUp,
   Sliders,
   BookOpen,
   UploadCloud,
-  Calculator,
-  Layers,
   Table,
+  Cloud,
+  CloudOff,
+  LogOut,
+  Home,
 } from 'lucide-react';
 import { UserAccount, AppTheme } from '../types';
 import { useOfflineSync } from '../lib/offlineManager';
-import { AMDLogo } from './AMDLogo';
 import { PWAInstallButton } from './PWAInstallButton';
-import { NAV_COLOR_STYLES, NavColorKey } from '../lib/navColors';
+import { NavColorKey } from '../lib/navColors';
 
 interface SidebarProps {
   activeView: string;
@@ -55,12 +52,13 @@ interface SidebarProps {
   onThemeChange?: (t: AppTheme) => void;
   onOpenThemeModal?: () => void;
   onOpenResetModal?: () => void;
+  onOpenSchoolProfile?: () => void;
 }
 
 interface MenuItem {
   id: string;
   label: string;
-  icon: any;
+  icon: React.ElementType;
   colorKey: NavColorKey;
   badge?: string;
   desc?: string;
@@ -73,8 +71,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onNavigate,
   currentUser,
   pendingRequestsCount = 0,
+  onLogout,
   onOpenThemeModal,
   onOpenResetModal,
+  onOpenSchoolProfile,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const isAdmin = currentUser.role === 'admin';
@@ -114,7 +114,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     },
     {
       id: 'agenda',
-      label: 'Agenda Harian Mengajar',
+      label: 'Agenda Harian',
       icon: ClipboardList,
       colorKey: 'amber',
       desc: 'Catatan Agenda & Pertemuan',
@@ -128,17 +128,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
     },
     {
       id: 'guru_wali',
-      label: 'Buku Wali Kelas & Rekap',
+      label: 'Buku Wali Kelas',
       icon: BookOpen,
       colorKey: 'indigo',
       desc: 'Nilai & Catatan Siswa Binaan',
     },
     {
       id: 'cetak_laporan',
-      label: 'Cetak Laporan Lengkap',
+      label: 'Cetak Laporan',
       icon: Printer,
       colorKey: 'teal',
-      badge: 'PDF/Word',
+      badge: 'PDF',
       desc: 'Ekspor Berkas Siap Cetak',
     },
   ];
@@ -146,47 +146,42 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const menuAI: MenuItem[] = [
     {
       id: 'profil_guru_mapel',
-      label: 'Profil Guru Mata Pelajaran',
+      label: 'Profil Guru Mapel',
       icon: UserCheck,
       colorKey: 'blue',
-      badge: 'Acuan Utama',
       desc: 'Biodata Guru & Mapel',
     },
     {
       id: 'kalender_pendidikan',
-      label: 'Upload Kalender Pendidikan',
+      label: 'Kalender Pendidikan',
       icon: CalendarDays,
       colorKey: 'orange',
-      badge: 'Kaldik',
       desc: 'Upload Dokumen Kaldik Sekolah',
     },
     {
       id: 'parameter_kurikulum',
-      label: 'Parameter Kurikulum & Bab TP',
+      label: 'Parameter Kurikulum',
       icon: Sliders,
       colorKey: 'purple',
-      badge: 'Deep Learning',
       desc: 'Bab, Materi Pokok & Alokasi JP',
     },
     {
       id: 'analisis_alokasi_waktu',
-      label: '1. Analisis Alokasi Waktu',
+      label: '1. Alokasi Waktu',
       icon: Table,
       colorKey: 'cyan',
-      badge: 'Sinkron PROSEM',
       desc: 'Upload Mandiri & Sinkron PROSEM',
     },
     {
       id: 'ai_analisis_cp',
-      label: '2. Analisis Capaian Pembelajaran (CP)',
+      label: '2. Analisis CP',
       icon: FileSearch,
       colorKey: 'indigo',
-      badge: 'Format Sendiri',
       desc: 'Upload Format Sendiri & Analisis CP',
     },
     {
       id: 'ai_tp',
-      label: '3. Tujuan Pembelajaran (TP)',
+      label: '3. Tujuan Pembelajaran',
       icon: Target,
       colorKey: 'teal',
       desc: 'Rumusan KKO Kompetensi',
@@ -200,44 +195,42 @@ export const Sidebar: React.FC<SidebarProps> = ({
     },
     {
       id: 'ai_prota',
-      label: '5. Program Tahunan (PROTA)',
+      label: '5. Program Tahunan',
       icon: CalendarRange,
       colorKey: 'sky',
       desc: 'Rencana Alokasi 1 Tahun',
     },
     {
       id: 'ai_prosem',
-      label: '6. Program Semester (PROSEM)',
+      label: '6. Program Semester',
       icon: CalendarCheck,
       colorKey: 'green',
       desc: 'Matriks Pekan Efektif',
     },
     {
       id: 'ai_kktp',
-      label: '7. Kriteria Ketuntasan (KKTP)',
+      label: '7. Ketuntasan (KKTP)',
       icon: CheckSquare,
       colorKey: 'amber',
-      badge: 'Standar Mutu',
       desc: 'Rubrik & Interval Nilai',
     },
     {
       id: 'ai_modul_ajar',
-      label: '8. RPM (Rencana Pelaksanaan Modul)',
+      label: '8. RPM / Modul Ajar',
       icon: FileText,
       colorKey: 'rose',
-      badge: 'RPM',
       desc: 'Rencana Pelaksanaan Modul',
     },
     {
       id: 'ai_lkpd',
-      label: '9. Lembar Kerja Siswa (LKPD)',
+      label: '9. LKPD Siswa',
       icon: FileSpreadsheet,
       colorKey: 'fuchsia',
       desc: 'Aktivitas Berdiferensiasi',
     },
     {
       id: 'ai_rubrik_penilaian',
-      label: '10. Rubrik Penilaian Terpadu',
+      label: '10. Rubrik Penilaian',
       icon: HelpCircle,
       colorKey: 'pink',
       desc: 'Sinkron RPM / Modul Ajar',
@@ -247,7 +240,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const menuAdmin: MenuItem[] = [
     {
       id: 'admin_dashboard',
-      label: 'Dashboard & Log Audit',
+      label: 'Dashboard & Audit',
       icon: ShieldCheck,
       colorKey: 'violet',
     },
@@ -256,42 +249,37 @@ export const Sidebar: React.FC<SidebarProps> = ({
       label: 'Upload CP Master',
       icon: UploadCloud,
       colorKey: 'sky',
-      badge: 'Master',
       desc: 'Upload & Sinkron Dokumen CP Resmi',
     },
     {
       id: 'admin_api_key',
-      label: 'Manajemen API Key AMD',
+      label: 'API Key Layanan AMD',
       icon: Key,
       colorKey: 'amber',
-      badge: 'AMD',
       desc: 'Pengaturan Kunci API Layanan AMD',
     },
     {
       id: 'admin_tokens',
-      label: 'Manajemen Token & Kuota Sistem',
+      label: 'Token & Kuota',
       icon: Sparkles,
       colorKey: 'emerald',
-      badge: '20/Hari',
     },
     {
       id: 'admin_access',
-      label: 'Otorisasi Akun Client',
+      label: 'Otorisasi Akun',
       icon: Users,
       colorKey: 'blue',
-      badge: pendingRequestsCount > 0 ? `${pendingRequestsCount} Pending` : undefined,
+      badge: pendingRequestsCount > 0 ? `${pendingRequestsCount}` : undefined,
     },
     {
       id: 'admin_sync',
-      label: 'Sinkronisasi Supabase & GitHub',
+      label: 'Supabase & GitHub',
       icon: Database,
       colorKey: 'indigo',
-      badge: 'Auto-Sync',
       desc: 'Dual Cloud & Git Backup',
     },
   ];
 
-  // Filter items by search query
   const filterByQuery = (items: MenuItem[]) => {
     if (!searchQuery.trim()) return items;
     const q = searchQuery.toLowerCase().trim();
@@ -306,49 +294,90 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const filteredMenuAI = filterByQuery(menuAI);
   const filteredMenuAdmin = filterByQuery(menuAdmin);
 
-  const dashboardStyles = NAV_COLOR_STYLES.blue;
-  const saranStyles = NAV_COLOR_STYLES.pink;
-  const resetStyles = NAV_COLOR_STYLES.rose;
-  const themeStyles = NAV_COLOR_STYLES.purple;
+  const initials = currentUser.name
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((n) => n.charAt(0).toUpperCase())
+    .join('');
+
+  const renderNavItem = (item: MenuItem, isActive: boolean) => {
+    const Icon = item.icon;
+    return (
+      <button
+        key={item.id}
+        id={`nav-${item.id}`}
+        type="button"
+        onClick={() => handleSelectView(item.id)}
+        className={`group relative flex items-center justify-between text-xs transition-all duration-150 cursor-pointer ${
+          isActive
+            ? 'ml-3 w-[calc(100%-0.75rem)] pl-3.5 pr-3 py-2.5 rounded-l-full bg-[var(--app-canvas)] text-[#16303E] dark:text-white font-bold shadow-xs'
+            : 'mx-2.5 w-[calc(100%-1.25rem)] px-3 py-2 rounded-lg text-white/85 hover:bg-white/10 hover:text-white font-medium'
+        }`}
+      >
+        <div className="flex items-center gap-2.5 min-w-0">
+          <Icon
+            className={`w-4 h-4 shrink-0 transition-colors ${
+              isActive
+                ? 'text-[#2B4D5F] dark:text-sky-300'
+                : 'text-white/75 group-hover:text-white'
+            }`}
+          />
+          <span className="truncate">{item.label}</span>
+        </div>
+        {item.badge && (
+          <span
+            className={`text-[10px] px-1.5 py-0.5 rounded-md ml-1.5 shrink-0 font-semibold tabular-nums ${
+              isActive
+                ? 'bg-[#2B4D5F]/15 text-[#16303E] dark:bg-sky-400/20 dark:text-sky-200'
+                : 'bg-white/15 text-white'
+            }`}
+          >
+            {item.badge}
+          </span>
+        )}
+      </button>
+    );
+  };
 
   return (
-    <aside className="w-full flex flex-col flex-1 select-none bg-gradient-to-b from-slate-50/90 via-white to-blue-50/40 text-slate-800 border-r border-indigo-100 min-h-full">
-      {/* Brand Header */}
-      <div className="p-4 border-b border-indigo-500/20 bg-gradient-to-br from-blue-600 via-indigo-600 to-violet-700 text-white shadow-sm">
-        <div className="flex items-center space-x-3">
-          <div className="w-9 h-9 rounded-xl bg-white/15 border border-white/30 backdrop-blur-xs flex items-center justify-center p-1 shrink-0 shadow-sm">
-            <AMDLogo size="sm" />
+    <aside className="w-full flex flex-col flex-1 select-none bg-[var(--app-sidebar)] text-white min-h-full">
+      {/* Centered User Profile Header (Matches Reference Design) */}
+      <div className="px-4 pt-5 pb-3.5 border-b border-white/10 space-y-3">
+        <button
+          type="button"
+          onClick={() => (onOpenSchoolProfile ? onOpenSchoolProfile() : handleSelectView('profil_guru_mapel'))}
+          className="w-full flex flex-col items-center text-center group cursor-pointer"
+          title="Buka Profil Sekolah & Identitas Pendidik"
+        >
+          <div className="w-14 h-14 rounded-full border-2 border-white/85 bg-[#1F3A48] text-white font-bold text-base flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+            {initials || 'EP'}
           </div>
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center justify-between gap-1.5">
-              <h2 className="text-xs font-extrabold uppercase tracking-wider text-white truncate">
-                E - PROJECT GURU
-              </h2>
-              <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-white/20 text-white border border-white/30 font-mono shrink-0">
-                2025/2026
-              </span>
-            </div>
-            <p className="text-[11px] text-blue-100 truncate font-medium">
-              Administrasi &amp; Kurikulum
-            </p>
-          </div>
-        </div>
+          <p className="mt-2.5 text-xs font-bold text-white tracking-tight truncate max-w-full px-2">
+            {currentUser.name}
+          </p>
+          <p className="text-[10.5px] text-white/70 truncate max-w-full px-2">
+            {currentUser.email}
+          </p>
+        </button>
 
-        {/* Quick Filter Search */}
-        <div className="mt-3 relative">
-          <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-indigo-500 pointer-events-none" />
+        {/* Quick Menu Filter */}
+        <div className="relative">
+          <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-white/55 pointer-events-none" />
           <input
             id="sidebar-search-input"
             type="text"
-            placeholder="Cari menu / modul..."
+            placeholder="Cari menu..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-8 pr-7 py-1.5 rounded-lg text-xs outline-none border border-white/40 bg-white/95 text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-amber-300 focus:ring-2 focus:ring-amber-300/60 transition-all duration-150 shadow-xs"
+            className="w-full pl-8 pr-7 py-1.5 rounded-lg text-xs outline-none border border-white/15 bg-white/10 text-white placeholder:text-white/55 focus:bg-white/15 focus:border-white/40 transition-all"
           />
           {searchQuery && (
             <button
+              type="button"
               onClick={() => setSearchQuery('')}
-              className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-rose-600 transition-colors"
+              className="absolute right-2 top-1/2 -translate-y-1/2 text-white/60 hover:text-white transition-colors cursor-pointer"
+              aria-label="Hapus pencarian"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -356,315 +385,168 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
       </div>
 
-      {/* Main Navigation Scroll Area */}
-      <div className="p-3 space-y-4 overflow-y-auto flex-1 custom-scrollbar">
-        {/* Top: Dashboard */}
-        <div>
+      {/* Main Navigation Scroll Area (Flush Right for Cutout Pill Effect) */}
+      <div className="py-3 space-y-4 overflow-y-auto flex-1 custom-scrollbar">
+        {/* Primary Overview & Welcome */}
+        <div className="space-y-1">
           <button
             id="nav-dashboard"
+            type="button"
             onClick={() => handleSelectView('dashboard')}
-            className={`group nav-living-btn w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-semibold cursor-pointer ${
+            className={`group flex items-center justify-between text-xs transition-all duration-150 cursor-pointer ${
               activeView === 'dashboard'
-                ? `${dashboardStyles.active} font-bold`
-                : `${dashboardStyles.idle} ${dashboardStyles.hover}`
+                ? 'ml-3 w-[calc(100%-0.75rem)] pl-3.5 pr-3 py-2.5 rounded-l-full bg-[var(--app-canvas)] text-[#16303E] dark:text-white font-bold shadow-xs'
+                : 'mx-2.5 w-[calc(100%-1.25rem)] px-3 py-2 rounded-lg text-white/90 hover:bg-white/10 hover:text-white font-semibold'
             }`}
           >
-            <div className="flex items-center space-x-2.5 min-w-0">
-              <span
-                className={`w-6 h-6 rounded-lg border flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-3 ${
-                  activeView === 'dashboard' ? dashboardStyles.iconActive : dashboardStyles.iconIdle
+            <div className="flex items-center gap-2.5 min-w-0">
+              <LayoutDashboard
+                className={`w-4 h-4 shrink-0 ${
+                  activeView === 'dashboard' ? 'text-[#2B4D5F] dark:text-sky-300' : 'text-white/80'
                 }`}
-              >
-                <LayoutDashboard className="w-3.5 h-3.5" />
-              </span>
-              <span className="truncate">Dashboard &amp; Ikhtisar</span>
+              />
+              <span className="truncate">Dashboard</span>
             </div>
-            <ChevronRight
-              className={`w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 ${
-                activeView === 'dashboard' ? 'text-white' : 'text-blue-600'
-              }`}
-            />
+          </button>
+
+          <button
+            id="nav-welcome_sync"
+            type="button"
+            onClick={() => handleSelectView('welcome_sync')}
+            className={`group flex items-center justify-between text-xs transition-all duration-150 cursor-pointer ${
+              activeView === 'welcome_sync'
+                ? 'ml-3 w-[calc(100%-0.75rem)] pl-3.5 pr-3 py-2.5 rounded-l-full bg-[var(--app-canvas)] text-[#16303E] dark:text-white font-bold shadow-xs'
+                : 'mx-2.5 w-[calc(100%-1.25rem)] px-3 py-2 rounded-lg text-white/85 hover:bg-white/10 hover:text-white font-medium'
+            }`}
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <Home
+                className={`w-4 h-4 shrink-0 ${
+                  activeView === 'welcome_sync' ? 'text-[#2B4D5F] dark:text-sky-300' : 'text-white/75'
+                }`}
+              />
+              <span className="truncate">Beranda &amp; CP Master</span>
+            </div>
           </button>
         </div>
 
         {/* Section: Administrasi Pokok */}
-        <div>
-          <div className="px-2 mb-2 flex items-center justify-between text-[10px] font-extrabold uppercase tracking-wider text-sky-800">
-            <span className="flex items-center gap-1.5">
-              <span className="w-5 h-5 rounded-md bg-sky-100 border border-sky-200 flex items-center justify-center">
-                <ClipboardList className="w-3 h-3 text-sky-600" />
-              </span>
-              <span>Administrasi Pokok</span>
-            </span>
-            <span className="text-[10px] px-1.5 py-0.5 rounded-md font-bold bg-sky-100 text-sky-700 border border-sky-200">
-              {filteredMenuUtama.length}
-            </span>
+        {filteredMenuUtama.length > 0 && (
+          <div className="space-y-1">
+            <div className="px-4 flex items-center justify-between text-[10.5px] font-semibold uppercase tracking-wider text-white/55">
+              <span>Administrasi</span>
+              <span className="tabular-nums">{filteredMenuUtama.length}</span>
+            </div>
+            <nav className="space-y-0.5">
+              {filteredMenuUtama.map((item) => renderNavItem(item, activeView === item.id))}
+            </nav>
           </div>
+        )}
 
-          <nav className="space-y-1.5">
-            {filteredMenuUtama.map((item) => {
-              const Icon = item.icon;
-              const isActive = activeView === item.id;
-              const styles = NAV_COLOR_STYLES[item.colorKey];
-              return (
-                <button
-                  key={item.id}
-                  id={`nav-${item.id}`}
-                  onClick={() => handleSelectView(item.id)}
-                  className={`group nav-living-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer ${
-                    isActive
-                      ? `${styles.active} font-bold`
-                      : `${styles.idle} ${styles.hover}`
-                  }`}
-                >
-                  <div className="flex items-center space-x-2.5 min-w-0">
-                    <span
-                      className={`w-6 h-6 rounded-lg border flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-3 ${
-                        isActive ? styles.iconActive : styles.iconIdle
-                      }`}
-                    >
-                      <Icon className="w-3.5 h-3.5" />
-                    </span>
-                    <span className="truncate">{item.label}</span>
-                  </div>
-                  {item.badge && (
-                    <span
-                      className={`text-[10px] px-1.5 py-0.5 rounded-md ml-1 shrink-0 font-bold ${
-                        isActive ? styles.badgeActive : styles.badgeIdle
-                      }`}
-                    >
-                      {item.badge}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </nav>
-        </div>
-
-        {/* Pembatas antara Menu Administrasi Pokok dan Kurikulum & Perangkat */}
-        <div className="pt-1 pb-1 px-1" role="separator" aria-label="Pembatas Administrasi Pokok dan Kurikulum & Perangkat">
-          <div className="border-t border-indigo-200/70" />
-        </div>
-
-        {/* Section: Kurikulum & AI */}
-        <div>
-          <div className="px-2 mb-2 flex items-center justify-between text-[10px] font-extrabold uppercase tracking-wider text-teal-800">
-            <span className="flex items-center gap-1.5">
-              <span className="w-5 h-5 rounded-md bg-teal-100 border border-teal-200 flex items-center justify-center">
-                <Sparkles className="w-3 h-3 text-teal-600" />
-              </span>
-              <span>Kurikulum &amp; Perangkat</span>
-            </span>
-            <span className="text-[10px] px-1.5 py-0.5 rounded-md font-bold bg-teal-100 text-teal-700 border border-teal-200">
-              {filteredMenuAI.length}
-            </span>
-          </div>
-
-          <nav className="space-y-1.5">
-            {filteredMenuAI.map((item) => {
-              const Icon = item.icon;
-              const isActive =
-                activeView === item.id ||
-                (item.id === 'kalender_pendidikan' && activeView === 'upload_kalender') ||
-                (item.id === 'analisis_alokasi_waktu' &&
-                  (activeView === 'analisis_alokasi_waktu' ||
-                    activeView === 'alokasi_waktu' ||
-                    activeView === 'rbe' ||
-                    activeView === 'ai_analisis_alokasi_waktu'));
-              const styles = NAV_COLOR_STYLES[item.colorKey];
-              return (
-                <button
-                  key={item.id}
-                  id={`nav-${item.id}`}
-                  onClick={() => handleSelectView(item.id)}
-                  className={`group nav-living-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer ${
-                    isActive
-                      ? `${styles.active} font-bold`
-                      : `${styles.idle} ${styles.hover}`
-                  }`}
-                >
-                  <div className="flex items-center space-x-2.5 min-w-0">
-                    <span
-                      className={`w-6 h-6 rounded-lg border flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-3 ${
-                        isActive ? styles.iconActive : styles.iconIdle
-                      }`}
-                    >
-                      <Icon className="w-3.5 h-3.5" />
-                    </span>
-                    <span className="truncate">{item.label}</span>
-                  </div>
-                  {item.badge && (
-                    <span
-                      className={`text-[10px] px-1.5 py-0.5 rounded-md ml-1 shrink-0 font-bold ${
-                        isActive ? styles.badgeActive : styles.badgeIdle
-                      }`}
-                    >
-                      {item.badge}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </nav>
-        </div>
-
-        {/* Pembatas antara Kurikulum & Perangkat dan Panel Admin */}
-        <div className="pt-1 pb-1 px-1" role="separator" aria-label="Pembatas Kurikulum & Perangkat dan Administrator">
-          <div className="border-t border-indigo-200/70" />
-        </div>
-
-        {/* Section: Admin / Bantuan */}
-        <div>
-          <div className="px-2 mb-2 flex items-center justify-between text-[10px] font-extrabold uppercase tracking-wider text-violet-800">
-            <span className="flex items-center gap-1.5">
-              <span className="w-5 h-5 rounded-md bg-violet-100 border border-violet-200 flex items-center justify-center">
-                <ShieldCheck className="w-3 h-3 text-violet-600" />
-              </span>
-              <span>{isAdmin ? 'Panel Administrator' : 'Bantuan'}</span>
-            </span>
-          </div>
-
-          <nav className="space-y-1.5">
-            {isAdmin &&
-              filteredMenuAdmin.map((item) => {
-                const Icon = item.icon;
-                const isActive = activeView === item.id;
-                const styles = NAV_COLOR_STYLES[item.colorKey];
-                return (
-                  <button
-                    key={item.id}
-                    id={`nav-${item.id}`}
-                    onClick={() => handleSelectView(item.id)}
-                    className={`group nav-living-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer ${
-                      isActive
-                        ? `${styles.active} font-bold`
-                        : `${styles.idle} ${styles.hover}`
-                    }`}
-                  >
-                    <div className="flex items-center space-x-2.5 min-w-0">
-                      <span
-                        className={`w-6 h-6 rounded-lg border flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-3 ${
-                          isActive ? styles.iconActive : styles.iconIdle
-                        }`}
-                      >
-                        <Icon className="w-3.5 h-3.5" />
-                      </span>
-                      <span className="truncate">{item.label}</span>
-                    </div>
-                    {item.badge && (
-                      <span
-                        className={`text-[10px] px-1.5 py-0.5 rounded-md ml-1 shrink-0 font-bold ${
-                          isActive ? styles.badgeActive : styles.badgeIdle
-                        }`}
-                      >
-                        {item.badge}
-                      </span>
-                    )}
-                  </button>
-                );
+        {/* Section: Kurikulum & Perangkat */}
+        {filteredMenuAI.length > 0 && (
+          <div className="space-y-1 pt-2 border-t border-white/10">
+            <div className="px-4 flex items-center justify-between text-[10.5px] font-semibold uppercase tracking-wider text-white/55">
+              <span>Kurikulum &amp; Modul</span>
+              <span className="tabular-nums">{filteredMenuAI.length}</span>
+            </div>
+            <nav className="space-y-0.5">
+              {filteredMenuAI.map((item) => {
+                const isActive =
+                  activeView === item.id ||
+                  (item.id === 'kalender_pendidikan' && activeView === 'upload_kalender') ||
+                  (item.id === 'analisis_alokasi_waktu' &&
+                    (activeView === 'analisis_alokasi_waktu' ||
+                      activeView === 'alokasi_waktu' ||
+                      activeView === 'rbe' ||
+                      activeView === 'ai_analisis_alokasi_waktu'));
+                return renderNavItem(item, isActive);
               })}
+            </nav>
+          </div>
+        )}
 
-            {/* Kotak Saran */}
-            <button
-              id="nav-saran"
-              onClick={() => handleSelectView('saran')}
-              className={`group nav-living-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer ${
-                activeView === 'saran'
-                  ? `${saranStyles.active} font-bold`
-                  : `${saranStyles.idle} ${saranStyles.hover}`
-              }`}
-            >
-              <div className="flex items-center space-x-2.5 min-w-0">
-                <span
-                  className={`w-6 h-6 rounded-lg border flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-3 ${
-                    activeView === 'saran' ? saranStyles.iconActive : saranStyles.iconIdle
-                  }`}
-                >
-                  <MessageSquareHeart className="w-3.5 h-3.5" />
-                </span>
-                <span className="truncate">Kotak Saran &amp; Masukan</span>
-              </div>
-            </button>
+        {/* Section: Admin / Pengaturan */}
+        <div className="space-y-1 pt-2 border-t border-white/10">
+          <div className="px-4 flex items-center justify-between text-[10.5px] font-semibold uppercase tracking-wider text-white/55">
+            <span>{isAdmin ? 'Administrator' : 'Pengaturan'}</span>
+          </div>
 
-            {/* Reset Data Kurikulum & Perangkat (24 Jam) - Admin Only */}
+          <nav className="space-y-0.5">
+            {isAdmin &&
+              filteredMenuAdmin.map((item) => renderNavItem(item, activeView === item.id))}
+
+            {renderNavItem(
+              {
+                id: 'saran',
+                label: 'Kotak Saran',
+                icon: MessageSquareHeart,
+                colorKey: 'teal',
+              },
+              activeView === 'saran' || activeView === 'feedback'
+            )}
+
             {isAdmin && onOpenResetModal && (
               <button
                 type="button"
                 id="sidebar-btn-reset-modal"
                 onClick={onOpenResetModal}
-                className={`group nav-living-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer ${resetStyles.idle} ${resetStyles.hover}`}
+                className="mx-2.5 w-[calc(100%-1.25rem)] flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-rose-200 hover:bg-rose-500/20 transition-colors cursor-pointer"
               >
-                <div className="flex items-center space-x-2.5 min-w-0">
-                  <span
-                    className={`w-6 h-6 rounded-lg border flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-3 ${resetStyles.iconIdle}`}
-                  >
-                    <RefreshCw className="w-3.5 h-3.5" />
-                  </span>
-                  <span className="truncate">Reset Kurikulum &amp; Perangkat</span>
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <RefreshCw className="w-4 h-4 shrink-0" />
+                  <span className="truncate">Reset Perangkat</span>
                 </div>
-                <span className={`text-[10px] px-1.5 py-0.5 rounded-md font-bold shrink-0 ${resetStyles.badgeIdle}`}>
-                  24 Jam
-                </span>
+                <span className="text-[10px] font-mono text-rose-200 shrink-0">24j</span>
               </button>
             )}
 
-            {/* Pilihan Tema & Tata Letak */}
             {onOpenThemeModal && (
               <button
                 type="button"
                 id="sidebar-btn-theme-modal"
                 onClick={onOpenThemeModal}
-                className={`group nav-living-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer ${themeStyles.idle} ${themeStyles.hover}`}
+                className="mx-2.5 w-[calc(100%-1.25rem)] flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-white/85 hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
               >
-                <div className="flex items-center space-x-2.5 min-w-0">
-                  <span
-                    className={`w-6 h-6 rounded-lg border flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-3 ${themeStyles.iconIdle}`}
-                  >
-                    <Palette className="w-3.5 h-3.5" />
-                  </span>
-                  <span className="truncate">Pilihan Tema &amp; Tata Letak</span>
-                </div>
+                <Palette className="w-4 h-4 shrink-0 text-white/75" />
+                <span className="truncate">Tema &amp; Tampilan</span>
               </button>
             )}
           </nav>
         </div>
 
         {/* Download / Install PWA */}
-        <PWAInstallButton variant="sidebar" />
+        <div className="px-3">
+          <PWAInstallButton variant="sidebar" />
+        </div>
 
-        {/* Cloud Status */}
-        <div className="p-3 rounded-xl border border-emerald-200 bg-gradient-to-br from-emerald-50/80 to-teal-50/70 text-slate-700 text-xs space-y-1 shadow-2xs">
-          <div className="flex items-center space-x-2 font-semibold text-xs">
-            <span
-              className={`w-2 h-2 rounded-full ${
-                isOnline ? 'bg-emerald-500' : 'bg-amber-500'
-              }`}
-            />
-            <span className="text-emerald-950 font-bold">{isOnline ? 'Cloud Terhubung' : 'Mode Offline'}</span>
-          </div>
-          <p className="text-[11px] text-emerald-800/90 leading-tight">
-            {isOnline ? 'Data tersimpan aman dan terintegrasi otomatis.' : 'Data tersimpan di penyimpanan lokal.'}
-          </p>
+        {/* Cloud Connection Status */}
+        <div className="mx-3 px-3 py-2 rounded-lg border border-white/10 bg-white/5 text-xs flex items-center gap-2">
+          {isOnline ? (
+            <Cloud className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
+          ) : (
+            <CloudOff className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+          )}
+          <span className="text-[11px] text-white/80 truncate">
+            {isOnline ? 'Sinkron Cloud Aktif' : 'Mode Offline Lokal'}
+          </span>
         </div>
       </div>
 
-      {/* Footer User Info */}
-      <div className="p-3 border-t border-slate-200 bg-slate-50/80">
-        <div className="flex items-center space-x-2.5 min-w-0">
-          <div className="w-7 h-7 rounded-md bg-blue-600 text-white font-bold text-xs flex items-center justify-center shrink-0 shadow-xs">
-            {currentUser.name.charAt(0)}
-          </div>
-          <div className="min-w-0 flex-1">
-            <p className="text-xs font-bold truncate text-slate-900">
-              {currentUser.name}
-            </p>
-            <p className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold">
-              {currentUser.role === 'admin' ? 'Administrator' : 'Guru'}
-            </p>
-          </div>
+      {/* Bottom Pinned Logout Button (Matches Reference Design) */}
+      {onLogout && (
+        <div className="p-3 border-t border-white/10 bg-[var(--app-sidebar-deep)]">
+          <button
+            type="button"
+            id="sidebar-btn-logout"
+            onClick={onLogout}
+            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-white/90 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+          >
+            <LogOut className="w-4 h-4 shrink-0 text-white/80" />
+            <span>Logout</span>
+          </button>
         </div>
-      </div>
+      )}
     </aside>
   );
 };

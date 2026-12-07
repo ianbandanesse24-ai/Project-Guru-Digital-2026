@@ -103,9 +103,9 @@ export const ThemeCustomizerModal: React.FC<ThemeCustomizerModalProps> = ({
       {/* Modal Container */}
       <div className="relative w-full max-w-3xl rounded-xl bg-white border border-slate-200 shadow-xl overflow-hidden flex flex-col max-h-[92dvh] z-10">
         {/* Modal Header */}
-        <div className="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between gap-2 shrink-0">
+        <div className="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-[var(--app-border)] bg-[var(--app-canvas)]/70 flex items-center justify-between gap-2 shrink-0">
           <div className="flex items-center space-x-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center shadow-xs shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-[#2B4D5F] text-white flex items-center justify-center shadow-xs shrink-0">
               <Palette className="w-4 h-4" />
             </div>
             <div className="min-w-0">
@@ -127,14 +127,14 @@ export const ThemeCustomizerModal: React.FC<ThemeCustomizerModalProps> = ({
         </div>
 
         {/* Auto-Adaptive Device Bar */}
-        <div className="px-4 sm:px-5 py-2 bg-blue-50/70 border-b border-blue-100 flex flex-wrap items-center justify-between gap-2 text-[11px] shrink-0">
-          <div className="flex items-center space-x-2 text-blue-900 font-medium">
-            <MonitorSmartphone className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+        <div className="px-4 sm:px-5 py-2 bg-[#E8F2F6] border-b border-[#C8DCE6] flex flex-wrap items-center justify-between gap-2 text-[11px] shrink-0">
+          <div className="flex items-center space-x-2 text-[#16303E] font-medium">
+            <MonitorSmartphone className="w-3.5 h-3.5 text-[#2B4D5F] shrink-0" />
             <span>
               Penyesuaian Layar Otomatis: <strong>{device.label}</strong> ({device.width} × {device.height}px)
             </span>
           </div>
-          <span className="px-2 py-0.5 rounded bg-white text-blue-700 border border-blue-200 font-semibold">
+          <span className="px-2 py-0.5 rounded bg-white text-[#2B4D5F] border border-[#C8DCE6] font-semibold">
             Font &amp; Tata Letak Responsif Aktif
           </span>
         </div>
@@ -146,22 +146,22 @@ export const ThemeCustomizerModal: React.FC<ThemeCustomizerModalProps> = ({
               onClick={() => setActiveTab('presets')}
               className={`flex items-center space-x-1.5 px-2.5 sm:px-3 py-1.5 rounded-md font-medium transition-all duration-150 ${
                 activeTab === 'presets'
-                  ? 'bg-white text-slate-900 shadow-xs'
+                  ? 'bg-white text-[#16303E] shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              <Sparkles className="w-3.5 h-3.5 text-blue-600" />
+              <Sparkles className="w-3.5 h-3.5 text-[#2B4D5F]" />
               <span>Pilihan Tema Siap Pakai</span>
             </button>
             <button
               onClick={() => setActiveTab('custom')}
               className={`flex items-center space-x-1.5 px-2.5 sm:px-3 py-1.5 rounded-md font-medium transition-all duration-150 ${
                 activeTab === 'custom'
-                  ? 'bg-white text-slate-900 shadow-xs'
+                  ? 'bg-white text-[#16303E] shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              <Sliders className="w-3.5 h-3.5 text-blue-600" />
+              <Sliders className="w-3.5 h-3.5 text-[#2B4D5F]" />
               <span>Kustomisasi Detail</span>
             </button>
           </div>
@@ -199,7 +199,7 @@ export const ThemeCustomizerModal: React.FC<ThemeCustomizerModalProps> = ({
                       onClick={() => handleApplyPreset(preset.config)}
                       className={`p-3.5 rounded-xl border text-left flex flex-col justify-between space-y-3 transition-all duration-150 relative group ${
                         isSelected
-                          ? 'border-blue-600 bg-blue-50/40 shadow-xs ring-1 ring-blue-600'
+                          ? 'border-[#2B4D5F] bg-[#E8F2F6]/60 shadow-xs ring-1 ring-[#2B4D5F]'
                           : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/50'
                       }`}
                     >
@@ -209,7 +209,7 @@ export const ThemeCustomizerModal: React.FC<ThemeCustomizerModalProps> = ({
                           <div className="text-xs font-bold text-slate-900 flex items-center space-x-1.5">
                             <span>{preset.name}</span>
                             {isSelected && (
-                              <span className="p-0.5 rounded-full bg-blue-600 text-white">
+                              <span className="p-0.5 rounded-full bg-[#2B4D5F] text-white">
                                 <Check className="w-2.5 h-2.5" />
                               </span>
                             )}
@@ -466,12 +466,13 @@ export const ThemeCustomizerModal: React.FC<ThemeCustomizerModalProps> = ({
               </div>
 
               <div className="flex items-center space-x-2">
-                <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-blue-50 text-blue-700 border border-blue-200/70">
+                <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-[#E8F2F6] text-[#2B4D5F] border border-[#C8DCE6]">
                   Aktif
                 </span>
                 <button
                   type="button"
-                  className="px-3 py-1.5 rounded-lg bg-blue-600 text-white font-medium text-xs shadow-xs"
+                  onClick={() => handleApplyPreset(tempConfig)}
+                  className="px-3 py-1.5 rounded-lg bg-[#2B4D5F] hover:bg-[#1F3A48] text-white font-medium text-xs shadow-xs transition-colors"
                 >
                   Contoh Tombol
                 </button>
@@ -495,7 +496,7 @@ export const ThemeCustomizerModal: React.FC<ThemeCustomizerModalProps> = ({
               type="button"
               id="btn-save-theme-config"
               onClick={handleSave}
-              className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white text-xs font-medium shadow-xs transition-all duration-150"
+              className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-lg bg-[#2B4D5F] hover:bg-[#1F3A48] active:bg-[#16303E] text-white text-xs font-medium shadow-xs transition-all duration-150"
             >
               <Check className="w-4 h-4" />
               <span>Simpan & Terapkan Tema</span>

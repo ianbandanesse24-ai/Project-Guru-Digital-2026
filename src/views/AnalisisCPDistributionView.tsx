@@ -54,6 +54,7 @@ import { generateExpertCurriculumDocument } from '../lib/curriculumEngine';
 import { handleNumberInputFocus, parseNumberInput } from '../lib/inputUtils';
 import { AMDLogo } from '../components/AMDLogo';
 import { generateAutoTPForMaterial } from '../lib/curriculumData';
+import { showAppToast } from '../lib/toast';
 
 interface AnalisisCPDistributionViewProps {
   initialTab?: 'upload' | 'sem1' | 'sem2' | 'preview' | 'bank' | 'format_sekolah';
@@ -382,7 +383,7 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
   // Call AI to analyze CP & distribute materials
   const handleRunAIAnalysis = async () => {
     if (!subject.trim()) {
-      alert('Nama Mata Pelajaran wajib diisi.');
+      showAppToast('Nama Mata Pelajaran wajib diisi.', 'warning');
       return;
     }
 
@@ -712,7 +713,7 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
   const handleSaveModalItem = (e: React.FormEvent) => {
     e.preventDefault();
     if (!modalItem.essentialMaterial.trim() && !modalItem.tpName.trim()) {
-      alert('Lingkup Materi Pokok atau Rumusan TP wajib diisi.');
+      showAppToast('Lingkup Materi Pokok atau Rumusan TP wajib diisi.', 'warning');
       return;
     }
 
@@ -815,7 +816,7 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
   // Process Batch Paste Text
   const handleProcessBatchPaste = () => {
     if (!batchText.trim()) {
-      alert('Silakan tempel daftar materi terlebih dahulu.');
+      showAppToast('Silakan tempel daftar materi terlebih dahulu.', 'warning');
       return;
     }
 
@@ -866,7 +867,7 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
   ) => {
     const name = (materialName || '').trim();
     if (!name) {
-      alert('Nama / Lingkup Materi Pokok yang diinginkan wajib diisi.');
+      showAppToast('Nama / Lingkup Materi Pokok yang diinginkan wajib diisi.', 'warning');
       return;
     }
 

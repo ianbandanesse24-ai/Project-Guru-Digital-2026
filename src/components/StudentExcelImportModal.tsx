@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { StudentExcelUtils, ParseExcelResult, ParsedStudentItem } from '../lib/studentExcelUtils';
 import { StorageService } from '../lib/storage';
+import { showAppToast } from '../lib/toast';
 
 interface StudentExcelImportModalProps {
   isOpen: boolean;
@@ -96,7 +97,7 @@ export const StudentExcelImportModal: React.FC<StudentExcelImportModalProps> = (
         handleClose();
       }, 1500);
     } catch (err) {
-      alert('Gagal mengimpor siswa: ' + (err as Error).message);
+      showAppToast('Gagal mengimpor siswa: ' + (err as Error).message, 'error');
     } finally {
       setIsProcessing(false);
     }

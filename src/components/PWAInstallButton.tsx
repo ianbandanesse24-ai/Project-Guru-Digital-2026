@@ -31,7 +31,6 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
       return;
     }
 
-    // Jika tidak ada direct prompt dan berada di iOS / iframe preview, langsung buka modal panduan + tombol tab penuh tanpa menunggu
     if (!isInstallable && (isIOS || isInIframe)) {
       setShowModal(true);
       return;
@@ -62,9 +61,9 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
   if (isInstalled || justInstalled) {
     if (variant === 'sidebar') {
       return (
-        <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center space-x-2">
-          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-          <span className="font-semibold text-[11px] truncate text-emerald-900">
+        <div className="mx-3 px-3 py-2 rounded-lg bg-white/10 border border-white/15 text-emerald-200 text-xs flex items-center gap-2">
+          <CheckCircle2 className="w-4 h-4 text-emerald-300 shrink-0" />
+          <span className="font-medium text-[11px] truncate">
             Aplikasi Terpasang (Offline Ready)
           </span>
         </div>
@@ -81,10 +80,10 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
           id="sidebar-btn-pwa-install"
           onClick={handleClick}
           disabled={isInstalling}
-          className={`w-full p-2.5 rounded-lg border border-blue-200 bg-blue-50/70 hover:bg-blue-100/80 text-slate-800 transition-colors flex items-center justify-between group cursor-pointer ${className}`}
+          className={`w-full p-2.5 rounded-lg border border-white/15 bg-white/10 hover:bg-white/15 text-white transition-colors flex items-center justify-between gap-2 group cursor-pointer ${className}`}
         >
-          <div className="flex items-center space-x-2.5 text-left min-w-0">
-            <div className="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center shadow-xs shrink-0">
+          <div className="flex items-center gap-2.5 text-left min-w-0">
+            <div className="w-7 h-7 rounded-lg bg-white/15 text-white flex items-center justify-center shrink-0">
               {isInstalling ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
               ) : (
@@ -92,15 +91,15 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
               )}
             </div>
             <div className="min-w-0">
-              <div className="text-xs font-bold text-slate-900 leading-tight truncate">
+              <div className="text-xs font-semibold text-white leading-tight truncate">
                 {isInstalling ? 'Mengunduh...' : label || 'Pasang Aplikasi'}
               </div>
-              <div className="text-[10px] text-blue-700 font-medium truncate">
+              <div className="text-[10px] text-white/70 truncate">
                 Laptop, Android &amp; iOS
               </div>
             </div>
           </div>
-          <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-600 text-white shrink-0">
+          <span className="text-[11px] font-semibold text-emerald-200 shrink-0">
             {isInstalling ? '...' : 'Pasang'}
           </span>
         </button>
@@ -118,7 +117,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
           onClick={handleClick}
           disabled={isInstalling}
           title="Pasang / Unduh Aplikasi PWA ke Laptop, Android & iOS (Offline & Online)"
-          className={`inline-flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold shadow-xs transition-colors cursor-pointer whitespace-nowrap shrink-0 ${className}`}
+          className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[var(--app-accent)] hover:bg-[var(--app-accent-hover)] text-white text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${className}`}
         >
           {isInstalling ? (
             <Loader2 className="w-3.5 h-3.5 animate-spin text-white" />
@@ -126,7 +125,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
             <Download className="w-3.5 h-3.5 text-white" />
           )}
           <span className={showIconOnlyOnMobile ? 'hidden sm:inline' : 'inline'}>
-            {isInstalling ? 'Mengunduh...' : label || 'Pasang Aplikasi'}
+            {isInstalling ? 'Mengunduh...' : label || 'Pasang App'}
           </span>
         </button>
         <PWAInstallModal isOpen={showModal} onClose={() => setShowModal(false)} />
@@ -141,12 +140,12 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
           type="button"
           onClick={handleClick}
           disabled={isInstalling}
-          className={`inline-flex items-center space-x-2 px-4 py-2 rounded-xl border border-blue-200 hover:border-blue-300 bg-blue-50/70 hover:bg-blue-100 text-blue-700 text-xs font-bold transition-colors cursor-pointer ${className}`}
+          className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[var(--app-border)] hover:border-[var(--app-border-strong)] bg-white dark:bg-slate-800 hover:bg-[#EDF5F9] dark:hover:bg-slate-700 text-[var(--app-text)] text-xs font-semibold transition-colors cursor-pointer ${className}`}
         >
           {isInstalling ? (
-            <Loader2 className="w-4 h-4 animate-spin text-blue-600" />
+            <Loader2 className="w-4 h-4 animate-spin text-[var(--app-accent)]" />
           ) : (
-            <Download className="w-4 h-4 text-blue-600" />
+            <Download className="w-4 h-4 text-[var(--app-accent)]" />
           )}
           <span>{isInstalling ? 'Mengunduh...' : label || 'Pasang Aplikasi (Laptop, Android & iOS)'}</span>
         </button>
@@ -161,7 +160,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
         type="button"
         onClick={handleClick}
         disabled={isInstalling}
-        className={`inline-flex items-center space-x-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition-colors cursor-pointer ${className}`}
+        className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--app-accent)] hover:bg-[var(--app-accent-hover)] text-white text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${className}`}
       >
         {isInstalling ? (
           <Loader2 className="w-4 h-4 animate-spin" />

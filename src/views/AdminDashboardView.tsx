@@ -53,6 +53,7 @@ import { SupabaseSyncView } from './SupabaseSyncView';
 import { UploadCPMasterView } from './UploadCPMasterView';
 import { handleNumberInputFocus, parseNumberInput } from '../lib/inputUtils';
 import { AMDLogo } from '../components/AMDLogo';
+import { showAppToast } from '../lib/toast';
 
 interface AdminDashboardViewProps {
   initialSubTab?: 'dashboard' | 'upload_cp' | 'tokens' | 'access' | 'sync' | 'api_key' | 'settings';
@@ -95,7 +96,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
 
     setCurriculumResetStats(StorageService.getCurriculumResetStats());
     setRetentionStats(StorageService.getAIDocsRetentionStats());
-    alert(`✓ ${result.message}`);
+    showAppToast(result.message, 'success');
   };
 
   const handleManualCleanup = (mode: 'expired' | 'all') => {
@@ -105,11 +106,11 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       }
       const res = StorageService.clearAllAIDocuments();
       setRetentionStats(StorageService.getAIDocsRetentionStats());
-      alert(`✓ Berhasil mengosongkan seluruh riwayat dokumen (${res.clearedCount} dokumen dihapus).`);
+      showAppToast(`Berhasil mengosongkan seluruh riwayat dokumen (${res.clearedCount} dokumen dihapus).`, 'success');
     } else {
       const res = StorageService.cleanExpiredAIDocuments();
       setRetentionStats(StorageService.getAIDocsRetentionStats());
-      alert(`✓ Pembersihan berhasil: ${res.purgedCount} dokumen kedaluwarsa (> 24 jam) dibersihkan. Tersisa ${res.remainingCount} dokumen aktif.`);
+      showAppToast(`Pembersihan berhasil: ${res.purgedCount} dokumen kedaluwarsa (> 24 jam) dibersihkan. Tersisa ${res.remainingCount} dokumen aktif.`, 'success');
     }
   };
 
@@ -239,7 +240,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   const handlePurgeUus = async () => {
     const deletedLocal = StorageService.purgeUserByQuery('uus');
     setUsers(StorageService.getUsers());
-    alert(`Pembersihan data "Uus" selesai (${deletedLocal} akun lokal dihapus).`);
+    showAppToast(`Pembersihan data "Uus" selesai (${deletedLocal} akun lokal dihapus).`, 'success');
   };
 
   // Upload CP File Handler
@@ -258,7 +259,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
 
   const handleAnalyzeCPWithAI = async () => {
     if (!cpText) {
-      alert('Silakan pilih atau ketik isi Capaian Pembelajaran (CP).');
+      showAppToast('Silakan pilih atau ketik isi Capaian Pembelajaran (CP).', 'warning');
       return;
     }
 
@@ -1333,7 +1334,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                 onClick={() => {
                   StorageService.saveAdminSettings(adminSettings);
                   setLastSavedTimestamp(new Date().toLocaleTimeString('id-ID'));
-                  alert('✓ Seluruh pengaturan dan konfigurasi Admin berhasil disimpan dan diverifikasi!');
+                  showAppToast('Seluruh pengaturan dan konfigurasi Admin berhasil disimpan dan diverifikasi!', 'success');
                 }}
                 className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-bold transition flex items-center space-x-1.5 shadow-lg shadow-indigo-600/30"
               >
@@ -1454,14 +1455,10 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                   <button
                     onClick={() => {
                       const status = StorageService.verifyAllTablesRLS();
-                      alert(
-                        `✓ VERIFIKASI ROW LEVEL SECURITY (RLS) BERHASIL!\n\n` +
-                        `• Status RLS: DIAKTIFKAN & DITEGAKKAN\n` +
-                        `• Pembatas Pengguna: ISOLASI WORKSPACE AKTIF\n` +
-                        `• Total Tabel Terproteksi: ${status.protectedTables.length} tabel\n` +
-                        `• Pelanggaran Akses Lintas Akun: 0 (Terblokir Total)\n` +
-                        `• Database SQL RLS: auth.uid() = user_id ENABLED\n` +
-                        `• User Id Terproteksi: ${StorageService.getCurrentUserId() || 'Semua Sesi'}`
+                      showAppToast(
+                        `Verifikasi RLS Berhasil! Isolasi workspace aktif pada ${status.protectedTables.length} tabel (0 pelanggaran lintas akun • User ID: ${StorageService.getCurrentUserId() || 'Semua Sesi'}).`,
+                        'success',
+                        5500
                       );
                     }}
                     className="px-2.5 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg font-bold text-[11px] whitespace-nowrap transition"

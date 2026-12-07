@@ -1,21 +1,21 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import {
   Menu,
   X,
   Bell,
   LogOut,
   School,
-  Sparkles,
-  Download,
-  Trash2,
   Zap,
-  ShieldCheck,
   RotateCcw,
   Palette,
+  Search,
+  Sun,
+  Moon,
+  ArrowRight,
+  CheckCheck,
 } from 'lucide-react';
 import { UserAccount, UserNotification, SchoolProfile, AppTheme, TokenQuotaStatus } from './types';
 import { StorageService, addStorageListener } from './lib/storage';
-import { useOfflineSync } from './lib/offlineManager';
 import { useDeviceLayout } from './hooks/useDeviceLayout';
 import { normalizeThemeConfig, applyThemeToDOM } from './lib/theme';
 import { Sidebar } from './components/Sidebar';
@@ -29,8 +29,9 @@ import { PWAInstallModal } from './components/PWAInstallModal';
 import { TokenQuotaModal } from './components/TokenQuotaModal';
 import { CurriculumResetModal } from './components/CurriculumResetModal';
 import { ErrorBoundary } from './components/ErrorBoundary';
-import { AMDLogo } from './components/AMDLogo';
 import { CloudAutoSyncService } from './lib/cloudAutoSync';
+import { AppToastContainer } from './components/AppToastContainer';
+import { showAppToast } from './lib/toast';
 
 // Views
 import { DashboardHomeView } from './views/DashboardHomeView';
@@ -89,6 +90,12 @@ export default function App() {
   const [schoolProfile, setSchoolProfile] = useState<SchoolProfile>(() =>
     StorageService.getSchoolProfile()
   );
+  const [headerSearchQuery, setHeaderSearchQuery] = useState<string>('');
+  const [showHeaderSearchResults, setShowHeaderSearchResults] = useState<boolean>(false);
+  const [pendingRequestsCount, setPendingRequestsCount] = useState<number>(() =>
+    StorageService.getUsers().filter((u) => u.status === 'pending').length
+  );
+  const headerSearchRef = useRef<HTMLDivElement>(null);
 
   const handleThemeChange = (newTheme: AppTheme) => {
     setTheme(newTheme);
@@ -96,6 +103,20 @@ export default function App() {
   };
 
   const normalizedTheme = normalizeThemeConfig(theme);
+  const isDarkMode =
+    normalizedTheme.preset === 'dark' ||
+    normalizedTheme.preset === 'carbon' ||
+    normalizedTheme.preset === 'navy';
+
+  const handleToggleDarkMode = () => {
+    const nextPreset = isDarkMode ? 'saas' : 'dark';
+    handleThemeChange({ ...normalizedTheme, preset: nextPreset });
+    showAppToast(
+      nextPreset === 'dark' ? 'Mode Gelap diaktifkan.' : 'Mode Terang Nordic diaktifkan.',
+      'info',
+      2200
+    );
+  };
 
   // Pastikan tema DOM langsung diaplikasikan saat app dimuat atau berganti
   useEffect(() => {
@@ -130,6 +151,7 @@ export default function App() {
     const updateQuota = () => {
       const user = StorageService.getCurrentUser();
       setTokenQuota(StorageService.getTokenQuotaStatus(user));
+      setPendingRequestsCount(StorageService.getUsers().filter((u) => u.status === 'pending').length);
     };
 
     updateQuota();
@@ -149,6 +171,16 @@ export default function App() {
       clearInterval(interval);
     };
   }, [currentUser]);
+
+  useEffect(() => {
+    const handleOutside = (e: MouseEvent) => {
+      if (headerSearchRef.current && !headerSearchRef.current.contains(e.target as Node)) {
+        setShowHeaderSearchResults(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, []);
 
   const unreadCount = notifications.filter((n) => !n.isRead).length;
 
@@ -201,6 +233,12 @@ export default function App() {
     StorageService.saveNotifications([]);
     setNotifications([]);
     setShowNotificationPopover(false);
+    showAppToast('Semua notifikasi telah dibersihkan.', 'info', 2000);
+  };
+
+  const handleMarkNotificationsRead = () => {
+    StorageService.markNotificationsRead();
+    setNotifications(StorageService.getNotifications());
   };
 
   // Helper for active view breadcrumb label and badge
@@ -314,9 +352,55 @@ export default function App() {
 
   const currentViewInfo = getViewInfo(activeView);
 
-  const isLight = theme === 'light';
-  const isEmerald = theme === 'emerald';
-  const isSlate = theme === 'slate';
+  const quickSearchItems = useMemo(() => {
+    const baseItems = [
+      { id: 'dashboard', label: 'Dashboard & Ikhtisar', category: 'Utama' },
+      { id: 'welcome_sync', label: 'Beranda & CP Master', category: 'Utama' },
+      { id: 'kelas_siswa', label: 'Kelola Kelas & Siswa', category: 'Administrasi' },
+      { id: 'absensi', label: 'Absensi & Presensi Siswa', category: 'Administrasi' },
+      { id: 'jadwal', label: 'Jadwal Mengajar', category: 'Administrasi' },
+      { id: 'agenda', label: 'Agenda Harian Mengajar', category: 'Administrasi' },
+      { id: 'jurnal', label: 'Jurnal Mengajar', category: 'Administrasi' },
+      { id: 'guru_wali', label: 'Buku Wali Kelas & Rekap Nilai', category: 'Administrasi' },
+      { id: 'cetak_laporan', label: 'Cetak Laporan Lengkap (PDF / Word)', category: 'Administrasi' },
+      { id: 'profil_guru_mapel', label: 'Profil Guru Mata Pelajaran', category: 'Kurikulum' },
+      { id: 'kalender_pendidikan', label: 'Kalender Pendidikan (Kaldik)', category: 'Kurikulum' },
+      { id: 'parameter_kurikulum', label: 'Parameter Kurikulum & Bab TP', category: 'Kurikulum' },
+      { id: 'analisis_alokasi_waktu', label: '1. Analisis Alokasi Waktu', category: 'Kurikulum' },
+      { id: 'ai_analisis_cp', label: '2. Analisis Capaian Pembelajaran (CP)', category: 'Kurikulum' },
+      { id: 'ai_tp', label: '3. Tujuan Pembelajaran (TP)', category: 'Kurikulum' },
+      { id: 'ai_atp', label: '4. Alur Tujuan Pembelajaran (ATP)', category: 'Kurikulum' },
+      { id: 'ai_prota', label: '5. Program Tahunan (PROTA)', category: 'Kurikulum' },
+      { id: 'ai_prosem', label: '6. Program Semester (PROSEM)', category: 'Kurikulum' },
+      { id: 'ai_kktp', label: '7. Kriteria Ketuntasan (KKTP)', category: 'Kurikulum' },
+      { id: 'ai_modul_ajar', label: '8. RPM / Modul Ajar Deep Learning', category: 'Kurikulum' },
+      { id: 'ai_lkpd', label: '9. Lembar Kerja Siswa (LKPD)', category: 'Kurikulum' },
+      { id: 'ai_rubrik_penilaian', label: '10. Rubrik Penilaian Terpadu', category: 'Kurikulum' },
+      { id: 'saran', label: 'Kotak Saran & Masukan', category: 'Bantuan' },
+    ];
+    if (currentUser?.role === 'admin') {
+      baseItems.push(
+        { id: 'admin_dashboard', label: 'Dashboard Admin & Log Audit', category: 'Admin' },
+        { id: 'admin_upload_cp', label: 'Upload CP Master Resmi', category: 'Admin' },
+        { id: 'admin_api_key', label: 'Manajemen API Key AMD', category: 'Admin' },
+        { id: 'admin_tokens', label: 'Manajemen Token & Kuota', category: 'Admin' },
+        { id: 'admin_access', label: 'Otorisasi Akun Guru', category: 'Admin' },
+        { id: 'admin_sync', label: 'Sinkronisasi Supabase & GitHub', category: 'Admin' }
+      );
+    }
+    const q = headerSearchQuery.trim().toLowerCase();
+    if (!q) return baseItems.slice(0, 7);
+    return baseItems
+      .filter(
+        (item) =>
+          item.label.toLowerCase().includes(q) ||
+          item.category.toLowerCase().includes(q) ||
+          item.id.toLowerCase().includes(q)
+      )
+      .slice(0, 8);
+  }, [headerSearchQuery, currentUser?.role]);
+
+  const firstName = currentUser?.name?.split(' ')?.[0] || 'Guru';
 
   const renderActiveView = () => {
     if (!currentUser) return null;
@@ -500,7 +584,7 @@ export default function App() {
   // If not logged in or in auth screen, render only the Auth Page
   if (!currentUser || showAuthModal) {
     return (
-      <div className="min-h-[100dvh] bg-slate-50 text-slate-900 antialiased font-sans">
+      <div className="min-h-[100dvh] bg-[var(--app-canvas)] text-[var(--app-text)] antialiased font-sans">
         <AuthModal
           isOpen={true}
           onClose={() => {
@@ -513,6 +597,7 @@ export default function App() {
           isOpen={autoOpenInstallModal}
           onClose={() => setAutoOpenInstallModal(false)}
         />
+        <AppToastContainer />
       </div>
     );
   }
@@ -521,13 +606,13 @@ export default function App() {
   const isRightNav = normalizedTheme.menuPosition === 'right';
 
   return (
-    <div className="min-h-[100dvh] flex flex-col bg-slate-50 text-slate-900 font-sans">
+    <div className="min-h-[100dvh] flex flex-col bg-[var(--app-canvas)] text-[var(--app-text)] font-sans">
       <div className={`flex h-[100dvh] overflow-hidden ${isRightNav ? 'flex-row-reverse' : 'flex-row'}`}>
-        {/* Desktop Collapsible Persistent Sidebar (Hidden if Top Nav is active unless toggled) */}
+        {/* Desktop Collapsible Persistent Sidebar (Deep Petroleum Teal) */}
         {!isTopNav && (
           <div
-            className={`hidden lg:flex flex-col shrink-0 ${isRightNav ? 'border-l' : 'border-r'} border-slate-200 bg-white h-[100dvh] transition-all duration-200 ease-in-out z-20 ${
-              isDesktopSidebarOpen ? 'w-64' : 'w-0 overflow-hidden border-r-0 border-l-0'
+            className={`hidden lg:flex flex-col shrink-0 bg-[var(--app-sidebar)] h-[100dvh] transition-all duration-200 ease-in-out z-20 ${
+              isDesktopSidebarOpen ? 'w-64' : 'w-0 overflow-hidden'
             }`}
           >
             <Sidebar
@@ -536,11 +621,13 @@ export default function App() {
               onSelectView={handleNavigateView}
               onNavigate={handleNavigateView}
               currentUser={currentUser}
+              pendingRequestsCount={pendingRequestsCount}
               onLogout={handleLogout}
               theme={theme}
               onThemeChange={handleThemeChange}
               onOpenThemeModal={() => setShowThemeModal(true)}
               onOpenResetModal={() => setShowResetModal(true)}
+              onOpenSchoolProfile={() => setShowSchoolModal(true)}
             />
           </div>
         )}
@@ -548,31 +635,30 @@ export default function App() {
         {/* Mobile / Tablet Slide-out Drawer */}
         {isMobileSidebarOpen && (
           <div className="fixed inset-0 z-50 flex lg:hidden">
-            {/* Backdrop Overlay */}
             <div
-              className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs transition-opacity"
+              className="fixed inset-0 bg-slate-950/55 backdrop-blur-xs transition-opacity"
               onClick={() => setIsMobileSidebarOpen(false)}
             />
-            {/* Slide-out Menu Panel */}
-            <div className="relative w-72 max-w-[82vw] h-[100dvh] flex flex-col z-10 bg-white shadow-2xl border-r border-slate-200">
-              <div className="p-3 border-b border-slate-200 flex items-center justify-between bg-white shrink-0">
-                <div className="flex items-center space-x-2.5">
-                  <div className="w-8 h-8 rounded-md bg-blue-600 text-white font-bold flex items-center justify-center shadow-xs">
+            <div className="relative w-72 max-w-[84vw] h-[100dvh] flex flex-col z-10 bg-[var(--app-sidebar)] shadow-2xl">
+              <div className="px-4 py-3 border-b border-white/10 flex items-center justify-between bg-[var(--app-sidebar-deep)] shrink-0">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-white/15 text-white font-semibold flex items-center justify-center">
                     <Menu className="w-4 h-4" />
                   </div>
                   <div>
-                    <div className="font-bold text-xs text-slate-900 tracking-tight">
-                      AGK GURU
+                    <div className="font-bold text-xs text-white tracking-tight">
+                      E - Project Guru
                     </div>
-                    <div className="text-[10px] text-slate-500 font-medium">
-                      Menu Navigasi • {device.label}
+                    <div className="text-[11px] text-white/70">
+                      Navigasi · {device.label}
                     </div>
                   </div>
                 </div>
                 <button
                   id="btn-close-menu"
+                  type="button"
                   onClick={() => setIsMobileSidebarOpen(false)}
-                  className="p-2 rounded-md text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+                  className="p-2 rounded-lg text-white/75 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
                   title="Tutup Menu"
                 >
                   <X className="w-4 h-4" />
@@ -586,26 +672,28 @@ export default function App() {
                   onSelectView={handleNavigateView}
                   onNavigate={handleNavigateView}
                   currentUser={currentUser}
+                  pendingRequestsCount={pendingRequestsCount}
                   onLogout={handleLogout}
                   theme={theme}
                   onThemeChange={handleThemeChange}
                   onOpenThemeModal={() => setShowThemeModal(true)}
                   onOpenResetModal={() => setShowResetModal(true)}
+                  onOpenSchoolProfile={() => setShowSchoolModal(true)}
                 />
               </div>
             </div>
           </div>
         )}
 
-        {/* Main App Container */}
-        <div className="flex-1 flex flex-col min-w-0 overflow-hidden bg-slate-50">
-          {/* Top Navigation Header */}
-          <header className="min-h-12 h-12 sm:min-h-14 sm:h-14 px-2 sm:px-4 lg:px-6 border-b border-indigo-200/70 bg-gradient-to-r from-white via-blue-50/40 to-indigo-50/40 flex items-center justify-between gap-1.5 sm:gap-3 shrink-0 z-10 shadow-2xs">
-            {/* Left Header Section */}
-            <div className="flex items-center space-x-2 sm:space-x-3 min-w-0">
-              {/* Tombol Toggle Menu */}
+        {/* Main App Container (Glacial Ice-Blue Canvas) */}
+        <div className="flex-1 flex flex-col min-w-0 overflow-hidden bg-[var(--app-canvas)] text-[var(--app-text)]">
+          {/* Reference-Inspired Top Workspace Header */}
+          <header className="min-h-[3.75rem] px-3 sm:px-5 lg:px-6 py-2 bg-white/85 dark:bg-slate-900/90 backdrop-blur-sm border-b border-[var(--app-border)] flex items-center justify-between gap-3 shrink-0 z-20">
+            {/* Left: Sidebar Toggle + Friendly Greeting + Breadcrumb */}
+            <div className="flex items-center gap-3 min-w-0">
               <button
                 id="btn-open-menu-garis-3"
+                type="button"
                 onClick={() => {
                   if (typeof window !== 'undefined' && window.innerWidth >= 1024 && !isTopNav) {
                     setIsDesktopSidebarOpen(!isDesktopSidebarOpen);
@@ -613,132 +701,252 @@ export default function App() {
                     setIsMobileSidebarOpen(!isMobileSidebarOpen);
                   }
                 }}
-                className="group nav-living-btn p-1.5 px-2.5 rounded-xl border border-sky-300 border-b-2 border-b-sky-400 bg-sky-50/90 hover:bg-sky-100 hover:border-sky-500 hover:shadow-md hover:shadow-sky-500/20 text-sky-900 font-bold text-xs flex items-center space-x-1.5 shadow-2xs cursor-pointer"
+                className="p-2 rounded-xl border border-[var(--app-border)] bg-white dark:bg-slate-800 hover:bg-[#EDF5F9] dark:hover:bg-slate-700 text-[#2B4D5F] dark:text-slate-200 transition-colors shrink-0 cursor-pointer"
                 title="Buka / Sembunyikan Menu"
               >
-                <Menu className="w-4 h-4 text-sky-600 transition-transform duration-200 group-hover:scale-110" />
-                <span className="hidden sm:inline font-bold text-sky-900">Menu</span>
+                <Menu className="w-4 h-4" />
               </button>
 
-              {/* Breadcrumb Info */}
-              <div className="hidden md:flex items-center space-x-2 text-xs min-w-0">
-                <span className="px-2 py-0.5 rounded-md text-[10px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 uppercase tracking-wider shrink-0">
-                  {currentViewInfo.category}
-                </span>
-                <span className="text-indigo-300">/</span>
-                <span className="font-bold text-slate-900 truncate max-w-[14rem] lg:max-w-xs">
-                  {currentViewInfo.label}
-                </span>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 min-w-0">
+                  <h1 className="text-sm sm:text-base lg:text-lg font-bold text-[#16303E] dark:text-white tracking-tight truncate">
+                    Selamat Datang, {firstName}!
+                  </h1>
+                  <span className="hidden xl:inline-flex items-center px-2 py-0.5 rounded-md bg-[#E3EFF5] dark:bg-slate-800 text-[#2B4D5F] dark:text-sky-300 text-[10.5px] font-semibold truncate max-w-[16rem]">
+                    {currentViewInfo.label}
+                  </span>
+                </div>
+                <p className="text-[11px] text-[var(--app-text-muted)] truncate hidden sm:block">
+                  {schoolProfile.schoolName || 'Satuan Pendidikan'} · {currentViewInfo.category} / {currentViewInfo.label}
+                </p>
               </div>
             </div>
 
-            {/* Right Header Section */}
-            <div className="flex items-center space-x-1.5 sm:space-x-2 shrink-0">
+            {/* Right: Search Input, Sun/Moon Switch, Notification Bell, Utilities */}
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+              {/* Functional Global Quick Search (Matches Attachment Rounded Input + Right Magnifier) */}
+              <div ref={headerSearchRef} className="relative hidden md:block">
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (quickSearchItems.length > 0) {
+                      handleNavigateView(quickSearchItems[0].id);
+                      setShowHeaderSearchResults(false);
+                      setHeaderSearchQuery('');
+                    }
+                  }}
+                  className="flex items-center rounded-full border border-[#B5CDDA] dark:border-slate-700 bg-white dark:bg-slate-800 overflow-hidden shadow-2xs focus-within:border-[#2B4D5F] transition-colors"
+                >
+                  <input
+                    id="header-global-search"
+                    type="text"
+                    value={headerSearchQuery}
+                    onFocus={() => setShowHeaderSearchResults(true)}
+                    onChange={(e) => {
+                      setHeaderSearchQuery(e.target.value);
+                      setShowHeaderSearchResults(true);
+                    }}
+                    placeholder="Cari modul..."
+                    className="w-40 lg:w-52 px-3.5 py-1.5 text-xs bg-transparent text-[#16303E] dark:text-slate-100 placeholder:text-[#7896A6] outline-none"
+                  />
+                  {headerSearchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setHeaderSearchQuery('')}
+                      className="p-1 text-slate-400 hover:text-slate-700 cursor-pointer"
+                      aria-label="Hapus pencarian cepat"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                  <button
+                    type="submit"
+                    className="px-3 py-1.5 bg-[#E3EFF5] dark:bg-slate-700 hover:bg-[#D4E6F0] dark:hover:bg-slate-600 text-[#2B4D5F] dark:text-slate-100 border-l border-[#C8DCE6] dark:border-slate-600 flex items-center justify-center cursor-pointer transition-colors"
+                    title="Cari Modul"
+                  >
+                    <Search className="w-3.5 h-3.5" />
+                  </button>
+                </form>
+
+                {showHeaderSearchResults && (
+                  <div className="absolute right-0 mt-2 w-72 rounded-xl bg-white dark:bg-slate-900 border border-[var(--app-border)] shadow-xl overflow-hidden z-50 text-xs">
+                    <div className="px-3 py-2 bg-[#EEF5F8] dark:bg-slate-800/70 border-b border-[var(--app-border)] text-[11px] font-semibold text-[#2B4D5F] dark:text-slate-300 flex items-center justify-between">
+                      <span>Navigasi Cepat</span>
+                      <span className="tabular-nums">{quickSearchItems.length}</span>
+                    </div>
+                    <div className="max-h-64 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800 custom-scrollbar">
+                      {quickSearchItems.length === 0 ? (
+                        <div className="p-4 text-center text-slate-400">
+                          Tidak ditemukan modul &ldquo;{headerSearchQuery}&rdquo;.
+                        </div>
+                      ) : (
+                        quickSearchItems.map((item) => (
+                          <button
+                            key={item.id}
+                            type="button"
+                            onClick={() => {
+                              handleNavigateView(item.id);
+                              setShowHeaderSearchResults(false);
+                              setHeaderSearchQuery('');
+                            }}
+                            className="w-full px-3 py-2.5 text-left hover:bg-[#EDF5F9] dark:hover:bg-slate-800 flex items-center justify-between gap-2 transition-colors cursor-pointer"
+                          >
+                            <div className="min-w-0">
+                              <div className="font-semibold text-[#16303E] dark:text-white truncate">
+                                {item.label}
+                              </div>
+                              <div className="text-[10px] text-[var(--app-text-muted)]">
+                                {item.category}
+                              </div>
+                            </div>
+                            <ArrowRight className="w-3.5 h-3.5 text-[#2B4D5F] dark:text-sky-400 shrink-0" />
+                          </button>
+                        ))
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Sun/Moon Capsule Theme Toggle Switch (Matches Reference Attachment Top-Right) */}
+              <button
+                type="button"
+                id="btn-toggle-dark-mode"
+                onClick={handleToggleDarkMode}
+                aria-label={isDarkMode ? 'Aktifkan Mode Terang' : 'Aktifkan Mode Gelap'}
+                title={isDarkMode ? 'Beralih ke Mode Terang Nordic' : 'Beralih ke Mode Gelap'}
+                className="relative inline-flex items-center w-14 h-7 rounded-full p-0.5 bg-[#2B4D5F] dark:bg-slate-800 border border-[#223E4D] dark:border-slate-700 transition-colors cursor-pointer shrink-0"
+              >
+                <span
+                  className={`w-6 h-6 rounded-full bg-white text-[#2B4D5F] shadow-xs flex items-center justify-center transition-transform duration-200 ${
+                    isDarkMode ? 'translate-x-7' : 'translate-x-0'
+                  }`}
+                >
+                  {isDarkMode ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5" />}
+                </span>
+                <span className="sr-only">Ganti mode terang atau gelap</span>
+              </button>
+
               <OfflineSyncIndicator compact={true} />
               <PWAInstallButton variant="compact" showIconOnlyOnMobile={true} />
 
-              {/* Reset Data 24 Jam Khusus Kurikulum & Perangkat - Only visible for Admin */}
               {currentUser.role === 'admin' && (
                 <button
                   id="btn-reset-data-24h"
+                  type="button"
                   onClick={() => setShowResetModal(true)}
-                  className="group nav-living-btn flex items-center space-x-1.5 p-2 sm:px-2.5 sm:py-1.5 rounded-xl text-xs font-bold border border-rose-300 border-b-2 border-b-rose-400 bg-rose-50/90 hover:bg-rose-100 hover:border-rose-500 hover:shadow-md hover:shadow-rose-500/20 text-rose-800 shadow-2xs cursor-pointer"
-                  title="Pusat Reset Data Kurikulum & Perangkat Saja (24 Jam)"
+                  className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium border border-[var(--app-border)] bg-white dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:border-rose-200 dark:hover:border-rose-800 text-slate-700 dark:text-slate-200 hover:text-rose-700 dark:hover:text-rose-300 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  title="Pusat Reset Data Kurikulum & Perangkat (24 Jam)"
                 >
-                  <RotateCcw className="w-3.5 h-3.5 text-rose-600 transition-transform duration-200 group-hover:-rotate-45 group-hover:scale-110" />
-                  <span className="hidden xl:inline text-[11px] font-bold text-rose-800">Reset Kurikulum &amp; Perangkat (24 Jam)</span>
+                  <RotateCcw className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
+                  <span className="hidden xl:inline">Reset 24j</span>
                 </button>
               )}
 
-              {/* AI Token Header Display */}
               <button
                 id="btn-ai-token-quota"
+                type="button"
                 onClick={() => setShowTokenModal(true)}
-                className="group nav-living-btn flex items-center space-x-1 sm:space-x-1.5 px-2 sm:px-2.5 py-1.5 rounded-xl text-xs font-bold border border-amber-300 border-b-2 border-b-amber-400 bg-amber-50/90 hover:bg-amber-100 hover:border-amber-500 hover:shadow-md hover:shadow-amber-500/20 text-amber-950 shadow-2xs cursor-pointer"
-                title="Status Token & Kuota Sistem (Klik untuk melihat rincian & voucher)"
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium border border-[var(--app-border)] bg-white dark:bg-slate-800 hover:bg-[#EDF5F9] dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                title="Status Token & Kuota Sistem"
               >
-                <Zap className="w-3.5 h-3.5 text-amber-500 fill-amber-500 shrink-0 transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-6" />
-                <span className="text-[11px] font-bold text-amber-950 whitespace-nowrap">
+                <Zap className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                <span className="tabular-nums">
                   {tokenQuota.isAdmin ? (
                     <>
-                      <span className="hidden sm:inline text-purple-800 font-bold">Token: Unlimited (Admin)</span>
-                      <span className="sm:hidden text-purple-800 font-bold">∞</span>
+                      <span className="hidden sm:inline font-semibold">Unlimited</span>
+                      <span className="sm:hidden font-semibold">∞</span>
                     </>
                   ) : (
                     <span>
-                      <span className="hidden sm:inline">Token: </span>
-                      <strong className="text-emerald-700 font-mono font-bold">{(tokenQuota.dailyTokensRemaining ?? 20000).toLocaleString('id-ID')}</strong>
-                      <span className="hidden md:inline"> / 20.000</span>
+                      <strong className="font-mono font-semibold text-[#16303E] dark:text-white">
+                        {(tokenQuota.dailyTokensRemaining ?? 20000).toLocaleString('id-ID')}
+                      </strong>
+                      <span className="hidden md:inline text-slate-400"> / 20.000</span>
                     </span>
                   )}
                 </span>
               </button>
 
-              {/* Kop Sekolah */}
               <button
+                type="button"
                 onClick={() => setShowSchoolModal(true)}
-                className="group nav-living-btn hidden md:flex items-center space-x-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold border border-indigo-300 border-b-2 border-b-indigo-400 bg-indigo-50/90 hover:bg-indigo-100 hover:border-indigo-500 hover:shadow-md hover:shadow-indigo-500/20 text-indigo-950 shadow-2xs cursor-pointer"
+                className="hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium border border-[var(--app-border)] bg-white dark:bg-slate-800 hover:bg-[#EDF5F9] dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 title="Kop Sekolah"
               >
-                <School className="w-3.5 h-3.5 text-indigo-600 transition-transform duration-200 group-hover:scale-110" />
-                <span className="text-[11px] font-bold text-indigo-950">Kop Sekolah</span>
+                <School className="w-3.5 h-3.5 text-[#2B4D5F] dark:text-sky-400" />
+                <span>Kop Sekolah</span>
               </button>
 
-              {/* Pilihan Tema Bebas */}
               <button
                 id="btn-open-theme-customizer"
+                type="button"
                 onClick={() => setShowThemeModal(true)}
-                className="group nav-living-btn flex items-center space-x-1.5 p-2 sm:px-2.5 sm:py-1.5 rounded-xl text-xs font-bold border border-purple-300 border-b-2 border-b-purple-400 bg-purple-50/90 hover:bg-purple-100 hover:border-purple-500 hover:shadow-md hover:shadow-purple-500/20 text-purple-950 shadow-2xs cursor-pointer"
-                title="Pilihan Tema Bebas (Warna, Font, Menu, Kerapatan)"
+                className="flex items-center gap-1.5 p-2 sm:px-2.5 sm:py-1.5 rounded-lg text-[11px] font-medium border border-[var(--app-border)] bg-white dark:bg-slate-800 hover:bg-[#EDF5F9] dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                title="Tema & Tata Letak"
               >
-                <Palette className="w-3.5 h-3.5 text-purple-600 transition-transform duration-200 group-hover:scale-110 group-hover:rotate-12" />
-                <span className="hidden sm:inline text-[11px] font-bold text-purple-950">Tema Tampilan</span>
+                <Palette className="w-3.5 h-3.5 text-[#2B4D5F] dark:text-sky-400" />
+                <span className="hidden sm:inline">Tema</span>
               </button>
 
               {/* Notifications */}
               <div className="relative">
                 <button
                   id="btn-notifications"
+                  type="button"
                   onClick={() => setShowNotificationPopover(!showNotificationPopover)}
-                  className="group nav-living-btn p-2 sm:p-1.5 rounded-xl border border-teal-300 border-b-2 border-b-teal-400 bg-teal-50/90 text-teal-800 hover:bg-teal-100 hover:border-teal-500 hover:shadow-md hover:shadow-teal-500/20 shadow-2xs relative cursor-pointer"
+                  className="p-2 rounded-lg border border-[var(--app-border)] bg-white dark:bg-slate-800 text-[#2B4D5F] dark:text-slate-300 hover:bg-[#EDF5F9] dark:hover:bg-slate-700 transition-colors relative cursor-pointer"
                   title="Notifikasi"
                 >
-                  <Bell className="w-4 h-4 text-teal-600 transition-transform duration-200 group-hover:scale-110 group-hover:rotate-6" />
+                  <Bell className="w-4 h-4" />
                   {unreadCount > 0 && (
-                    <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-600 text-white font-bold text-[9px] flex items-center justify-center shadow-xs">
+                    <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#C26B46] text-white font-semibold text-[9px] flex items-center justify-center tabular-nums">
                       {unreadCount}
                     </span>
                   )}
                 </button>
 
                 {showNotificationPopover && (
-                  <div className="fixed sm:absolute right-2 sm:right-0 top-14 sm:top-auto sm:mt-2 w-[min(20rem,calc(100vw-1rem))] bg-white border border-slate-200 rounded-xl shadow-lg z-50 overflow-hidden text-xs">
-                    <div className="p-3 border-b border-slate-100 bg-slate-50 flex items-center justify-between">
-                      <span className="font-bold text-slate-900 flex items-center">
-                        <Bell className="w-3.5 h-3.5 mr-1.5 text-blue-600" />
-                        Notifikasi
+                  <div className="fixed sm:absolute right-2 sm:right-0 top-14 sm:top-auto sm:mt-2 w-[min(20rem,calc(100vw-1rem))] bg-white dark:bg-slate-900 border border-[var(--app-border)] rounded-xl shadow-xl z-50 overflow-hidden text-xs">
+                    <div className="p-3 border-b border-[var(--app-border)] bg-[#EEF5F8] dark:bg-slate-800/50 flex items-center justify-between gap-2">
+                      <span className="font-semibold text-[#16303E] dark:text-white flex items-center gap-1.5">
+                        <Bell className="w-3.5 h-3.5 text-[#2B4D5F] dark:text-sky-400" />
+                        <span>Notifikasi ({unreadCount})</span>
                       </span>
-                      <button
-                        onClick={handleClearNotifications}
-                        className="text-[11px] text-slate-500 hover:text-rose-600 font-semibold"
-                      >
-                        Bersihkan
-                      </button>
+                      <div className="flex items-center gap-2">
+                        {unreadCount > 0 && (
+                          <button
+                            type="button"
+                            onClick={handleMarkNotificationsRead}
+                            className="text-[11px] text-[#2B4D5F] dark:text-sky-400 hover:underline font-medium flex items-center gap-1 cursor-pointer"
+                          >
+                            <CheckCheck className="w-3 h-3" />
+                            <span>Dibaca</span>
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={handleClearNotifications}
+                          className="text-[11px] text-slate-500 hover:text-rose-600 font-medium cursor-pointer"
+                        >
+                          Bersihkan
+                        </button>
+                      </div>
                     </div>
 
-                    <div className="max-h-64 overflow-y-auto divide-y divide-slate-100 custom-scrollbar">
+                    <div className="max-h-64 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800 custom-scrollbar">
                       {notifications.length === 0 ? (
-                        <div className="p-4 text-center text-slate-400 text-xs">
+                        <div className="p-5 text-center text-slate-400 text-xs">
                           Tidak ada notifikasi baru.
                         </div>
                       ) : (
                         notifications.map((n, idx) => (
-                          <div key={n.id ? `${n.id}-${idx}` : `notif-${idx}`} className="p-3 hover:bg-slate-50 transition space-y-0.5">
+                          <div key={n.id ? `${n.id}-${idx}` : `notif-${idx}`} className="p-3 hover:bg-[#F3F8FB] dark:hover:bg-slate-800/50 transition space-y-0.5">
                             <div className="flex items-center justify-between gap-2">
-                              <span className="font-semibold text-slate-900 text-[11px]">{n.title}</span>
-                              <span className="text-[10px] text-slate-400 shrink-0">{n.timestamp}</span>
+                              <span className="font-semibold text-[#16303E] dark:text-white text-[11px]">{n.title}</span>
+                              <span className="text-[10px] text-slate-400 shrink-0 tabular-nums">{n.timestamp}</span>
                             </div>
-                            <p className="text-[11px] text-slate-600 leading-tight">{n.message}</p>
+                            <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-tight">{n.message}</p>
                           </div>
                         ))
                       )}
@@ -747,25 +955,15 @@ export default function App() {
                 )}
               </div>
 
-              {/* User and Logout */}
-              <div className="flex items-center space-x-1 sm:space-x-2 pl-1.5 sm:pl-2 border-l border-indigo-200">
-                <div className="flex items-center space-x-2">
-                  <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-blue-600 to-indigo-600 text-white font-bold text-xs flex items-center justify-center shadow-xs shrink-0">
-                    {currentUser.name.charAt(0)}
-                  </div>
-                  <span className="hidden lg:inline text-xs font-bold text-slate-900 truncate max-w-[180px]" title={currentUser.name}>
-                    {currentUser.name}
-                  </span>
-                </div>
-
-                <button
-                  onClick={handleLogout}
-                  className="group nav-living-btn p-2 sm:p-1.5 rounded-xl border border-rose-200 border-b-2 border-b-rose-300 bg-rose-50/80 text-rose-600 hover:text-white hover:bg-rose-600 hover:border-rose-600 hover:shadow-md hover:shadow-rose-500/20 cursor-pointer"
-                  title="Keluar"
-                >
-                  <LogOut className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-                </button>
-              </div>
+              {/* Logout quick action */}
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="p-2 rounded-lg border border-[var(--app-border)] bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:text-rose-600 dark:hover:text-rose-400 hover:border-rose-200 dark:hover:border-rose-800 transition-colors cursor-pointer"
+                title="Keluar"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+              </button>
             </div>
           </header>
 
@@ -785,7 +983,7 @@ export default function App() {
           )}
 
           {/* Main Content Area */}
-          <main ref={mainContentRef} className="flex-1 overflow-y-auto p-2 sm:p-4 lg:p-6 custom-scrollbar bg-slate-50 pb-6 sm:pb-10 safe-pb">
+          <main ref={mainContentRef} className="flex-1 overflow-y-auto p-3 sm:p-5 lg:p-6 custom-scrollbar bg-[var(--app-canvas)] pb-8 sm:pb-12 safe-pb">
             <div className={normalizedTheme.contentWidth === 'wide' ? 'w-full' : 'max-w-7xl mx-auto'}>
               <ErrorBoundary fallbackTitle="Kendala Memuat Halaman" onReset={() => handleNavigateView('dashboard')}>
                 {renderActiveView()}
@@ -837,6 +1035,7 @@ export default function App() {
         isOpen={autoOpenInstallModal}
         onClose={() => setAutoOpenInstallModal(false)}
       />
+      <AppToastContainer />
     </div>
   );
 }

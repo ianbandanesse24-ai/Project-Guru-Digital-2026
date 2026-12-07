@@ -74,6 +74,7 @@ import {
   type SchoolLevelGroup,
 } from '../lib/curriculumLevels';
 import { AI_VISUAL_PRESENTATION_SYSTEM_PROMPT } from '../lib/visualPresentationRules';
+import { showAppToast } from '../lib/toast';
 
 export interface SyncedTPItem {
   id: string;
@@ -294,7 +295,7 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
   const handleClearExpiredHistory = () => {
     const res = StorageService.cleanExpiredAIDocuments();
     refreshAiHistory();
-    alert(`Pembersihan otomatis: ${res.purgedCount} dokumen > 24 jam berhasil dibersihkan. Tersisa ${res.remainingCount} dokumen aktif.`);
+    showAppToast(`Pembersihan otomatis: ${res.purgedCount} dokumen > 24 jam berhasil dibersihkan. Tersisa ${res.remainingCount} dokumen aktif.`, 'success');
   };
 
   const handleClearAllHistory = () => {
@@ -303,7 +304,7 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
     }
     const res = StorageService.clearAllAIDocuments();
     refreshAiHistory();
-    alert(`Seluruh riwayat dokumen (${res.clearedCount} dokumen) telah dikosongkan.`);
+    showAppToast(`Seluruh riwayat dokumen (${res.clearedCount} dokumen) telah dikosongkan.`, 'success');
   };
 
   // Sync token quota, school profile & master CP listener

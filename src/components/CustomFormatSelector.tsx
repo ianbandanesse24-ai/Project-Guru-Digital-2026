@@ -23,6 +23,7 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import { UniversalFileParser, FileCategory } from '../lib/universalFileParser';
+import { showAppToast } from '../lib/toast';
 
 export interface CustomFormatFile {
   name: string;
@@ -995,7 +996,7 @@ export const CustomFormatSelector: React.FC<CustomFormatSelectorProps> = ({
         if (Array.isArray(parsed)) {
           const valid = parsed.filter((item) => item.name && item.notes);
           if (valid.length === 0) {
-            alert('File JSON tidak memuat templat valid.');
+            showAppToast('File JSON tidak memuat templat valid.', 'error');
             return;
           }
           // Merge by id
@@ -1007,11 +1008,11 @@ export const CustomFormatSelector: React.FC<CustomFormatSelectorProps> = ({
           setActiveTab('saved');
           showNotification(`${toAdd.length} templat baru berhasil diimpor!`);
         } else {
-          alert('Format data JSON tidak cocok.');
+          showAppToast('Format data JSON tidak cocok.', 'error');
         }
       } catch (err) {
         console.error('Import error:', err);
-        alert('Gagal membaca file JSON templat.');
+        showAppToast('Gagal membaca file JSON templat.', 'error');
       }
     };
     reader.readAsText(file);

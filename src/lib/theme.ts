@@ -35,8 +35,8 @@ export interface ThemePresetDefinition {
 export const THEME_PRESETS: ThemePresetDefinition[] = [
   {
     id: 'preset_saas',
-    name: 'Clean SaaS Blue (Default)',
-    description: 'Tampilan bersih, modern, dan profesional dengan latar putih netral, teks kontras tinggi, dan aksen Royal Blue.',
+    name: 'Nordic Slate Teal & Ice Blue (Default)',
+    description: 'Tampilan modern bergaya sidebar Deep Slate Teal dengan kanvas Ice Blue lembut dan kartu putih presisi tinggi.',
     config: {
       preset: 'saas',
       font: 'jakarta',
@@ -46,11 +46,11 @@ export const THEME_PRESETS: ThemePresetDefinition[] = [
       contentWidth: 'boxed',
     },
     previewColors: {
-      bg: '#f8fafc',
+      bg: '#e1edf3',
       surface: '#ffffff',
-      accent: '#2563eb',
-      border: '#e2e8f0',
-      text: '#0f172a',
+      accent: '#2b4d5f',
+      border: '#c8dce6',
+      text: '#16303e',
     },
   },
   {
@@ -256,7 +256,7 @@ export const THEME_PRESETS: ThemePresetDefinition[] = [
 ];
 
 export const COLOR_OPTIONS: { id: ThemeColorPreset; label: string; bg: string; accent: string; dark: boolean }[] = [
-  { id: 'saas', label: 'Clean SaaS Blue (Default)', bg: '#f8fafc', accent: '#2563eb', dark: false },
+  { id: 'saas', label: 'Nordic Slate Teal (Default)', bg: '#e1edf3', accent: '#2b4d5f', dark: false },
   { id: 'nordic', label: 'Nordic Frost & Sky', bg: '#f0f4f8', accent: '#0284c7', dark: false },
   { id: 'violet', label: 'Neo Violet Studio', bg: '#faf5ff', accent: '#7c3aed', dark: false },
   { id: 'rose', label: 'Rose Quartz & Crimson', bg: '#fff5f5', accent: '#e11d48', dark: false },
@@ -270,21 +270,21 @@ export const COLOR_OPTIONS: { id: ThemeColorPreset; label: string; bg: string; a
 export const FONT_OPTIONS: { id: ThemeFontFamily; label: string; preview: string; description: string }[] = [
   {
     id: 'jakarta',
-    label: 'Plus Jakarta Sans',
+    label: 'Plus Jakarta Sans + DM Sans',
     preview: 'Aa Bb Gg 123',
-    description: 'Geometrik modern, tajam, dan sangat nyaman dibaca di layar digital.',
+    description: 'Pasangan tipografi modern kontemporer yang tajam, proporsional, dan nyaman dibaca.',
   },
   {
     id: 'inter',
-    label: 'Inter',
+    label: 'DM Sans Clean',
     preview: 'Aa Bb Gg 123',
-    description: 'Standar emas tipografi SaaS global dengan legibilitas mikro tinggi.',
+    description: 'Geometrik bersih dengan keterbacaan tinggi untuk tabel padat dan dashboard.',
   },
   {
     id: 'editorial',
     label: 'Editorial Serif (Newsreader)',
     preview: 'Aa Bb Gg 123',
-    description: 'Kombinasi klasik serif prestisius akademis untuk judul dan sans untuk isi.',
+    description: 'Kombinasi klasik serif akademis untuk judul dan sans modern untuk isi.',
   },
   {
     id: 'outfit',
@@ -470,17 +470,17 @@ export function applyThemeToDOM(config: AppThemeConfig): void {
   const metaThemeColor = document.querySelector('meta[name="theme-color"]');
   if (metaThemeColor) {
     const colorMap: Record<ThemeColorPreset, string> = {
-      saas: '#2563eb',
+      saas: '#2b4d5f',
       nordic: '#0284c7',
       violet: '#7c3aed',
       rose: '#e11d48',
-      dark: '#0b0f19',
+      dark: '#0d161c',
       carbon: '#09090b',
       warm: '#d97706',
       navy: '#0f172a',
       monochrome: '#18181b',
-      emerald: '#2563eb',
+      emerald: '#2b4d5f',
     };
-    metaThemeColor.setAttribute('content', colorMap[config.preset] || '#2563eb');
+    metaThemeColor.setAttribute('content', colorMap[config.preset] || '#2b4d5f');
   }
 }

@@ -2,6 +2,7 @@ import * as XLSX from 'xlsx';
 import katex from 'katex';
 import { SchoolProfile } from './storage';
 import { sanitizeVisualSvg } from './visualPresentationRules';
+import { showAppToast } from './toast';
 
 function resolvePhaseLetter(grade?: number | string, explicitPhase?: string): string {
   const cleaned = String(explicitPhase || '').replace(/^fase\s+/i, '').trim();
@@ -1301,7 +1302,7 @@ export class ExportService {
       XLSX.writeFile(wb, `${fileName}.xlsx`);
     } catch (err) {
       console.error('Failed to export to Excel:', err);
-      alert('Gagal mengekspor data ke Excel: ' + (err as Error).message);
+      showAppToast('Gagal mengekspor data ke Excel: ' + (err as Error).message, 'error');
     }
   }
 
@@ -1590,7 +1591,7 @@ export class ExportService {
       XLSX.writeFile(wb, `${fileName}.xlsx`);
     } catch (err) {
       console.error('Failed to export curriculum to Excel:', err);
-      alert('Gagal mengekspor perangkat ajar ke Excel: ' + (err as Error).message);
+      showAppToast('Gagal mengekspor perangkat ajar ke Excel: ' + (err as Error).message, 'error');
     }
   }
 
@@ -1610,7 +1611,7 @@ export class ExportService {
       XLSX.writeFile(wb, `${fileName}.xlsx`);
     } catch (err) {
       console.error('Failed to export multi-sheet Excel:', err);
-      alert('Gagal mengekspor multi-sheet Excel: ' + (err as Error).message);
+      showAppToast('Gagal mengekspor multi-sheet Excel: ' + (err as Error).message, 'error');
     }
   }
 

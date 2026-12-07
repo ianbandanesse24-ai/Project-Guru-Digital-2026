@@ -25,6 +25,7 @@ import { OfflineAdminNotice } from '../components/OfflineSyncIndicator';
 import { StudentExcelImportModal } from '../components/StudentExcelImportModal';
 import { StudentExcelUtils } from '../lib/studentExcelUtils';
 import { handleNumberInputFocus, parseNumberInput } from '../lib/inputUtils';
+import { showAppToast } from '../lib/toast';
 
 export const KelasSiswaView: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'siswa' | 'kelas'>('siswa');
@@ -121,7 +122,7 @@ export const KelasSiswaView: React.FC = () => {
   const handleSaveStudent = (e: React.FormEvent) => {
     e.preventDefault();
     if (!studentFormData.name.trim() || !studentFormData.classId) {
-      alert('Nama Siswa dan Pilihan Kelas wajib diisi.');
+      showAppToast('Nama Siswa dan Pilihan Kelas wajib diisi.', 'warning');
       return;
     }
 
@@ -159,7 +160,7 @@ export const KelasSiswaView: React.FC = () => {
   const handleBatchImport = (e: React.FormEvent) => {
     e.preventDefault();
     if (!batchText.trim() || !batchClassId) {
-      alert('Pilih kelas dan tempel daftar nama siswa.');
+      showAppToast('Pilih kelas dan tempel daftar nama siswa.', 'warning');
       return;
     }
 
@@ -169,7 +170,7 @@ export const KelasSiswaView: React.FC = () => {
       .filter((l) => l.length > 0);
 
     if (lines.length === 0) {
-      alert('Tidak ada baris nama yang valid.');
+      showAppToast('Tidak ada baris nama yang valid.', 'warning');
       return;
     }
 
@@ -230,7 +231,7 @@ export const KelasSiswaView: React.FC = () => {
   const handleSaveClass = (e: React.FormEvent) => {
     e.preventDefault();
     if (!classFormData.name.trim()) {
-      alert('Nama Kelas wajib diisi.');
+      showAppToast('Nama Kelas wajib diisi.', 'warning');
       return;
     }
 

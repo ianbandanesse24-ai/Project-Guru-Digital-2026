@@ -1,6 +1,7 @@
 import * as XLSX from 'xlsx';
 import { ClassRoom, Student, SchoolLevel } from '../types';
 import { StorageService } from './storage';
+import { showAppToast } from './toast';
 
 export interface ParsedStudentItem {
   no: number;
@@ -127,7 +128,7 @@ export class StudentExcelUtils {
       XLSX.writeFile(wb, fileName);
     } catch (err) {
       console.error('Failed to download student template:', err);
-      alert('Gagal mengunduh template Excel: ' + (err as Error).message);
+      showAppToast('Gagal mengunduh template Excel: ' + (err as Error).message, 'error');
     }
   }
 

@@ -68,6 +68,7 @@ import {
   AgamaIslamCPBanner,
   isAgamaIslamSubject,
 } from '../components/AgamaIslamCPUploadModal';
+import { showAppToast } from '../lib/toast';
 
 interface AnalisisCPViewProps {
   onNavigate?: (viewId: string) => void;
@@ -283,7 +284,7 @@ export const AnalisisCPView: React.FC<AnalisisCPViewProps> = ({
       setTimeout(() => setSaveToast(null), 4000);
     } catch (err) {
       console.error('Failed to parse format file:', err);
-      alert('Gagal membaca berkas format. Pastikan file berupa Word (.docx), Excel (.xlsx), PDF, atau Gambar Scan.');
+      showAppToast('Gagal membaca berkas format. Pastikan file berupa Word (.docx), Excel (.xlsx), PDF, atau Gambar Scan.', 'error');
     } finally {
       setIsProcessingFile(false);
     }
@@ -293,7 +294,7 @@ export const AnalisisCPView: React.FC<AnalisisCPViewProps> = ({
   const handleAnalyzeCPToMaterials = async (overrideText?: string, fileNameHint?: string) => {
     const sourceText = (overrideText !== undefined ? overrideText : cpText).trim();
     if (!sourceText) {
-      alert('Silakan ketik, tempel, atau unggah teks Capaian Pembelajaran (CP) terlebih dahulu.');
+      showAppToast('Silakan ketik, tempel, atau unggah teks Capaian Pembelajaran (CP) terlebih dahulu.', 'warning');
       return;
     }
 
@@ -451,7 +452,7 @@ export const AnalisisCPView: React.FC<AnalisisCPViewProps> = ({
       }
     } catch (err) {
       console.error('Failed to parse CP file:', err);
-      alert('Gagal mengekstrak teks CP. Pastikan file valid.');
+      showAppToast('Gagal mengekstrak teks CP. Pastikan file valid.', 'error');
     } finally {
       setIsProcessingFile(false);
     }
@@ -593,7 +594,7 @@ export const AnalisisCPView: React.FC<AnalisisCPViewProps> = ({
   // Remove Element
   const handleRemoveElement = (idx: number) => {
     if (elements.length <= 1) {
-      alert('Minimal harus ada 1 elemen Capaian Pembelajaran.');
+      showAppToast('Minimal harus ada 1 elemen Capaian Pembelajaran.', 'warning');
       return;
     }
     setElements(elements.filter((_, i) => i !== idx));

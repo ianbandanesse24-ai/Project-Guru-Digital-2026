@@ -73,6 +73,7 @@ import {
   isSameSubjectName,
 } from '../lib/curriculumLevels';
 import { getDefaultTPText, countTPsInText, parseTPList, generateAutoTPForMaterial } from '../lib/curriculumData';
+import { showAppToast } from '../lib/toast';
 export { getDefaultTPText, countTPsInText, parseTPList, generateAutoTPForMaterial };
 
 
@@ -847,11 +848,11 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
   // FULL AI CP ANALYSIS WITH REAL-TIME PROGRESS (0% -> 100%) & AUTO SYNCHRONIZATION
   const handleRunFullAnalysis = async () => {
     if (!teacherName.trim()) {
-      alert('Nama Guru Pengampu wajib diisi sebelum memulai analisis.');
+      showAppToast('Nama Guru Pengampu wajib diisi sebelum memulai analisis.', 'warning');
       return;
     }
     if (!subject.trim()) {
-      alert('Mata Pelajaran wajib ditentukan.');
+      showAppToast('Mata Pelajaran wajib ditentukan.', 'warning');
       return;
     }
 
@@ -1204,7 +1205,7 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
   const handleSaveModalItem = (e: React.FormEvent) => {
     e.preventDefault();
     if (!modalItem.essentialMaterial.trim() && !modalItem.tpName.trim()) {
-      alert('Lingkup Materi Pokok atau Rumusan TP wajib diisi.');
+      showAppToast('Lingkup Materi Pokok atau Rumusan TP wajib diisi.', 'warning');
       return;
     }
 
