@@ -44,6 +44,7 @@ import {
 import { StorageService } from '../lib/storage';
 import { TIERED_SCHOOL_LEVEL_CARDS } from '../lib/curriculumLevels';
 import { PWAInstallButton } from '../components/PWAInstallButton';
+import { DashboardCPAnalysisSection } from '../components/DashboardCPAnalysisSection';
 
 interface DashboardHomeViewProps {
   currentUser: UserAccount;
@@ -1316,6 +1317,14 @@ export const DashboardHomeView: React.FC<DashboardHomeViewProps> = ({
           </div>
         )}
       </section>
+
+      {/* 4B. Hasil Analisis CP per Materi, Jenjang & Tingkatan Kelas */}
+      <DashboardCPAnalysisSection
+        currentUser={currentUser}
+        schoolProfile={schoolProfile}
+        cpRefreshTick={cpRefreshTick}
+        onNavigate={onNavigate}
+      />
 
       {/* 5. Master CP Status Card (Clean Petroleum-Teal Architectural Panel) */}
       {hasAdminCP && !dismissCPNotif && (

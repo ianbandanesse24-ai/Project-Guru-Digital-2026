@@ -913,21 +913,48 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
 
     let content = '';
 
-    try {
-      const response = await fetch('/api/ai/generate-curriculum', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        if (data.content && data.content.trim().length > 50) {
-          content = data.content;
+    if (
+      (activeDocType === 'analisis_cp' || activeDocType === 'ai_analisis_cp') &&
+      (payload.cpText || '').trim().length >= 25
+    ) {
+      try {
+        const reportRes = await fetch('/api/ai/analyze-cp-report', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            teks_cp: payload.cpText,
+            mapel: subject,
+            fase_kelas: `${currentPhase} / Kelas ${grade}`,
+          }),
+        });
+        if (reportRes.ok) {
+          const reportData = await reportRes.json();
+          if (reportData?.success && reportData.markdown && reportData.markdown.trim().length > 50) {
+            content = reportData.markdown;
+          }
         }
+      } catch (reportErr) {
+        console.warn('Report Format A-D endpoint fallback to curriculum generator:', reportErr);
       }
-    } catch (err: any) {
-      console.warn('Network request failed, attempting direct Gemini client or expert engine:', err);
+    }
+
+    if (!content) {
+      try {
+        const response = await fetch('/api/ai/generate-curriculum', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+          if (data.content && data.content.trim().length > 50) {
+            content = data.content;
+          }
+        }
+      } catch (err: any) {
+        console.warn('Network request failed, attempting direct Gemini client or expert engine:', err);
+      }
     }
 
     // Try client-side direct Gemini call if on static hosting (e.g. GitHub Pages) and key is saved

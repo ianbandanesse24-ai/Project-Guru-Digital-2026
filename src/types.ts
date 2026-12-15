@@ -632,6 +632,43 @@ export interface CPMaterialItem {
   assessmentStrategy: string;
   deepLearningMethod?: string;
   notes?: string;
+  subTopics?: string[];
+  sourceCpQuote?: string; // butir_cp_asal
+  tpList?: string[]; // 2-4 tujuan_pembelajaran per bab
+  learningExperiences?: {
+    memahami: string;
+    mengaplikasi: string;
+    merefleksi: string;
+  };
+  processSkills?: string[]; // keterampilan_proses
+  graduateDimensions?: string[]; // dimensi_profil_lulusan
+  assessments?: string[]; // asesmen
+}
+
+export interface StructuredCPBabItem {
+  urutan: number;
+  judul: string;
+  kelas: string;
+  semester: 1 | 2;
+  butir_cp_asal: string;
+  materi: string[];
+  tujuan_pembelajaran: string[];
+  alokasi_jp: number;
+  pengalaman_belajar: {
+    memahami: string;
+    mengaplikasi: string;
+    merefleksi: string;
+  };
+  keterampilan_proses: string[];
+  dimensi_profil_lulusan: string[];
+  asesmen: string[];
+}
+
+export interface StructuredCPAnalysisOutput {
+  mapel: string;
+  fase: string;
+  bab: StructuredCPBabItem[];
+  catatan: string[];
 }
 
 export interface CPDistributionPlan {
@@ -688,6 +725,7 @@ export interface CPSubjectEntry {
   }[];
   materialsSem1: CPMaterialItem[];
   materialsSem2: CPMaterialItem[];
+  structuredAnalysis?: StructuredCPAnalysisOutput;
 }
 
 export interface CPCoverageReport {
@@ -782,6 +820,7 @@ export interface ActiveMasterCPData {
   materialsSem1: CPMaterialItem[];
   materialsSem2: CPMaterialItem[];
   analyzedSubjects?: CPSubjectEntry[];
+  structuredAnalysis?: StructuredCPAnalysisOutput;
   coverageReport?: CPCoverageReport;
   documentInsights?: CPDocumentInsights;
   gapAnalysisReport?: CPGapAnalysisReport;

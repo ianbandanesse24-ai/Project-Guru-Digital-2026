@@ -39,6 +39,7 @@ import {
   CPSubjectEntry,
   SchoolLevel,
   EducationLevel,
+  StructuredCPAnalysisOutput,
 } from '../types';
 import { StorageService, addStorageListener, type DualCPCoveredSubject } from '../lib/storage';
 import { ExportService } from '../lib/exportUtils';
@@ -187,6 +188,11 @@ export const AnalisisCPView: React.FC<AnalisisCPViewProps> = ({
   const [analyzedSubjects, setAnalyzedSubjects] = useState<CPSubjectEntry[]>(
     () => activeMasterCP?.analyzedSubjects || []
   );
+  const [structuredAnalysis, setStructuredAnalysis] = useState<StructuredCPAnalysisOutput | null>(
+    () => activeMasterCP?.structuredAnalysis || null
+  );
+  const [showStructuredJson, setShowStructuredJson] = useState<boolean>(false);
+  const [copiedJson, setCopiedJson] = useState<boolean>(false);
 
   // UI helpers
   const [savedSuccess, setSavedSuccess] = useState<boolean>(false);
@@ -200,9 +206,16 @@ export const AnalisisCPView: React.FC<AnalisisCPViewProps> = ({
   const [showAgamaIslamCPModal, setShowAgamaIslamCPModal] = useState<boolean>(false);
   const [hasCompiledDoc, setHasCompiledDoc] = useState<boolean>(false);
   const [cpMaterialsColumnMode, setCpMaterialsColumnMode] = useState<'1_kolom' | '2_kolom'>('2_kolom');
+  const [aiReportMarkdown, setAiReportMarkdown] = useState<string>('');
+  const [isGeneratingReport, setIsGeneratingReport] = useState<boolean>(false);
+  const [reportErrorMsg, setReportErrorMsg] = useState<string | null>(null);
+  const [preferStandardPreview, setPreferStandardPreview] = useState<boolean>(false);
 
   useEffect(() => {
     setHasCompiledDoc(false);
+    setAiReportMarkdown('');
+    setReportErrorMsg(null);
+    setPreferStandardPreview(false);
   }, [subject, grade, level]);
 
   // Direct Format Upload Input
@@ -226,6 +239,9 @@ export const AnalisisCPView: React.FC<AnalisisCPViewProps> = ({
         if (freshMaster.materialsSem2 && freshMaster.materialsSem2.length > 0) setMaterialsSem2(freshMaster.materialsSem2);
         if (freshMaster.analyzedSubjects && freshMaster.analyzedSubjects.length > 0) {
           setAnalyzedSubjects(freshMaster.analyzedSubjects);
+        }
+        if (freshMaster.structuredAnalysis) {
+          setStructuredAnalysis(freshMaster.structuredAnalysis);
         }
       }
     };
@@ -316,8 +332,11 @@ export const AnalisisCPView: React.FC<AnalisisCPViewProps> = ({
       );
 
       let analyzed: any = null;
-      try {
-        const response = await fetch('/api/ai/analyze-cp-file', {
+      let structuredJson: StructuredCPAnalysisOutput | null = null;
+      let structuredErrorMsg: string | null = null;
+
+      const [fileAnalyzeSettled, structuredAnalyzeSettled] = await Promise.allSettled([
+        fetch('/api/ai/analyze-cp-file', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -333,15 +352,41 @@ export const AnalisisCPView: React.FC<AnalisisCPViewProps> = ({
                 materialsSem2.reduce((acc, m) => acc + (Number(m.allocatedHours) || 0), 0)) ||
               (detectedPreMeta.level === 'SD' ? 144 : 108),
           }),
-        });
-        if (response.ok) {
-          const json = await response.json();
+        }),
+        fetch('/api/ai/analyze-cp-structured', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            mapel: effectiveSubHint,
+            fase_kelas: `${detectedPreMeta.phase} - Kelas ${detectedPreMeta.grade}`,
+            jp_per_minggu: jpPerWeek,
+            teks_cp: sourceText.slice(0, 120000),
+          }),
+        }),
+      ]);
+
+      if (fileAnalyzeSettled.status === 'fulfilled' && fileAnalyzeSettled.value.ok) {
+        try {
+          const json = await fileAnalyzeSettled.value.json();
           if (json?.success && json.data) {
             analyzed = json.data;
           }
+        } catch (parseErr) {
+          console.warn('Parse analyze-cp-file error:', parseErr);
         }
-      } catch (networkErr) {
-        console.warn('API analyze-cp-file fallback ke parser heuristik CP:', networkErr);
+      }
+
+      if (structuredAnalyzeSettled.status === 'fulfilled') {
+        try {
+          const sJson = await structuredAnalyzeSettled.value.json();
+          if (structuredAnalyzeSettled.value.ok && sJson?.success && sJson.data) {
+            structuredJson = sJson.data as StructuredCPAnalysisOutput;
+          } else if (sJson?.error) {
+            structuredErrorMsg = String(sJson.error);
+          }
+        } catch (sErr) {
+          console.warn('Parse analyze-cp-structured error:', sErr);
+        }
       }
 
       if (!analyzed) {
@@ -359,7 +404,9 @@ export const AnalisisCPView: React.FC<AnalisisCPViewProps> = ({
 
       const meta = analyzed.identifiedMetadata || {};
       const nextSubject =
-        meta.subject && meta.subject !== 'Mata Pelajaran Teridentifikasi'
+        structuredJson?.mapel && structuredJson.mapel.trim()
+          ? structuredJson.mapel.trim()
+          : meta.subject && meta.subject !== 'Mata Pelajaran Teridentifikasi'
           ? meta.subject
           : effectiveSubHint;
       const nextLevel = normalizeSchoolLevel(
@@ -371,18 +418,67 @@ export const AnalisisCPView: React.FC<AnalisisCPViewProps> = ({
 
       const nextElements =
         Array.isArray(analyzed.elements) && analyzed.elements.length > 0 ? analyzed.elements : elements;
-      const nextSem1: CPMaterialItem[] = (analyzed.materialsSem1 || []).map((m: any, idx: number) => ({
-        ...m,
-        id: m.id || `cp-analyzed-sem1-${Date.now()}-${idx + 1}`,
-        semester: 1,
-        orderNumber: m.orderNumber || idx + 1,
-      }));
-      const nextSem2: CPMaterialItem[] = (analyzed.materialsSem2 || []).map((m: any, idx: number) => ({
-        ...m,
-        id: m.id || `cp-analyzed-sem2-${Date.now()}-${idx + 1}`,
-        semester: 2,
-        orderNumber: m.orderNumber || nextSem1.length + idx + 1,
-      }));
+
+      let nextSem1: CPMaterialItem[] = [];
+      let nextSem2: CPMaterialItem[] = [];
+
+      if (structuredJson && Array.isArray(structuredJson.bab) && structuredJson.bab.length > 0) {
+        const mappedFromStructured = structuredJson.bab.map((b, idx) => {
+          const sem: 1 | 2 = Number(b.semester) === 2 ? 2 : 1;
+          const tps = Array.isArray(b.tujuan_pembelajaran) ? b.tujuan_pembelajaran.filter(Boolean) : [];
+          const mats = Array.isArray(b.materi) ? b.materi.filter(Boolean) : [];
+          const assessList = Array.isArray(b.asesmen) ? b.asesmen.filter(Boolean) : [];
+          const gradeNumMatch = String(b.kelas || '').match(/\d+/);
+          const itemGrade = gradeNumMatch ? Number(gradeNumMatch[0]) : nextGrade;
+          const belajarStr = [
+            b.pengalaman_belajar?.memahami ? `Memahami: ${b.pengalaman_belajar.memahami}` : '',
+            b.pengalaman_belajar?.mengaplikasi ? `Mengaplikasi: ${b.pengalaman_belajar.mengaplikasi}` : '',
+            b.pengalaman_belajar?.merefleksi ? `Merefleksi: ${b.pengalaman_belajar.merefleksi}` : '',
+          ]
+            .filter(Boolean)
+            .join(' | ');
+
+          const item: CPMaterialItem = {
+            id: `cp-dl-${sem}-${Date.now()}-${idx + 1}`,
+            semester: sem,
+            orderNumber: Number(b.urutan) || idx + 1,
+            tpCode: `TP.${itemGrade}.${sem}.${Number(b.urutan) || idx + 1}`,
+            tpName: tps.join(' • ') || b.judul,
+            babTitle: `Bab ${Number(b.urutan) || idx + 1}: ${b.judul}`,
+            essentialMaterial:
+              mats.length > 0 ? `${b.judul} (${mats.join(', ')})` : b.judul,
+            elementName: nextElements[idx % Math.max(1, nextElements.length)]?.name || 'Capaian Pembelajaran',
+            allocatedHours: Number(b.alokasi_jp) || jpPerWeek * 4,
+            tpCount: tps.length || 2,
+            assessmentStrategy: assessList.join('; ') || 'Asesmen Formatif & Sumatif',
+            deepLearningMethod: belajarStr || 'Memahami, Mengaplikasi, Merefleksi',
+            subTopics: mats,
+            sourceCpQuote: b.butir_cp_asal,
+            tpList: tps,
+            learningExperiences: b.pengalaman_belajar,
+            processSkills: Array.isArray(b.keterampilan_proses) ? b.keterampilan_proses : [],
+            graduateDimensions: Array.isArray(b.dimensi_profil_lulusan) ? b.dimensi_profil_lulusan : [],
+            assessments: assessList,
+          };
+          return item;
+        });
+
+        nextSem1 = mappedFromStructured.filter((m) => m.semester === 1);
+        nextSem2 = mappedFromStructured.filter((m) => m.semester === 2);
+      } else {
+        nextSem1 = (analyzed.materialsSem1 || []).map((m: any, idx: number) => ({
+          ...m,
+          id: m.id || `cp-analyzed-sem1-${Date.now()}-${idx + 1}`,
+          semester: 1,
+          orderNumber: m.orderNumber || idx + 1,
+        }));
+        nextSem2 = (analyzed.materialsSem2 || []).map((m: any, idx: number) => ({
+          ...m,
+          id: m.id || `cp-analyzed-sem2-${Date.now()}-${idx + 1}`,
+          semester: 2,
+          orderNumber: m.orderNumber || nextSem1.length + idx + 1,
+        }));
+      }
 
       // Merge AI-detected subjects with full heuristic scan of sourceText so NO subject in CP is omitted
       const heuristicAll = analyzeCPTextHeuristic({
@@ -424,14 +520,26 @@ export const AnalisisCPView: React.FC<AnalisisCPViewProps> = ({
       setGrade(nextGrade);
       setPhase(nextPhase);
       setElements(nextElements);
+      if (structuredJson) {
+        setStructuredAnalysis(structuredJson);
+      }
       if (nextSem1.length > 0) setMaterialsSem1(nextSem1);
       if (nextSem2.length > 0) setMaterialsSem2(nextSem2);
       setAnalyzedSubjects(mergedAnalyzedSubjects);
 
-      setSaveToast(
-        `Berhasil menganalisis ${mergedAnalyzedSubjects.length} Mata Pelajaran, ${nextElements.length} Elemen CP & ${nextSem1.length + nextSem2.length} Bab/Lingkup Materi Ajar (${nextSem1.length} Bab Sem 1, ${nextSem2.length} Bab Sem 2) sesuai isi CP! Klik "Simpan & Sinkronkan" untuk menerapkan ke semua modul.`
-      );
-      setTimeout(() => setSaveToast(null), 5000);
+      if (structuredJson && structuredJson.bab.length === 0 && structuredJson.catatan?.length > 0) {
+        showAppToast(structuredJson.catatan[0], 'warning');
+      } else if (structuredErrorMsg) {
+        setSaveToast(
+          `Analisis struktural selesai (${nextSem1.length + nextSem2.length} Bab). Catatan AI terstruktur: ${structuredErrorMsg}`
+        );
+        setTimeout(() => setSaveToast(null), 6000);
+      } else {
+        setSaveToast(
+          `Berhasil menganalisis ${mergedAnalyzedSubjects.length} Mata Pelajaran, ${nextElements.length} Elemen CP & ${nextSem1.length + nextSem2.length} Bab Pembelajaran Mendalam (${nextSem1.length} Bab Sem 1, ${nextSem2.length} Bab Sem 2)! Klik "Simpan & Sinkronkan" untuk menerapkan ke semua modul.`
+        );
+        setTimeout(() => setSaveToast(null), 5000);
+      }
     } finally {
       setIsAnalyzingCP(false);
     }
@@ -490,6 +598,7 @@ export const AnalisisCPView: React.FC<AnalisisCPViewProps> = ({
       elements,
       materialsSem1,
       materialsSem2,
+      structuredAnalysis: structuredAnalysis || undefined,
     };
 
     const finalAnalyzedSubjects = mergeAnalyzedSubjects(
@@ -523,6 +632,7 @@ export const AnalisisCPView: React.FC<AnalisisCPViewProps> = ({
       materialsSem1,
       materialsSem2,
       analyzedSubjects: finalAnalyzedSubjects,
+      structuredAnalysis: structuredAnalysis || undefined,
       uploadedByRole: activeMasterCP?.uploadedByRole,
       uploadedByName: activeMasterCP?.uploadedByName,
       syncStatus: 'synced',
@@ -532,6 +642,38 @@ export const AnalisisCPView: React.FC<AnalisisCPViewProps> = ({
 
     StorageService.setActiveMasterCP(updatedMaster);
     setActiveMasterCP(updatedMaster);
+
+    if (structuredAnalysis && structuredAnalysis.bab.length > 0) {
+      const mdSummary = structuredAnalysis.bab
+        .map(
+          (b) =>
+            `### Bab ${b.urutan}: ${b.judul} (${b.kelas || `Kelas ${grade}`} · Sem ${b.semester} · ${b.alokasi_jp} JP)\n` +
+            `- **Kutipan CP Asal:** "${b.butir_cp_asal}"\n` +
+            `- **Materi:** ${b.materi.join(', ')}\n` +
+            `- **Tujuan Pembelajaran:**\n${b.tujuan_pembelajaran.map((tp, ti) => `  ${ti + 1}. ${tp}`).join('\n')}\n` +
+            `- **Pengalaman Belajar:** Memahami: ${b.pengalaman_belajar.memahami} | Mengaplikasi: ${b.pengalaman_belajar.mengaplikasi} | Merefleksi: ${b.pengalaman_belajar.merefleksi}\n` +
+            `- **Keterampilan Proses:** ${b.keterampilan_proses.join(', ')}\n` +
+            `- **Dimensi Profil Lulusan:** ${b.dimensi_profil_lulusan.join(', ')}\n` +
+            `- **Asesmen:** ${b.asesmen.join(', ')}`
+        )
+        .join('\n\n');
+
+      StorageService.saveAIDocument({
+        id: `cp-structured-${subject.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${grade}`,
+        type: 'analisis_cp',
+        toolType: 'analisis_cp',
+        title: `Analisis CP Pembelajaran Mendalam: ${subject} (${phase})`,
+        level,
+        grade,
+        subject,
+        semester: selectedSemester,
+        phase,
+        content: mdSummary,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      });
+    }
+
     setSavedSuccess(true);
     setSaveToast(`Data Analisis CP (${finalAnalyzedSubjects.length} Mata Pelajaran) berhasil disimpan & disinkronkan ke seluruh modul!`);
     setTimeout(() => {
@@ -629,8 +771,68 @@ export const AnalisisCPView: React.FC<AnalisisCPViewProps> = ({
     },
   });
 
+  const activePreviewMarkdown =
+    !preferStandardPreview && aiReportMarkdown.trim() ? aiReportMarkdown : previewMarkdown;
+
+  const handleGenerateDetailedReport = async () => {
+    setIsGeneratingReport(true);
+    setReportErrorMsg(null);
+    try {
+      const res = await fetch('/api/ai/analyze-cp-report', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          teks_cp: cpText,
+          mapel: subject,
+          fase_kelas: `${phase} / Kelas ${grade}`,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json?.success) {
+        const msg = json?.error || 'Gagal menyusun laporan analisis CP Format A–D.';
+        setReportErrorMsg(msg);
+        showAppToast(msg, 'warning');
+        setHasCompiledDoc(true);
+        setActiveTab('pratinjau_dokumen');
+        return;
+      }
+
+      const md = String(json.markdown || '').trim();
+      if (md) {
+        setAiReportMarkdown(md);
+        setPreferStandardPreview(false);
+        setHasCompiledDoc(true);
+        setActiveTab('pratinjau_dokumen');
+
+        StorageService.saveAIDocument({
+          id: `cp-report-${subject.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${grade}`,
+          type: 'analisis_cp',
+          toolType: 'analisis_cp',
+          title: `Laporan Analisis CP (Format A–D): ${subject} (${phase})`,
+          level,
+          grade,
+          subject,
+          semester: selectedSemester,
+          phase,
+          content: md,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        });
+
+        setSaveToast('Laporan Analisis CP Format A–D berhasil disusun dan disimpan!');
+        setTimeout(() => setSaveToast(null), 4000);
+      }
+    } catch (err) {
+      const msg = 'Koneksi ke layanan penyusun laporan CP terputus.';
+      setReportErrorMsg(msg);
+      showAppToast(msg, 'error');
+    } finally {
+      setIsGeneratingReport(false);
+    }
+  };
+
   const handleCopyMarkdown = () => {
-    navigator.clipboard.writeText(previewMarkdown);
+    navigator.clipboard.writeText(activePreviewMarkdown);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -640,7 +842,7 @@ export const AnalisisCPView: React.FC<AnalisisCPViewProps> = ({
     const fileName = `Analisis_CP_${subject.replace(/\s+/g, '_')}_Kelas_${grade}_${level}`;
     ExportService.exportToWord(
       `ANALISIS CAPAIAN PEMBELAJARAN (CP) - ${subject.toUpperCase()}`,
-      previewMarkdown,
+      activePreviewMarkdown,
       {
         ...profile,
         subject,
@@ -1414,17 +1616,60 @@ export const AnalisisCPView: React.FC<AnalisisCPViewProps> = ({
                   <span className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-[var(--app-accent-soft)] text-[#2B4D5F] dark:text-[#7EB3CC] border border-[var(--app-border-strong)] tabular-nums">
                     Total: {materialsSem1.length + materialsSem2.length} Bab
                   </span>
+                  {structuredAnalysis && (
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setShowStructuredJson((prev) => !prev)}
+                        className="px-2.5 py-1 rounded-lg bg-[var(--app-surface)] border border-[var(--app-border)] text-[11px] font-semibold text-[var(--app-text)] hover:border-[#2B4D5F] transition cursor-pointer"
+                      >
+                        {showStructuredJson ? 'Tutup JSON' : 'Lihat JSON'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard.writeText(JSON.stringify(structuredAnalysis, null, 2));
+                          setCopiedJson(true);
+                          setTimeout(() => setCopiedJson(false), 2000);
+                        }}
+                        className="px-2.5 py-1 rounded-lg bg-[#2B4D5F] text-white text-[11px] font-semibold flex items-center gap-1 cursor-pointer"
+                      >
+                        {copiedJson ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                        <span>{copiedJson ? 'Tersalin' : 'Salin JSON'}</span>
+                      </button>
+                    </div>
+                  )}
                 </div>
               </div>
+
+              {structuredAnalysis && structuredAnalysis.catatan && structuredAnalysis.catatan.length > 0 && (
+                <div className="p-3 rounded-xl bg-[var(--app-peach)] border border-[var(--app-peach-border)] text-xs text-[#16303E] dark:text-amber-200 space-y-1">
+                  <div className="font-bold flex items-center gap-1.5">
+                    <AlertCircle className="w-3.5 h-3.5 text-[var(--app-peach-ink)] shrink-0" />
+                    <span>Catatan Analisis CP:</span>
+                  </div>
+                  <ul className="list-disc pl-5 space-y-0.5 text-[11px]">
+                    {structuredAnalysis.catatan.map((note, ni) => (
+                      <li key={ni}>{note}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {showStructuredJson && structuredAnalysis && (
+                <pre className="p-3 rounded-xl bg-slate-950 text-emerald-300 text-[11px] font-mono overflow-x-auto max-h-72 custom-scrollbar border border-[var(--app-border)]">
+                  {JSON.stringify(structuredAnalysis, null, 2)}
+                </pre>
+              )}
 
               <div className={`grid ${cpMaterialsColumnMode === '1_kolom' ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-2'} gap-3 text-xs`}>
                 <div className="bg-[var(--app-surface)] p-3 rounded-xl border border-[var(--app-border)] space-y-2">
                   <div className="font-bold text-[#2B4D5F] dark:text-[#7EB3CC] text-[11px] border-b border-[var(--app-border)] pb-1.5 tabular-nums">
                     Semester 1 (Ganjil) — {materialsSem1.length} Bab
                   </div>
-                  <div className="space-y-1.5">
+                  <div className="space-y-2">
                     {materialsSem1.map((m, idx) => (
-                      <div key={m.id || idx} className="p-2.5 rounded-lg bg-[var(--app-surface-muted)] border border-[var(--app-border)] space-y-0.5">
+                      <div key={m.id || idx} className="p-2.5 rounded-lg bg-[var(--app-surface-muted)] border border-[var(--app-border)] space-y-1.5">
                         <div className="flex items-center justify-between gap-2">
                           <span className="font-bold text-[var(--app-text)] text-[11px]">{m.essentialMaterial}</span>
                           <span className="text-[10px] font-mono text-emerald-700 dark:text-emerald-400 font-bold shrink-0 tabular-nums">{m.allocatedHours} JP</span>
@@ -1432,7 +1677,40 @@ export const AnalisisCPView: React.FC<AnalisisCPViewProps> = ({
                         {m.elementName && (
                           <div className="text-[10px] text-[#2B4D5F] dark:text-[#7EB3CC] font-semibold">Elemen: {m.elementName}</div>
                         )}
-                        <div className="text-[10px] text-[var(--app-text-muted)] leading-snug">{m.tpName}</div>
+                        {m.sourceCpQuote && (
+                          <div className="text-[10px] italic text-[var(--app-text-muted)] border-l-2 border-[#2B4D5F]/40 pl-2">
+                            "{m.sourceCpQuote}"
+                          </div>
+                        )}
+                        {m.tpList && m.tpList.length > 0 ? (
+                          <ul className="list-disc pl-4 space-y-0.5 text-[10px] text-[var(--app-text)]">
+                            {m.tpList.map((tp, tIdx) => (
+                              <li key={tIdx}>{tp}</li>
+                            ))}
+                          </ul>
+                        ) : (
+                          <div className="text-[10px] text-[var(--app-text-muted)] leading-snug">{m.tpName}</div>
+                        )}
+                        {m.learningExperiences && (
+                          <div className="text-[10px] text-[var(--app-text-muted)] pt-1 border-t border-[var(--app-border)] space-y-0.5">
+                            <div><strong className="text-[var(--app-text)]">Memahami:</strong> {m.learningExperiences.memahami}</div>
+                            <div><strong className="text-[var(--app-text)]">Mengaplikasi:</strong> {m.learningExperiences.mengaplikasi}</div>
+                            <div><strong className="text-[var(--app-text)]">Merefleksi:</strong> {m.learningExperiences.merefleksi}</div>
+                          </div>
+                        )}
+                        {(m.processSkills?.length || m.graduateDimensions?.length || m.assessments?.length) ? (
+                          <div className="text-[10px] text-[var(--app-text-muted)] space-y-0.5 pt-0.5">
+                            {m.processSkills && m.processSkills.length > 0 && (
+                              <div><strong className="text-[var(--app-text)]">Keterampilan Proses:</strong> {m.processSkills.join(', ')}</div>
+                            )}
+                            {m.graduateDimensions && m.graduateDimensions.length > 0 && (
+                              <div><strong className="text-[var(--app-text)]">Dimensi Profil Lulusan:</strong> {m.graduateDimensions.join(', ')}</div>
+                            )}
+                            {m.assessments && m.assessments.length > 0 && (
+                              <div><strong className="text-[var(--app-text)]">Asesmen:</strong> {m.assessments.join(', ')}</div>
+                            )}
+                          </div>
+                        ) : null}
                       </div>
                     ))}
                   </div>
@@ -1442,9 +1720,9 @@ export const AnalisisCPView: React.FC<AnalisisCPViewProps> = ({
                   <div className="font-bold text-[#2B4D5F] dark:text-[#7EB3CC] text-[11px] border-b border-[var(--app-border)] pb-1.5 tabular-nums">
                     Semester 2 (Genap) — {materialsSem2.length} Bab
                   </div>
-                  <div className="space-y-1.5">
+                  <div className="space-y-2">
                     {materialsSem2.map((m, idx) => (
-                      <div key={m.id || idx} className="p-2.5 rounded-lg bg-[var(--app-surface-muted)] border border-[var(--app-border)] space-y-0.5">
+                      <div key={m.id || idx} className="p-2.5 rounded-lg bg-[var(--app-surface-muted)] border border-[var(--app-border)] space-y-1.5">
                         <div className="flex items-center justify-between gap-2">
                           <span className="font-bold text-[var(--app-text)] text-[11px]">{m.essentialMaterial}</span>
                           <span className="text-[10px] font-mono text-emerald-700 dark:text-emerald-400 font-bold shrink-0 tabular-nums">{m.allocatedHours} JP</span>
@@ -1452,7 +1730,40 @@ export const AnalisisCPView: React.FC<AnalisisCPViewProps> = ({
                         {m.elementName && (
                           <div className="text-[10px] text-[#2B4D5F] dark:text-[#7EB3CC] font-semibold">Elemen: {m.elementName}</div>
                         )}
-                        <div className="text-[10px] text-[var(--app-text-muted)] leading-snug">{m.tpName}</div>
+                        {m.sourceCpQuote && (
+                          <div className="text-[10px] italic text-[var(--app-text-muted)] border-l-2 border-[#2B4D5F]/40 pl-2">
+                            "{m.sourceCpQuote}"
+                          </div>
+                        )}
+                        {m.tpList && m.tpList.length > 0 ? (
+                          <ul className="list-disc pl-4 space-y-0.5 text-[10px] text-[var(--app-text)]">
+                            {m.tpList.map((tp, tIdx) => (
+                              <li key={tIdx}>{tp}</li>
+                            ))}
+                          </ul>
+                        ) : (
+                          <div className="text-[10px] text-[var(--app-text-muted)] leading-snug">{m.tpName}</div>
+                        )}
+                        {m.learningExperiences && (
+                          <div className="text-[10px] text-[var(--app-text-muted)] pt-1 border-t border-[var(--app-border)] space-y-0.5">
+                            <div><strong className="text-[var(--app-text)]">Memahami:</strong> {m.learningExperiences.memahami}</div>
+                            <div><strong className="text-[var(--app-text)]">Mengaplikasi:</strong> {m.learningExperiences.mengaplikasi}</div>
+                            <div><strong className="text-[var(--app-text)]">Merefleksi:</strong> {m.learningExperiences.merefleksi}</div>
+                          </div>
+                        )}
+                        {(m.processSkills?.length || m.graduateDimensions?.length || m.assessments?.length) ? (
+                          <div className="text-[10px] text-[var(--app-text-muted)] space-y-0.5 pt-0.5">
+                            {m.processSkills && m.processSkills.length > 0 && (
+                              <div><strong className="text-[var(--app-text)]">Keterampilan Proses:</strong> {m.processSkills.join(', ')}</div>
+                            )}
+                            {m.graduateDimensions && m.graduateDimensions.length > 0 && (
+                              <div><strong className="text-[var(--app-text)]">Dimensi Profil Lulusan:</strong> {m.graduateDimensions.join(', ')}</div>
+                            )}
+                            {m.assessments && m.assessments.length > 0 && (
+                              <div><strong className="text-[var(--app-text)]">Asesmen:</strong> {m.assessments.join(', ')}</div>
+                            )}
+                          </div>
+                        ) : null}
                       </div>
                     ))}
                   </div>
@@ -1505,14 +1816,32 @@ export const AnalisisCPView: React.FC<AnalisisCPViewProps> = ({
                 <p className="text-xs text-[var(--app-text-muted)] leading-relaxed">
                   Dokumen Analisis Capaian Pembelajaran (CP) siap disusun sesuai elemen dan pembagian materi per semester. Klik tombol di bawah untuk menyusun perangkat ajar:
                 </p>
-                <div className="pt-2">
+                <div className="pt-2 flex flex-wrap items-center justify-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={handleGenerateDetailedReport}
+                    disabled={isGeneratingReport}
+                    className="px-4 py-2.5 bg-[#2B4D5F] hover:bg-[#1F3B4A] disabled:opacity-60 text-white rounded-xl text-xs font-bold transition flex items-center space-x-2 cursor-pointer"
+                  >
+                    {isGeneratingReport ? (
+                      <>
+                        <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                        <span>Menyusun Laporan Format A–D...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+                        <span>Susun Laporan CP (Format A–D)</span>
+                      </>
+                    )}
+                  </button>
                   <button
                     type="button"
                     onClick={() => setHasCompiledDoc(true)}
-                    className="px-5 py-2.5 bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white rounded-xl text-xs font-bold transition flex items-center space-x-2 mx-auto cursor-pointer"
+                    className="px-4 py-2.5 bg-[var(--app-surface-muted)] hover:border-[#2B4D5F] text-[var(--app-text)] border border-[var(--app-border)] rounded-xl text-xs font-semibold transition flex items-center space-x-2 cursor-pointer"
                   >
-                    <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-                    <span>Menyusun Perangkat Ajar</span>
+                    <FileText className="w-3.5 h-3.5" />
+                    <span>Pratinjau Dokumen Standar</span>
                   </button>
                 </div>
               </div>
@@ -1521,7 +1850,7 @@ export const AnalisisCPView: React.FC<AnalisisCPViewProps> = ({
             <>
               {/* Header Action Bar */}
               <div className="bg-[var(--app-surface)] border border-[var(--app-border)] rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center space-x-3">
+                <div className="flex flex-wrap items-center gap-3">
                   <span className="text-xs font-bold text-[var(--app-text)]">Lingkup Semester:</span>
                   <div className="flex items-center gap-1 p-1 bg-[var(--app-surface-muted)] rounded-xl border border-[var(--app-border)]">
                     <button
@@ -1558,6 +1887,35 @@ export const AnalisisCPView: React.FC<AnalisisCPViewProps> = ({
                       1 Tahun Pelajaran Penuh
                     </button>
                   </div>
+
+                  <button
+                    type="button"
+                    onClick={handleGenerateDetailedReport}
+                    disabled={isGeneratingReport}
+                    className="px-3 py-1.5 rounded-xl bg-[#2B4D5F] hover:bg-[#1F3B4A] disabled:opacity-60 text-white text-xs font-bold flex items-center space-x-1.5 transition cursor-pointer"
+                  >
+                    {isGeneratingReport ? (
+                      <>
+                        <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                        <span>Menyusun A–D...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+                        <span>Laporan Format A–D</span>
+                      </>
+                    )}
+                  </button>
+
+                  {aiReportMarkdown.trim() && (
+                    <button
+                      type="button"
+                      onClick={() => setPreferStandardPreview((prev) => !prev)}
+                      className="px-3 py-1.5 rounded-xl bg-[var(--app-surface-muted)] border border-[var(--app-border)] text-xs font-semibold text-[var(--app-text)] hover:border-[#2B4D5F] transition cursor-pointer"
+                    >
+                      {preferStandardPreview ? 'Lihat Laporan Format A–D' : 'Lihat Format Standar'}
+                    </button>
+                  )}
                 </div>
 
                 {/* Document Export Buttons */}
@@ -1604,11 +1962,18 @@ export const AnalisisCPView: React.FC<AnalisisCPViewProps> = ({
                 </div>
               </div>
 
+              {reportErrorMsg && (
+                <div className="p-3 rounded-xl bg-[var(--app-peach)] border border-[var(--app-peach-border)] text-xs text-[#16303E] dark:text-amber-200 flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 text-[var(--app-peach-ink)] shrink-0" />
+                  <span>{reportErrorMsg} (Menampilkan pratinjau dokumen standar.)</span>
+                </div>
+              )}
+
               {/* Document Renderer */}
               <div className="bg-[var(--app-surface)] border border-[var(--app-border)] rounded-2xl p-5">
                 <DocumentPdfPreview
                   title={`ANALISIS CAPAIAN PEMBELAJARAN (CP) - ${subject.toUpperCase()}`}
-                  markdownContent={previewMarkdown}
+                  markdownContent={activePreviewMarkdown}
                   subject={subject}
                   grade={grade}
                   level={level}
