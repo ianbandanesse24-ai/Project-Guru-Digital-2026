@@ -38,6 +38,7 @@ import { StorageService, addStorageListener } from '../lib/storage';
 import { ExportService } from '../lib/exportUtils';
 import { generateExpertCurriculumDocument } from '../lib/curriculumEngine';
 import { getSubjectPresetByGrade } from '../lib/subjectMaterialPresets';
+import { isSameSchoolLevelGroup, isSameSubjectName, resolvePhaseByLevelAndGrade } from '../lib/curriculumLevels';
 import { DocumentPdfPreview } from '../components/DocumentPdfPreview';
 import { CustomFormatSelector, CustomFormatConfig } from '../components/CustomFormatSelector';
 import { AlokasiWaktuParser, CustomAlokasiWaktuParseResult } from '../lib/alokasiWaktuParser';
@@ -152,14 +153,50 @@ export const AnalisisAlokasiWaktuView: React.FC<AnalisisAlokasiWaktuViewProps> =
       }
       const freshProfile = StorageService.getSchoolProfile();
       const freshMaster = StorageService.getActiveMasterCP();
-      if (freshProfile?.jpPerWeek) setJpPerWeek(Number(freshProfile.jpPerWeek));
-      if (freshMaster) {
-        if (freshMaster.subject) setSubject(freshMaster.subject);
-        if (freshMaster.level) setLevel(freshMaster.level as EducationLevel);
-        if (freshMaster.grade) setGrade(Number(freshMaster.grade));
-        if (freshMaster.jpPerWeek && !freshProfile?.jpPerWeek) setJpPerWeek(freshMaster.jpPerWeek);
-        if (freshMaster.materialsSem1) setMaterialsSem1(freshMaster.materialsSem1);
-        if (freshMaster.materialsSem2) setMaterialsSem2(freshMaster.materialsSem2);
+      const targetSub = freshProfile?.subject || freshMaster?.subject;
+      const targetLvl = ((freshProfile?.level || freshMaster?.level || 'SMA') as EducationLevel);
+      const targetGrd = Number(freshProfile?.grade || freshMaster?.grade || (targetLvl === 'SD' ? 4 : targetLvl === 'SMP' ? 7 : 10));
+      const targetPhs = freshProfile?.phase || resolvePhaseByLevelAndGrade(targetLvl, targetGrd);
+      const matched = targetSub
+        ? StorageService.findMasterCPEntry(targetSub, targetLvl, targetGrd, undefined, targetPhs)
+        : null;
+      const masterMatchesTarget = Boolean(
+        freshMaster &&
+          targetSub &&
+          isSameSubjectName(freshMaster.subject, targetSub) &&
+          isSameSchoolLevelGroup(freshMaster.level, targetLvl) &&
+          Number(freshMaster.grade) === targetGrd
+      );
+
+      if (matched || freshMaster || freshProfile) {
+        const effSub = matched?.subject || (masterMatchesTarget ? freshMaster?.subject : targetSub);
+        const effLvl = ((matched?.level || (masterMatchesTarget ? freshMaster?.level : targetLvl) || 'SMA') as EducationLevel);
+        const effGrd = Number(matched?.grade || (masterMatchesTarget ? freshMaster?.grade : targetGrd) || 10);
+        if (effSub) setSubject(effSub);
+        if (effLvl) setLevel(effLvl);
+        if (effGrd) setGrade(effGrd);
+
+        const effJp = Number(
+          freshProfile?.jpPerWeek ||
+            matched?.jpPerWeek ||
+            (masterMatchesTarget ? freshMaster?.jpPerWeek : 0) ||
+            freshKaldik.semester1?.jpPerWeek ||
+            3
+        );
+        if (effJp) setJpPerWeek(effJp);
+
+        const effSem1 = matched?.materialsSem1?.length
+          ? matched.materialsSem1
+          : masterMatchesTarget && freshMaster?.materialsSem1?.length
+          ? freshMaster.materialsSem1
+          : null;
+        const effSem2 = matched?.materialsSem2?.length
+          ? matched.materialsSem2
+          : masterMatchesTarget && freshMaster?.materialsSem2?.length
+          ? freshMaster.materialsSem2
+          : null;
+        if (effSem1) setMaterialsSem1(effSem1);
+        if (effSem2) setMaterialsSem2(effSem2);
       }
     };
 
@@ -167,12 +204,20 @@ export const AnalisisAlokasiWaktuView: React.FC<AnalisisAlokasiWaktuViewProps> =
     window.addEventListener('kaldik-updated', handleStorageUpdate);
     window.addEventListener('curriculum-parameters-synced', handleStorageUpdate);
     window.addEventListener('master-cp-updated', handleStorageUpdate);
+    window.addEventListener('master-cp-catalog-updated', handleStorageUpdate);
+    window.addEventListener('admin-cp-updated', handleStorageUpdate);
+    window.addEventListener('school-profile-updated', handleStorageUpdate);
+    window.addEventListener('curriculum-materials-changed', handleStorageUpdate);
 
     return () => {
       unsub();
       window.removeEventListener('kaldik-updated', handleStorageUpdate);
       window.removeEventListener('curriculum-parameters-synced', handleStorageUpdate);
       window.removeEventListener('master-cp-updated', handleStorageUpdate);
+      window.removeEventListener('master-cp-catalog-updated', handleStorageUpdate);
+      window.removeEventListener('admin-cp-updated', handleStorageUpdate);
+      window.removeEventListener('school-profile-updated', handleStorageUpdate);
+      window.removeEventListener('curriculum-materials-changed', handleStorageUpdate);
     };
   }, []);
 

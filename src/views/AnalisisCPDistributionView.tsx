@@ -47,7 +47,7 @@ import {
 import { StorageService, INITIAL_CP_DISTRIBUTIONS } from '../lib/storage';
 import { ExportService } from '../lib/exportUtils';
 import { getSubjectPresetByGrade } from '../lib/subjectMaterialPresets';
-import { getSchoolLevelGroup, isSameSubjectName, resolvePhaseByLevelAndGrade } from '../lib/curriculumLevels';
+import { getSchoolLevelGroup, isSameSchoolLevelGroup, isSameSubjectName, resolvePhaseByLevelAndGrade } from '../lib/curriculumLevels';
 import { CustomFormatSelector, CustomFormatConfig } from '../components/CustomFormatSelector';
 import { CPUploaderAndAnalyzer } from '../components/CPUploaderAndAnalyzer';
 import { generateExpertCurriculumDocument } from '../lib/curriculumEngine';
@@ -160,12 +160,16 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
 
     window.addEventListener('curriculum-parameters-synced', handleSyncEvent);
     window.addEventListener('master-cp-updated', handleSyncEvent);
+    window.addEventListener('master-cp-catalog-updated', handleSyncEvent);
+    window.addEventListener('admin-cp-updated', handleSyncEvent);
     window.addEventListener('school-profile-updated', handleSyncEvent);
     window.addEventListener('curriculum-materials-changed', handleSyncEvent);
 
     return () => {
       window.removeEventListener('curriculum-parameters-synced', handleSyncEvent);
       window.removeEventListener('master-cp-updated', handleSyncEvent);
+      window.removeEventListener('master-cp-catalog-updated', handleSyncEvent);
+      window.removeEventListener('admin-cp-updated', handleSyncEvent);
       window.removeEventListener('school-profile-updated', handleSyncEvent);
       window.removeEventListener('curriculum-materials-changed', handleSyncEvent);
     };
@@ -181,22 +185,50 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
     setCpReferences(loadedCpRefs);
     setActiveMasterCP(activeMaster);
 
-    if (activeMaster) {
-      setSelectedPlanId(activeMaster.id || 'master-plan');
-      setTeacherName(activeMaster.teacherName || schoolProfile?.teacherName || 'Guru Pengampu');
-      setTeacherNip((activeMaster as any).teacherNip || schoolProfile?.teacherNip || '');
-      setSubject(activeMaster.subject || schoolProfile?.subject || 'Fisika');
-      setSchoolName(activeMaster.schoolName || schoolProfile?.schoolName || 'Satuan Pendidikan');
-      setLevel(activeMaster.level || (schoolProfile?.level as SchoolLevel) || 'SMA');
-      setGrade(activeMaster.grade || schoolProfile?.grade || 10);
-      setPhase(activeMaster.phase || schoolProfile?.phase || 'Fase E');
-      setAcademicYear(activeMaster.academicYear || schoolProfile?.academicYear || '2026/2027');
-      setTotalHoursPerYear(activeMaster.totalHoursPerYear || 108);
-      setJpPerWeek(activeMaster.jpPerWeek || Number(schoolProfile?.jpPerWeek) || 3);
-      setTotalTPCount((activeMaster.materialsSem1?.length || 0) + (activeMaster.materialsSem2?.length || 0));
-      setCpText(activeMaster.cpText || schoolProfile?.cpText || '');
-      setMaterialsSem1(activeMaster.materialsSem1 || []);
-      setMaterialsSem2(activeMaster.materialsSem2 || []);
+    const targetSub = schoolProfile?.subject || activeMaster?.subject;
+    const targetLvl = ((schoolProfile?.level || activeMaster?.level || 'SMA') as SchoolLevel);
+    const targetGrd = Number(schoolProfile?.grade || activeMaster?.grade || (targetLvl === 'SD' ? 4 : targetLvl === 'SMP' ? 7 : 10));
+    const targetPhs = schoolProfile?.phase || resolvePhaseByLevelAndGrade(targetLvl, targetGrd);
+    const catalogMatch = targetSub
+      ? StorageService.findMasterCPEntry(targetSub, targetLvl, targetGrd, undefined, targetPhs)
+      : null;
+    const activeMatchesTarget = Boolean(
+      activeMaster &&
+        targetSub &&
+        isSameSubjectName(activeMaster.subject, targetSub) &&
+        isSameSchoolLevelGroup(activeMaster.level, targetLvl) &&
+        Number(activeMaster.grade) === targetGrd
+    );
+
+    if (catalogMatch || activeMaster) {
+      const effSub = catalogMatch?.subject || (activeMatchesTarget ? activeMaster!.subject : targetSub) || activeMaster!.subject || 'Fisika';
+      const effLvl = ((catalogMatch?.level || (activeMatchesTarget ? activeMaster!.level : targetLvl) || activeMaster!.level || 'SMA') as SchoolLevel);
+      const effGrd = Number(catalogMatch?.grade || (activeMatchesTarget ? activeMaster!.grade : targetGrd) || activeMaster!.grade || 10);
+      const effPhs = catalogMatch?.phase || resolvePhaseByLevelAndGrade(effLvl, effGrd);
+      const effSem1 =
+        (catalogMatch?.materialsSem1 && catalogMatch.materialsSem1.length > 0 ? catalogMatch.materialsSem1 : null) ||
+        (activeMatchesTarget ? activeMaster?.materialsSem1 : null) ||
+        [];
+      const effSem2 =
+        (catalogMatch?.materialsSem2 && catalogMatch.materialsSem2.length > 0 ? catalogMatch.materialsSem2 : null) ||
+        (activeMatchesTarget ? activeMaster?.materialsSem2 : null) ||
+        [];
+
+      setSelectedPlanId(activeMaster?.id || catalogMatch?.id || 'master-plan');
+      setTeacherName(schoolProfile?.teacherName || activeMaster?.teacherName || 'Guru Pengampu');
+      setTeacherNip(schoolProfile?.teacherNip || (activeMaster as any)?.teacherNip || '');
+      setSubject(effSub);
+      setSchoolName(schoolProfile?.schoolName || activeMaster?.schoolName || 'Satuan Pendidikan');
+      setLevel(effLvl);
+      setGrade(effGrd);
+      setPhase(effPhs);
+      setAcademicYear(schoolProfile?.academicYear || activeMaster?.academicYear || '2026/2027');
+      setTotalHoursPerYear(catalogMatch?.totalHoursPerYear || (activeMatchesTarget ? activeMaster?.totalHoursPerYear : 0) || 108);
+      setJpPerWeek(Number(schoolProfile?.jpPerWeek || catalogMatch?.jpPerWeek || (activeMatchesTarget ? activeMaster?.jpPerWeek : 0) || 3));
+      setTotalTPCount(effSem1.length + effSem2.length);
+      setCpText(catalogMatch?.cpText || (activeMatchesTarget ? activeMaster?.cpText : '') || schoolProfile?.cpText || '');
+      setMaterialsSem1(effSem1);
+      setMaterialsSem2(effSem2);
     } else if (loadedPlans.length > 0) {
       loadPlanIntoState(loadedPlans[0]);
     } else if (INITIAL_CP_DISTRIBUTIONS.length > 0) {
@@ -241,24 +273,34 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
   const handleSyncGradeMaterials = (targetGradeNum?: number, targetLevelStr?: SchoolLevel) => {
     const tgtGrade = targetGradeNum !== undefined ? targetGradeNum : (Number(grade) || 10);
     const tgtLevel = (targetLevelStr || level || 'SMA') as 'SMA' | 'SMP' | 'SD';
-    const preset = getSubjectPresetByGrade(subject || 'Fisika', tgtLevel, tgtGrade);
-    
-    setPhase(preset.phase);
-    setCpText(preset.cpSummary);
-    setTotalHoursPerYear(preset.totalHoursPerYear);
-    
-    const sem1WithIds: CPMaterialItem[] = preset.materialsSem1.map((m, idx) => ({
+    const tgtPhase = resolvePhaseByLevelAndGrade(tgtLevel, tgtGrade);
+    const catalogMatch = StorageService.findMasterCPEntry(subject || 'Fisika', tgtLevel, tgtGrade, undefined, tgtPhase);
+    const preset = getSubjectPresetByGrade(subject || 'Fisika', tgtLevel, tgtGrade, tgtPhase);
+    const useCatalog = Boolean(
+      catalogMatch &&
+        Number(catalogMatch.grade) === Number(tgtGrade) &&
+        ((catalogMatch.materialsSem1?.length || 0) > 0 || (catalogMatch.materialsSem2?.length || 0) > 0)
+    );
+
+    setPhase(useCatalog ? catalogMatch!.phase || tgtPhase : preset.phase);
+    setCpText(useCatalog ? catalogMatch!.cpText || preset.cpSummary : preset.cpSummary);
+    setTotalHoursPerYear(useCatalog ? catalogMatch!.totalHoursPerYear || preset.totalHoursPerYear : preset.totalHoursPerYear);
+
+    const rawSem1 = useCatalog ? catalogMatch!.materialsSem1 : preset.materialsSem1;
+    const rawSem2 = useCatalog ? catalogMatch!.materialsSem2 : preset.materialsSem2;
+
+    const sem1WithIds: CPMaterialItem[] = rawSem1.map((m, idx) => ({
       ...m,
-      id: `mat-1-${Date.now()}-${idx}`,
+      id: (m as Partial<CPMaterialItem>).id || `mat-1-${Date.now()}-${idx}`,
     }));
-    const sem2WithIds: CPMaterialItem[] = preset.materialsSem2.map((m, idx) => ({
+    const sem2WithIds: CPMaterialItem[] = rawSem2.map((m, idx) => ({
       ...m,
-      id: `mat-2-${Date.now()}-${idx}`,
+      id: (m as Partial<CPMaterialItem>).id || `mat-2-${Date.now()}-${idx}`,
     }));
 
     setMaterialsSem1(sem1WithIds);
     setMaterialsSem2(sem2WithIds);
-    showNotif(`Bab & Lingkup Materi berhasil disinkronkan otomatis untuk Kelas ${tgtGrade} (${preset.phase}) berdasarkan analisis Capaian Pembelajaran (CP)!`);
+    showNotif(`Bab & Lingkup Materi berhasil disinkronkan otomatis untuk Kelas ${tgtGrade} (${useCatalog ? catalogMatch!.phase || tgtPhase : preset.phase}) berdasarkan analisis Capaian Pembelajaran (CP)!`);
   };
 
   const handleGradeChange = (newGrade: number) => {
@@ -645,14 +687,17 @@ export const AnalisisCPDistributionView: React.FC<AnalisisCPDistributionViewProp
           essentialMaterials: ['Inkuiri Terbimbing', 'Proyek Saintifik'],
         }
       ],
+      analyzedSubjects: activeMasterCP?.analyzedSubjects,
+      slot: activeMasterCP?.slot || 'primary',
+      docNumber: activeMasterCP?.docNumber,
       executiveSummary: `Analisis CP ${subject} ${level} (${phase} Kelas ${grade}) oleh Guru ${teacherName} berhasil disinkronkan ke seluruh perangkat ajar. Terbagi atas ${materialsSem1.length} TP di Semester 1 (${totalSem1} JP) dan ${materialsSem2.length} TP di Semester 2 (${totalSem2} JP) dengan pendekatan Deep Learning 3 Pilar.`,
       uploadedByRole: activeMasterCP?.uploadedByRole,
       uploadedByName: activeMasterCP?.uploadedByName,
       syncStatus: 'synced',
       lastSyncedAt: new Date().toISOString(),
     };
-    StorageService.setActiveMasterCP(updatedMaster);
-    setActiveMasterCP(updatedMaster);
+    StorageService.setActiveMasterCP(updatedMaster, undefined, true);
+    setActiveMasterCP(StorageService.getActiveMasterCP() || updatedMaster);
 
     const currentProf = StorageService.getSchoolProfile();
     StorageService.saveSchoolProfile({

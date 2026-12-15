@@ -69,6 +69,7 @@ import {
 import {
   getSchoolLevelDisplay,
   getSchoolLevelGroup,
+  isSameSchoolLevelGroup,
   resolvePhaseByLevelAndGrade,
   isSameSubjectName,
 } from '../lib/curriculumLevels';
@@ -225,13 +226,19 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
 
     window.addEventListener('curriculum-parameters-synced', handleSyncEvent);
     window.addEventListener('master-cp-updated', handleSyncEvent);
+    window.addEventListener('master-cp-catalog-updated', handleSyncEvent);
+    window.addEventListener('admin-cp-updated', handleSyncEvent);
     window.addEventListener('school-profile-updated', handleSyncEvent);
+    window.addEventListener('curriculum-materials-changed', handleSyncEvent);
 
     return () => {
       isMounted = false;
       window.removeEventListener('curriculum-parameters-synced', handleSyncEvent);
       window.removeEventListener('master-cp-updated', handleSyncEvent);
+      window.removeEventListener('master-cp-catalog-updated', handleSyncEvent);
+      window.removeEventListener('admin-cp-updated', handleSyncEvent);
       window.removeEventListener('school-profile-updated', handleSyncEvent);
+      window.removeEventListener('curriculum-materials-changed', handleSyncEvent);
     };
   }, []);
 
@@ -258,26 +265,63 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
       if (schoolProfile.city) setCity(schoolProfile.city);
     }
 
-    if (activeMaster) {
+    const targetSub = schoolProfile?.subject || activeMaster?.subject;
+    const targetLvl = (schoolProfile?.level || activeMaster?.level || 'SMA') as SchoolLevel;
+    const targetGrd = Number(schoolProfile?.grade || activeMaster?.grade || (targetLvl === 'SD' ? 4 : targetLvl === 'SMP' ? 7 : 10));
+    const targetPhs = schoolProfile?.phase || resolvePhaseByLevelAndGrade(targetLvl, targetGrd);
+    const catalogMatch = targetSub
+      ? StorageService.findMasterCPEntry(targetSub, targetLvl, targetGrd, undefined, targetPhs)
+      : null;
+    const activeMatchesTarget = Boolean(
+      activeMaster &&
+        targetSub &&
+        isSameSubjectName(activeMaster.subject, targetSub) &&
+        isSameSchoolLevelGroup(activeMaster.level, targetLvl) &&
+        Number(activeMaster.grade) === targetGrd
+    );
+
+    if (catalogMatch || activeMaster) {
       setActiveMasterCP(activeMaster);
-      setSubject(activeMaster.subject);
-      setLevel(activeMaster.level);
-      setGrade(activeMaster.grade);
-      setPhase(activeMaster.phase);
-      if (activeMaster.academicYear) setAcademicYear(activeMaster.academicYear);
-      setTotalHoursPerYear(activeMaster.totalHoursPerYear);
-      setJpPerWeek(activeMaster.jpPerWeek);
-      if (activeMaster.timeAllocationPerWeek) {
+      const effectiveSub = catalogMatch?.subject || (activeMatchesTarget ? activeMaster!.subject : targetSub) || activeMaster!.subject;
+      const effectiveLvl = (catalogMatch?.level || (activeMatchesTarget ? activeMaster!.level : targetLvl) || activeMaster!.level) as SchoolLevel;
+      const effectiveGrd = Number(catalogMatch?.grade || (activeMatchesTarget ? activeMaster!.grade : targetGrd) || activeMaster!.grade);
+      const effectivePhs = catalogMatch?.phase || resolvePhaseByLevelAndGrade(effectiveLvl, effectiveGrd);
+
+      setSubject(effectiveSub);
+      setLevel(effectiveLvl);
+      setGrade(effectiveGrd);
+      setPhase(effectivePhs);
+      if (schoolProfile?.academicYear || activeMaster?.academicYear) {
+        setAcademicYear(schoolProfile?.academicYear || activeMaster?.academicYear || '2026/2027');
+      }
+      const effHours = catalogMatch?.totalHoursPerYear || (activeMatchesTarget ? activeMaster?.totalHoursPerYear : 0) || 108;
+      const effJp = Number(schoolProfile?.jpPerWeek || catalogMatch?.jpPerWeek || (activeMatchesTarget ? activeMaster?.jpPerWeek : 0) || Math.round(effHours / 36) || 3);
+      setTotalHoursPerYear(effHours);
+      setJpPerWeek(effJp);
+      if (schoolProfile?.timeAllocationPerWeek) {
+        setTimeAllocationPerWeek(schoolProfile.timeAllocationPerWeek);
+      } else if (activeMaster?.timeAllocationPerWeek && activeMatchesTarget) {
         setTimeAllocationPerWeek(activeMaster.timeAllocationPerWeek);
       } else {
-        setTimeAllocationPerWeek(activeMaster.level === 'SD' ? '35 Menit' : activeMaster.level === 'SMP' ? '40 Menit' : '45 Menit');
+        setTimeAllocationPerWeek(effectiveLvl === 'SD' ? '35 Menit' : effectiveLvl === 'SMP' ? '40 Menit' : '45 Menit');
       }
-      if (activeMaster.cpText) setCpText(activeMaster.cpText);
-      const sem1 = (activeMaster.materialsSem1 || []).map((m) => ({
+      const effCpText = catalogMatch?.cpText || (activeMatchesTarget ? activeMaster?.cpText : '') || schoolProfile?.cpText || '';
+      if (effCpText) setCpText(effCpText);
+
+      const rawSem1 =
+        (catalogMatch?.materialsSem1 && catalogMatch.materialsSem1.length > 0 ? catalogMatch.materialsSem1 : null) ||
+        (activeMatchesTarget ? activeMaster?.materialsSem1 : null) ||
+        [];
+      const rawSem2 =
+        (catalogMatch?.materialsSem2 && catalogMatch.materialsSem2.length > 0 ? catalogMatch.materialsSem2 : null) ||
+        (activeMatchesTarget ? activeMaster?.materialsSem2 : null) ||
+        [];
+
+      const sem1 = rawSem1.map((m) => ({
         ...m,
         tpCount: m.tpCount || countTPsInText(m.tpName) || 1,
       }));
-      const sem2 = (activeMaster.materialsSem2 || []).map((m) => ({
+      const sem2 = rawSem2.map((m) => ({
         ...m,
         tpCount: m.tpCount || countTPsInText(m.tpName) || 1,
       }));
@@ -471,7 +515,10 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
     const nextSubject = matchedCurrent?.subject || masterForLvl[0]?.subject || '';
     setSubject(nextSubject);
 
-    const matchedMaster = matchedCurrent || masterForLvl[0] || null;
+    const calibratedMatch = nextSubject
+      ? StorageService.findMasterCPEntry(nextSubject, newLvl, defaultGrade)
+      : null;
+    const matchedMaster = calibratedMatch || matchedCurrent || masterForLvl[0] || null;
 
     if (
       matchedMaster &&
@@ -832,7 +879,7 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
         uploadedByRole: currentUser?.role,
         uploadedByName: currentUser?.name,
       };
-      StorageService.setActiveMasterCP(updatedMaster);
+      StorageService.setActiveMasterCP(updatedMaster, undefined, true);
       setActiveMasterCP(StorageService.getActiveMasterCP() || updatedMaster);
 
       showNotif(`Berhasil mengunggah & mengekstraksi berkas "${file.name}" (${(file.size / 1024).toFixed(1)} KB). Capaian Pembelajaran terpasang!`);
@@ -999,7 +1046,7 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
     };
 
     // Save to Master CP & School Profile
-    StorageService.setActiveMasterCP(masterCPData);
+    StorageService.setActiveMasterCP(masterCPData, undefined, true);
     setActiveMasterCP(StorageService.getActiveMasterCP() || masterCPData);
 
     const updatedProfile: SchoolProfile = {
@@ -1162,7 +1209,7 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
       syncStatus: 'synced',
       lastSyncedAt: new Date().toISOString(),
     };
-    StorageService.setActiveMasterCP(updatedMaster);
+    StorageService.setActiveMasterCP(updatedMaster, undefined, true);
     setActiveMasterCP(StorageService.getActiveMasterCP() || updatedMaster);
 
     setTimeout(() => {

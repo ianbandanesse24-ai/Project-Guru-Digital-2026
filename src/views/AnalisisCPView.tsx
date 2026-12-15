@@ -62,6 +62,8 @@ import {
   resolvePhaseByLevelAndGrade,
   TIERED_SCHOOL_LEVEL_CARDS,
   getSchoolLevelGroup,
+  isSameSchoolLevelGroup,
+  isSameSubjectName,
   type SchoolLevelGroup,
 } from '../lib/curriculumLevels';
 import {
@@ -94,25 +96,36 @@ export const AnalisisCPView: React.FC<AnalisisCPViewProps> = ({
     StorageService.getActiveMasterCP()
   );
 
-  const [subject, setSubject] = useState<string>(
-    activeMasterCP?.subject || schoolProfile.subject || 'Fisika'
-  );
-  const [level, setLevel] = useState<SchoolLevel>(
-    (activeMasterCP?.level as SchoolLevel) || (schoolProfile.level as SchoolLevel) || 'SMA'
-  );
-  const [grade, setGrade] = useState<number>(
-    Number(activeMasterCP?.grade || schoolProfile.grade) || 10
-  );
-  const [phase, setPhase] = useState<string>(
+  const initialTargetSub = schoolProfile.subject || activeMasterCP?.subject || 'Fisika';
+  const initialTargetLvl = (schoolProfile.level as SchoolLevel) || (activeMasterCP?.level as SchoolLevel) || 'SMA';
+  const initialTargetGrd = Number(schoolProfile.grade || activeMasterCP?.grade) || 10;
+  const initialTargetPhs =
+    schoolProfile.phase ||
     activeMasterCP?.phase ||
-      schoolProfile.phase ||
-      (grade === 10 ? 'Fase E' : grade > 10 ? 'Fase F' : grade >= 7 ? 'Fase D' : 'Fase A/B/C')
+    resolvePhaseByLevelAndGrade(initialTargetLvl, initialTargetGrd);
+  const initialMatchedEntry = StorageService.findMasterCPEntry(
+    initialTargetSub,
+    initialTargetLvl,
+    initialTargetGrd,
+    undefined,
+    initialTargetPhs
   );
+  const activeMatchesInitial = Boolean(
+    activeMasterCP &&
+      isSameSubjectName(activeMasterCP.subject, initialTargetSub) &&
+      isSameSchoolLevelGroup(activeMasterCP.level, initialTargetLvl) &&
+      Number(activeMasterCP.grade) === initialTargetGrd
+  );
+
+  const [subject, setSubject] = useState<string>(initialMatchedEntry?.subject || initialTargetSub);
+  const [level, setLevel] = useState<SchoolLevel>((initialMatchedEntry?.level as SchoolLevel) || initialTargetLvl);
+  const [grade, setGrade] = useState<number>(Number(initialMatchedEntry?.grade || initialTargetGrd));
+  const [phase, setPhase] = useState<string>(initialMatchedEntry?.phase || initialTargetPhs);
   const [academicYear, setAcademicYear] = useState<string>(
-    activeMasterCP?.academicYear || schoolProfile.academicYear || '2025/2026'
+    schoolProfile.academicYear || activeMasterCP?.academicYear || '2026/2027'
   );
   const [jpPerWeek, setJpPerWeek] = useState<number>(
-    activeMasterCP?.jpPerWeek || Number(schoolProfile.jpPerWeek) || 3
+    Number(schoolProfile.jpPerWeek || initialMatchedEntry?.jpPerWeek || (activeMatchesInitial ? activeMasterCP?.jpPerWeek : 0)) || 3
   );
 
   // Custom Format Configuration (Persistent in localStorage & storage)
@@ -132,7 +145,8 @@ export const AnalisisCPView: React.FC<AnalisisCPViewProps> = ({
 
   // CP Text & Elements State
   const [cpText, setCpText] = useState<string>(() => {
-    if (activeMasterCP?.cpText) return activeMasterCP.cpText;
+    if (initialMatchedEntry?.cpText) return initialMatchedEntry.cpText;
+    if (activeMatchesInitial && activeMasterCP?.cpText) return activeMasterCP.cpText;
     const preset = getSubjectPresetByGrade(subject, level, grade);
     return preset.cpSummary || 'Peserta didik mampu memahami dan menganalisis capaian pembelajaran dengan pendekatan Deep Learning (Mindful, Meaningful, Joyful).';
   });
@@ -140,7 +154,8 @@ export const AnalisisCPView: React.FC<AnalisisCPViewProps> = ({
   const [elements, setElements] = useState<
     { name: string; description: string; competencies?: string[]; essentialMaterials?: string[] }[]
   >(() => {
-    if (activeMasterCP?.elements && activeMasterCP.elements.length > 0) return activeMasterCP.elements;
+    if (initialMatchedEntry?.elements && initialMatchedEntry.elements.length > 0) return initialMatchedEntry.elements;
+    if (activeMatchesInitial && activeMasterCP?.elements && activeMasterCP.elements.length > 0) return activeMasterCP.elements;
     const preset = getSubjectPresetByGrade(subject, level, grade);
     return (
       preset.elements || [
@@ -162,10 +177,13 @@ export const AnalisisCPView: React.FC<AnalisisCPViewProps> = ({
 
   // Materials for Semester 1 & 2
   const [materialsSem1, setMaterialsSem1] = useState<CPMaterialItem[]>(() => {
+    if (initialMatchedEntry?.materialsSem1 && initialMatchedEntry.materialsSem1.length > 0) {
+      return initialMatchedEntry.materialsSem1;
+    }
     if (
+      activeMatchesInitial &&
       activeMasterCP?.materialsSem1 &&
-      activeMasterCP.materialsSem1.length > 0 &&
-      Number(activeMasterCP.grade) === Number(grade)
+      activeMasterCP.materialsSem1.length > 0
     ) {
       return activeMasterCP.materialsSem1;
     }
@@ -174,10 +192,13 @@ export const AnalisisCPView: React.FC<AnalisisCPViewProps> = ({
   });
 
   const [materialsSem2, setMaterialsSem2] = useState<CPMaterialItem[]>(() => {
+    if (initialMatchedEntry?.materialsSem2 && initialMatchedEntry.materialsSem2.length > 0) {
+      return initialMatchedEntry.materialsSem2;
+    }
     if (
+      activeMatchesInitial &&
       activeMasterCP?.materialsSem2 &&
-      activeMasterCP.materialsSem2.length > 0 &&
-      Number(activeMasterCP.grade) === Number(grade)
+      activeMasterCP.materialsSem2.length > 0
     ) {
       return activeMasterCP.materialsSem2;
     }
@@ -225,22 +246,68 @@ export const AnalisisCPView: React.FC<AnalisisCPViewProps> = ({
   // Sync state with storage updates
   useEffect(() => {
     const handleStorageUpdate = () => {
+      const freshProfile = StorageService.getSchoolProfile();
       const freshMaster = StorageService.getActiveMasterCP();
+      const targetSub = freshProfile?.subject || freshMaster?.subject;
+      const targetLvl = (freshProfile?.level || freshMaster?.level || 'SMA') as SchoolLevel;
+      const targetGrd = Number(freshProfile?.grade || freshMaster?.grade || (targetLvl === 'SD' ? 4 : targetLvl === 'SMP' ? 7 : 10));
+      const targetPhs = freshProfile?.phase || resolvePhaseByLevelAndGrade(targetLvl, targetGrd);
+      const matched = targetSub
+        ? StorageService.findMasterCPEntry(targetSub, targetLvl, targetGrd, undefined, targetPhs)
+        : null;
+      const masterMatchesTarget = Boolean(
+        freshMaster &&
+          targetSub &&
+          isSameSubjectName(freshMaster.subject, targetSub) &&
+          isSameSchoolLevelGroup(freshMaster.level, targetLvl) &&
+          Number(freshMaster.grade) === targetGrd
+      );
+
       if (freshMaster) {
         setActiveMasterCP(freshMaster);
-        if (freshMaster.subject) setSubject(freshMaster.subject);
-        if (freshMaster.level) setLevel(freshMaster.level as SchoolLevel);
-        if (freshMaster.grade) setGrade(Number(freshMaster.grade));
-        if (freshMaster.phase) setPhase(freshMaster.phase);
-        if (freshMaster.jpPerWeek) setJpPerWeek(freshMaster.jpPerWeek);
-        if (freshMaster.cpText) setCpText(freshMaster.cpText);
-        if (freshMaster.elements && freshMaster.elements.length > 0) setElements(freshMaster.elements);
-        if (freshMaster.materialsSem1 && freshMaster.materialsSem1.length > 0) setMaterialsSem1(freshMaster.materialsSem1);
-        if (freshMaster.materialsSem2 && freshMaster.materialsSem2.length > 0) setMaterialsSem2(freshMaster.materialsSem2);
         if (freshMaster.analyzedSubjects && freshMaster.analyzedSubjects.length > 0) {
           setAnalyzedSubjects(freshMaster.analyzedSubjects);
         }
-        if (freshMaster.structuredAnalysis) {
+      }
+
+      if (matched || freshMaster) {
+        const effSub = matched?.subject || (masterMatchesTarget ? freshMaster!.subject : targetSub) || freshMaster!.subject;
+        const effLvl = (matched?.level || (masterMatchesTarget ? freshMaster!.level : targetLvl) || freshMaster!.level) as SchoolLevel;
+        const effGrd = Number(matched?.grade || (masterMatchesTarget ? freshMaster!.grade : targetGrd) || freshMaster!.grade);
+        const effPhs = matched?.phase || resolvePhaseByLevelAndGrade(effLvl, effGrd);
+
+        if (effSub) setSubject(effSub);
+        if (effLvl) setLevel(effLvl);
+        if (effGrd) setGrade(effGrd);
+        if (effPhs) setPhase(effPhs);
+
+        const effJp = Number(freshProfile?.jpPerWeek || matched?.jpPerWeek || (masterMatchesTarget ? freshMaster?.jpPerWeek : 0) || 3);
+        if (effJp) setJpPerWeek(effJp);
+
+        const effCp = matched?.cpText || (masterMatchesTarget ? freshMaster?.cpText : '');
+        if (effCp) setCpText(effCp);
+
+        const effElements = matched?.elements?.length
+          ? matched.elements
+          : masterMatchesTarget && freshMaster?.elements?.length
+          ? freshMaster.elements
+          : null;
+        if (effElements) setElements(effElements);
+
+        const effSem1 = matched?.materialsSem1?.length
+          ? matched.materialsSem1
+          : masterMatchesTarget && freshMaster?.materialsSem1?.length
+          ? freshMaster.materialsSem1
+          : null;
+        const effSem2 = matched?.materialsSem2?.length
+          ? matched.materialsSem2
+          : masterMatchesTarget && freshMaster?.materialsSem2?.length
+          ? freshMaster.materialsSem2
+          : null;
+        if (effSem1) setMaterialsSem1(effSem1);
+        if (effSem2) setMaterialsSem2(effSem2);
+
+        if (masterMatchesTarget && freshMaster?.structuredAnalysis) {
           setStructuredAnalysis(freshMaster.structuredAnalysis);
         }
       }
@@ -248,12 +315,20 @@ export const AnalisisCPView: React.FC<AnalisisCPViewProps> = ({
 
     const unsub = addStorageListener(handleStorageUpdate);
     window.addEventListener('master-cp-updated', handleStorageUpdate);
+    window.addEventListener('master-cp-catalog-updated', handleStorageUpdate);
+    window.addEventListener('admin-cp-updated', handleStorageUpdate);
+    window.addEventListener('school-profile-updated', handleStorageUpdate);
     window.addEventListener('curriculum-parameters-synced', handleStorageUpdate);
+    window.addEventListener('curriculum-materials-changed', handleStorageUpdate);
 
     return () => {
       unsub();
       window.removeEventListener('master-cp-updated', handleStorageUpdate);
+      window.removeEventListener('master-cp-catalog-updated', handleStorageUpdate);
+      window.removeEventListener('admin-cp-updated', handleStorageUpdate);
+      window.removeEventListener('school-profile-updated', handleStorageUpdate);
       window.removeEventListener('curriculum-parameters-synced', handleStorageUpdate);
+      window.removeEventListener('curriculum-materials-changed', handleStorageUpdate);
     };
   }, []);
 
@@ -640,8 +715,8 @@ export const AnalisisCPView: React.FC<AnalisisCPViewProps> = ({
       updatedAt: new Date().toISOString(),
     };
 
-    StorageService.setActiveMasterCP(updatedMaster);
-    setActiveMasterCP(updatedMaster);
+    StorageService.setActiveMasterCP(updatedMaster, undefined, true);
+    setActiveMasterCP(StorageService.getActiveMasterCP() || updatedMaster);
 
     if (structuredAnalysis && structuredAnalysis.bab.length > 0) {
       const mdSummary = structuredAnalysis.bab

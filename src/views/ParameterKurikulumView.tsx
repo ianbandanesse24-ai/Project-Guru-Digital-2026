@@ -134,15 +134,52 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
     }
   }, [initialTab]);
 
-  // Core state
-  const initialLevel: SchoolLevel = (masterCP?.level as SchoolLevel) || (schoolProfile?.level as SchoolLevel) || 'SMA';
-  const initialCatalogSubject = StorageService.getSubjectsFromMasterCPByLevel(initialLevel)[0]?.subject || '';
-  const initialSubject = masterCP?.subject || initialCatalogSubject || schoolProfile?.subject || '';
+  // Core state — dahulukan direktori CP hasil analisis Admin jika tersedia; kosong bersih jika CP baru direset
+  const hasUploadedCPCatalog = StorageService.getAllSubjectsFromBothCPs().all.length > 0;
+  const initialLevel: SchoolLevel =
+    (schoolProfile?.level as SchoolLevel) || (masterCP?.level as SchoolLevel) || 'SMA';
+  const initialLevelSubjects = StorageService.getSubjectsFromMasterCPByLevel(initialLevel);
+  const initialProfileSubInCatalog = schoolProfile?.subject
+    ? initialLevelSubjects.some((s) => isSameSubjectName(s.subject, schoolProfile.subject))
+    : false;
+  const initialSubject =
+    (initialProfileSubInCatalog ? schoolProfile.subject : '') ||
+    initialLevelSubjects[0]?.subject ||
+    (masterCP?.subject && (!hasUploadedCPCatalog || masterCP.level === initialLevel)
+      ? masterCP.subject
+      : '') ||
+    (!hasUploadedCPCatalog ? schoolProfile?.subject || '' : '');
+
+  const initialValidGrades = getGradeOptionsByLevel(initialLevel).map((g) => g.grade);
+  const initialGrade = (() => {
+    const profGrade = Number(schoolProfile?.grade);
+    if (profGrade && initialValidGrades.includes(profGrade)) return profGrade;
+    const masterGrade = Number(masterCP?.grade);
+    if (masterGrade && initialValidGrades.includes(masterGrade)) return masterGrade;
+    return (
+      SCHOOL_LEVEL_OPTIONS.find((o) => o.level === initialLevel)?.defaultGrade ||
+      initialValidGrades[0] ||
+      10
+    );
+  })();
+  const initialPhase = resolvePhaseByLevelAndGrade(initialLevel, initialGrade);
+  const initialMatchedEntry = initialSubject
+    ? StorageService.findMasterCPEntry(
+        initialSubject,
+        initialLevel,
+        initialGrade,
+        undefined,
+        initialPhase
+      )
+    : null;
+
   const [subject, setSubject] = useState<string>(initialSubject);
   const [level, setLevel] = useState<SchoolLevel>(initialLevel);
-  const [grade, setGrade] = useState<number>(Number(masterCP?.grade) || Number(schoolProfile?.grade) || 10);
-  const [phase, setPhase] = useState<string>(masterCP?.phase || schoolProfile?.phase || 'Fase E');
-  const [jpPerWeek, setJpPerWeek] = useState<number>(masterCP?.jpPerWeek || schoolProfile?.jpPerWeek || 3);
+  const [grade, setGrade] = useState<number>(initialGrade);
+  const [phase, setPhase] = useState<string>(initialPhase);
+  const [jpPerWeek, setJpPerWeek] = useState<number>(
+    initialMatchedEntry?.jpPerWeek || masterCP?.jpPerWeek || schoolProfile?.jpPerWeek || 3
+  );
   const [timeAllocationPerWeek, setTimeAllocationPerWeek] = useState<string>(
     masterCP?.timeAllocationPerWeek || schoolProfile?.timeAllocationPerWeek || '2 x 45 Menit'
   );
@@ -176,24 +213,31 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
     };
   };
 
-  // Materials state (Semester 1 & Semester 2) — selalu disesuaikan dengan tingkatan kelas aktif, dengan BAB & Lingkup Materi terpisah
+  // Materials state (Semester 1 & Semester 2) — selalu disesuaikan dengan tingkatan sekolah, jenjang kelas & analisis CP Admin
   const [materialsSem1, setMaterialsSem1] = useState<CPMaterialItem[]>(() => {
-    const initGrade = Number(masterCP?.grade) || Number(schoolProfile?.grade) || 10;
+    if (!initialSubject) return [];
+    if (
+      initialMatchedEntry &&
+      ((initialMatchedEntry.materialsSem1?.length || 0) > 0 ||
+        (initialMatchedEntry.materialsSem2?.length || 0) > 0)
+    ) {
+      return normalizeChapterList(initialMatchedEntry.materialsSem1 || [], 0);
+    }
     if (
       masterCP?.materialsSem1 &&
       masterCP.materialsSem1.length > 0 &&
-      Number(masterCP.grade) === initGrade &&
+      Number(masterCP.grade) === initialGrade &&
       isSameSubjectName(masterCP.subject, initialSubject)
     ) {
       return normalizeChapterList(masterCP.materialsSem1, 0);
     }
-    if (!initialSubject) return [];
+    if (hasUploadedCPCatalog) return [];
     const preset = getSubjectPresetByGrade(
       initialSubject,
       initialLevel as EducationLevel,
-      initGrade,
-      masterCP?.phase,
-      getCPContextFor(initialSubject, initialLevel, initGrade, masterCP?.phase)
+      initialGrade,
+      initialPhase,
+      getCPContextFor(initialSubject, initialLevel, initialGrade, initialPhase)
     );
     return normalizeChapterList(
       (preset.materialsSem1 || []).map((m, idx) => ({ ...m, id: `mat-1-${idx + 1}` })),
@@ -202,23 +246,33 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
   });
 
   const [materialsSem2, setMaterialsSem2] = useState<CPMaterialItem[]>(() => {
-    const initGrade = Number(masterCP?.grade) || Number(schoolProfile?.grade) || 10;
+    if (!initialSubject) return [];
+    if (
+      initialMatchedEntry &&
+      ((initialMatchedEntry.materialsSem1?.length || 0) > 0 ||
+        (initialMatchedEntry.materialsSem2?.length || 0) > 0)
+    ) {
+      return normalizeChapterList(
+        initialMatchedEntry.materialsSem2 || [],
+        initialMatchedEntry.materialsSem1?.length || 0
+      );
+    }
     if (
       masterCP?.materialsSem2 &&
       masterCP.materialsSem2.length > 0 &&
-      Number(masterCP.grade) === initGrade &&
+      Number(masterCP.grade) === initialGrade &&
       isSameSubjectName(masterCP.subject, initialSubject)
     ) {
       const sem1Count = masterCP.materialsSem1?.length || 0;
       return normalizeChapterList(masterCP.materialsSem2, sem1Count);
     }
-    if (!initialSubject) return [];
+    if (hasUploadedCPCatalog) return [];
     const preset = getSubjectPresetByGrade(
       initialSubject,
       initialLevel as EducationLevel,
-      initGrade,
-      masterCP?.phase,
-      getCPContextFor(initialSubject, initialLevel, initGrade, masterCP?.phase)
+      initialGrade,
+      initialPhase,
+      getCPContextFor(initialSubject, initialLevel, initialGrade, initialPhase)
     );
     const sem1Count = preset.materialsSem1?.length || 0;
     return normalizeChapterList(
@@ -227,8 +281,8 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
     );
   });
 
-  // UI tabs & states
-  const [activeSemTab, setActiveSemTab] = useState<'sem1' | 'sem2' | 'both'>('sem1');
+  // UI tabs & states — default ke 'both' agar Bab & Lingkup Materi Semester 1 dan 2 langsung terlihat jelas
+  const [activeSemTab, setActiveSemTab] = useState<'sem1' | 'sem2' | 'both'>('both');
   const [viewCombinedText, setViewCombinedText] = useState<{ [key: string]: boolean }>({});
   const [saveToast, setSaveToast] = useState<string | null>(null);
   const [showResetModal, setShowResetModal] = useState(false);
@@ -241,7 +295,14 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
   const [directoryCategoryFilter, setDirectoryCategoryFilter] = useState<'all' | 'wajib' | 'pilihan'>('all');
   const [directorySearch, setDirectorySearch] = useState('');
   const [showCPDirectory, setShowCPDirectory] = useState(false);
+  const [mappingLevelTab, setMappingLevelTab] = useState<'ALL' | 'SD' | 'SMP' | 'SMA'>('ALL');
+  const [mappingGradeFilter, setMappingGradeFilter] = useState<number | 'ALL'>('ALL');
+  const [mappingSlotFilter, setMappingSlotFilter] = useState<'all' | 'primary' | 'agama'>('all');
+  const [mappingSearch, setMappingSearch] = useState('');
+  const [mappingSelectedGrades, setMappingSelectedGrades] = useState<Record<string, number>>({});
+  const [showLevelMappingPanel, setShowLevelMappingPanel] = useState(true);
   const isSyncingFromSelfRef = React.useRef(false);
+  const hasUserEditedRef = React.useRef(false);
 
   // Modal for adding chapter with automatic TP generation according to taught material
   const [addChapterModalSem, setAddChapterModalSem] = useState<1 | 2 | null>(null);
@@ -265,10 +326,20 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
     return StorageService.getAllSubjectsFromBothCPs();
   }, [level, subject, catalogVersion]);
 
+  // Pemetaan lengkap Mata Pelajaran, BAB & Lingkup Materi Semester 1 & 2 per Tingkatan SD, SMP, SMA
+  const levelCurriculumMapping = useMemo(() => {
+    return StorageService.getCurriculumMappingByLevel();
+  }, [catalogVersion, subject, level, grade]);
+
   const activeCPSubjectMatch = useMemo(() => {
     const clean = subject.trim().toLowerCase();
     return cpMasterSubjects.find((s) => s.subject.trim().toLowerCase() === clean) || null;
   }, [cpMasterSubjects, subject]);
+
+  const activeCPGradeEntry = useMemo(() => {
+    if (!subject.trim()) return null;
+    return StorageService.findMasterCPEntry(subject, level, grade, undefined, phase);
+  }, [subject, level, grade, phase, catalogVersion]);
 
   const levelDisplay = useMemo(() => getSchoolLevelDisplay(level, grade), [level, grade]);
   const currentLevelGroup = getSchoolLevelGroup(level);
@@ -282,17 +353,65 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
     ]).then(([catalogRes]) => {
       if (!isMounted) return;
       setCatalogVersion((v) => v + 1);
-      if (catalogRes?.activeMasterCP && !isSyncingFromSelfRef.current) {
-        const updated = catalogRes.activeMasterCP;
-        if (updated.subject && !StorageService.getSchoolProfile().subject) {
-          setSubject(updated.subject);
-          if (updated.level) setLevel(updated.level as SchoolLevel);
-          if (updated.grade) setGrade(Number(updated.grade));
-          if (updated.phase) setPhase(updated.phase);
-          if (updated.jpPerWeek) setJpPerWeek(Number(updated.jpPerWeek));
-          if (updated.timeAllocationPerWeek) setTimeAllocationPerWeek(updated.timeAllocationPerWeek);
-          setMaterialsSem1(normalizeChapterList(updated.materialsSem1 || [], 0));
-          setMaterialsSem2(normalizeChapterList(updated.materialsSem2 || [], (updated.materialsSem1 || []).length));
+      if (isSyncingFromSelfRef.current) return;
+
+      const latestAll = StorageService.getAllSubjectsFromBothCPs().all;
+      const serverEmpty =
+        !catalogRes?.activeMasterCP &&
+        (!catalogRes?.catalog || catalogRes.catalog.length === 0) &&
+        latestAll.length === 0;
+
+      if (serverEmpty) {
+        if (!StorageService.getSchoolProfile().subject) {
+          hasUserEditedRef.current = false;
+          setSubject('');
+          setMaterialsSem1([]);
+          setMaterialsSem2([]);
+        }
+        return;
+      }
+
+      if (latestAll.length > 0 || catalogRes?.activeMasterCP) {
+        const curProf = StorageService.getSchoolProfile();
+        const targetLvl = (curProf?.level as SchoolLevel) || (catalogRes?.activeMasterCP?.level as SchoolLevel) || level;
+        const validGrds = getGradeOptionsByLevel(targetLvl).map((g) => g.grade);
+        const targetGrd =
+          curProf?.grade && validGrds.includes(Number(curProf.grade))
+            ? Number(curProf.grade)
+            : Number(catalogRes?.activeMasterCP?.grade) || validGrds[0] || grade;
+        const targetPh = resolvePhaseByLevelAndGrade(targetLvl, targetGrd);
+        const lvlSubs = StorageService.getSubjectsFromMasterCPByLevel(targetLvl);
+        const targetSub =
+          (curProf?.subject && lvlSubs.some((s) => isSameSubjectName(s.subject, curProf.subject))
+            ? curProf.subject
+            : '') ||
+          lvlSubs[0]?.subject ||
+          catalogRes?.activeMasterCP?.subject ||
+          '';
+
+        if (targetSub) {
+          const matched = StorageService.findMasterCPEntry(
+            targetSub,
+            targetLvl,
+            targetGrd,
+            undefined,
+            targetPh
+          );
+          const source = matched || catalogRes?.activeMasterCP;
+          if (source && !hasUserEditedRef.current) {
+            setLevel(targetLvl);
+            setSubject(targetSub);
+            setGrade(targetGrd);
+            setPhase(targetPh);
+            if (source.jpPerWeek) setJpPerWeek(Number(source.jpPerWeek));
+            if (catalogRes?.activeMasterCP?.timeAllocationPerWeek) {
+              setTimeAllocationPerWeek(catalogRes.activeMasterCP.timeAllocationPerWeek);
+            }
+            const nextS1 = normalizeChapterList(source.materialsSem1 || [], 0);
+            const nextS2 = normalizeChapterList(source.materialsSem2 || [], nextS1.length);
+            setMaterialsSem1(nextS1);
+            setMaterialsSem2(nextS2);
+          }
         }
       }
     }).catch(() => {});
@@ -302,15 +421,55 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
       if (isSyncingFromSelfRef.current) return;
       const rawDetail = customDetail?.detail;
       const updated = (rawDetail?.masterCP || rawDetail) || StorageService.getActiveMasterCP();
-      if (updated && (updated.subject || updated.level)) {
-        if (updated.subject) setSubject(updated.subject);
-        if (updated.level) setLevel((updated.level as SchoolLevel));
-        if (updated.grade) setGrade(Number(updated.grade));
-        if (updated.phase) setPhase(updated.phase);
-        if (updated.jpPerWeek) setJpPerWeek(Number(updated.jpPerWeek));
-        if (updated.timeAllocationPerWeek) setTimeAllocationPerWeek(updated.timeAllocationPerWeek);
-        setMaterialsSem1(normalizeChapterList(updated.materialsSem1 || [], 0));
-        setMaterialsSem2(normalizeChapterList(updated.materialsSem2 || [], (updated.materialsSem1 || []).length));
+      const latestAll = StorageService.getAllSubjectsFromBothCPs().all;
+      if (!updated && latestAll.length === 0) {
+        hasUserEditedRef.current = false;
+        setSubject('');
+        setMaterialsSem1([]);
+        setMaterialsSem2([]);
+        return;
+      }
+
+      const curProf = StorageService.getSchoolProfile();
+      const targetLvl = (curProf?.level as SchoolLevel) || (updated?.level as SchoolLevel) || level;
+      const validGrds = getGradeOptionsByLevel(targetLvl).map((g) => g.grade);
+      const targetGrd =
+        curProf?.grade && validGrds.includes(Number(curProf.grade))
+          ? Number(curProf.grade)
+          : Number(updated?.grade) || validGrds[0] || grade;
+      const targetPh = resolvePhaseByLevelAndGrade(targetLvl, targetGrd);
+      const lvlSubs = StorageService.getSubjectsFromMasterCPByLevel(targetLvl);
+      const targetSub =
+        (curProf?.subject && lvlSubs.some((s) => isSameSubjectName(s.subject, curProf.subject))
+          ? curProf.subject
+          : '') ||
+        lvlSubs[0]?.subject ||
+        (updated?.subject && isSameSubjectName(updated.level || '', targetLvl) ? updated.subject : '') ||
+        updated?.subject ||
+        '';
+
+      if (targetSub) {
+        const matched = StorageService.findMasterCPEntry(
+          targetSub,
+          targetLvl,
+          targetGrd,
+          undefined,
+          targetPh
+        );
+        const source = matched || updated;
+        if (source) {
+          hasUserEditedRef.current = false;
+          setLevel(targetLvl);
+          setSubject(targetSub);
+          setGrade(targetGrd);
+          setPhase(targetPh);
+          if (source.jpPerWeek) setJpPerWeek(Number(source.jpPerWeek));
+          if (updated?.timeAllocationPerWeek) setTimeAllocationPerWeek(updated.timeAllocationPerWeek);
+          const nextS1 = normalizeChapterList(source.materialsSem1 || [], 0);
+          const nextS2 = normalizeChapterList(source.materialsSem2 || [], nextS1.length);
+          setMaterialsSem1(nextS1);
+          setMaterialsSem2(nextS2);
+        }
       }
     };
 
@@ -338,8 +497,48 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
     };
   }, []);
 
-  // Level change handler: dahulukan Tingkat Sekolah -> otomatis filter & muat Mata Pelajaran dari CP Master
+  // Simpan pilihan navigasi (Tingkat Sekolah / Kelas / Mapel) ke SchoolProfile tanpa menimpa katalog CP Admin
+  const persistBrowseSelection = (
+    overrides: {
+      subject: string;
+      level: SchoolLevel;
+      grade: number;
+      phase: string;
+      jpPerWeek: number;
+      timeAllocationPerWeek: string;
+    },
+    toastMessage?: string
+  ) => {
+    isSyncingFromSelfRef.current = true;
+    try {
+      const curProfile = StorageService.getSchoolProfile();
+      StorageService.saveSchoolProfile(
+        {
+          ...curProfile,
+          subject: overrides.subject,
+          level: overrides.level,
+          grade: overrides.grade,
+          phase: overrides.phase,
+          jpPerWeek: overrides.jpPerWeek,
+          timeAllocationPerWeek: overrides.timeAllocationPerWeek,
+        },
+        undefined,
+        true
+      );
+    } finally {
+      setTimeout(() => {
+        isSyncingFromSelfRef.current = false;
+      }, 60);
+    }
+    if (toastMessage) {
+      setSaveToast(toastMessage);
+      setTimeout(() => setSaveToast(null), 4500);
+    }
+  };
+
+  // Level change handler: dahulukan Tingkat Sekolah -> otomatis filter & muat Mata Pelajaran + Bab Sem 1 & 2 dari CP Admin
   const handleLevelChange = (newLevel: SchoolLevel) => {
+    hasUserEditedRef.current = false;
     const levelOpt = SCHOOL_LEVEL_OPTIONS.find((o) => o.level === newLevel) || SCHOOL_LEVEL_OPTIONS[2];
     const masterEntries = StorageService.getSubjectsFromMasterCPByLevel(newLevel);
     const currentInMaster = masterEntries.find(
@@ -356,29 +555,32 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
     }
     const nextPhase = resolvePhaseByLevelAndGrade(newLevel, nextGrade);
 
-    let nextSubject = '';
-    if (pickedMaster) {
-      nextSubject = pickedMaster.subject;
-    }
+    const nextSubject = pickedMaster ? pickedMaster.subject : '';
+    const calibratedEntry = pickedMaster
+      ? StorageService.findMasterCPEntry(pickedMaster.subject, newLevel, nextGrade, undefined, nextPhase) ||
+        pickedMaster
+      : null;
 
-    const nextJp = pickedMaster?.jpPerWeek || levelOpt.defaultJpPerWeek || jpPerWeek || 3;
+    const nextJp = calibratedEntry?.jpPerWeek || levelOpt.defaultJpPerWeek || jpPerWeek || 3;
     const nextTimeAlloc = `2 x ${levelOpt.defaultMinutesPerJp}`;
 
     let sem1: CPMaterialItem[] = [];
     let sem2: CPMaterialItem[] = [];
 
-    if (pickedMaster) {
+    if (calibratedEntry) {
       if (
-        Number(pickedMaster.grade) === Number(nextGrade) &&
-        ((pickedMaster.materialsSem1?.length || 0) > 0 || (pickedMaster.materialsSem2?.length || 0) > 0)
+        (calibratedEntry.materialsSem1?.length || 0) > 0 ||
+        (calibratedEntry.materialsSem2?.length || 0) > 0
       ) {
-        sem1 = (pickedMaster.materialsSem1 || []).map((m, idx) => ({
+        sem1 = (calibratedEntry.materialsSem1 || []).map((m, idx) => ({
           ...m,
-          id: m.id || `mat-1-${idx + 1}`,
+          id: m.id || `mat-1-${nextGrade}-${idx + 1}`,
+          tpCode: m.tpCode || `TP.${nextGrade}.1.${idx + 1}`,
         }));
-        sem2 = (pickedMaster.materialsSem2 || []).map((m, idx) => ({
+        sem2 = (calibratedEntry.materialsSem2 || []).map((m, idx) => ({
           ...m,
-          id: m.id || `mat-2-${idx + 1}`,
+          id: m.id || `mat-2-${nextGrade}-${idx + 1}`,
+          tpCode: m.tpCode || `TP.${nextGrade}.2.${idx + 1}`,
         }));
       } else {
         const preset = getSubjectPresetByGrade(
@@ -386,10 +588,10 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
           newLevel as EducationLevel,
           nextGrade,
           nextPhase,
-          { cpText: pickedMaster.cpText, elements: pickedMaster.elements }
+          { cpText: calibratedEntry.cpText, elements: calibratedEntry.elements }
         );
-        sem1 = (preset.materialsSem1 || []).map((m, idx) => ({ ...m, id: `mat-1-${idx + 1}` }));
-        sem2 = (preset.materialsSem2 || []).map((m, idx) => ({ ...m, id: `mat-2-${idx + 1}` }));
+        sem1 = (preset.materialsSem1 || []).map((m, idx) => ({ ...m, id: `mat-1-${nextGrade}-${idx + 1}` }));
+        sem2 = (preset.materialsSem2 || []).map((m, idx) => ({ ...m, id: `mat-2-${nextGrade}-${idx + 1}` }));
       }
     }
 
@@ -407,13 +609,7 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
     setShowSubjectSelector(false);
 
     const lvlLabel = getSchoolLevelDisplay(newLevel, nextGrade).shortLabel;
-    persistAndSyncParameters(
-      sem1,
-      sem2,
-      nextJp,
-      pickedMaster
-        ? `Tingkat Sekolah "${lvlLabel}" dipilih. Mata pelajaran mengikuti CP BSKAP 046 Admin: "${nextSubject}" (${nextPhase}, Kelas ${nextGrade}) — total ${masterEntries.length} mapel tersedia.`
-        : `Tingkat Sekolah "${lvlLabel}" dipilih (${nextPhase}, Kelas ${nextGrade}). Belum ada CP BSKAP 046 yang diupload Admin untuk jenjang ini — silakan upload dokumen CP di menu Upload CP Master.`,
+    persistBrowseSelection(
       {
         subject: nextSubject,
         level: newLevel,
@@ -421,22 +617,44 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
         phase: nextPhase,
         jpPerWeek: nextJp,
         timeAllocationPerWeek: nextTimeAlloc,
-      }
+      },
+      pickedMaster
+        ? `Tingkat Sekolah "${lvlLabel}" dipilih. Bab & Lingkup Materi Sem 1 & 2 mengikuti analisis CP Admin: "${nextSubject}" (${nextPhase}, Kelas ${nextGrade}) — total ${masterEntries.length} mapel tersedia.`
+        : `Tingkat Sekolah "${lvlLabel}" dipilih (${nextPhase}, Kelas ${nextGrade}). Belum ada dokumen CP yang diupload Admin untuk jenjang ini.`
     );
   };
 
-  // Grade change handler
+  // Grade change handler: mengambil Bab & Lingkup Materi Sem 1 & 2 terkalibrasi kelas dari analisis CP Admin
   const handleGradeChange = (newGrade: number) => {
+    hasUserEditedRef.current = false;
     const newPhase = resolvePhaseByLevelAndGrade(level, newGrade);
     setGrade(newGrade);
     setPhase(newPhase);
 
+    if (!subject.trim()) {
+      setMaterialsSem1([]);
+      setMaterialsSem2([]);
+      persistBrowseSelection(
+        {
+          subject: '',
+          level,
+          grade: newGrade,
+          phase: newPhase,
+          jpPerWeek,
+          timeAllocationPerWeek,
+        },
+        `Kelas ${newGrade} (${newPhase}) dipilih. Silakan upload atau pilih Mata Pelajaran terlebih dahulu.`
+      );
+      return;
+    }
+
     const masterEntry = StorageService.findMasterCPEntry(subject, level, newGrade, undefined, newPhase);
     let sem1: CPMaterialItem[] = [];
     let sem2: CPMaterialItem[] = [];
+    let nextJp = jpPerWeek;
+
     if (
       masterEntry &&
-      Number(masterEntry.grade) === Number(newGrade) &&
       ((masterEntry.materialsSem1?.length || 0) > 0 || (masterEntry.materialsSem2?.length || 0) > 0)
     ) {
       sem1 = (masterEntry.materialsSem1 || []).map((m, idx) => ({
@@ -449,7 +667,8 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
         id: m.id || `mat-2-${newGrade}-${idx + 1}`,
         tpCode: m.tpCode || `TP.${newGrade}.2.${idx + 1}`,
       }));
-    } else {
+      if (masterEntry.jpPerWeek) nextJp = masterEntry.jpPerWeek;
+    } else if (bothCPsDirectory.all.length === 0) {
       const preset = getSubjectPresetByGrade(
         subject,
         level as EducationLevel,
@@ -472,21 +691,23 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
     const normalizedSem1 = normalizeChapterList(sem1, 0);
     const normalizedSem2 = normalizeChapterList(sem2, normalizedSem1.length);
 
+    setJpPerWeek(nextJp);
     setMaterialsSem1(normalizedSem1);
     setMaterialsSem2(normalizedSem2);
-    persistAndSyncParameters(
-      normalizedSem1,
-      normalizedSem2,
-      jpPerWeek,
-      `Kelas ${newGrade} (${newPhase}) diterapkan dan materi Semester 1 & 2 disinkronkan.`,
+    persistBrowseSelection(
       {
+        subject,
+        level,
         grade: newGrade,
         phase: newPhase,
-      }
+        jpPerWeek: nextJp,
+        timeAllocationPerWeek,
+      },
+      `Kelas ${newGrade} (${newPhase}) diterapkan — Bab & Lingkup Materi Semester 1 (${normalizedSem1.length} Bab) dan Semester 2 (${normalizedSem2.length} Bab) ditampilkan sesuai analisis CP Admin.`
     );
   };
 
-  // Subject change handler (mengambil Bab/lingkup materi dari CP Master CP #1 / CP #2 jika tersedia)
+  // Subject change handler (mengambil Bab & Lingkup Materi dari analisis CP Admin sesuai Tingkatan & Kelas)
   const handleSubjectChange = (
     newSubject: string,
     overrideLevel?: SchoolLevel,
@@ -496,6 +717,7 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
     const cleanSub = newSubject.trim();
     if (!cleanSub) return;
 
+    hasUserEditedRef.current = false;
     const targetLevel: SchoolLevel = overrideLevel || level;
     const validGrades = getGradeOptionsByLevel(targetLevel).map((g) => g.grade);
     const preferredGrade = overrideGrade ?? (overrideLevel ? undefined : grade);
@@ -508,20 +730,19 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
         : masterEntry && validGrades.includes(Number(masterEntry.grade))
         ? Number(masterEntry.grade)
         : validGrades[0] || (targetLevel === 'SD' ? 4 : targetLevel === 'SMP' ? 7 : 10);
-    const resolvedPhase = overridePhase || masterEntry?.phase || resolvePhaseByLevelAndGrade(targetLevel, nextGrade);
+    const resolvedPhase = overridePhase || resolvePhaseByLevelAndGrade(targetLevel, nextGrade) || masterEntry?.phase;
 
     let sem1: CPMaterialItem[] = [];
     let sem2: CPMaterialItem[] = [];
     const targetLevelOpt = SCHOOL_LEVEL_OPTIONS.find((o) => o.level === targetLevel);
     let targetJp = jpPerWeek || targetLevelOpt?.defaultJpPerWeek || 3;
-    let targetTimeAlloc = overrideLevel && targetLevelOpt
+    const targetTimeAlloc = overrideLevel && targetLevelOpt
       ? `2 x ${targetLevelOpt.defaultMinutesPerJp}`
       : timeAllocationPerWeek;
     let sourceLabel = 'preset standar';
 
     if (
       masterEntry &&
-      Number(masterEntry.grade) === Number(nextGrade) &&
       ((masterEntry.materialsSem1?.length || 0) > 0 || (masterEntry.materialsSem2?.length || 0) > 0)
     ) {
       sem1 = (masterEntry.materialsSem1 || []).map((m, idx) => ({
@@ -535,7 +756,7 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
         tpCode: m.tpCode || `TP.${nextGrade}.2.${idx + 1}`,
       }));
       targetJp = masterEntry.jpPerWeek || targetJp;
-      sourceLabel = masterEntry.slot === 'agama' ? 'CP #2 Pendidikan Agama & Budi Pekerti' : 'CP #1 Umum/Pilihan';
+      sourceLabel = masterEntry.slot === 'agama' ? 'analisis CP #2 Pendidikan Agama & Budi Pekerti Admin' : 'analisis CP #1 Umum/Pilihan Admin';
     } else {
       const preset = getSubjectPresetByGrade(
         cleanSub,
@@ -571,11 +792,7 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
     setMaterialsSem2(normalizedSem2);
     setShowSubjectSelector(false);
     setCustomSubjectInput('');
-    persistAndSyncParameters(
-      normalizedSem1,
-      normalizedSem2,
-      targetJp,
-      `Mata Pelajaran "${cleanSub}" (${nextLvlDisplay.shortLabel} • Kelas ${nextGrade} / ${resolvedPhase}) dipilih & materi dari ${sourceLabel} otomatis disinkronkan!`,
+    persistBrowseSelection(
       {
         subject: cleanSub,
         level: targetLevel,
@@ -583,7 +800,8 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
         phase: resolvedPhase,
         jpPerWeek: targetJp,
         timeAllocationPerWeek: targetTimeAlloc,
-      }
+      },
+      `Mata Pelajaran "${cleanSub}" (${nextLvlDisplay.shortLabel} • Kelas ${nextGrade} / ${resolvedPhase}) dipilih — Bab & Lingkup Materi Sem 1 & 2 dari ${sourceLabel} siap ditampilkan!`
     );
     const hasUploadedAgamaCP = Boolean(
       masterEntry && (masterEntry.slot === 'agama' || (masterEntry.cpText && masterEntry.cpText.trim().length > 20))
@@ -719,6 +937,8 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
     const targetJp = overrides?.jpPerWeek ?? nextJpPerWeek;
     const targetTimeAlloc = overrides?.timeAllocationPerWeek ?? timeAllocationPerWeek;
 
+    if (!targetSubject.trim()) return;
+
     const currentMaster = StorageService.getActiveMasterCP();
     const syncMaterialsSem1 = nextSem1.map((m) => ({
       ...m,
@@ -739,20 +959,74 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
       undefined,
       targetPhase
     );
+    const safeEntryId =
+      matchedMasterEntry?.id ||
+      (currentMaster &&
+      isSameSubjectName(currentMaster.subject, targetSubject) &&
+      Number(currentMaster.grade) === Number(targetGrade) &&
+      currentMaster.level === targetLevel
+        ? currentMaster.id
+        : `pk-${targetLevel.toLowerCase()}-${targetGrade}-${targetSubject
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')}`);
+
+    const updatedAnalyzedEntry = {
+      id: safeEntryId,
+      slot: (matchedMasterEntry?.slot || currentMaster?.slot || 'primary') as 'primary' | 'agama',
+      sourceFileName:
+        matchedMasterEntry?.sourceFileName ||
+        currentMaster?.fileName ||
+        `${targetSubject}_Kelas_${targetGrade}_${targetLevel}.pdf`,
+      docNumber: matchedMasterEntry?.docNumber || currentMaster?.docNumber,
+      subject: targetSubject,
+      level: targetLevel,
+      subLevelLabel: getSchoolLevelDisplay(targetLevel, targetGrade).subLabel,
+      grade: targetGrade,
+      phase: targetPhase,
+      categoryTag: matchedMasterEntry?.categoryTag,
+      jpPerWeek: targetJp,
+      totalHoursPerYear: totSem1 + totSem2,
+      cpText: matchedMasterEntry?.cpText || currentMaster?.cpText || '',
+      elements:
+        matchedMasterEntry?.elements && matchedMasterEntry.elements.length > 0
+          ? matchedMasterEntry.elements
+          : currentMaster?.elements || [],
+      materialsSem1: syncMaterialsSem1,
+      materialsSem2: syncMaterialsSem2,
+    };
+
+    const targetGrp = getSchoolLevelGroup(targetLevel);
+    const existingAnalyzed = Array.isArray(currentMaster?.analyzedSubjects)
+      ? currentMaster!.analyzedSubjects
+      : [];
+    const nextAnalyzedSubjects = [
+      updatedAnalyzedEntry,
+      ...existingAnalyzed.filter(
+        (s) =>
+          !(
+            isSameSubjectName(s.subject, targetSubject) &&
+            getSchoolLevelGroup(s.level) === targetGrp &&
+            Number(s.grade) === Number(targetGrade)
+          )
+      ),
+    ];
 
     const updatedMaster: ActiveMasterCPData = {
-      id: currentMaster?.id || `master-cp-${Date.now()}`,
-      slot: currentMaster?.slot || matchedMasterEntry?.slot || 'primary',
-      docNumber: currentMaster?.docNumber || matchedMasterEntry?.docNumber,
-      fileName: currentMaster?.fileName || `${targetSubject}_Kelas_${targetGrade}_${targetLevel}.pdf`,
+      id: safeEntryId,
+      slot: matchedMasterEntry?.slot || currentMaster?.slot || 'primary',
+      docNumber: matchedMasterEntry?.docNumber || currentMaster?.docNumber,
+      fileName:
+        matchedMasterEntry?.sourceFileName ||
+        currentMaster?.fileName ||
+        `${targetSubject}_Kelas_${targetGrade}_${targetLevel}.pdf`,
       uploadedAt: currentMaster?.uploadedAt || new Date().toISOString(),
       teacherName: currentMaster?.teacherName || schoolProfile.teacherName || 'Guru Pengampu',
       teacherNip: currentMaster?.teacherNip || schoolProfile.teacherNip || '-',
       principalName: currentMaster?.principalName || schoolProfile.principalName || '-',
       principalNip: currentMaster?.principalNip || schoolProfile.principalNip || '-',
-      schoolName: currentMaster?.schoolName || schoolProfile.schoolName || 'SMA NEGERI 30 MALUKU TENGAH',
+      schoolName: currentMaster?.schoolName || schoolProfile.schoolName || 'Satuan Pendidikan',
       academicYear: currentMaster?.academicYear || schoolProfile.academicYear || '2025/2026',
-      city: currentMaster?.city || schoolProfile.city || 'Maluku Tengah',
+      city: currentMaster?.city || schoolProfile.city || '',
       subject: targetSubject,
       level: targetLevel,
       subLevelLabel: getSchoolLevelDisplay(targetLevel, targetGrade).subLabel,
@@ -768,7 +1042,7 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
         matchedMasterEntry?.elements && matchedMasterEntry.elements.length > 0
           ? matchedMasterEntry.elements
           : currentMaster?.elements || [],
-      analyzedSubjects: currentMaster?.analyzedSubjects,
+      analyzedSubjects: nextAnalyzedSubjects,
       uploadedByRole: currentMaster?.uploadedByRole,
       uploadedByName: currentMaster?.uploadedByName,
       isPermanent: currentMaster?.isPermanent ?? true,
@@ -776,7 +1050,21 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
 
     isSyncingFromSelfRef.current = true;
     try {
-      StorageService.setActiveMasterCP(updatedMaster);
+      StorageService.setActiveMasterCP(updatedMaster, undefined, true);
+      StorageService.saveSchoolProfile(
+        {
+          ...StorageService.getSchoolProfile(),
+          subject: targetSubject,
+          level: targetLevel,
+          grade: targetGrade,
+          phase: targetPhase,
+          jpPerWeek: targetJp,
+          timeAllocationPerWeek: targetTimeAlloc,
+        },
+        undefined,
+        true
+      );
+      setCatalogVersion((v) => v + 1);
     } finally {
       setTimeout(() => {
         isSyncingFromSelfRef.current = false;
@@ -789,13 +1077,14 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
     }
   };
 
-  // Debounced auto-save: every manual edit (JP, meeting count, material text) automatically persists and syncs to PROSEM and all tools
+  // Debounced auto-save: ONLY persists after genuine user edits (JP, Bab, Lingkup Materi, TP)
   const isInitialMount = React.useRef(true);
   useEffect(() => {
     if (isInitialMount.current) {
       isInitialMount.current = false;
       return;
     }
+    if (!hasUserEditedRef.current || !subject.trim()) return;
     const timer = setTimeout(() => {
       persistAndSyncParameters(materialsSem1, materialsSem2, jpPerWeek);
     }, 350);
@@ -844,6 +1133,7 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
     const nextSem1 = sem === 1 ? [...materialsSem1, newChapter] : materialsSem1;
     const nextSem2 = sem === 2 ? [...materialsSem2, newChapter] : materialsSem2;
 
+    hasUserEditedRef.current = true;
     if (sem === 1) {
       setMaterialsSem1(nextSem1);
     } else {
@@ -902,6 +1192,7 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
     const nextSem1 = sem === 1 ? [...materialsSem1, newChapter] : materialsSem1;
     const nextSem2 = sem === 2 ? [...materialsSem2, newChapter] : materialsSem2;
 
+    hasUserEditedRef.current = true;
     if (sem === 1) {
       setMaterialsSem1(nextSem1);
     } else {
@@ -929,6 +1220,7 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
   };
 
   const handleDirectDeleteChapter = (sem: 1 | 2, index: number) => {
+    hasUserEditedRef.current = true;
     const nextSem1 = sem === 1 ? materialsSem1.filter((_, idx) => idx !== index) : materialsSem1;
     const nextSem2 = sem === 2 ? materialsSem2.filter((_, idx) => idx !== index) : materialsSem2;
     if (sem === 1) {
@@ -950,6 +1242,7 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
     field: keyof CPMaterialItem,
     value: any
   ) => {
+    hasUserEditedRef.current = true;
     if (sem === 1) {
       const updated = [...materialsSem1];
       if (updated[index]) {
@@ -1045,6 +1338,7 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
     const chapter = list[chapterIdx];
     if (!chapter) return;
 
+    hasUserEditedRef.current = true;
     const currentCount = chapter.tpCount ?? 1;
     const newCount = currentCount + 1;
     const currentTPs = parseTPList(
@@ -1074,6 +1368,7 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
     const chapter = list[chapterIdx];
     if (!chapter) return;
 
+    hasUserEditedRef.current = true;
     const currentCount = chapter.tpCount ?? 1;
     if (currentCount <= 1) return;
 
@@ -1552,6 +1847,7 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                     value={jpPerWeek}
                     onFocus={handleNumberInputFocus}
                     onChange={(e) => {
+                      hasUserEditedRef.current = true;
                       const val = parseNumberInput(e.target.value, 1, 1, 30);
                       setJpPerWeek(val);
                     }}
@@ -1562,6 +1858,34 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                 <div className="text-[10px] font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums">
                   {timeAllocationPerWeek} &bull; ~{jpPerWeek * 36} JP/Thn
                 </div>
+              </div>
+            </div>
+
+            {/* Langkah 3: Pemilih Cepat Jenjang Kelas untuk Memeriksa Bab & Lingkup Materi Sem 1 & 2 */}
+            <div className="bg-[var(--app-surface-muted)] p-3 rounded-xl border border-[var(--app-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div className="text-[11px] font-bold text-[var(--app-text)] flex items-center space-x-1.5">
+                <span className="inline-flex items-center justify-center w-4 h-4 rounded-md bg-[#2B4D5F] text-white text-[10px] font-black">3</span>
+                <span>Pilih Jenjang Kelas ({levelDisplay.shortLabel})</span>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {availableGrades.map((gOpt) => {
+                  const isActiveGrade = Number(grade) === Number(gOpt.grade);
+                  const gPhase = resolvePhaseByLevelAndGrade(level, gOpt.grade);
+                  return (
+                    <button
+                      key={gOpt.grade}
+                      type="button"
+                      onClick={() => handleGradeChange(gOpt.grade)}
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer whitespace-nowrap tabular-nums border ${
+                        isActiveGrade
+                          ? 'bg-[#2B4D5F] text-white border-[#2B4D5F]'
+                          : 'bg-[var(--app-surface)] text-[var(--app-text)] border-[var(--app-border)] hover:border-[var(--app-border-strong)]'
+                      }`}
+                    >
+                      Kelas {gOpt.grade} ({gPhase})
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
@@ -1872,22 +2196,392 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
             </div>
           </div>
 
-          {/* Card: Distribusi Bab Materi Pokok & Rumusan TP (Semester 1 & 2) */}
+          {/* Card Baru: Pemetaan Mata Pelajaran, BAB & Lingkup Materi Sesuai Tingkatan SD, SMP, dan SMA */}
+          <div className="bg-[var(--app-surface)] p-5 rounded-2xl border border-[var(--app-border)] space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--app-border)] pb-3">
+              <div>
+                <h2 className="text-sm font-bold text-[var(--app-text)] flex items-center gap-2">
+                  <Layers className="w-4 h-4 text-[#2B4D5F] dark:text-[#7EB3CC]" />
+                  <span>Pemetaan Mata Pelajaran, BAB &amp; Lingkup Materi (SD · SMP · SMA)</span>
+                </h2>
+                <p className="text-[11px] text-[var(--app-text-muted)] mt-0.5 tabular-nums">
+                  Tersinkron otomatis dari seluruh hasil analisis CP · SD: {levelCurriculumMapping.SD.totalSubjects} mapel · SMP: {levelCurriculumMapping.SMP.totalSubjects} mapel · SMA: {levelCurriculumMapping.SMA.totalSubjects} mapel
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowLevelMappingPanel((prev) => !prev)}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--app-surface-muted)] border border-[var(--app-border)] text-[var(--app-text)] hover:border-[var(--app-border-strong)] text-xs font-semibold transition cursor-pointer whitespace-nowrap shrink-0"
+              >
+                {showLevelMappingPanel ? (
+                  <>
+                    <ChevronDown className="w-3.5 h-3.5" />
+                    <span>Tutup Peta Jenjang</span>
+                  </>
+                ) : (
+                  <>
+                    <ChevronRight className="w-3.5 h-3.5" />
+                    <span>Lihat Peta SD/SMP/SMA</span>
+                  </>
+                )}
+              </button>
+            </div>
+
+            {showLevelMappingPanel && (
+              <div className="space-y-4">
+                {/* Level Tabs & Filters */}
+                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+                  <div className="flex flex-wrap items-center gap-1 bg-[var(--app-surface-muted)] p-1 rounded-xl border border-[var(--app-border)] text-[11px] font-semibold">
+                    {(['ALL', 'SD', 'SMP', 'SMA'] as const).map((tabKey) => {
+                      const count =
+                        tabKey === 'ALL'
+                          ? levelCurriculumMapping.SD.totalSubjects +
+                            levelCurriculumMapping.SMP.totalSubjects +
+                            levelCurriculumMapping.SMA.totalSubjects
+                          : levelCurriculumMapping[tabKey].totalSubjects;
+                      return (
+                        <button
+                          key={tabKey}
+                          type="button"
+                          onClick={() => {
+                            setMappingLevelTab(tabKey);
+                            setMappingGradeFilter('ALL');
+                          }}
+                          className={`px-3 py-1.5 rounded-lg transition cursor-pointer whitespace-nowrap shrink-0 tabular-nums ${
+                            mappingLevelTab === tabKey
+                              ? 'bg-[#2B4D5F] text-white font-bold'
+                              : 'text-[var(--app-text-muted)] hover:text-[var(--app-text)]'
+                          }`}
+                        >
+                          {tabKey === 'ALL' ? 'Semua Jenjang' : tabKey} ({count})
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                    {mappingLevelTab !== 'ALL' && (
+                      <select
+                        value={mappingGradeFilter}
+                        onChange={(e) =>
+                          setMappingGradeFilter(
+                            e.target.value === 'ALL' ? 'ALL' : Number(e.target.value)
+                          )
+                        }
+                        className="saas-input px-2.5 py-1.5 rounded-lg text-[11px] font-semibold"
+                      >
+                        <option value="ALL">Semua Kelas ({mappingLevelTab})</option>
+                        {levelCurriculumMapping[mappingLevelTab].grades.map((g) => (
+                          <option key={g} value={g}>
+                            Kelas {g} ({resolvePhaseByLevelAndGrade(mappingLevelTab, g)})
+                          </option>
+                        ))}
+                      </select>
+                    )}
+
+                    <select
+                      value={mappingSlotFilter}
+                      onChange={(e) =>
+                        setMappingSlotFilter(e.target.value as 'all' | 'primary' | 'agama')
+                      }
+                      className="saas-input px-2.5 py-1.5 rounded-lg text-[11px] font-semibold"
+                    >
+                      <option value="all">Semua Sumber CP</option>
+                      <option value="primary">CP 046 Umum / Pilihan</option>
+                      <option value="agama">CP 20 Pendidikan Agama</option>
+                    </select>
+
+                    <div className="relative">
+                      <Search className="w-3.5 h-3.5 text-[var(--app-text-muted)] absolute left-2.5 top-1/2 -translate-y-1/2" />
+                      <input
+                        type="text"
+                        value={mappingSearch}
+                        onChange={(e) => setMappingSearch(e.target.value)}
+                        placeholder="Cari mapel, BAB, atau materi..."
+                        className="saas-input pl-8 pr-3 py-1.5 rounded-lg text-[11px] w-52"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Per-Level Grouped Mapping Output */}
+                {(() => {
+                  const targetGroups: Array<'SD' | 'SMP' | 'SMA'> =
+                    mappingLevelTab === 'ALL' ? ['SD', 'SMP', 'SMA'] : [mappingLevelTab];
+                  const q = mappingSearch.trim().toLowerCase();
+
+                  const renderedGroups = targetGroups
+                    .map((grpKey) => {
+                      const grpData = levelCurriculumMapping[grpKey];
+                      const filteredSubjects = grpData.subjects.filter((subItem) => {
+                        if (mappingSlotFilter !== 'all' && subItem.slot !== mappingSlotFilter) {
+                          return false;
+                        }
+                        if (
+                          mappingGradeFilter !== 'ALL' &&
+                          !subItem.grades.includes(mappingGradeFilter)
+                        ) {
+                          return false;
+                        }
+                        if (!q) return true;
+                        const subMatch = subItem.subject.toLowerCase().includes(q);
+                        const matMatch = subItem.gradeEntries.some((ge) =>
+                          [...ge.materialsSem1, ...ge.materialsSem2].some(
+                            (m) =>
+                              (m.babTitle || '').toLowerCase().includes(q) ||
+                              (m.essentialMaterial || '').toLowerCase().includes(q)
+                          )
+                        );
+                        return subMatch || matMatch;
+                      });
+                      return { ...grpData, filteredSubjects };
+                    })
+                    .filter((g) => g.filteredSubjects.length > 0 || mappingLevelTab !== 'ALL');
+
+                  const totalVisibleSubjects = renderedGroups.reduce(
+                    (acc, g) => acc + g.filteredSubjects.length,
+                    0
+                  );
+
+                  if (totalVisibleSubjects === 0) {
+                    return (
+                      <div className="p-5 rounded-xl bg-[var(--app-surface-muted)] border border-dashed border-[var(--app-border-strong)] text-center text-xs text-[var(--app-text-muted)]">
+                        Belum ada hasil analisis CP yang cocok untuk ditampilkan. Unggah &amp; analisis dokumen CP pada menu Upload CP Master untuk memetakan Mata Pelajaran, BAB, dan Lingkup Materi SD, SMP, dan SMA.
+                      </div>
+                    );
+                  }
+
+                  return (
+                    <div className="space-y-4">
+                      {renderedGroups.map((grp) => (
+                        <div
+                          key={grp.levelGroup}
+                          className="rounded-xl border border-[var(--app-border)] bg-[var(--app-surface-muted)] overflow-hidden"
+                        >
+                          <div className="px-4 py-2.5 bg-[var(--app-surface)] border-b border-[var(--app-border)] flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex items-center gap-2">
+                              <GraduationCap className="w-4 h-4 text-[#2B4D5F] dark:text-[#7EB3CC]" />
+                              <span className="text-xs font-extrabold text-[var(--app-text)]">
+                                {grp.label}
+                              </span>
+                            </div>
+                            <span className="text-[11px] font-semibold text-[var(--app-text-muted)] tabular-nums">
+                              {grp.filteredSubjects.length} Mata Pelajaran · {grp.totalBabs} Bab Terpetakan
+                            </span>
+                          </div>
+
+                          {grp.filteredSubjects.length === 0 ? (
+                            <div className="p-4 text-xs text-[var(--app-text-muted)] text-center">
+                              Belum ada mata pelajaran untuk filter jenjang {grp.levelGroup}.
+                            </div>
+                          ) : (
+                            <div className="p-3 space-y-2.5 max-h-[540px] overflow-y-auto custom-scrollbar">
+                              {grp.filteredSubjects.map((subItem) => {
+                                const mapKey = `${grp.levelGroup}::${subItem.subject}`;
+                                const preferredGrade =
+                                  mappingGradeFilter !== 'ALL' &&
+                                  subItem.grades.includes(mappingGradeFilter)
+                                    ? mappingGradeFilter
+                                    : mappingSelectedGrades[mapKey] &&
+                                      subItem.grades.includes(mappingSelectedGrades[mapKey])
+                                    ? mappingSelectedGrades[mapKey]
+                                    : subItem.primaryEntry.grade;
+                                const activeGradeEntry =
+                                  subItem.gradeEntries.find((ge) => ge.grade === preferredGrade) ||
+                                  subItem.primaryEntry;
+                                const isCurrentActive =
+                                  isSameSubjectName(subItem.subject, subject) &&
+                                  grp.levelGroup === currentLevelGroup &&
+                                  Number(activeGradeEntry.grade) === Number(grade);
+
+                                return (
+                                  <div
+                                    key={mapKey}
+                                    className={`rounded-xl border p-3.5 transition ${
+                                      isCurrentActive
+                                        ? 'bg-[var(--app-accent-soft)]/60 border-[#2B4D5F] dark:border-[#7EB3CC]'
+                                        : 'bg-[var(--app-surface)] border-[var(--app-border)]'
+                                    }`}
+                                  >
+                                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-[var(--app-border)]">
+                                      <div className="min-w-0 space-y-0.5">
+                                        <div className="text-xs font-extrabold text-[var(--app-text)]">
+                                          {subItem.subject}
+                                        </div>
+                                        <div className="text-[11px] text-[var(--app-text-muted)] font-medium tabular-nums">
+                                          {grp.levelGroup} · Kelas {activeGradeEntry.grade} ({activeGradeEntry.phase}) · {subItem.slot === 'agama' ? 'CP 20 Pendidikan Agama' : `CP 046 (${subItem.categoryTag})`} · {activeGradeEntry.jpPerWeek} JP/Mg · {activeGradeEntry.materialsSem1.length + activeGradeEntry.materialsSem2.length} Bab
+                                        </div>
+                                      </div>
+
+                                      <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                                        {subItem.gradeEntries.length > 1 && (
+                                          <select
+                                            value={activeGradeEntry.grade}
+                                            onChange={(e) => {
+                                              const nextG = Number(e.target.value);
+                                              setMappingSelectedGrades((prev) => ({
+                                                ...prev,
+                                                [mapKey]: nextG,
+                                              }));
+                                            }}
+                                            className="saas-input px-2 py-1 rounded-lg text-[11px] font-semibold"
+                                          >
+                                            {subItem.gradeEntries.map((ge) => (
+                                              <option key={ge.grade} value={ge.grade}>
+                                                Kls {ge.grade} ({ge.phase})
+                                              </option>
+                                            ))}
+                                          </select>
+                                        )}
+
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            handleSubjectChange(
+                                              subItem.subject,
+                                              grp.levelGroup as SchoolLevel,
+                                              activeGradeEntry.grade,
+                                              activeGradeEntry.phase
+                                            )
+                                          }
+                                          className={`px-3 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer whitespace-nowrap shrink-0 ${
+                                            isCurrentActive
+                                              ? 'bg-[#2B4D5F] text-white'
+                                              : 'bg-[var(--app-accent-soft)] hover:bg-[#2B4D5F] text-[#2B4D5F] dark:text-[#7EB3CC] hover:text-white border border-[var(--app-border-strong)]'
+                                          }`}
+                                        >
+                                          {isCurrentActive ? 'Sedang Aktif' : 'Muat & Sinkronkan'}
+                                        </button>
+                                      </div>
+                                    </div>
+
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2.5 text-[11px]">
+                                      {/* Semester 1 BAB & Lingkup Materi */}
+                                      <div className="space-y-1.5">
+                                        <div className="font-bold text-[#2B4D5F] dark:text-[#7EB3CC] tabular-nums">
+                                          Semester 1 (Ganjil) · {activeGradeEntry.materialsSem1.length} Bab
+                                        </div>
+                                        {activeGradeEntry.materialsSem1.length === 0 ? (
+                                          <div className="text-[var(--app-text-muted)] italic">
+                                            Belum ada bab Semester 1
+                                          </div>
+                                        ) : (
+                                          <ul className="space-y-1">
+                                            {activeGradeEntry.materialsSem1.map((m, mIdx) => {
+                                              const sp = splitBabAndLingkupMateri(
+                                                m.essentialMaterial,
+                                                m.babTitle,
+                                                mIdx + 1
+                                              );
+                                              return (
+                                                <li
+                                                  key={m.id || mIdx}
+                                                  className="flex items-start justify-between gap-2 bg-[var(--app-surface-muted)] px-2.5 py-1.5 rounded-lg border border-[var(--app-border)]"
+                                                >
+                                                  <div className="min-w-0 leading-snug">
+                                                    <span className="font-extrabold text-[var(--app-text)]">
+                                                      {sp.babTitle}:
+                                                    </span>{' '}
+                                                    <span className="text-[var(--app-text)]">
+                                                      {sp.lingkupMateri}
+                                                    </span>
+                                                  </div>
+                                                  <span className="font-mono font-bold text-emerald-700 dark:text-emerald-400 shrink-0 tabular-nums">
+                                                    {m.allocatedHours || 0} JP
+                                                  </span>
+                                                </li>
+                                              );
+                                            })}
+                                          </ul>
+                                        )}
+                                      </div>
+
+                                      {/* Semester 2 BAB & Lingkup Materi */}
+                                      <div className="space-y-1.5">
+                                        <div className="font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
+                                          Semester 2 (Genap) · {activeGradeEntry.materialsSem2.length} Bab
+                                        </div>
+                                        {activeGradeEntry.materialsSem2.length === 0 ? (
+                                          <div className="text-[var(--app-text-muted)] italic">
+                                            Belum ada bab Semester 2
+                                          </div>
+                                        ) : (
+                                          <ul className="space-y-1">
+                                            {activeGradeEntry.materialsSem2.map((m, mIdx) => {
+                                              const sp = splitBabAndLingkupMateri(
+                                                m.essentialMaterial,
+                                                m.babTitle,
+                                                activeGradeEntry.materialsSem1.length + mIdx + 1
+                                              );
+                                              return (
+                                                <li
+                                                  key={m.id || mIdx}
+                                                  className="flex items-start justify-between gap-2 bg-[var(--app-surface-muted)] px-2.5 py-1.5 rounded-lg border border-[var(--app-border)]"
+                                                >
+                                                  <div className="min-w-0 leading-snug">
+                                                    <span className="font-extrabold text-[var(--app-text)]">
+                                                      {sp.babTitle}:
+                                                    </span>{' '}
+                                                    <span className="text-[var(--app-text)]">
+                                                      {sp.lingkupMateri}
+                                                    </span>
+                                                  </div>
+                                                  <span className="font-mono font-bold text-emerald-700 dark:text-emerald-400 shrink-0 tabular-nums">
+                                                    {m.allocatedHours || 0} JP
+                                                  </span>
+                                                </li>
+                                              );
+                                            })}
+                                          </ul>
+                                        )}
+                                      </div>
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  );
+                })()}
+              </div>
+            )}
+          </div>
+
+          {/* Card: Distribusi Bab & Lingkup Materi Pokok (Semester 1 & 2) */}
           <div className="bg-[var(--app-surface)] p-5 rounded-2xl border border-[var(--app-border)] space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--app-border)] pb-3">
               <div>
                 <h2 className="text-sm font-bold text-[var(--app-text)] flex items-center space-x-2">
                   <BookOpen className="w-4 h-4 text-[#2B4D5F] dark:text-[#7EB3CC]" />
-                  <span>Bab Materi Pokok &amp; Rumusan TP (Semester 1 &amp; 2)</span>
+                  <span>Bab &amp; Lingkup Materi Pokok (Semester 1 &amp; 2)</span>
                 </h2>
+                <p className="text-[11px] text-[var(--app-text-muted)] mt-0.5">
+                  {subject.trim()
+                    ? `${levelDisplay.shortLabel} • Kelas ${grade} (${phase}) • ${subject}`
+                    : 'Belum ada dokumen CP Admin yang aktif setelah reset.'}
+                </p>
               </div>
 
               {/* Semester Switcher Tabs */}
               <div className="flex items-center bg-[var(--app-surface-muted)] p-1 rounded-xl border border-[var(--app-border)] text-xs font-semibold tabular-nums">
                 <button
                   type="button"
+                  onClick={() => setActiveSemTab('both')}
+                  className={`px-3 py-1.5 rounded-lg transition cursor-pointer whitespace-nowrap ${
+                    activeSemTab === 'both'
+                      ? 'bg-[#2B4D5F] text-white font-bold'
+                      : 'text-[var(--app-text-muted)] hover:text-[var(--app-text)]'
+                  }`}
+                >
+                  Sem 1 &amp; 2 ({materialsSem1.length + materialsSem2.length} Bab)
+                </button>
+                <button
+                  type="button"
                   onClick={() => setActiveSemTab('sem1')}
-                  className={`px-3 py-1.5 rounded-lg transition cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-lg transition cursor-pointer whitespace-nowrap ${
                     activeSemTab === 'sem1'
                       ? 'bg-[#2B4D5F] text-white font-bold'
                       : 'text-[var(--app-text-muted)] hover:text-[var(--app-text)]'
@@ -1898,7 +2592,7 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setActiveSemTab('sem2')}
-                  className={`px-3 py-1.5 rounded-lg transition cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-lg transition cursor-pointer whitespace-nowrap ${
                     activeSemTab === 'sem2'
                       ? 'bg-[#2B4D5F] text-white font-bold'
                       : 'text-[var(--app-text-muted)] hover:text-[var(--app-text)]'
@@ -1906,19 +2600,126 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                 >
                   Sem 2 ({materialsSem2.length} Bab • {totalJPSem2} JP)
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveSemTab('both')}
-                  className={`px-3 py-1.5 rounded-lg transition cursor-pointer ${
-                    activeSemTab === 'both'
-                      ? 'bg-[#2B4D5F] text-white font-bold'
-                      : 'text-[var(--app-text-muted)] hover:text-[var(--app-text)]'
-                  }`}
-                >
-                  Semua ({materialsSem1.length + materialsSem2.length} Bab)
-                </button>
               </div>
             </div>
+
+            {/* Status Sumber Analisis CP Admin atau Status Reset Kosong */}
+            {bothCPsDirectory.all.length === 0 && !StorageService.getAdminMasterCP() ? (
+              <div className="p-4 rounded-xl bg-[var(--app-surface-muted)] border border-dashed border-[var(--app-border-strong)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="space-y-1">
+                  <div className="text-xs font-extrabold text-[var(--app-text)]">
+                    Dokumen CP Sebelumnya Telah Direset
+                  </div>
+                  <p className="text-[11px] text-[var(--app-text-muted)] leading-relaxed">
+                    Daftar Bab dan Lingkup Materi Semester 1 &amp; 2 untuk setiap Tingkatan Sekolah (SD/SMP/SMA), Jenjang Kelas, dan Mata Pelajaran akan otomatis terisi di sini sesuai hasil analisis dokumen CP yang diunggah Admin.
+                  </p>
+                </div>
+                {onNavigate && isAdmin && (
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('admin_upload_cp')}
+                    className="px-3.5 py-2 bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white rounded-xl text-xs font-bold flex items-center space-x-1.5 transition shrink-0 cursor-pointer whitespace-nowrap"
+                  >
+                    <UploadCloud className="w-4 h-4" />
+                    <span>Upload &amp; Analisis CP Master</span>
+                  </button>
+                )}
+              </div>
+            ) : (
+              subject.trim() && (
+                <div className="space-y-3">
+                  <div className="p-3 rounded-xl bg-[var(--app-accent-soft)] border border-[var(--app-border-strong)] flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-extrabold text-[#2B4D5F] dark:text-[#7EB3CC]">
+                        Sumber Analisis CP Admin:
+                      </span>
+                      <span className="font-semibold text-[var(--app-text)]">
+                        {activeCPGradeEntry?.sourceFileName ||
+                          activeCPSubjectMatch?.sourceFileName ||
+                          StorageService.getActiveMasterCP()?.fileName ||
+                          'Katalog CP Teranalisis'}
+                      </span>
+                    </div>
+                    <div className="font-bold text-[#2B4D5F] dark:text-[#7EB3CC] tabular-nums">
+                      Sem 1: {materialsSem1.length} Bab &bull; Sem 2: {materialsSem2.length} Bab
+                      {activeCPGradeEntry?.elements?.length
+                        ? ` • ${activeCPGradeEntry.elements.length} Elemen CP`
+                        : ''}
+                    </div>
+                  </div>
+
+                  {/* Matriks Ringkasan Bab & Lingkup Materi Semester 1 & 2 sesuai Analisis CP Admin */}
+                  {(materialsSem1.length > 0 || materialsSem2.length > 0) && (
+                    <div className="rounded-xl border border-[var(--app-border)] overflow-hidden">
+                      <div className="bg-[var(--app-surface-muted)] px-3.5 py-2 border-b border-[var(--app-border)] flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-[11px] font-extrabold text-[var(--app-text)]">
+                          Matriks Bab &amp; Lingkup Materi Semester 1 &amp; 2 — {subject} ({levelDisplay.shortLabel} Kelas {grade} / {phase})
+                        </span>
+                        <span className="text-[10px] font-semibold text-[var(--app-text-muted)] tabular-nums">
+                          Total {materialsSem1.length + materialsSem2.length} Bab &bull; {totalJPYear} JP
+                        </span>
+                      </div>
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-left border-collapse text-[11px]">
+                          <thead>
+                            <tr className="bg-[var(--app-surface-muted)]/60 border-b border-[var(--app-border)] text-[var(--app-text-muted)] font-bold">
+                              <th className="py-2 px-3 whitespace-nowrap w-24">Semester</th>
+                              <th className="py-2 px-3 whitespace-nowrap w-32">Bab</th>
+                              <th className="py-2 px-3">Lingkup Materi Pokok</th>
+                              <th className="py-2 px-3 whitespace-nowrap text-right w-24">Alokasi</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-[var(--app-border)] bg-[var(--app-surface)]">
+                            {materialsSem1.map((m, idx) => {
+                              const splitM = splitBabAndLingkupMateri(m.essentialMaterial, m.babTitle, idx + 1);
+                              return (
+                                <tr key={`mx-s1-${m.id || idx}`} className="hover:bg-[var(--app-surface-muted)]/40">
+                                  <td className="py-2 px-3 font-bold text-[#2B4D5F] dark:text-[#7EB3CC] whitespace-nowrap">
+                                    Sem 1 (Ganjil)
+                                  </td>
+                                  <td className="py-2 px-3 font-extrabold text-[var(--app-text)] whitespace-nowrap">
+                                    {splitM.babTitle}
+                                  </td>
+                                  <td className="py-2 px-3 text-[var(--app-text)] leading-snug">
+                                    {splitM.lingkupMateri}
+                                  </td>
+                                  <td className="py-2 px-3 text-right font-mono font-bold text-emerald-700 dark:text-emerald-400 whitespace-nowrap tabular-nums">
+                                    {m.allocatedHours || 0} JP
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                            {materialsSem2.map((m, idx) => {
+                              const splitM = splitBabAndLingkupMateri(
+                                m.essentialMaterial,
+                                m.babTitle,
+                                materialsSem1.length + idx + 1
+                              );
+                              return (
+                                <tr key={`mx-s2-${m.id || idx}`} className="hover:bg-[var(--app-surface-muted)]/40">
+                                  <td className="py-2 px-3 font-bold text-emerald-700 dark:text-emerald-400 whitespace-nowrap">
+                                    Sem 2 (Genap)
+                                  </td>
+                                  <td className="py-2 px-3 font-extrabold text-[var(--app-text)] whitespace-nowrap">
+                                    {splitM.babTitle}
+                                  </td>
+                                  <td className="py-2 px-3 text-[var(--app-text)] leading-snug">
+                                    {splitM.lingkupMateri}
+                                  </td>
+                                  <td className="py-2 px-3 text-right font-mono font-bold text-emerald-700 dark:text-emerald-400 whitespace-nowrap tabular-nums">
+                                    {m.allocatedHours || 0} JP
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )
+            )}
 
             {/* SEMESTER 1 CHAPTERS */}
             {(activeSemTab === 'sem1' || activeSemTab === 'both') && (
@@ -2813,23 +3614,21 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
           onClose={() => setShowResetModal(false)}
           isAdmin={isAdmin}
           onResetCompleted={() => {
+            hasUserEditedRef.current = false;
+            setCatalogVersion((v) => v + 1);
             const freshMaster = StorageService.getActiveMasterCP();
-            setSubject(freshMaster?.subject || 'Fisika');
-            setLevel((freshMaster?.level as SchoolLevel) || 'SMA');
-            setGrade(Number(freshMaster?.grade) || 10);
-            setPhase(freshMaster?.phase || 'Fase E');
-            const preset = getSubjectPresetByGrade(
-              freshMaster?.subject || 'Fisika',
-              (freshMaster?.level as EducationLevel) || 'SMA',
-              Number(freshMaster?.grade) || 10,
-              freshMaster?.phase,
-              {
-                cpText: freshMaster?.cpText,
-                elements: freshMaster?.elements,
-              }
-            );
-            const nextSem1 = normalizeChapterList((preset.materialsSem1 || []).map((m, idx) => ({ ...m, id: `mat-1-${idx + 1}` })), 0);
-            const nextSem2 = normalizeChapterList((preset.materialsSem2 || []).map((m, idx) => ({ ...m, id: `mat-2-${idx + 1}` })), nextSem1.length);
+            if (!freshMaster) {
+              setSubject('');
+              setMaterialsSem1([]);
+              setMaterialsSem2([]);
+              return;
+            }
+            setSubject(freshMaster.subject || '');
+            setLevel((freshMaster.level as SchoolLevel) || 'SMA');
+            setGrade(Number(freshMaster.grade) || 10);
+            setPhase(freshMaster.phase || 'Fase E');
+            const nextSem1 = normalizeChapterList(freshMaster.materialsSem1 || [], 0);
+            const nextSem2 = normalizeChapterList(freshMaster.materialsSem2 || [], nextSem1.length);
             setMaterialsSem1(nextSem1);
             setMaterialsSem2(nextSem2);
           }}

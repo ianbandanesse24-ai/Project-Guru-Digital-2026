@@ -86,9 +86,17 @@ export const JurnalView: React.FC = () => {
     };
     window.addEventListener('curriculum-parameters-synced', handleSync);
     window.addEventListener('school-profile-updated', handleSync);
+    window.addEventListener('master-cp-updated', handleSync);
+    window.addEventListener('master-cp-catalog-updated', handleSync);
+    window.addEventListener('admin-cp-updated', handleSync);
+    window.addEventListener('curriculum-materials-changed', handleSync);
     return () => {
       window.removeEventListener('curriculum-parameters-synced', handleSync);
       window.removeEventListener('school-profile-updated', handleSync);
+      window.removeEventListener('master-cp-updated', handleSync);
+      window.removeEventListener('master-cp-catalog-updated', handleSync);
+      window.removeEventListener('admin-cp-updated', handleSync);
+      window.removeEventListener('curriculum-materials-changed', handleSync);
     };
   }, []);
 

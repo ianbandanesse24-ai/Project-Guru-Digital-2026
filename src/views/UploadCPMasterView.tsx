@@ -24,6 +24,7 @@ import {
   SchoolLevelGroup,
   getSchoolLevelGroup,
   isSameSchoolLevelGroup,
+  isSameSubjectName,
   getGradeOptionsByLevel,
   resolvePhaseByLevelAndGrade,
   getSchoolLevelDisplay,
@@ -37,6 +38,7 @@ import {
   extractAllHeadedSubjectsFromText,
   KNOWN_SUBJECT_PATTERNS,
 } from '../lib/curriculumLevels';
+import { splitBabAndLingkupMateri } from '../lib/curriculumData';
 import { getSubjectPresetByGrade } from '../lib/subjectMaterialPresets';
 import {
   ActiveMasterCPData,
@@ -175,38 +177,241 @@ function buildInitialDraftFromStorage(): AnalysisDraft | null {
   };
 }
 
+type CPSlotCategory = '046' | '020_agama';
+type CPUploadSlotKey = '046_SD' | '046_SMP' | '046_SMA' | '020_SD' | '020_SMP' | '020_SMA';
+
+interface CPUploadSlotConfig {
+  key: CPUploadSlotKey;
+  category: CPSlotCategory;
+  storageSlot: 'primary' | 'agama';
+  levelGroup: SchoolLevelGroup;
+  title: string;
+  levelLabel: string;
+  phaseSubtitle: string;
+  defaultGrade: number;
+  defaultPhase: string;
+  docPlaceholder: string;
+  numberPlaceholder: string;
+}
+
+const CP_046_SLOT_CONFIGS: CPUploadSlotConfig[] = [
+  {
+    key: '046_SD',
+    category: '046',
+    storageSlot: 'primary',
+    levelGroup: 'SD',
+    title: 'SD / MI / Paket A',
+    levelLabel: 'CP 046 · SD',
+    phaseSubtitle: 'Fase A, B, C · Kelas 1–6',
+    defaultGrade: 4,
+    defaultPhase: 'Fase B',
+    docPlaceholder: 'CP 046 SD Fase A–C',
+    numberPlaceholder: '046/H/KR/2025',
+  },
+  {
+    key: '046_SMP',
+    category: '046',
+    storageSlot: 'primary',
+    levelGroup: 'SMP',
+    title: 'SMP / MTs / Paket B',
+    levelLabel: 'CP 046 · SMP',
+    phaseSubtitle: 'Fase D · Kelas 7–9',
+    defaultGrade: 7,
+    defaultPhase: 'Fase D',
+    docPlaceholder: 'CP 046 SMP Fase D',
+    numberPlaceholder: '046/H/KR/2025',
+  },
+  {
+    key: '046_SMA',
+    category: '046',
+    storageSlot: 'primary',
+    levelGroup: 'SMA',
+    title: 'SMA / MA / Paket C',
+    levelLabel: 'CP 046 · SMA',
+    phaseSubtitle: 'Fase E, F · Kelas 10–12',
+    defaultGrade: 10,
+    defaultPhase: 'Fase E',
+    docPlaceholder: 'CP 046 SMA Fase E–F',
+    numberPlaceholder: '046/H/KR/2025',
+  },
+];
+
+const CP_020_SLOT_CONFIGS: CPUploadSlotConfig[] = [
+  {
+    key: '020_SD',
+    category: '020_agama',
+    storageSlot: 'agama',
+    levelGroup: 'SD',
+    title: 'SD / MI / Paket A',
+    levelLabel: 'CP 20 Agama · SD',
+    phaseSubtitle: 'Fase A, B, C · Kelas 1–6',
+    defaultGrade: 4,
+    defaultPhase: 'Fase B',
+    docPlaceholder: 'CP 020 Agama SD Fase A–C',
+    numberPlaceholder: '020/H/KR/2026',
+  },
+  {
+    key: '020_SMP',
+    category: '020_agama',
+    storageSlot: 'agama',
+    levelGroup: 'SMP',
+    title: 'SMP / MTs / Paket B',
+    levelLabel: 'CP 20 Agama · SMP',
+    phaseSubtitle: 'Fase D · Kelas 7–9',
+    defaultGrade: 7,
+    defaultPhase: 'Fase D',
+    docPlaceholder: 'CP 020 Agama SMP Fase D',
+    numberPlaceholder: '020/H/KR/2026',
+  },
+  {
+    key: '020_SMA',
+    category: '020_agama',
+    storageSlot: 'agama',
+    levelGroup: 'SMA',
+    title: 'SMA / MA / Paket C',
+    levelLabel: 'CP 20 Agama · SMA',
+    phaseSubtitle: 'Fase E, F · Kelas 10–12',
+    defaultGrade: 10,
+    defaultPhase: 'Fase E',
+    docPlaceholder: 'CP 020 Agama SMA Fase E–F',
+    numberPlaceholder: '020/H/KR/2026',
+  },
+];
+
+const ALL_CP_SLOT_CONFIGS: CPUploadSlotConfig[] = [...CP_046_SLOT_CONFIGS, ...CP_020_SLOT_CONFIGS];
+
+interface SlotSyncedSummary {
+  docName: string;
+  fileName: string;
+  subjectCount: number;
+  subjectsPreview: string[];
+  syncedAt: string;
+}
+
+interface SlotUploadState {
+  selectedFile: File | null;
+  folderFiles: File[];
+  folderName: string;
+  fileName: string;
+  fileType: string;
+  fileSize: number;
+  fileBase64: string;
+  rawTextContent: string;
+  docName: string;
+  docNumber: string;
+  focusSubject: string;
+  isDragging: boolean;
+  isReadingFile: boolean;
+  isAnalyzing: boolean;
+  progressPercent: number;
+  analysisStepText: string;
+  errorMsg: string;
+  syncedSummary: SlotSyncedSummary | null;
+}
+
+function createEmptySlotState(cfg: CPUploadSlotConfig): SlotUploadState {
+  return {
+    selectedFile: null,
+    folderFiles: [],
+    folderName: '',
+    fileName: '',
+    fileType: '',
+    fileSize: 0,
+    fileBase64: '',
+    rawTextContent: '',
+    docName: '',
+    docNumber: cfg.category === '020_agama' ? '020/H/KR/2026' : '046/H/KR/2025',
+    focusSubject: 'AUTO',
+    isDragging: false,
+    isReadingFile: false,
+    isAnalyzing: false,
+    progressPercent: 0,
+    analysisStepText: '',
+    errorMsg: '',
+    syncedSummary: null,
+  };
+}
+
+function computeSlotSyncedSummaries(): Record<CPUploadSlotKey, SlotSyncedSummary | null> {
+  const uploaded = StorageService.getAdminUploadedCPs();
+  const catalog = StorageService.getMasterCPCatalog();
+  const active = StorageService.getActiveMasterCP(DEFAULT_ADMIN.id) || StorageService.getActiveMasterCP();
+  const analyzedSubs = active?.analyzedSubjects || [];
+
+  const result = {} as Record<CPUploadSlotKey, SlotSyncedSummary | null>;
+  ALL_CP_SLOT_CONFIGS.forEach((cfg) => {
+    const matchingUploads = uploaded.filter(
+      (u) =>
+        (u.slot || 'primary') === cfg.storageSlot &&
+        Boolean(u.level) &&
+        isSameSchoolLevelGroup(u.level as SchoolLevel, cfg.levelGroup)
+    );
+    const matchingCatalog = catalog.filter(
+      (c) =>
+        (c.slot || 'primary') === cfg.storageSlot &&
+        isSameSchoolLevelGroup(c.level, cfg.levelGroup)
+    );
+    const matchingAnalyzed = analyzedSubs.filter(
+      (s) =>
+        (s.slot || 'primary') === cfg.storageSlot &&
+        isSameSchoolLevelGroup(s.level, cfg.levelGroup)
+    );
+
+    const uniqueNames = Array.from(
+      new Set([
+        ...matchingCatalog.map((c) => c.subject).filter(Boolean),
+        ...matchingAnalyzed.map((s) => s.subject).filter(Boolean),
+      ])
+    );
+
+    if (matchingUploads.length > 0 || uniqueNames.length > 0) {
+      const latestUpload = matchingUploads[matchingUploads.length - 1];
+      result[cfg.key] = {
+        docName:
+          stripExtension(latestUpload?.fileName || '') ||
+          cfg.docPlaceholder.replace(/^CP\s+/i, 'CP '),
+        fileName: latestUpload?.fileName || '',
+        subjectCount: uniqueNames.length || 1,
+        subjectsPreview: uniqueNames,
+        syncedAt: latestUpload?.uploadedAt || matchingCatalog[0]?.updatedAt || new Date().toISOString(),
+      };
+    } else {
+      result[cfg.key] = null;
+    }
+  });
+  return result;
+}
+
+function createInitialSlotStates(): Record<CPUploadSlotKey, SlotUploadState> {
+  const summaries = computeSlotSyncedSummaries();
+  const map = {} as Record<CPUploadSlotKey, SlotUploadState>;
+  ALL_CP_SLOT_CONFIGS.forEach((cfg) => {
+    const empty = createEmptySlotState(cfg);
+    empty.syncedSummary = summaries[cfg.key];
+    map[cfg.key] = empty;
+  });
+  return map;
+}
+
 export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNavigate }) => {
   const currentUser = StorageService.getCurrentUser() || DEFAULT_ADMIN;
 
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const folderInputRef = useRef<HTMLInputElement>(null);
-  const progressTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const slotFileInputRefs = useRef<Partial<Record<CPUploadSlotKey, HTMLInputElement | null>>>({});
+  const slotFolderInputRefs = useRef<Partial<Record<CPUploadSlotKey, HTMLInputElement | null>>>({});
+  const slotProgressTimersRef = useRef<Partial<Record<CPUploadSlotKey, ReturnType<typeof setInterval>>>>({});
 
-  // Upload & Naming States
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [folderFiles, setFolderFiles] = useState<File[]>([]);
-  const [folderName, setFolderName] = useState<string>('');
-  const [fileName, setFileName] = useState<string>('');
-  const [fileType, setFileType] = useState<string>('');
-  const [fileSize, setFileSize] = useState<number>(0);
-  const [fileBase64, setFileBase64] = useState<string>('');
-  const [rawTextContent, setRawTextContent] = useState<string>('');
-  const [docName, setDocName] = useState<string>('');
-  const [docNumber, setDocNumber] = useState<string>('');
-  const [isDragging, setIsDragging] = useState<boolean>(false);
-  const [isReadingFile, setIsReadingFile] = useState<boolean>(false);
+  const [slotStates, setSlotStates] = useState<Record<CPUploadSlotKey, SlotUploadState>>(() =>
+    createInitialSlotStates()
+  );
   const [resultViewMode, setResultViewMode] = useState<'detail' | 'matrix'>('detail');
+  const [syncErrorMsg, setSyncErrorMsg] = useState<string>('');
 
   // Saved Admin CP List
   const [adminUploadedCPs, setAdminUploadedCPs] = useState<AdminUploadedCPItem[]>(() =>
     StorageService.getAdminUploadedCPs()
   );
 
-  // Deep Analysis States
-  const [isAnalyzing, setIsAnalyzing] = useState<boolean>(false);
-  const [progressPercent, setProgressPercent] = useState<number>(0);
-  const [analysisStepText, setAnalysisStepText] = useState<string>('');
-  const [errorMsg, setErrorMsg] = useState<string>('');
+  // Analysis Draft & Inspection States
   const [analysisDraft, setAnalysisDraft] = useState<AnalysisDraft | null>(() =>
     buildInitialDraftFromStorage()
   );
@@ -225,44 +430,6 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
     return initial?.primarySubject || '';
   });
   const [subjectSearch, setSubjectSearch] = useState<string>('');
-
-  // Upload ke-2 (Khusus Pendidikan Agama & Budi Pekerti) States
-  const agamaFileInputRef = useRef<HTMLInputElement>(null);
-  const [agamaFile, setAgamaFile] = useState<File | null>(null);
-  const [agamaFileName, setAgamaFileName] = useState<string>('');
-  const [agamaFileType, setAgamaFileType] = useState<string>('');
-  const [agamaFileSize, setAgamaFileSize] = useState<number>(0);
-  const [agamaFileBase64, setAgamaFileBase64] = useState<string>('');
-  const [agamaRawText, setAgamaRawText] = useState<string>('');
-  const [agamaDocName, setAgamaDocName] = useState<string>('');
-  const [agamaDocNumber, setAgamaDocNumber] = useState<string>('');
-  const [agamaFocusSubject, setAgamaFocusSubject] = useState<string>('AUTO');
-  const [isReadingAgamaFile, setIsReadingAgamaFile] = useState<boolean>(false);
-  const [isAnalyzingAgama, setIsAnalyzingAgama] = useState<boolean>(false);
-  const [agamaProgress, setAgamaProgress] = useState<number>(0);
-  const [agamaStepText, setAgamaStepText] = useState<string>('');
-  const [agamaErrorMsg, setAgamaErrorMsg] = useState<string>('');
-  const [agamaSyncSuccess, setAgamaSyncSuccess] = useState<{
-    docName: string;
-    subjectCount: number;
-    levelCount: number;
-    subjectsPreview: string[];
-    syncedAt: string;
-  } | null>(() => {
-    const uploaded = StorageService.getAdminUploadedCPs();
-    const agamaUpload = uploaded.find((u) => u.slot === 'agama');
-    if (!agamaUpload) return null;
-    const catalogAgama = StorageService.getMasterCPCatalog().filter((c) => c.slot === 'agama');
-    const uniqueSubs = Array.from(new Set(catalogAgama.map((c) => c.subject).filter(Boolean)));
-    const uniqueLvls = Array.from(new Set(catalogAgama.map((c) => getSchoolLevelGroup(c.level))));
-    return {
-      docName: stripExtension(agamaUpload.fileName) || 'CP Pendidikan Agama & Budi Pekerti',
-      subjectCount: uniqueSubs.length || 1,
-      levelCount: uniqueLvls.length || 1,
-      subjectsPreview: uniqueSubs.length > 0 ? uniqueSubs : [agamaUpload.subject || 'Pendidikan Agama Islam & Budi Pekerti'],
-      syncedAt: agamaUpload.uploadedAt,
-    };
-  });
 
   // Sync States
   const [isSyncing, setIsSyncing] = useState<boolean>(false);
@@ -298,10 +465,29 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
   const [isResettingCP, setIsResettingCP] = useState<boolean>(false);
   const [resetNotice, setResetNotice] = useState<string>('');
 
+  const updateSlotState = (
+    slotKey: CPUploadSlotKey,
+    updater: Partial<SlotUploadState> | ((prev: SlotUploadState) => SlotUploadState)
+  ) => {
+    setSlotStates((prev) => {
+      const current = prev[slotKey];
+      const next = typeof updater === 'function' ? updater(current) : { ...current, ...updater };
+      return { ...prev, [slotKey]: next };
+    });
+  };
+
   useEffect(() => {
     const syncLists = () => {
       const latestUploads = StorageService.getAdminUploadedCPs();
       setAdminUploadedCPs(latestUploads);
+      const latestSummaries = computeSlotSyncedSummaries();
+      setSlotStates((prev) => {
+        const next = { ...prev };
+        ALL_CP_SLOT_CONFIGS.forEach((cfg) => {
+          next[cfg.key] = { ...prev[cfg.key], syncedSummary: latestSummaries[cfg.key] };
+        });
+        return next;
+      });
       const hydrated = buildInitialDraftFromStorage();
       if (hydrated) {
         setAnalysisDraft((prev) => {
@@ -327,7 +513,6 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
       } else if (latestUploads.length === 0) {
         setAnalysisDraft((prev) => (prev && !prev.isSynced ? prev : null));
         setSyncSuccessInfo(null);
-        setAgamaSyncSuccess(null);
       }
     };
     window.addEventListener('admin-cp-updated', syncLists);
@@ -339,7 +524,9 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
       window.removeEventListener('master-cp-updated', syncLists);
       window.removeEventListener('master-cp-catalog-updated', syncLists);
       window.removeEventListener('storage', syncLists);
-      if (progressTimerRef.current) clearInterval(progressTimerRef.current);
+      Object.values(slotProgressTimersRef.current).forEach((timer) => {
+        if (timer) clearInterval(timer);
+      });
     };
   }, []);
 
@@ -431,9 +618,11 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
     }
   }, [subjectsByLevelMap, selectedLevelGroup, selectedSubjectName]);
 
-  // Resolve exact Lingkup Materi (Sem 1 & Sem 2) differentiated per Class & Phase!
+  // Resolve exact Bab & Lingkup Materi (Sem 1 & Sem 2) differentiated per Class & Phase strictly from uploaded CP!
   const activeSubjectInspection = useMemo(() => {
     if (!selectedSubjectName) return null;
+    const targetPhase = resolvePhaseByLevelAndGrade(selectedLevelGroup, selectedGrade);
+
     const exactGradeMatch = analyzedSubjects.find(
       (e) =>
         e.subject.toLowerCase() === selectedSubjectName.toLowerCase() &&
@@ -441,8 +630,16 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
         Number(e.grade) === Number(selectedGrade)
     );
 
+    const phaseMatch = analyzedSubjects.find(
+      (e) =>
+        e.subject.toLowerCase() === selectedSubjectName.toLowerCase() &&
+        isSameSchoolLevelGroup(e.level, selectedLevelGroup) &&
+        (e.phase || '').toLowerCase() === targetPhase.toLowerCase()
+    );
+
     const anyGradeMatch =
       exactGradeMatch ||
+      phaseMatch ||
       analyzedSubjects.find(
         (e) =>
           e.subject.toLowerCase() === selectedSubjectName.toLowerCase() &&
@@ -451,42 +648,28 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
 
     if (!anyGradeMatch) return null;
 
-    const targetPhase = resolvePhaseByLevelAndGrade(selectedLevelGroup, selectedGrade);
-    const hasExactGradeMaterials =
-      Number(anyGradeMatch.grade) === Number(selectedGrade) &&
-      ((anyGradeMatch.materialsSem1?.length || 0) > 0 ||
-        (anyGradeMatch.materialsSem2?.length || 0) > 0);
+    const calibrated = StorageService.resolveGradeCalibratedEntry(
+      anyGradeMatch,
+      anyGradeMatch.subject,
+      selectedLevelGroup,
+      selectedGrade,
+      targetPhase
+    );
 
-    let materialsSem1: CPMaterialItem[] = [];
-    let materialsSem2: CPMaterialItem[] = [];
-    let elements = anyGradeMatch.elements || [];
-    let cpSummary = anyGradeMatch.cpText || '';
+    const normalizeDisplayMats = (items: CPMaterialItem[] = [], offset: number): CPMaterialItem[] =>
+      items.map((m, idx) => {
+        const splitM = splitBabAndLingkupMateri(m.essentialMaterial, m.babTitle, offset + idx + 1);
+        return {
+          ...m,
+          babTitle: splitM.babTitle,
+          essentialMaterial: splitM.lingkupMateri || m.essentialMaterial,
+        };
+      });
 
-    if (hasExactGradeMaterials) {
-      materialsSem1 = anyGradeMatch.materialsSem1 || [];
-      materialsSem2 = anyGradeMatch.materialsSem2 || [];
-    } else {
-      const gradePreset = getSubjectPresetByGrade(
-        anyGradeMatch.subject,
-        selectedLevelGroup,
-        selectedGrade,
-        targetPhase
-      );
-      materialsSem1 = (gradePreset.materialsSem1 || []).map((m, i) => ({
-        ...m,
-        id: `grade-${selectedGrade}-sem1-${i + 1}`,
-      }));
-      materialsSem2 = (gradePreset.materialsSem2 || []).map((m, i) => ({
-        ...m,
-        id: `grade-${selectedGrade}-sem2-${i + 1}`,
-      }));
-      if ((!elements || elements.length === 0) && gradePreset.elements?.length) {
-        elements = gradePreset.elements;
-      }
-      if (!cpSummary && gradePreset.cpSummary) {
-        cpSummary = gradePreset.cpSummary;
-      }
-    }
+    const materialsSem1 = normalizeDisplayMats(calibrated.materialsSem1 || [], 0);
+    const materialsSem2 = normalizeDisplayMats(calibrated.materialsSem2 || [], materialsSem1.length);
+    const elements = calibrated.elements || anyGradeMatch.elements || [];
+    const cpSummary = calibrated.cpText || anyGradeMatch.cpText || '';
 
     const totalJp =
       materialsSem1.reduce((sum, m) => sum + (Number(m.allocatedHours) || 0), 0) +
@@ -497,8 +680,8 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
       level: selectedLevelGroup as SchoolLevel,
       grade: selectedGrade,
       phase: targetPhase,
-      jpPerWeek: Number(anyGradeMatch.jpPerWeek) || (selectedLevelGroup === 'SD' ? 4 : 3),
-      totalHoursPerYear: totalJp || Number(anyGradeMatch.totalHoursPerYear) || 108,
+      jpPerWeek: Number(calibrated.jpPerWeek || anyGradeMatch.jpPerWeek) || (selectedLevelGroup === 'SD' ? 4 : 3),
+      totalHoursPerYear: totalJp || Number(calibrated.totalHoursPerYear || anyGradeMatch.totalHoursPerYear) || 108,
       cpText: cpSummary,
       elements,
       materialsSem1,
@@ -516,183 +699,187 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
     [analyzedSubjects, analysisDraft?.rawText]
   );
 
-  // Handle Single File Upload
-  const processSingleFile = (file: File, activeFolder?: string) => {
-    setSelectedFile(file);
-    setFileName(file.name);
-    setFileType(file.type || 'application/octet-stream');
-    setFileSize(file.size);
-    if (!activeFolder) {
-      setFolderFiles([]);
-      setFolderName('');
-    }
-    setErrorMsg('');
-    setSyncSuccessInfo(null);
+  const normalizeMaterialsForSlot = (
+    arr: unknown[],
+    sem: 1 | 2,
+    targetGrade: number | string,
+    resolvedHours: number,
+    startOrder: number
+  ): CPMaterialItem[] =>
+    (arr || []).map((rawItem, idx) => {
+      const m = rawItem as Partial<CPMaterialItem>;
+      const splitM = splitBabAndLingkupMateri(
+        m.essentialMaterial,
+        m.babTitle,
+        startOrder + idx
+      );
+      return {
+        id: m.id || `cp-sem${sem}-${Date.now()}-${idx + 1}`,
+        semester: sem,
+        orderNumber: m.orderNumber || startOrder + idx,
+        tpCode: m.tpCode || `TP.${targetGrade}.${sem}.${idx + 1}`,
+        tpName: m.tpName || '',
+        babTitle: splitM.babTitle,
+        essentialMaterial: splitM.lingkupMateri || m.essentialMaterial || '',
+        elementName: m.elementName || (sem === 1 ? 'Pemahaman Konsep' : 'Keterampilan Proses'),
+        allocatedHours:
+          Number(m.allocatedHours) || Math.round(resolvedHours / 2 / Math.max(1, arr.length || 3)),
+        meetingCount: m.meetingCount,
+        tpCount: Number(m.tpCount) || 2,
+        assessmentStrategy:
+          m.assessmentStrategy ||
+          (sem === 1 ? 'Tes Formatif & Kinerja 6C' : 'Penilaian Proyek Sumatif'),
+        deepLearningMethod:
+          m.deepLearningMethod ||
+          (sem === 1 ? 'Mindful & Meaningful Learning' : 'Meaningful & Joyful Learning'),
+      };
+    });
 
+  const handleSelectSlotFile = (
+    slotKey: CPUploadSlotKey,
+    file: File,
+    activeFolder?: string
+  ) => {
+    const cfg = ALL_CP_SLOT_CONFIGS.find((c) => c.key === slotKey)!;
     const detected = detectMetadataFromFilename(file.name);
-    setDocName(stripExtension(file.name));
-    if (detected.docNumber) {
-      setDocNumber(detected.docNumber);
-    }
 
-    setIsReadingFile(true);
+    updateSlotState(slotKey, (prev) => ({
+      ...prev,
+      selectedFile: file,
+      fileName: file.name,
+      fileType: file.type || 'application/octet-stream',
+      fileSize: file.size,
+      folderFiles: activeFolder ? prev.folderFiles : [],
+      folderName: activeFolder || '',
+      errorMsg: '',
+      docName: activeFolder ? prev.docName || activeFolder.replace(/[_]+/g, ' ') : stripExtension(file.name),
+      docNumber: detected.docNumber || prev.docNumber || cfg.numberPlaceholder,
+      isReadingFile: true,
+    }));
+
     UniversalFileParser.parseFile(file)
       .then((parsed) => {
-        if (parsed.base64) setFileBase64(parsed.base64);
         const extracted = (parsed.extractedText || '').trim();
         const isPlaceholder =
           extracted.startsWith('[Dokumen PDF terlampir:') ||
           extracted.startsWith('[Lampiran Gambar Visual:') ||
           extracted.startsWith('[Gambar Format Dokumen');
-        if (extracted && !isPlaceholder) {
-          setRawTextContent(extracted);
-          const skMatch = extracted.match(
-            /(?:Nomor|No\.?)\s*[:.]?\s*([0-9]{1,4}(?:\/[A-Za-z0-9.-]+){1,4}(?:\s*Tahun\s*\d{4})?)/i
-          );
-          if (skMatch && skMatch[1]) {
-            setDocNumber((prev) => prev.trim() || skMatch[1].trim());
-          }
-        } else {
-          setRawTextContent('');
-        }
+        const cleanExtracted = extracted && !isPlaceholder ? extracted : '';
+        const skMatch = cleanExtracted
+          ? cleanExtracted.match(
+              /(?:Nomor|No\.?)\s*[:.]?\s*([0-9]{1,4}(?:\/[A-Za-z0-9.-]+){1,4}(?:\s*Tahun\s*\d{4})?)/i
+            )
+          : null;
+        updateSlotState(slotKey, (prev) => ({
+          ...prev,
+          fileBase64: parsed.base64 || prev.fileBase64,
+          rawTextContent: cleanExtracted,
+          docNumber:
+            skMatch && skMatch[1] && !prev.docNumber.trim()
+              ? skMatch[1].trim()
+              : prev.docNumber,
+          isReadingFile: false,
+        }));
       })
       .catch(() => {
         const reader = new FileReader();
-        reader.onload = (ev) => setFileBase64((ev.target?.result as string) || '');
+        reader.onload = (ev) => {
+          updateSlotState(slotKey, {
+            fileBase64: (ev.target?.result as string) || '',
+            isReadingFile: false,
+          });
+        };
+        reader.onerror = () => {
+          updateSlotState(slotKey, { isReadingFile: false });
+        };
         reader.readAsDataURL(file);
-      })
-      .finally(() => {
-        setIsReadingFile(false);
       });
   };
 
-  const handleFileInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      processSingleFile(file);
-    }
-  };
-
-  const handleFolderInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const validFiles = Array.from(e.target.files || []).filter(
+  const handleSelectSlotFolder = (slotKey: CPUploadSlotKey, files: File[]) => {
+    const validFiles = files.filter(
       (f) => f.name && !f.name.startsWith('.') && f.name !== 'Thumbs.db'
     );
     if (validFiles.length === 0) return;
 
-    const relPath = (validFiles[0] as File & { webkitRelativePath?: string }).webkitRelativePath || '';
-    const detectedFolder = relPath.includes('/') ? relPath.split('/')[0] : 'Folder_CP_Master';
+    const relPath =
+      (validFiles[0] as File & { webkitRelativePath?: string }).webkitRelativePath || '';
+    const detectedFolder = relPath.includes('/') ? relPath.split('/')[0] : `Folder_CP_${slotKey}`;
 
-    setFolderFiles(validFiles);
-    setFolderName(detectedFolder);
-    processSingleFile(validFiles[0], detectedFolder);
-    setDocName(detectedFolder.replace(/[_]+/g, ' '));
+    updateSlotState(slotKey, {
+      folderFiles: validFiles,
+      folderName: detectedFolder,
+      docName: detectedFolder.replace(/[_]+/g, ' '),
+    });
+    handleSelectSlotFile(slotKey, validFiles[0], detectedFolder);
   };
 
-  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    setIsDragging(false);
-    const dropped = Array.from(e.dataTransfer.files || []).filter(
-      (f) => f.name && !f.name.startsWith('.') && f.name !== 'Thumbs.db'
-    );
-    if (dropped.length === 0) return;
-    if (dropped.length > 1) {
-      setFolderFiles(dropped);
-      setFolderName('Folder_CP_Unggahan');
-      processSingleFile(dropped[0], 'Folder_CP_Unggahan');
-      setDocName('Kumpulan File CP Master');
-    } else {
-      processSingleFile(dropped[0]);
-    }
+  const handleClearSlotFile = (slotKey: CPUploadSlotKey) => {
+    const cfg = ALL_CP_SLOT_CONFIGS.find((c) => c.key === slotKey)!;
+    updateSlotState(slotKey, (prev) => ({
+      ...createEmptySlotState(cfg),
+      syncedSummary: prev.syncedSummary,
+    }));
+    const fi = slotFileInputRefs.current[slotKey];
+    if (fi) fi.value = '';
+    const fo = slotFolderInputRefs.current[slotKey];
+    if (fo) fo.value = '';
   };
 
-  const handleClearPickedFile = () => {
-    setSelectedFile(null);
-    setFolderFiles([]);
-    setFolderName('');
-    setFileName('');
-    setFileType('');
-    setFileSize(0);
-    setFileBase64('');
-    setRawTextContent('');
-    setDocName('');
-    setDocNumber('');
-    setErrorMsg('');
-    if (fileInputRef.current) fileInputRef.current.value = '';
-    if (folderInputRef.current) folderInputRef.current.value = '';
-  };
+  // Analisis terisolasi per 1 tingkatan & slot (TIDAK menganalisis seluruh jenjang sekaligus)
+  const handleAnalyzeSlot = async (slotKey: CPUploadSlotKey) => {
+    const cfg = ALL_CP_SLOT_CONFIGS.find((c) => c.key === slotKey)!;
+    const state = slotStates[slotKey];
 
-  // Run Deep Analysis across SD/MI/Paket A, SMP/MTs/Paket B, SMA/MA/Paket C + Classes/Phases + Subjects + Materials
-  const handleDeepAnalysis = async () => {
-    if (!selectedFile && !fileBase64 && !rawTextContent.trim() && !fileName.trim()) {
-      setErrorMsg('Pilih file CP terlebih dahulu (PDF, Word, Excel, TXT, atau Folder CP).');
-      return;
-    }
-    if (!docName.trim()) {
-      setErrorMsg('Isi Nama Dokumen CP terlebih dahulu sebelum menjalankan analisis.');
+    if (
+      !state.selectedFile &&
+      !state.fileBase64 &&
+      !state.rawTextContent.trim() &&
+      !state.fileName.trim()
+    ) {
+      updateSlotState(slotKey, {
+        errorMsg: `Pilih file CP untuk ${cfg.levelLabel} terlebih dahulu.`,
+      });
       return;
     }
 
-    setIsAnalyzing(true);
-    setErrorMsg('');
-    setSyncSuccessInfo(null);
-    setProgressPercent(8);
-    setAnalysisStepText('Membaca berkas CP & mengekstrak seluruh teks dokumen...');
+    const resolvedDocTitle =
+      state.docName.trim() ||
+      stripExtension(state.fileName) ||
+      `${cfg.levelLabel} (${cfg.title})`;
+    const recordedFileName = state.fileName.trim() || `${resolvedDocTitle}.pdf`;
+    const resolvedDocNumber = state.docNumber.trim() || cfg.numberPlaceholder;
 
-    let pct = 8;
-    progressTimerRef.current = setInterval(() => {
-      pct = Math.min(90, pct + Math.floor(Math.random() * 5) + 2);
-      setProgressPercent(pct);
-      if (pct < 30) {
-        setAnalysisStepText('Membaca berkas CP & mengekstrak seluruh halaman dokumen...');
-      } else if (pct < 55) {
-        setAnalysisStepText(
-          'Mengidentifikasi 3 tingkat sekolah (SD/MI/Paket A, SMP/MTs/Paket B, SMA/MA/Paket C)...'
-        );
-      } else if (pct < 78) {
-        setAnalysisStepText('Memetakan jenjang kelas, fase (A–F), dan seluruh mata pelajaran resmi...');
-      } else {
-        setAnalysisStepText(
-          'Mengekstrak lingkup materi pokok Semester 1 & 2 spesifik tiap kelas dan fase...'
-        );
-      }
-    }, 180);
+    updateSlotState(slotKey, {
+      docName: resolvedDocTitle,
+      isAnalyzing: true,
+      errorMsg: '',
+      progressPercent: 10,
+      analysisStepText: `Membaca berkas khusus ${cfg.levelLabel}...`,
+    });
+
+    if (slotProgressTimersRef.current[slotKey]) {
+      clearInterval(slotProgressTimersRef.current[slotKey]);
+    }
+    let pct = 10;
+    slotProgressTimersRef.current[slotKey] = setInterval(() => {
+      pct = Math.min(88, pct + Math.floor(Math.random() * 5) + 2);
+      const stepLabel =
+        pct < 35
+          ? `Mengekstrak teks dokumen khusus ${cfg.levelLabel}...`
+          : pct < 65
+          ? `Memetakan kelas & fase (${cfg.phaseSubtitle})...`
+          : `Menyusun Bab & Lingkup Materi Sem 1 & 2 (${cfg.levelGroup})...`;
+      updateSlotState(slotKey, { progressPercent: pct, analysisStepText: stepLabel });
+    }, 200);
 
     try {
-      const normalizeMaterials = (
-        arr: unknown[],
-        sem: 1 | 2,
-        targetGrade: number | string,
-        resolvedHours: number,
-        startOrder: number
-      ): CPMaterialItem[] =>
-        (arr || []).map((rawItem, idx) => {
-          const m = rawItem as Partial<CPMaterialItem>;
-          return {
-            id: m.id || `cp-sem${sem}-${Date.now()}-${idx + 1}`,
-            semester: sem,
-            orderNumber: m.orderNumber || startOrder + idx,
-            tpCode: m.tpCode || `TP.${targetGrade}.${sem}.${idx + 1}`,
-            tpName: m.tpName || '',
-            essentialMaterial: m.essentialMaterial || '',
-            elementName: m.elementName || (sem === 1 ? 'Pemahaman Konsep' : 'Keterampilan Proses'),
-            allocatedHours:
-              Number(m.allocatedHours) || Math.round(resolvedHours / 2 / Math.max(1, arr.length || 3)),
-            meetingCount: m.meetingCount,
-            assessmentStrategy:
-              m.assessmentStrategy ||
-              (sem === 1 ? 'Tes Formatif & Kinerja 6C' : 'Penilaian Proyek Sumatif'),
-            deepLearningMethod:
-              m.deepLearningMethod ||
-              (sem === 1 ? 'Mindful & Meaningful Learning' : 'Meaningful & Joyful Learning'),
-          };
-        });
+      let currentBase64 = state.fileBase64;
+      let currentRawText = state.rawTextContent;
 
-      let currentBase64 = fileBase64;
-      let currentRawText = rawTextContent;
-      if (selectedFile && !currentBase64 && !currentRawText.trim()) {
-        setAnalysisStepText(`Membaca isi berkas "${selectedFile.name}" secara keseluruhan...`);
+      if (state.selectedFile && !currentBase64 && !currentRawText.trim()) {
         try {
-          const parsedFresh = await UniversalFileParser.parseFile(selectedFile);
+          const parsedFresh = await UniversalFileParser.parseFile(state.selectedFile);
           currentBase64 = parsedFresh.base64 || '';
           const freshText = (parsedFresh.extractedText || '').trim();
           const isPlaceholder =
@@ -700,55 +887,68 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
             freshText.startsWith('[Lampiran Gambar Visual:') ||
             freshText.startsWith('[Gambar Format Dokumen');
           currentRawText = isPlaceholder ? '' : freshText;
-          if (currentBase64) setFileBase64(currentBase64);
-          if (currentRawText) setRawTextContent(currentRawText);
+          updateSlotState(slotKey, {
+            fileBase64: currentBase64,
+            rawTextContent: currentRawText,
+          });
         } catch {
-          // fallback FileReader base64 if parser fails
           currentBase64 = await new Promise<string>((resolve) => {
             const reader = new FileReader();
             reader.onload = (ev) => resolve((ev.target?.result as string) || '');
             reader.onerror = () => resolve('');
-            reader.readAsDataURL(selectedFile);
+            reader.readAsDataURL(state.selectedFile as File);
           });
-          if (currentBase64) setFileBase64(currentBase64);
+          if (currentBase64) updateSlotState(slotKey, { fileBase64: currentBase64 });
         }
       }
 
-      const hintMeta = detectMetadataFromFilename(fileName || docName);
+      const hintMeta = detectMetadataFromFilename(recordedFileName || resolvedDocTitle);
       const headedSubsInRaw = currentRawText.trim()
         ? extractAllHeadedSubjectsFromText(currentRawText.slice(0, 20000))
         : [];
-      const effectiveHintSubject = headedSubsInRaw[0] || hintMeta.subject || undefined;
-      const effectiveHintMeta = currentRawText.trim()
-        ? detectLevelPhaseGradeFromText(
-            `${fileName || docName}\n${currentRawText.slice(0, 6000)}`,
-            hintMeta.level,
-            hintMeta.grade,
-            hintMeta.phase,
-            effectiveHintSubject
-          )
-        : hintMeta;
+      const agamaFocusLabel =
+        cfg.category === '020_agama'
+          ? state.focusSubject !== 'AUTO'
+            ? state.focusSubject
+            : 'Pendidikan Agama dan Budi Pekerti'
+          : undefined;
+
+      const effectiveHintSubject =
+        agamaFocusLabel || headedSubsInRaw[0] || hintMeta.subject || undefined;
+
+      // Kunci metadata hint hanya ke tingkatan slot terpilih agar tidak bocor ke jenjang lain
+      const defaultHoursForLevel = cfg.levelGroup === 'SD' ? 144 : 108;
+      const defaultJpForLevel = cfg.levelGroup === 'SD' ? 4 : 3;
 
       let apiResData: Record<string, unknown> | null = null;
       let apiRawText = '';
       let apiCoverageReport: CPCoverageReport | undefined;
       let apiDocumentInsights: CPDocumentInsights | undefined;
+      let apiExecSummary = '';
 
       try {
         const res = await fetch('/api/ai/analyze-cp-file', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            fileName: fileName || docName,
+            fileName: recordedFileName,
             fileBase64: currentBase64,
-            fileType,
+            fileType: state.fileType,
             fileContent: currentRawText,
             subject: effectiveHintSubject,
-            level: effectiveHintMeta.level,
-            grade: effectiveHintMeta.grade,
-            phase: effectiveHintMeta.phase,
-            totalHoursPerYear: effectiveHintMeta.level === 'SD' ? 144 : 108,
-            jpPerWeek: effectiveHintMeta.level === 'SD' ? 4 : 3,
+            level: cfg.levelGroup,
+            grade: cfg.defaultGrade,
+            phase: cfg.defaultPhase,
+            strictLevelFilter: cfg.levelGroup,
+            cpCategory: cfg.category,
+            totalHoursPerYear: defaultHoursForLevel,
+            jpPerWeek: defaultJpForLevel,
+            customPrompt:
+              cfg.category === '020_agama'
+                ? state.focusSubject !== 'AUTO'
+                  ? `Ekstrak HANYA mata pelajaran ${state.focusSubject} khusus jenjang ${cfg.levelGroup} (${cfg.phaseSubtitle}) beserta elemen dan lingkup materi Semester 1 & 2. Jangan menyertakan jenjang lain.`
+                  : `Ekstrak HANYA seluruh mata pelajaran Pendidikan Agama dan Budi Pekerti (Islam, Kristen, Katolik, Hindu, Buddha, Khonghucu, Kepercayaan) khusus jenjang ${cfg.levelGroup} (${cfg.phaseSubtitle}). Jangan menganalisis jenjang lain.`
+                : `Ekstrak HANYA mata pelajaran umum & pilihan khusus jenjang ${cfg.levelGroup} (${cfg.phaseSubtitle}) dari dokumen CP 046. Jangan menganalisis jenjang lain.`,
           }),
         });
         if (res.ok) {
@@ -756,29 +956,30 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
           if (json?.success && json.data) {
             apiResData = json.data;
             apiRawText = (json.rawText || json.data.extractedCpText || '') as string;
-            if (json.coverageReport) {
-              apiCoverageReport = json.coverageReport as CPCoverageReport;
-            }
+            apiExecSummary = String(json.data.executiveSummary || '');
+            if (json.coverageReport) apiCoverageReport = json.coverageReport as CPCoverageReport;
             if (json.documentInsights) {
               apiDocumentInsights = json.documentInsights as CPDocumentInsights;
             }
           }
         }
       } catch {
-        // Fallback smoothly to client-side heuristic analyzer below
+        // Fallback to strict client-side per-level heuristic analyzer below
       }
 
       const effectiveRawText = (currentRawText || apiRawText || '').trim();
       const strictDocMode = effectiveRawText.length >= 120;
+
       const heuristicRes = analyzeCPTextHeuristic({
-        fileName: fileName || docName,
+        fileName: recordedFileName,
         rawText: effectiveRawText,
-        subjectHint: hintMeta.subject || undefined,
-        levelHint: hintMeta.level,
-        gradeHint: hintMeta.grade,
-        phaseHint: hintMeta.phase,
-        totalHoursHint: hintMeta.level === 'SD' ? 144 : 108,
-        jpPerWeekHint: hintMeta.level === 'SD' ? 4 : 3,
+        subjectHint: effectiveHintSubject,
+        levelHint: cfg.levelGroup,
+        gradeHint: cfg.defaultGrade,
+        phaseHint: cfg.defaultPhase,
+        strictLevelFilter: cfg.levelGroup,
+        totalHoursHint: defaultHoursForLevel,
+        jpPerWeekHint: defaultJpForLevel,
         strictDocumentOnly: strictDocMode,
         getFallbackPreset: strictDocMode
           ? undefined
@@ -790,104 +991,105 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
         (typeof apiMeta.subject === 'string' &&
         apiMeta.subject !== 'Mata Pelajaran Teridentifikasi'
           ? apiMeta.subject
-          : heuristicRes.identifiedMetadata.subject) || 'Pendidikan Pancasila';
-      const resolvedPrimaryLvl = normalizeSchoolLevel(
-        (apiMeta.level as string) || heuristicRes.identifiedMetadata.level,
-        resolvedPrimarySub
-      );
-      const resolvedPrimaryGrd =
-        Number(apiMeta.grade) || heuristicRes.identifiedMetadata.grade || 10;
-      const resolvedPrimaryPhs =
-        (apiMeta.phase as string) ||
-        resolvePhaseByLevelAndGrade(resolvedPrimaryLvl, resolvedPrimaryGrd);
+          : heuristicRes.identifiedMetadata.subject) ||
+        effectiveHintSubject ||
+        'Pendidikan Pancasila';
 
       const rawApiSubjects = Array.isArray(apiResData?.analyzedSubjects)
         ? (apiResData?.analyzedSubjects as Record<string, unknown>[])
         : [];
 
-      const mappedApiSubjects: CPSubjectEntry[] = rawApiSubjects.map((entry, idx) => {
-        const subName = String(entry.subject || resolvedPrimarySub).trim();
-        const rawPhs = String(entry.phase || '');
-        const rawGrd = Number(entry.grade) || 0;
-        const subLvl = normalizeSchoolLevel(
-          String(entry.level || resolvedPrimaryLvl),
-          `${subName} ${rawPhs} ${rawGrd ? `Kelas ${rawGrd}` : ''}`
-        );
-        const subGrd = rawGrd || (subLvl === 'SD' ? 4 : subLvl === 'SMP' ? 7 : 10);
-        const subPhs = rawPhs || resolvePhaseByLevelAndGrade(subLvl, subGrd);
-        const subHours = Number(entry.totalHoursPerYear) || (subLvl === 'SD' ? 144 : 108);
-        const subJp = Number(entry.jpPerWeek) || (subLvl === 'SD' ? 4 : 3);
+      const mappedApiSubjects: CPSubjectEntry[] = rawApiSubjects
+        .map((entry, idx) => {
+          const subName = String(entry.subject || resolvedPrimarySub).trim();
+          const rawPhs = String(entry.phase || '');
+          const rawGrd = Number(entry.grade) || 0;
+          const subLvl = normalizeSchoolLevel(
+            String(entry.level || cfg.levelGroup),
+            `${subName} ${rawPhs} ${rawGrd ? `Kelas ${rawGrd}` : ''}`
+          );
+          const subGrd = rawGrd || cfg.defaultGrade;
+          const subPhs = rawPhs || resolvePhaseByLevelAndGrade(subLvl, subGrd);
+          const subHours = Number(entry.totalHoursPerYear) || defaultHoursForLevel;
+          const subJp = Number(entry.jpPerWeek) || defaultJpForLevel;
 
-        const rawSem1 = Array.isArray(entry.materialsSem1) ? entry.materialsSem1 : [];
-        const rawSem2 = Array.isArray(entry.materialsSem2) ? entry.materialsSem2 : [];
-        const presetFallback =
-          !strictDocMode && (rawSem1.length === 0 || rawSem2.length === 0)
-            ? getSubjectPresetByGrade(subName, subLvl, subGrd, subPhs)
-            : null;
+          const rawSem1 = Array.isArray(entry.materialsSem1) ? entry.materialsSem1 : [];
+          const rawSem2 = Array.isArray(entry.materialsSem2) ? entry.materialsSem2 : [];
+          const presetFallback =
+            !strictDocMode && (rawSem1.length === 0 || rawSem2.length === 0)
+              ? getSubjectPresetByGrade(subName, subLvl, subGrd, subPhs)
+              : null;
 
-        const sem1 = normalizeMaterials(
-          rawSem1.length > 0 ? rawSem1 : presetFallback?.materialsSem1 || [],
-          1,
-          subGrd,
-          subHours,
-          1
-        );
-        const sem2 = normalizeMaterials(
-          rawSem2.length > 0 ? rawSem2 : presetFallback?.materialsSem2 || [],
-          2,
-          subGrd,
-          subHours,
-          sem1.length + 1
-        );
+          const sem1 = normalizeMaterialsForSlot(
+            rawSem1.length > 0 ? rawSem1 : presetFallback?.materialsSem1 || [],
+            1,
+            subGrd,
+            subHours,
+            1
+          );
+          const sem2 = normalizeMaterialsForSlot(
+            rawSem2.length > 0 ? rawSem2 : presetFallback?.materialsSem2 || [],
+            2,
+            subGrd,
+            subHours,
+            sem1.length + 1
+          );
 
-        return {
-          id: String(entry.id || `cp-api-${Date.now()}-${idx + 1}`),
-          subject: subName,
-          level: subLvl,
-          subLevelLabel:
-            String(entry.subLevelLabel || '') ||
-            getSchoolLevelDisplay(subLvl, subGrd).subLabel,
-          grade: subGrd,
-          phase: subPhs,
-          categoryTag:
-            entry.categoryTag === 'Pilihan/Tingkat Lanjut' ||
-            entry.categoryTag === 'Kejuruan/Konsentrasi' ||
-            entry.categoryTag === 'Umum/Wajib'
-              ? (entry.categoryTag as CPSubjectEntry['categoryTag'])
-              : undefined,
-          locationRef:
-            typeof entry.locationRef === 'string' && entry.locationRef.trim()
-              ? entry.locationRef.trim()
-              : undefined,
-          specialNotes:
-            typeof entry.specialNotes === 'string' && entry.specialNotes.trim()
-              ? entry.specialNotes.trim()
-              : undefined,
-          jpPerWeek: subJp,
-          totalHoursPerYear: subHours,
-          cpText: String(
-            entry.cpText || `Capaian Pembelajaran ${subName} ${subLvl} (${subPhs})`
-          ),
-          elements: Array.isArray(entry.elements)
-            ? (entry.elements as CPSubjectEntry['elements'])
-            : (apiResData?.elements as CPSubjectEntry['elements']) || [],
-          materialsSem1: sem1,
-          materialsSem2: sem2,
-        };
-      });
+          return {
+            id: String(entry.id || `cp-${slotKey}-api-${Date.now()}-${idx + 1}`),
+            slot: cfg.storageSlot,
+            sourceFileName: recordedFileName,
+            docNumber: resolvedDocNumber,
+            subject: subName,
+            level: subLvl,
+            subLevelLabel:
+              String(entry.subLevelLabel || '') ||
+              getSchoolLevelDisplay(subLvl, subGrd).subLabel,
+            grade: subGrd,
+            phase: subPhs,
+            categoryTag:
+              entry.categoryTag === 'Pilihan/Tingkat Lanjut' ||
+              entry.categoryTag === 'Kejuruan/Konsentrasi' ||
+              entry.categoryTag === 'Umum/Wajib'
+                ? (entry.categoryTag as CPSubjectEntry['categoryTag'])
+                : cfg.category === '020_agama'
+                ? ('Umum/Wajib' as const)
+                : undefined,
+            locationRef:
+              typeof entry.locationRef === 'string' && entry.locationRef.trim()
+                ? entry.locationRef.trim()
+                : undefined,
+            specialNotes:
+              typeof entry.specialNotes === 'string' && entry.specialNotes.trim()
+                ? entry.specialNotes.trim()
+                : undefined,
+            jpPerWeek: subJp,
+            totalHoursPerYear: subHours,
+            cpText: String(
+              entry.cpText || `Capaian Pembelajaran ${subName} ${subLvl} (${subPhs})`
+            ),
+            elements: Array.isArray(entry.elements)
+              ? (entry.elements as CPSubjectEntry['elements'])
+              : (apiResData?.elements as CPSubjectEntry['elements']) || [],
+            materialsSem1: sem1,
+            materialsSem2: sem2,
+          };
+        })
+        // Enforce single-level isolation
+        .filter((s) => isSameSchoolLevelGroup(s.level, cfg.levelGroup));
 
-      let mergedSubjects = mergeAnalyzedSubjects(
+      let mergedSlotSubjects = mergeAnalyzedSubjects(
         mappedApiSubjects,
-        heuristicRes.analyzedSubjects
+        heuristicRes.analyzedSubjects.filter((s) => isSameSchoolLevelGroup(s.level, cfg.levelGroup))
       );
 
-      // Process any additional files in an uploaded Folder CP
-      if (folderFiles.length > 1) {
-        for (let i = 1; i < folderFiles.length; i++) {
-          const extra = folderFiles[i];
-          setAnalysisStepText(
-            `Menganalisis berkas folder (${i + 1}/${folderFiles.length}): ${extra.name}...`
-          );
+      // Process extra folder files scoped strictly to this slot levelGroup
+      if (state.folderFiles.length > 1) {
+        for (let i = 1; i < state.folderFiles.length; i++) {
+          const extra = state.folderFiles[i];
+          updateSlotState(slotKey, {
+            analysisStepText: `Menganalisis berkas (${i + 1}/${state.folderFiles.length}): ${extra.name}...`,
+          });
           try {
             const extraMeta = detectMetadataFromFilename(extra.name);
             let extraText = '';
@@ -915,61 +1117,68 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
                     fileName: extra.name,
                     fileBase64: extraBase64,
                     fileType: extra.type || 'application/pdf',
-                    subject: extraMeta.subject || undefined,
-                    level: extraMeta.level,
-                    grade: extraMeta.grade,
-                    phase: extraMeta.phase,
-                    totalHoursPerYear: extraMeta.level === 'SD' ? 144 : 108,
-                    jpPerWeek: extraMeta.level === 'SD' ? 4 : 3,
+                    subject: extraMeta.subject || effectiveHintSubject,
+                    level: cfg.levelGroup,
+                    grade: cfg.defaultGrade,
+                    phase: cfg.defaultPhase,
+                    strictLevelFilter: cfg.levelGroup,
+                    cpCategory: cfg.category,
+                    totalHoursPerYear: defaultHoursForLevel,
+                    jpPerWeek: defaultJpForLevel,
                   }),
                 });
                 if (extraRes.ok) {
                   const extraJson = await extraRes.json();
-                  if (!extraText && extraJson?.rawText) {
-                    extraText = extraJson.rawText;
-                  }
+                  if (!extraText && extraJson?.rawText) extraText = extraJson.rawText;
                   const eList = extraJson?.data?.analyzedSubjects;
                   if (Array.isArray(eList)) {
-                    extraApiSubs = eList.map((e: Record<string, unknown>, idx: number) => {
-                      const sLvl = normalizeSchoolLevel(
-                        String(e.level || extraMeta.level),
-                        String(e.subject || '')
-                      );
-                      const sGrd = Number(e.grade) || extraMeta.grade;
-                      const sHours = Number(e.totalHoursPerYear) || (sLvl === 'SD' ? 144 : 108);
-                      const s1 = normalizeMaterials(
-                        Array.isArray(e.materialsSem1) ? e.materialsSem1 : [],
-                        1,
-                        sGrd,
-                        sHours,
-                        1
-                      );
-                      const s2 = normalizeMaterials(
-                        Array.isArray(e.materialsSem2) ? e.materialsSem2 : [],
-                        2,
-                        sGrd,
-                        sHours,
-                        s1.length + 1
-                      );
-                      return {
-                        id: String(e.id || `cp-folder-${i}-${idx + 1}`),
-                        subject: String(e.subject || extraMeta.subject || stripExtension(extra.name)),
-                        level: sLvl,
-                        subLevelLabel: getSchoolLevelDisplay(sLvl, sGrd).subLabel,
-                        grade: sGrd,
-                        phase: String(e.phase || resolvePhaseByLevelAndGrade(sLvl, sGrd)),
-                        jpPerWeek: Number(e.jpPerWeek) || (sLvl === 'SD' ? 4 : 3),
-                        totalHoursPerYear: sHours,
-                        cpText: String(e.cpText || extraJson?.data?.extractedCpText || ''),
-                        elements: (e.elements as CPSubjectEntry['elements']) || [],
-                        materialsSem1: s1,
-                        materialsSem2: s2,
-                      };
-                    });
+                    extraApiSubs = eList
+                      .map((e: Record<string, unknown>, idx: number) => {
+                        const sLvl = normalizeSchoolLevel(
+                          String(e.level || cfg.levelGroup),
+                          String(e.subject || '')
+                        );
+                        const sGrd = Number(e.grade) || cfg.defaultGrade;
+                        const sHours = Number(e.totalHoursPerYear) || defaultHoursForLevel;
+                        const s1 = normalizeMaterialsForSlot(
+                          Array.isArray(e.materialsSem1) ? e.materialsSem1 : [],
+                          1,
+                          sGrd,
+                          sHours,
+                          1
+                        );
+                        const s2 = normalizeMaterialsForSlot(
+                          Array.isArray(e.materialsSem2) ? e.materialsSem2 : [],
+                          2,
+                          sGrd,
+                          sHours,
+                          s1.length + 1
+                        );
+                        return {
+                          id: String(e.id || `cp-${slotKey}-f-${i}-${idx + 1}`),
+                          slot: cfg.storageSlot,
+                          sourceFileName: extra.name,
+                          docNumber: resolvedDocNumber,
+                          subject: String(
+                            e.subject || extraMeta.subject || stripExtension(extra.name)
+                          ),
+                          level: sLvl,
+                          subLevelLabel: getSchoolLevelDisplay(sLvl, sGrd).subLabel,
+                          grade: sGrd,
+                          phase: String(e.phase || resolvePhaseByLevelAndGrade(sLvl, sGrd)),
+                          jpPerWeek: Number(e.jpPerWeek) || defaultJpForLevel,
+                          totalHoursPerYear: sHours,
+                          cpText: String(e.cpText || extraJson?.data?.extractedCpText || ''),
+                          elements: (e.elements as CPSubjectEntry['elements']) || [],
+                          materialsSem1: s1,
+                          materialsSem2: s2,
+                        };
+                      })
+                      .filter((s) => isSameSchoolLevelGroup(s.level, cfg.levelGroup));
                   }
                 }
               } catch {
-                // fallback handled by heuristic below
+                // fallback handled below
               }
             }
 
@@ -977,40 +1186,141 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
             const extraHeuristic = analyzeCPTextHeuristic({
               fileName: extra.name,
               rawText: extraText,
-              subjectHint: extraMeta.subject || undefined,
-              levelHint: extraMeta.level,
-              gradeHint: extraMeta.grade,
-              phaseHint: extraMeta.phase,
-              totalHoursHint: extraMeta.level === 'SD' ? 144 : 108,
-              jpPerWeekHint: extraMeta.level === 'SD' ? 4 : 3,
+              subjectHint: extraMeta.subject || effectiveHintSubject,
+              levelHint: cfg.levelGroup,
+              gradeHint: cfg.defaultGrade,
+              phaseHint: cfg.defaultPhase,
+              strictLevelFilter: cfg.levelGroup,
+              totalHoursHint: defaultHoursForLevel,
+              jpPerWeekHint: defaultJpForLevel,
               strictDocumentOnly: extraStrictMode,
               getFallbackPreset: extraStrictMode
                 ? undefined
                 : (sub, lvl, grd, phs) => getSubjectPresetByGrade(sub, lvl, grd, phs),
             });
 
-            mergedSubjects = mergeAnalyzedSubjects(
-              mergedSubjects,
+            mergedSlotSubjects = mergeAnalyzedSubjects(
+              mergedSlotSubjects,
               mergeAnalyzedSubjects(extraApiSubs, extraHeuristic.analyzedSubjects)
             );
           } catch {
-            // continue other files gracefully
+            // continue gracefully
           }
         }
       }
 
-      if (progressTimerRef.current) clearInterval(progressTimerRef.current);
-      setProgressPercent(100);
-      setAnalysisStepText('Analisis mendalam selesai.');
+      // Filter strictly to Agama entries if category is 020_agama (scoped ONLY to cfg.levelGroup)
+      if (cfg.category === '020_agama') {
+        const isAgamaEntry = (name: string) =>
+          /agama|budi\s*pekerti|al[-\s]?qur|akidah|akhlak|fikih|fiqih|kepercayaan/i.test(name);
+        let agamaOnly = mergedSlotSubjects.filter(
+          (e) => isSameSchoolLevelGroup(e.level, cfg.levelGroup) && isAgamaEntry(e.subject)
+        );
+        if (state.focusSubject !== 'AUTO') {
+          const focusToken = state.focusSubject
+            .toLowerCase()
+            .replace('pendidikan agama ', '')
+            .split('&')[0]
+            .trim();
+          const specific = agamaOnly.filter((e) =>
+            e.subject.toLowerCase().includes(focusToken)
+          );
+          if (specific.length > 0) agamaOnly = specific;
+        }
+        if (agamaOnly.length === 0) {
+          const chosenSub =
+            state.focusSubject !== 'AUTO'
+              ? state.focusSubject
+              : 'Pendidikan Agama Islam & Budi Pekerti';
+          const levelPhaseTargets: Array<{
+            grade: number;
+            phase: string;
+            jp: number;
+            hrs: number;
+          }> =
+            cfg.levelGroup === 'SD'
+              ? [
+                  { grade: 1, phase: 'Fase A', jp: 4, hrs: 144 },
+                  { grade: 4, phase: 'Fase B', jp: 4, hrs: 144 },
+                  { grade: 5, phase: 'Fase C', jp: 4, hrs: 144 },
+                ]
+              : cfg.levelGroup === 'SMP'
+              ? [{ grade: 7, phase: 'Fase D', jp: 3, hrs: 108 }]
+              : [
+                  { grade: 10, phase: 'Fase E', jp: 3, hrs: 108 },
+                  { grade: 11, phase: 'Fase F', jp: 3, hrs: 108 },
+                ];
+          agamaOnly = levelPhaseTargets.map((t, i) => {
+            const preset = getSubjectPresetByGrade(chosenSub, cfg.levelGroup, t.grade, t.phase);
+            return {
+              id: `cp-${slotKey}-preset-${Date.now()}-${i + 1}`,
+              slot: 'agama' as const,
+              sourceFileName: recordedFileName,
+              docNumber: resolvedDocNumber,
+              subject: chosenSub,
+              level: cfg.levelGroup,
+              subLevelLabel: getSchoolLevelDisplay(cfg.levelGroup, t.grade).subLabel,
+              grade: t.grade,
+              phase: t.phase,
+              categoryTag: 'Umum/Wajib' as const,
+              jpPerWeek: t.jp,
+              totalHoursPerYear: t.hrs,
+              cpText: effectiveRawText || preset.cpSummary,
+              elements: preset.elements || [],
+              materialsSem1: (preset.materialsSem1 || []).map((m, mIdx) => ({
+                ...m,
+                id: `cp-${slotKey}-sem1-${i + 1}-${mIdx + 1}`,
+              })),
+              materialsSem2: (preset.materialsSem2 || []).map((m, mIdx) => ({
+                ...m,
+                id: `cp-${slotKey}-sem2-${i + 1}-${mIdx + 1}`,
+              })),
+            };
+          });
+        }
+        mergedSlotSubjects = agamaOnly;
+      } else {
+        mergedSlotSubjects = mergedSlotSubjects.filter((s) =>
+          isSameSchoolLevelGroup(s.level, cfg.levelGroup)
+        );
+      }
 
-      const firstPresentGroup =
-        (['SD', 'SMP', 'SMA'] as SchoolLevelGroup[]).find((grp) =>
-          mergedSubjects.some((s) => isSameSchoolLevelGroup(s.level, grp))
-        ) || getSchoolLevelGroup(resolvedPrimaryLvl);
+      if (mergedSlotSubjects.length === 0) {
+        throw new Error(
+          `Tidak ditemukan mata pelajaran untuk jenjang ${cfg.levelGroup} (${cfg.phaseSubtitle}) di dokumen ini.`
+        );
+      }
 
-      const defaultEntryForGroup =
-        mergedSubjects.find((s) => isSameSchoolLevelGroup(s.level, firstPresentGroup)) ||
-        mergedSubjects[0];
+      if (slotProgressTimersRef.current[slotKey]) {
+        clearInterval(slotProgressTimersRef.current[slotKey]);
+      }
+
+      updateSlotState(slotKey, {
+        progressPercent: 92,
+        analysisStepText: `Menyimpan paten ${cfg.levelLabel} & menggabungkan ke Katalog Aplikasi...`,
+      });
+
+      const taggedEntries: CPSubjectEntry[] = mergedSlotSubjects.map((entry) => ({
+        ...entry,
+        slot: cfg.storageSlot,
+        sourceFileName: recordedFileName,
+        docNumber: resolvedDocNumber,
+      }));
+
+      const leadEntry = taggedEntries[0];
+      const nowIso = new Date().toISOString();
+      const schoolProfile = StorageService.getSchoolProfile();
+      const targetSubject = leadEntry.subject;
+      const targetGrade = Number(leadEntry.grade) || cfg.defaultGrade;
+      const targetPhase =
+        leadEntry.phase || resolvePhaseByLevelAndGrade(cfg.levelGroup, targetGrade);
+      const targetSem1 = leadEntry.materialsSem1 || [];
+      const targetSem2 = leadEntry.materialsSem2 || [];
+      const targetHours =
+        targetSem1.reduce((s, m) => s + (Number(m.allocatedHours) || 0), 0) +
+          targetSem2.reduce((s, m) => s + (Number(m.allocatedHours) || 0), 0) ||
+        leadEntry.totalHoursPerYear ||
+        defaultHoursForLevel;
 
       const computedCoverage: CPCoverageReport = apiCoverageReport || {
         totalCharacters: effectiveRawText.length,
@@ -1019,83 +1329,32 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
         totalChunksNeeded: Math.max(1, Math.ceil(effectiveRawText.length / 180000)),
         isFullyAnalyzedByAI: false,
         isFullyScannedStructurally: true,
-        readSectionsSummary: buildLevelRecapFromSubjects(mergedSubjects, effectiveRawText)
+        readSectionsSummary: buildLevelRecapFromSubjects(taggedEntries, effectiveRawText)
           .filter((r) => r.uniqueSubjectCount > 0)
           .map((r) => `${r.label}: ${r.uniqueSubjectCount} mapel (${r.phasesCovered.join(', ')})`),
         unreadOrTruncatedNotice: effectiveRawText
-          ? 'Analisis dijalankan melalui pemindai struktural penuh (100% teks terbaca tanpa mengarang materi di luar dokumen).'
+          ? `Analisis dijalankan terisolasi khusus jenjang ${cfg.levelGroup} (${cfg.phaseSubtitle}) tanpa mencampur jenjang lain.`
           : undefined,
       };
 
       const resolvedDocumentInsights: CPDocumentInsights =
         apiDocumentInsights ||
-        extractCPDocumentInsights(effectiveRawText, mergedSubjects, computedCoverage);
+        extractCPDocumentInsights(effectiveRawText, taggedEntries, computedCoverage);
 
-      const draft: AnalysisDraft = {
-        id: `admin-cp-${Date.now()}`,
-        docName: docName.trim() || stripExtension(fileName) || 'Dokumen CP Resmi',
-        docNumber: docNumber.trim(),
-        fileName: fileName.trim() || `${docName.trim()}.pdf`,
-        folderName: folderName || undefined,
-        fileType: fileType || 'application/pdf',
-        fileSize,
-        rawText: effectiveRawText || heuristicRes.extractedCpText,
-        executiveSummary:
-          String(apiResData?.executiveSummary || '') || heuristicRes.executiveSummary,
-        analyzedSubjects: mergedSubjects,
-        coverageReport: computedCoverage,
-        documentInsights: resolvedDocumentInsights,
-        primarySubject: defaultEntryForGroup?.subject || resolvedPrimarySub,
-        primaryLevel: (defaultEntryForGroup?.level || resolvedPrimaryLvl) as SchoolLevel,
-        primaryGrade: defaultEntryForGroup?.grade || resolvedPrimaryGrd,
-        primaryPhase: defaultEntryForGroup?.phase || resolvedPrimaryPhs,
-        analyzedAt: new Date().toISOString(),
-        isSynced: true,
-      };
-
-      // Auto-save & auto-sync to Profil Guru & Parameter Kurikulum immediately
-      const resolvedDocTitle = docName.trim() || stripExtension(fileName) || 'Dokumen CP Resmi';
-      const recordedFileName = fileName.trim() || `${resolvedDocTitle}.pdf`;
-      const resolvedPrimaryDocNum = docNumber.trim() || undefined;
-
-      const targetSubject = defaultEntryForGroup?.subject || resolvedPrimarySub;
-      const targetLevel = (defaultEntryForGroup?.level || resolvedPrimaryLvl) as SchoolLevel;
-      const targetGrade = Number(defaultEntryForGroup?.grade) || Number(resolvedPrimaryGrd) || 10;
-      const targetPhase =
-        defaultEntryForGroup?.phase ||
-        resolvePhaseByLevelAndGrade(targetLevel, targetGrade);
-      const targetJpPerWeek = defaultEntryForGroup?.jpPerWeek || (targetLevel === 'SD' ? 4 : 3);
-      const targetSem1 = defaultEntryForGroup?.materialsSem1 || [];
-      const targetSem2 = defaultEntryForGroup?.materialsSem2 || [];
-      const targetHours =
-        targetSem1.reduce((s, m) => s + (Number(m.allocatedHours) || 0), 0) +
-          targetSem2.reduce((s, m) => s + (Number(m.allocatedHours) || 0), 0) ||
-        defaultEntryForGroup?.totalHoursPerYear ||
-        (targetLevel === 'SD' ? 144 : 108);
-
-      const syncedAnalyzedSubjects = mergedSubjects.map((entry) => ({
-        ...entry,
-        slot: entry.slot || ('primary' as const),
-        sourceFileName: entry.sourceFileName || recordedFileName,
-        docNumber: entry.docNumber || resolvedPrimaryDocNum,
-      }));
-
-      const nowIso = new Date().toISOString();
-      const schoolProfile = StorageService.getSchoolProfile();
-      const syncedMaster: ActiveMasterCPData = {
-        id: draft.id,
-        slot: 'primary',
+      const slotMaster: ActiveMasterCPData = {
+        id: `admin-cp-${slotKey.toLowerCase()}-${Date.now()}`,
+        slot: cfg.storageSlot,
         isPermanent: true,
         fileName: recordedFileName,
-        folderName: folderName || undefined,
-        docNumber: resolvedPrimaryDocNum,
+        folderName: state.folderName || undefined,
+        docNumber: resolvedDocNumber,
         uploadedByRole: currentUser.role,
         uploadedByName: currentUser.name,
-        fileType: fileType || 'application/pdf',
-        fileSize,
+        fileType: state.fileType || 'application/pdf',
+        fileSize: state.fileSize || effectiveRawText.length,
         uploadedAt: nowIso,
-        level: targetLevel,
-        subLevelLabel: getSchoolLevelDisplay(targetLevel, targetGrade).subLabel,
+        level: cfg.levelGroup,
+        subLevelLabel: getSchoolLevelDisplay(cfg.levelGroup, targetGrade).subLabel,
         grade: targetGrade,
         phase: targetPhase,
         subject: targetSubject,
@@ -1104,110 +1363,135 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
         schoolName: schoolProfile.schoolName || currentUser.school,
         academicYear: schoolProfile.academicYear || '2026/2027',
         totalHoursPerYear: targetHours,
-        jpPerWeek: targetJpPerWeek,
-        cpText: defaultEntryForGroup?.cpText || effectiveRawText,
-        elements: defaultEntryForGroup?.elements || [],
+        jpPerWeek: leadEntry.jpPerWeek || defaultJpForLevel,
+        cpText: leadEntry.cpText || effectiveRawText || `Capaian Pembelajaran ${targetSubject}`,
+        elements: leadEntry.elements || [],
         materialsSem1: targetSem1,
         materialsSem2: targetSem2,
-        analyzedSubjects: syncedAnalyzedSubjects,
+        analyzedSubjects: taggedEntries,
         coverageReport: computedCoverage,
         documentInsights: resolvedDocumentInsights,
-        executiveSummary: draft.executiveSummary,
+        executiveSummary:
+          apiExecSummary ||
+          heuristicRes.executiveSummary ||
+          `${cfg.levelLabel} (${taggedEntries.length} entri) dianalisis & digabungkan paten.`,
         syncStatus: 'synced',
         lastSyncedAt: nowIso,
       };
 
-      StorageService.setActiveMasterCP(syncedMaster);
-
-      const latestProfile = StorageService.getSchoolProfile();
-      StorageService.saveSchoolProfile({
-        ...latestProfile,
-        subject: targetSubject,
-        level: targetLevel,
-        grade: targetGrade,
-        phase: targetPhase,
-        jpPerWeek: targetJpPerWeek,
-        totalHoursPerYear: targetHours,
-        cpText: syncedMaster.cpText,
+      const existingCatalogSubs = StorageService.getAllSubjectsFromBothCPs().all;
+      const profileSubMissingFromCatalog = !existingCatalogSubs.some(
+        (s) =>
+          isSameSubjectName(s.subject, schoolProfile.subject || '') &&
+          isSameSchoolLevelGroup(s.level, schoolProfile.level || 'SMA')
+      );
+      const mergeResult = await StorageService.mergeSlotCPToMaster(slotMaster, taggedEntries, {
+        slot: cfg.storageSlot,
+        levelGroup: cfg.levelGroup,
+        updateSchoolProfileSubject: !analysisDraft || profileSubMissingFromCatalog,
       });
 
-      const updatedActive = StorageService.getActiveMasterCP(DEFAULT_ADMIN.id) || syncedMaster;
-      const adminCatalog = StorageService.getMasterCPCatalog().filter(
-        (c) => c.uploadedByRole === 'admin' || currentUser.role === 'admin'
-      );
-      StorageService.syncAdminCPCatalogToServer(adminCatalog, updatedActive).catch(() => {});
-      StorageService.syncAdminSettingsNow().catch(() => {});
-
-      const totalUniqueSubjects = new Set(
-        syncedAnalyzedSubjects.map((s) => `${getSchoolLevelGroup(s.level)}::${s.subject.trim().toLowerCase()}`)
+      const mergedAllSubjects = mergeResult.mergedActiveMaster.analyzedSubjects || taggedEntries;
+      const slotUniqueNames = Array.from(new Set(taggedEntries.map((e) => e.subject)));
+      const totalUniqueAcrossAll = new Set(
+        mergedAllSubjects.map((s) => `${getSchoolLevelGroup(s.level)}::${s.subject.trim().toLowerCase()}`)
       ).size;
-      const activeLevelCount = new Set(
-        syncedAnalyzedSubjects.map((s) => getSchoolLevelGroup(s.level))
+      const totalLevelsAcrossAll = new Set(
+        mergedAllSubjects.map((s) => getSchoolLevelGroup(s.level))
       ).size;
 
-      draft.isSynced = true;
-      draft.syncedAt = nowIso;
-      draft.analyzedSubjects = updatedActive.analyzedSubjects || syncedAnalyzedSubjects;
+      setAnalysisDraft({
+        id: mergeResult.mergedActiveMaster.id || slotMaster.id,
+        docName: resolvedDocTitle,
+        docNumber: resolvedDocNumber,
+        fileName: recordedFileName,
+        folderName: state.folderName || undefined,
+        fileType: slotMaster.fileType,
+        fileSize: slotMaster.fileSize,
+        rawText: effectiveRawText || heuristicRes.extractedCpText || slotMaster.cpText,
+        executiveSummary: slotMaster.executiveSummary || '',
+        analyzedSubjects: mergedAllSubjects,
+        coverageReport: computedCoverage,
+        documentInsights: resolvedDocumentInsights,
+        primarySubject: targetSubject,
+        primaryLevel: cfg.levelGroup,
+        primaryGrade: targetGrade,
+        primaryPhase: targetPhase,
+        analyzedAt: nowIso,
+        syncedAt: nowIso,
+        isSynced: true,
+      });
 
-      setAnalysisDraft(draft);
-      setSelectedLevelGroup(firstPresentGroup);
-      setSelectedGrade(
-        Number(defaultEntryForGroup?.grade) ||
-          getGradeOptionsByLevel(firstPresentGroup)[0].grade
-      );
-      setSelectedSubjectName(defaultEntryForGroup?.subject || resolvedPrimarySub);
-
+      setSelectedLevelGroup(cfg.levelGroup);
+      setSelectedGrade(targetGrade);
+      setSelectedSubjectName(targetSubject);
       setAdminUploadedCPs(StorageService.getAdminUploadedCPs());
       setSyncSuccessInfo({
         docName: resolvedDocTitle,
-        totalSubjects: totalUniqueSubjects,
-        levelCount: activeLevelCount,
+        totalSubjects: totalUniqueAcrossAll || taggedEntries.length,
+        levelCount: totalLevelsAcrossAll || 1,
         profileSubject: targetSubject,
-        profileLevel: targetLevel,
+        profileLevel: cfg.levelGroup,
         profileGrade: targetGrade,
         profilePhase: targetPhase,
         syncedAt: nowIso,
       });
 
+      updateSlotState(slotKey, {
+        isAnalyzing: false,
+        progressPercent: 100,
+        analysisStepText: `Selesai! ${slotUniqueNames.length} mapel ${cfg.levelLabel} tersimpan paten.`,
+        syncedSummary: {
+          docName: resolvedDocTitle,
+          fileName: recordedFileName,
+          subjectCount: slotUniqueNames.length,
+          subjectsPreview: slotUniqueNames,
+          syncedAt: nowIso,
+        },
+      });
+
       StorageService.addNotification({
-        title: `CP "${resolvedDocTitle}" Tersimpan & Tersinkron Otomatis`,
-        message: `${totalUniqueSubjects} mata pelajaran lintas ${activeLevelCount} tingkat sekolah telah tersimpan paten dan tersinkron ke Profil Guru dan Parameter Kurikulum.`,
+        title: `${cfg.levelLabel} "${resolvedDocTitle}" Tersimpan Paten`,
+        message: `${slotUniqueNames.length} mata pelajaran (${cfg.phaseSubtitle}) dianalisis terisolasi & disinkronkan ke Parameter Kurikulum.`,
         type: 'sync',
         actionUrl: 'parameter_kurikulum',
       });
     } catch (err) {
-      if (progressTimerRef.current) clearInterval(progressTimerRef.current);
-      setErrorMsg(
-        err instanceof Error
-          ? `Analisis gagal dijalankan: ${err.message}`
-          : 'Terjadi kendala saat menganalisis dokumen CP.'
-      );
-    } finally {
-      setIsAnalyzing(false);
+      if (slotProgressTimersRef.current[slotKey]) {
+        clearInterval(slotProgressTimersRef.current[slotKey]);
+      }
+      updateSlotState(slotKey, {
+        isAnalyzing: false,
+        errorMsg:
+          err instanceof Error
+            ? `Gagal menganalisis ${cfg.levelLabel}: ${err.message}`
+            : `Terjadi kendala saat menganalisis dokumen ${cfg.levelLabel}.`,
+      });
     }
   };
 
-  // Sync analyzed CP automatically across Profil Guru Mata Pelajaran & Parameter Kurikulum (PATEN)
+  // Sync inspected subject / level to Profil Guru & persist catalog without overwriting other slots
   const handleSyncToApp = async () => {
     if (!analysisDraft || analysisDraft.analyzedSubjects.length === 0) {
-      setErrorMsg('Lakukan analisis file CP terlebih dahulu sebelum menyinkronkan ke aplikasi.');
+      setSyncErrorMsg('Lakukan analisis pada minimal satu tempat upload CP terlebih dahulu.');
       return;
     }
 
     setIsSyncing(true);
-    setErrorMsg('');
+    setSyncErrorMsg('');
 
     try {
       const targetSubject =
         activeSubjectInspection?.subject || analysisDraft.primarySubject;
       const targetLevel =
         (activeSubjectInspection?.level || analysisDraft.primaryLevel) as SchoolLevel;
+      const targetLevelGrp = getSchoolLevelGroup(targetLevel);
       const targetGrade =
         Number(activeSubjectInspection?.grade) || Number(analysisDraft.primaryGrade) || 10;
       const targetPhase =
         activeSubjectInspection?.phase ||
         resolvePhaseByLevelAndGrade(targetLevel, targetGrade);
-      const targetJpPerWeek = activeSubjectInspection?.jpPerWeek || (targetLevel === 'SD' ? 4 : 3);
+      const targetJpPerWeek = activeSubjectInspection?.jpPerWeek || (targetLevelGrp === 'SD' ? 4 : 3);
       const targetSem1 = activeSubjectInspection?.materialsSem1 || [];
       const targetSem2 = activeSubjectInspection?.materialsSem2 || [];
       const targetHours =
@@ -1216,21 +1500,11 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
         activeSubjectInspection?.totalHoursPerYear ||
         108;
 
-      const resolvedDocTitle = docName.trim() || analysisDraft.docName;
-      const extMatch = (analysisDraft.fileName || '').match(/(\.[^.]+)$/);
-      const recordedFileName =
-        resolvedDocTitle +
-        (extMatch && !resolvedDocTitle.toLowerCase().endsWith(extMatch[1].toLowerCase())
-          ? extMatch[1]
-          : '');
-
-      const schoolProfile = StorageService.getSchoolProfile();
-
-      const activeInspectionEntry: CPSubjectEntry = {
-        id: `${analysisDraft.id}-${getSchoolLevelGroup(targetLevel)}-${targetGrade}-${targetSubject.toLowerCase().replace(/\s+/g, '-')}`,
+      const latestProfile = StorageService.getSchoolProfile();
+      StorageService.saveSchoolProfile({
+        ...latestProfile,
         subject: targetSubject,
-        level: targetLevel,
-        subLevelLabel: getSchoolLevelDisplay(targetLevel, targetGrade).subLabel,
+        level: targetLevelGrp,
         grade: targetGrade,
         phase: targetPhase,
         jpPerWeek: targetJpPerWeek,
@@ -1238,120 +1512,42 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
         cpText:
           activeSubjectInspection?.cpText ||
           analysisDraft.rawText ||
-          `Capaian Pembelajaran ${targetSubject} (${targetLevel} · ${targetPhase})`,
-        elements: activeSubjectInspection?.elements || [],
-        materialsSem1: targetSem1,
-        materialsSem2: targetSem2,
-      };
-
-      const resolvedPrimaryFile = recordedFileName || analysisDraft.fileName;
-      const resolvedPrimaryDocNum = docNumber.trim() || analysisDraft.docNumber || undefined;
-
-      const syncedAnalyzedSubjects = mergeAnalyzedSubjects(
-        [activeInspectionEntry],
-        analysisDraft.analyzedSubjects
-      ).map((entry) => ({
-        ...entry,
-        slot: entry.slot || ('primary' as const),
-        sourceFileName: entry.sourceFileName || resolvedPrimaryFile,
-        docNumber: entry.docNumber || resolvedPrimaryDocNum,
-      }));
-
-      const syncedMaster: ActiveMasterCPData = {
-        id: analysisDraft.id,
-        slot: 'primary',
-        isPermanent: true,
-        fileName: recordedFileName || analysisDraft.fileName,
-        folderName: analysisDraft.folderName,
-        docNumber: docNumber.trim() || analysisDraft.docNumber || undefined,
-        uploadedByRole: currentUser.role,
-        uploadedByName: currentUser.name,
-        fileType: analysisDraft.fileType,
-        fileSize: analysisDraft.fileSize,
-        uploadedAt: analysisDraft.analyzedAt,
-        level: targetLevel,
-        subLevelLabel: getSchoolLevelDisplay(targetLevel, targetGrade).subLabel,
-        grade: targetGrade,
-        phase: targetPhase,
-        subject: targetSubject,
-        teacherName: schoolProfile.teacherName || currentUser.name,
-        teacherNip: schoolProfile.teacherNip,
-        schoolName: schoolProfile.schoolName || currentUser.school,
-        academicYear: schoolProfile.academicYear || '2026/2027',
-        totalHoursPerYear: targetHours,
-        jpPerWeek: targetJpPerWeek,
-        cpText: activeInspectionEntry.cpText || '',
-        elements: activeInspectionEntry.elements || [],
-        materialsSem1: targetSem1,
-        materialsSem2: targetSem2,
-        analyzedSubjects: syncedAnalyzedSubjects,
-        coverageReport: analysisDraft.coverageReport,
-        documentInsights: analysisDraft.documentInsights,
-        executiveSummary: analysisDraft.executiveSummary,
-        syncStatus: 'synced',
-        lastSyncedAt: new Date().toISOString(),
-      };
-
-      // 1. Update Master CP, Parameter Kurikulum catalog, distributions, refs, kaldik (paten)
-      StorageService.setActiveMasterCP(syncedMaster);
-
-      // 2. Explicitly synchronize Profil Guru Mata Pelajaran
-      const latestProfile = StorageService.getSchoolProfile();
-      StorageService.saveSchoolProfile({
-        ...latestProfile,
-        subject: targetSubject,
-        level: targetLevel,
-        grade: targetGrade,
-        phase: targetPhase,
-        jpPerWeek: targetJpPerWeek,
-        totalHoursPerYear: targetHours,
-        cpText: syncedMaster.cpText,
+          `Capaian Pembelajaran ${targetSubject} (${targetLevelGrp} · ${targetPhase})`,
       });
 
-      // 3. Await patent server persistence for both catalog & uploaded list
-      const updatedActive = StorageService.getActiveMasterCP(DEFAULT_ADMIN.id) || syncedMaster;
+      const updatedActive =
+        StorageService.getActiveMasterCP(DEFAULT_ADMIN.id) ||
+        StorageService.getActiveMasterCP(currentUser.id);
       const adminCatalog = StorageService.getMasterCPCatalog().filter(
         (c) => c.uploadedByRole === 'admin' || currentUser.role === 'admin'
       );
       await Promise.all([
-        StorageService.syncAdminCPCatalogToServer(adminCatalog, updatedActive),
+        StorageService.syncAdminCPCatalogToServer(adminCatalog, updatedActive || undefined),
         StorageService.syncAdminSettingsNow(),
       ]);
 
       StorageService.addNotification({
-        title: `CP "${resolvedDocTitle}" Tersinkron Paten ke Aplikasi`,
-        message: `${totalUniqueSubjects} mata pelajaran lintas ${activeLevelCount} tingkat sekolah telah tersimpan paten dan tersinkron ke Menu Profil Guru dan Parameter Kurikulum.`,
+        title: `Parameter Kurikulum & Profil Guru Disinkronkan`,
+        message: `${totalUniqueSubjects} mata pelajaran lintas ${activeLevelCount} tingkat sekolah tersinkron paten (Mapel aktif: ${targetSubject} · ${getSchoolLevelDisplay(targetLevelGrp).shortLabel} Kelas ${targetGrade}).`,
         type: 'sync',
         actionUrl: 'parameter_kurikulum',
       });
 
       const nowIso = new Date().toISOString();
-      setAnalysisDraft((prev) =>
-        prev
-          ? {
-              ...prev,
-              docName: resolvedDocTitle,
-              docNumber: docNumber.trim(),
-              fileName: recordedFileName,
-              analyzedSubjects: updatedActive.analyzedSubjects || prev.analyzedSubjects,
-              syncedAt: nowIso,
-              isSynced: true,
-            }
-          : null
-      );
+      setAnalysisDraft((prev) => (prev ? { ...prev, syncedAt: nowIso, isSynced: true } : null));
       setAdminUploadedCPs(StorageService.getAdminUploadedCPs());
       setSyncSuccessInfo({
-        docName: resolvedDocTitle,
+        docName: analysisDraft.docName,
         totalSubjects: totalUniqueSubjects,
         levelCount: activeLevelCount,
         profileSubject: targetSubject,
-        profileLevel: targetLevel,
+        profileLevel: targetLevelGrp,
         profileGrade: targetGrade,
         profilePhase: targetPhase,
         syncedAt: nowIso,
       });
     } catch (err) {
-      setErrorMsg(
+      setSyncErrorMsg(
         err instanceof Error
           ? `Gagal menyinkronkan ke aplikasi: ${err.message}`
           : 'Terjadi kendala saat menyinkronkan data CP.'
@@ -1361,335 +1557,34 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
     }
   };
 
-  // Handler Upload CP ke-2 Khusus Pendidikan Agama & Budi Pekerti
-  const handleSelectAgamaFile = (file: File) => {
-    setAgamaFile(file);
-    setAgamaFileName(file.name);
-    setAgamaFileType(file.type || 'application/octet-stream');
-    setAgamaFileSize(file.size);
-    setAgamaErrorMsg('');
-    setAgamaDocName((prev) => prev.trim() || stripExtension(file.name));
-    const detected = detectMetadataFromFilename(file.name);
-    if (detected.docNumber) {
-      setAgamaDocNumber((prev) => prev.trim() || detected.docNumber);
-    }
-
-    setIsReadingAgamaFile(true);
-    UniversalFileParser.parseFile(file)
-      .then((parsed) => {
-        if (parsed.base64) setAgamaFileBase64(parsed.base64);
-        const extracted = (parsed.extractedText || '').trim();
-        const isPlaceholder =
-          extracted.startsWith('[Dokumen PDF terlampir:') ||
-          extracted.startsWith('[Lampiran Gambar Visual:') ||
-          extracted.startsWith('[Gambar Format Dokumen');
-        setAgamaRawText(extracted && !isPlaceholder ? extracted : '');
-      })
-      .catch(() => {
-        const reader = new FileReader();
-        reader.onload = (ev) => setAgamaFileBase64((ev.target?.result as string) || '');
-        reader.readAsDataURL(file);
-      })
-      .finally(() => {
-        setIsReadingAgamaFile(false);
-      });
-  };
-
-  const handleAnalyzeAndMergeAgamaCP = async () => {
-    if (!agamaFile && !agamaFileBase64 && !agamaRawText.trim() && !agamaFileName.trim()) {
-      setAgamaErrorMsg('Pilih file CP Pendidikan Agama & Budi Pekerti terlebih dahulu.');
-      return;
-    }
-
-    setIsAnalyzingAgama(true);
-    setAgamaErrorMsg('');
-    setAgamaProgress(10);
-    setAgamaStepText('Membaca berkas CP Pendidikan Agama & Budi Pekerti...');
-
-    try {
-      let currentBase64 = agamaFileBase64;
-      let currentRawText = agamaRawText;
-      if (agamaFile && !currentBase64 && !currentRawText.trim()) {
-        const parsed = await UniversalFileParser.parseFile(agamaFile);
-        currentBase64 = parsed.base64 || '';
-        const fresh = (parsed.extractedText || '').trim();
-        const isPlaceholder =
-          fresh.startsWith('[Dokumen PDF terlampir:') ||
-          fresh.startsWith('[Lampiran Gambar Visual:') ||
-          fresh.startsWith('[Gambar Format Dokumen');
-        currentRawText = isPlaceholder ? '' : fresh;
-        if (currentBase64) setAgamaFileBase64(currentBase64);
-        if (currentRawText) setAgamaRawText(currentRawText);
-      }
-
-      setAgamaProgress(35);
-      setAgamaStepText('Menganalisis CP Agama untuk jenjang SD (Fase A–C), SMP (Fase D), & SMA (Fase E–F)...');
-
-      const focusLabel =
-        agamaFocusSubject !== 'AUTO' ? agamaFocusSubject : 'Pendidikan Agama dan Budi Pekerti';
-      let apiSubjects: CPSubjectEntry[] = [];
-      let apiRawText = '';
-      let apiExecSummary = '';
-
-      try {
-        const res = await fetch('/api/ai/analyze-cp-file', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            fileName: agamaFileName || `${agamaDocName || 'CP_Agama'}.pdf`,
-            fileBase64: currentBase64,
-            fileType: agamaFileType,
-            fileContent: currentRawText,
-            subject: focusLabel,
-            level: 'SD',
-            grade: 4,
-            phase: 'Fase B',
-            customPrompt:
-              agamaFocusSubject !== 'AUTO'
-                ? `Ekstrak khusus mata pelajaran ${agamaFocusSubject} pada semua jenjang (SD Fase A/B/C, SMP Fase D, SMA Fase E/F) beserta elemen dan lingkup materi Semester 1 & 2.`
-                : 'Ekstrak seluruh mata pelajaran Pendidikan Agama dan Budi Pekerti (Islam, Kristen, Katolik, Hindu, Buddha, Khonghucu, dan Kepercayaan) pada jenjang SD (Fase A–C), SMP (Fase D), dan SMA (Fase E–F) beserta elemen dan lingkup materinya.',
-          }),
-        });
-        if (res.ok) {
-          const json = await res.json();
-          if (json?.success && json.data) {
-            apiRawText = (json.rawText || json.data.extractedCpText || '') as string;
-            apiExecSummary = String(json.data.executiveSummary || '');
-            if (Array.isArray(json.data.analyzedSubjects)) {
-              apiSubjects = json.data.analyzedSubjects.map((s: any, idx: number) => {
-                const subLvl = normalizeSchoolLevel(s.level, `${s.subject || ''} ${s.phase || ''}`);
-                const subGrd = Number(s.grade) || (subLvl === 'SD' ? 4 : subLvl === 'SMP' ? 7 : 10);
-                const subPhs = s.phase || resolvePhaseByLevelAndGrade(subLvl, subGrd);
-                return {
-                  id: s.id || `agama-api-${Date.now()}-${idx + 1}`,
-                  subject: String(s.subject || focusLabel).trim(),
-                  level: subLvl,
-                  subLevelLabel: s.subLevelLabel || getSchoolLevelDisplay(subLvl, subGrd).subLabel,
-                  grade: subGrd,
-                  phase: subPhs,
-                  categoryTag: 'Umum/Wajib',
-                  locationRef: s.locationRef,
-                  specialNotes: s.specialNotes,
-                  jpPerWeek: Number(s.jpPerWeek) || (subLvl === 'SD' ? 4 : 3),
-                  totalHoursPerYear: Number(s.totalHoursPerYear) || (subLvl === 'SD' ? 144 : 108),
-                  cpText: String(s.cpText || `Capaian Pembelajaran ${s.subject || focusLabel}`),
-                  elements: Array.isArray(s.elements) ? s.elements : [],
-                  materialsSem1: Array.isArray(s.materialsSem1) ? s.materialsSem1 : [],
-                  materialsSem2: Array.isArray(s.materialsSem2) ? s.materialsSem2 : [],
-                };
-              });
-            }
-          }
-        }
-      } catch {
-        // Fallback to heuristic below
-      }
-
-      setAgamaProgress(68);
-      setAgamaStepText('Memetakan mata pelajaran Pendidikan Agama & Budi Pekerti per Fase & Kelas...');
-
-      const effectiveText = (currentRawText || apiRawText || '').trim();
-      const strictDocMode = effectiveText.length >= 120;
-      const heuristic = analyzeCPTextHeuristic({
-        fileName: agamaFileName || agamaDocName || focusLabel,
-        rawText: effectiveText,
-        subjectHint: agamaFocusSubject !== 'AUTO' ? agamaFocusSubject : 'Pendidikan Agama Islam & Budi Pekerti',
-        levelHint: 'SD',
-        gradeHint: 4,
-        phaseHint: 'Fase B',
-        totalHoursHint: 144,
-        jpPerWeekHint: 4,
-        strictDocumentOnly: strictDocMode,
-        getFallbackPreset: strictDocMode
-          ? undefined
-          : (sub, lvl, grd, phs) => getSubjectPresetByGrade(sub, lvl, grd, phs),
-      });
-
-      const combined = mergeAnalyzedSubjects(apiSubjects, heuristic.analyzedSubjects);
-      const isAgamaEntry = (name: string) =>
-        /agama|budi\s*pekerti|al[-\s]?qur|akidah|akhlak|fikih|fiqih|kepercayaan/i.test(name);
-
-      let agamaEntries = combined.filter((e) => isAgamaEntry(e.subject));
-      if (agamaFocusSubject !== 'AUTO') {
-        const specific = agamaEntries.filter(
-          (e) =>
-            e.subject.toLowerCase().includes(agamaFocusSubject.toLowerCase().replace('pendidikan agama ', '').split('&')[0].trim())
-        );
-        if (specific.length > 0) agamaEntries = specific;
-      }
-
-      // If uploaded document didn't expose multi-level headings (e.g., short single-file scan), build cross-level Agama entries for selected focus
-      if (agamaEntries.length === 0) {
-        const chosenSub = agamaFocusSubject !== 'AUTO' ? agamaFocusSubject : 'Pendidikan Agama Islam & Budi Pekerti';
-        const phaseTargets: Array<{ level: SchoolLevel; grade: number; phase: string; jp: number; hrs: number }> = [
-          { level: 'SD', grade: 1, phase: 'Fase A', jp: 4, hrs: 144 },
-          { level: 'SD', grade: 4, phase: 'Fase B', jp: 4, hrs: 144 },
-          { level: 'SD', grade: 5, phase: 'Fase C', jp: 4, hrs: 144 },
-          { level: 'SMP', grade: 7, phase: 'Fase D', jp: 3, hrs: 108 },
-          { level: 'SMA', grade: 10, phase: 'Fase E', jp: 3, hrs: 108 },
-          { level: 'SMA', grade: 11, phase: 'Fase F', jp: 3, hrs: 108 },
-        ];
-        agamaEntries = phaseTargets.map((t, i) => {
-          const preset = getSubjectPresetByGrade(chosenSub, t.level, t.grade, t.phase);
-          return {
-            id: `agama-slot2-${Date.now()}-${i + 1}`,
-            subject: chosenSub,
-            level: t.level,
-            subLevelLabel: getSchoolLevelDisplay(t.level, t.grade).subLabel,
-            grade: t.grade,
-            phase: t.phase,
-            categoryTag: 'Umum/Wajib' as const,
-            jpPerWeek: t.jp,
-            totalHoursPerYear: t.hrs,
-            cpText: effectiveText || preset.cpSummary,
-            elements: preset.elements || [],
-            materialsSem1: (preset.materialsSem1 || []).map((m, mIdx) => ({
-              ...m,
-              id: `agama-slot2-sem1-${i + 1}-${mIdx + 1}`,
-            })),
-            materialsSem2: (preset.materialsSem2 || []).map((m, mIdx) => ({
-              ...m,
-              id: `agama-slot2-sem2-${i + 1}-${mIdx + 1}`,
-            })),
-          };
-        });
-      }
-
-      setAgamaProgress(88);
-      setAgamaStepText('Menyimpan paten & menggabungkan CP Agama ke Katalog Aplikasi...');
-
-      const firstAgama = agamaEntries[0];
-      const resolvedTitle =
-        agamaDocName.trim() || stripExtension(agamaFileName) || `CP ${firstAgama.subject}`;
-      const recordedAgamaFileName = agamaFileName || `${resolvedTitle}.pdf`;
-      const resolvedAgamaDocNum = agamaDocNumber.trim() || undefined;
-      const nowIso = new Date().toISOString();
-
-      const taggedAgamaEntries: CPSubjectEntry[] = agamaEntries.map((entry) => ({
-        ...entry,
-        slot: 'agama' as const,
-        sourceFileName: recordedAgamaFileName,
-        docNumber: resolvedAgamaDocNum,
-      }));
-
-      const agamaMaster: ActiveMasterCPData = {
-        id: `admin-cp-agama-${Date.now()}`,
-        slot: 'agama',
-        isPermanent: true,
-        docNumber: resolvedAgamaDocNum,
-        fileName: recordedAgamaFileName,
-        fileType: agamaFileType || 'application/pdf',
-        fileSize: agamaFileSize || effectiveText.length,
-        uploadedByRole: currentUser.role,
-        uploadedByName: currentUser.name,
-        uploadedAt: nowIso,
-        level: normalizeSchoolLevel(firstAgama.level, firstAgama.subject),
-        subLevelLabel: firstAgama.subLevelLabel,
-        grade: firstAgama.grade,
-        phase: firstAgama.phase,
-        subject: firstAgama.subject,
-        teacherName: StorageService.getSchoolProfile().teacherName || currentUser.name,
-        schoolName: StorageService.getSchoolProfile().schoolName || currentUser.school,
-        academicYear: StorageService.getSchoolProfile().academicYear || '2026/2027',
-        totalHoursPerYear: firstAgama.totalHoursPerYear,
-        jpPerWeek: firstAgama.jpPerWeek,
-        cpText: effectiveText || firstAgama.cpText || `Capaian Pembelajaran ${firstAgama.subject}`,
-        elements: firstAgama.elements || [],
-        materialsSem1: firstAgama.materialsSem1 || [],
-        materialsSem2: firstAgama.materialsSem2 || [],
-        analyzedSubjects: taggedAgamaEntries,
-        executiveSummary:
-          apiExecSummary ||
-          `CP ke-2 Khusus Pendidikan Agama & Budi Pekerti (${taggedAgamaEntries.length} entri lintas jenjang/fase) telah digabungkan paten.`,
-        syncStatus: 'synced',
-        lastSyncedAt: nowIso,
-      };
-
-      const mergeResult = await StorageService.mergeAgamaCPToMaster(agamaMaster, taggedAgamaEntries, {
-        updateSchoolProfileSubject: !analysisDraft,
-      });
-
-      const mergedSubjectsList = mergeResult.mergedActiveMaster.analyzedSubjects || agamaEntries;
-      const agamaLevels = new Set(agamaEntries.map((e) => getSchoolLevelGroup(e.level)));
-      const agamaUniqueNames = Array.from(new Set(agamaEntries.map((e) => e.subject)));
-
-      setAnalysisDraft((prev) => {
-        if (prev) {
-          return {
-            ...prev,
-            analyzedSubjects: mergeAnalyzedSubjects(prev.analyzedSubjects, agamaEntries),
-            syncedAt: nowIso,
-            isSynced: true,
-          };
-        }
-        return {
-          id: agamaMaster.id,
-          docName: resolvedTitle,
-          docNumber: agamaDocNumber.trim(),
-          fileName: recordedAgamaFileName,
-          fileType: agamaMaster.fileType,
-          fileSize: agamaMaster.fileSize,
-          rawText: agamaMaster.cpText,
-          executiveSummary: agamaMaster.executiveSummary || '',
-          analyzedSubjects: mergedSubjectsList,
-          primarySubject: firstAgama.subject,
-          primaryLevel: firstAgama.level,
-          primaryGrade: firstAgama.grade,
-          primaryPhase: firstAgama.phase,
-          analyzedAt: nowIso,
-          syncedAt: nowIso,
-          isSynced: true,
-        };
-      });
-
-      setSelectedLevelGroup(getSchoolLevelGroup(firstAgama.level));
-      setSelectedGrade(Number(firstAgama.grade) || 4);
-      setSelectedSubjectName(firstAgama.subject);
-      setAdminUploadedCPs(StorageService.getAdminUploadedCPs());
-      setAgamaSyncSuccess({
-        docName: resolvedTitle,
-        subjectCount: agamaUniqueNames.length,
-        levelCount: agamaLevels.size || 1,
-        subjectsPreview: agamaUniqueNames,
-        syncedAt: nowIso,
-      });
-
-      StorageService.addNotification({
-        title: `CP ke-2 Agama "${resolvedTitle}" Tersimpan Paten`,
-        message: `${agamaUniqueNames.length} mapel Pendidikan Agama & Budi Pekerti (${Array.from(agamaLevels).join(', ')}) digabungkan ke Katalog Aplikasi, Menu Profil Guru, dan Parameter Kurikulum.`,
-        type: 'sync',
-        actionUrl: 'parameter_kurikulum',
-      });
-
-      setAgamaProgress(100);
-      setAgamaStepText('Selesai! CP Pendidikan Agama & Budi Pekerti paten tersimpan & tersinkron.');
-    } catch (err) {
-      setAgamaErrorMsg(
-        err instanceof Error
-          ? `Gagal menganalisis CP Agama: ${err.message}`
-          : 'Terjadi kendala saat menganalisis CP Pendidikan Agama & Budi Pekerti.'
-      );
-    } finally {
-      setIsAnalyzingAgama(false);
-    }
-  };
-
   const handleDeleteUploadedRecord = (id: string) => {
     const remaining = StorageService.removeAdminUploadedCP(id);
     setAdminUploadedCPs(remaining);
+    const refreshedSummaries = computeSlotSyncedSummaries();
+    setSlotStates((prev) => {
+      const next = { ...prev };
+      ALL_CP_SLOT_CONFIGS.forEach((cfg) => {
+        next[cfg.key] = { ...prev[cfg.key], syncedSummary: refreshedSummaries[cfg.key] };
+      });
+      return next;
+    });
+
     if (remaining.length === 0) {
       StorageService.clearActiveMasterCP(DEFAULT_ADMIN.id);
       StorageService.clearActiveMasterCP(currentUser.id);
       setAnalysisDraft(null);
       setSyncSuccessInfo(null);
-      setAgamaSyncSuccess(null);
       setSelectedSubjectName('');
+    } else {
+      const hydrated = buildInitialDraftFromStorage();
+      setAnalysisDraft(hydrated);
     }
   };
 
   const handleResetWorkspace = async () => {
     setIsResettingCP(true);
     setResetNotice('');
+    setSyncErrorMsg('');
     try {
       await StorageService.resetAllUploadedCPs();
 
@@ -1698,39 +1593,280 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
       setSyncSuccessInfo(null);
       setSelectedSubjectName('');
       setSubjectSearch('');
-      setProgressPercent(0);
-      setAnalysisStepText('');
-      setErrorMsg('');
-      handleClearPickedFile();
 
-      // Bersihkan seluruh state Upload CP ke-2 (Pendidikan Agama & Budi Pekerti)
-      setAgamaFile(null);
-      setAgamaFileName('');
-      setAgamaFileType('');
-      setAgamaFileSize(0);
-      setAgamaFileBase64('');
-      setAgamaRawText('');
-      setAgamaDocName('');
-      setAgamaDocNumber('');
-      setAgamaFocusSubject('AUTO');
-      setAgamaProgress(0);
-      setAgamaStepText('');
-      setAgamaErrorMsg('');
-      setAgamaSyncSuccess(null);
-      if (agamaFileInputRef.current) agamaFileInputRef.current.value = '';
+      const freshStates = {} as Record<CPUploadSlotKey, SlotUploadState>;
+      ALL_CP_SLOT_CONFIGS.forEach((cfg) => {
+        if (slotProgressTimersRef.current[cfg.key]) {
+          clearInterval(slotProgressTimersRef.current[cfg.key]);
+        }
+        freshStates[cfg.key] = createEmptySlotState(cfg);
+        const fi = slotFileInputRefs.current[cfg.key];
+        if (fi) fi.value = '';
+        const fo = slotFolderInputRefs.current[cfg.key];
+        if (fo) fo.value = '';
+      });
+      setSlotStates(freshStates);
 
       setResetNotice(
-        'Seluruh data Capaian Pembelajaran (CP Utama #1 & CP #2 Pendidikan Agama dan Budi Pekerti) berhasil dihapus dan direset ulang.'
+        'Seluruh data Capaian Pembelajaran (3 slot CP 046 & 3 slot CP 20 Pendidikan Agama) berhasil dihapus dan direset ulang.'
       );
     } finally {
       setIsResettingCP(false);
     }
   };
 
+  const renderSlotUploadCard = (cfg: CPUploadSlotConfig) => {
+    const st = slotStates[cfg.key];
+    const hasFile = Boolean(st.selectedFile || st.fileName);
+
+    return (
+      <div
+        key={cfg.key}
+        className="bg-[var(--app-surface)] border border-[var(--app-border)] rounded-2xl p-4 flex flex-col justify-between gap-3.5"
+      >
+        <div className="space-y-3">
+          {/* Card Header */}
+          <div className="flex items-start justify-between gap-2 pb-2.5 border-b border-[var(--app-border)]">
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-[#2B4D5F] dark:text-[#7EB3CC]">
+                <span>{cfg.levelLabel}</span>
+              </div>
+              <h3 className="text-sm font-bold text-[var(--app-text)] mt-0.5">{cfg.title}</h3>
+              <p className="text-xs text-[var(--app-text-muted)]">{cfg.phaseSubtitle}</p>
+            </div>
+            {hasFile && (
+              <button
+                type="button"
+                onClick={() => handleClearSlotFile(cfg.key)}
+                title={`Bersihkan berkas ${cfg.levelLabel}`}
+                aria-label={`Bersihkan berkas ${cfg.levelLabel}`}
+                className="p-1.5 rounded-lg text-[var(--app-text-muted)] hover:text-[var(--app-text)] hover:bg-[var(--app-surface-muted)] transition-colors shrink-0 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+
+          {/* Dropzone / File Picker */}
+          <div
+            onDragOver={(e) => {
+              e.preventDefault();
+              if (!st.isDragging) updateSlotState(cfg.key, { isDragging: true });
+            }}
+            onDragLeave={() => updateSlotState(cfg.key, { isDragging: false })}
+            onDrop={(e) => {
+              e.preventDefault();
+              updateSlotState(cfg.key, { isDragging: false });
+              const dropped = Array.from(e.dataTransfer.files || []).filter(
+                (f) => f.name && !f.name.startsWith('.') && f.name !== 'Thumbs.db'
+              );
+              if (dropped.length === 0) return;
+              if (dropped.length > 1) {
+                handleSelectSlotFolder(cfg.key, dropped);
+              } else {
+                handleSelectSlotFile(cfg.key, dropped[0]);
+              }
+            }}
+            className={`rounded-xl border border-dashed p-3.5 transition-colors text-center ${
+              st.isDragging
+                ? 'border-[#2B4D5F] bg-[var(--app-accent-soft)]'
+                : hasFile
+                ? 'border-[var(--app-border-strong)] bg-[var(--app-surface-muted)]'
+                : 'border-[var(--app-border-strong)] bg-[var(--app-surface-muted)] hover:border-[#2B4D5F]'
+            }`}
+          >
+            <input
+              ref={(el) => {
+                slotFileInputRefs.current[cfg.key] = el;
+              }}
+              type="file"
+              accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.json"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (f) handleSelectSlotFile(cfg.key, f);
+              }}
+              className="hidden"
+            />
+            <input
+              ref={(el) => {
+                slotFolderInputRefs.current[cfg.key] = el;
+              }}
+              type="file"
+              {...({ webkitdirectory: '', directory: '' } as React.InputHTMLAttributes<HTMLInputElement>)}
+              multiple
+              onChange={(e) => {
+                const list = Array.from(e.target.files || []);
+                if (list.length > 0) handleSelectSlotFolder(cfg.key, list);
+              }}
+              className="hidden"
+            />
+
+            {hasFile ? (
+              <div className="space-y-1 text-left">
+                <p className="text-xs font-semibold text-[var(--app-text)] break-all line-clamp-2">
+                  {st.folderFiles.length > 1
+                    ? `${st.folderName || 'Folder CP'} (${st.folderFiles.length} berkas)`
+                    : st.fileName}
+                </p>
+                <p className="text-[11px] text-[var(--app-text-muted)] tabular-nums">
+                  {formatFileSize(st.fileSize)}
+                  {st.isReadingFile
+                    ? ' · Membaca berkas...'
+                    : st.rawTextContent
+                    ? ` · ${st.rawTextContent.length.toLocaleString('id-ID')} karakter`
+                    : ' · Siap dianalisis'}
+                </p>
+              </div>
+            ) : (
+              <p className="text-xs text-[var(--app-text-muted)] py-1">
+                Tarik &amp; lepas file PDF/Word/Excel/TXT khusus {cfg.levelGroup}
+              </p>
+            )}
+
+            <div className="mt-2.5 flex flex-wrap items-center justify-center gap-2">
+              <button
+                type="button"
+                onClick={() => slotFileInputRefs.current[cfg.key]?.click()}
+                className="h-9 px-3 rounded-xl bg-[var(--app-surface)] border border-[var(--app-border)] hover:bg-[var(--app-accent-soft)] text-[var(--app-text)] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+              >
+                <UploadCloud className="w-3.5 h-3.5 text-[#2B4D5F] dark:text-[#7EB3CC]" />
+                Pilih File
+              </button>
+              {cfg.category === '046' && (
+                <button
+                  type="button"
+                  onClick={() => slotFolderInputRefs.current[cfg.key]?.click()}
+                  className="h-9 px-3 rounded-xl bg-[var(--app-surface)] border border-[var(--app-border)] hover:bg-[var(--app-accent-soft)] text-[var(--app-text)] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+                >
+                  <FolderOpen className="w-3.5 h-3.5 text-[var(--app-text-muted)]" />
+                  Folder
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Inputs */}
+          <div className="space-y-2.5">
+            {cfg.category === '020_agama' && (
+              <div>
+                <label className="block text-xs font-medium text-[var(--app-text-muted)] mb-1">
+                  Fokus Mapel Agama
+                </label>
+                <select
+                  value={st.focusSubject}
+                  onChange={(e) => updateSlotState(cfg.key, { focusSubject: e.target.value })}
+                  className="saas-input w-full h-9 px-2.5 rounded-xl text-xs font-medium"
+                >
+                  <option value="AUTO">Semua Agama dari Dokumen</option>
+                  <option value="Pendidikan Agama Islam & Budi Pekerti">
+                    Pendidikan Agama Islam &amp; Budi Pekerti
+                  </option>
+                  <option value="Pendidikan Agama Kristen & Budi Pekerti">
+                    Pendidikan Agama Kristen &amp; Budi Pekerti
+                  </option>
+                  <option value="Pendidikan Agama Katolik & Budi Pekerti">
+                    Pendidikan Agama Katolik &amp; Budi Pekerti
+                  </option>
+                  <option value="Pendidikan Agama Hindu & Budi Pekerti">
+                    Pendidikan Agama Hindu &amp; Budi Pekerti
+                  </option>
+                  <option value="Pendidikan Agama Buddha & Budi Pekerti">
+                    Pendidikan Agama Buddha &amp; Budi Pekerti
+                  </option>
+                  <option value="Pendidikan Agama Khonghucu & Budi Pekerti">
+                    Pendidikan Agama Khonghucu &amp; Budi Pekerti
+                  </option>
+                </select>
+              </div>
+            )}
+
+            <div>
+              <label className="block text-xs font-medium text-[var(--app-text-muted)] mb-1">
+                Nama Dokumen
+              </label>
+              <input
+                type="text"
+                value={st.docName}
+                onChange={(e) => updateSlotState(cfg.key, { docName: e.target.value })}
+                placeholder={cfg.docPlaceholder}
+                className="saas-input w-full h-9 px-3 rounded-xl text-xs"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-[var(--app-text-muted)] mb-1">
+                No. SK (Opsional)
+              </label>
+              <input
+                type="text"
+                value={st.docNumber}
+                onChange={(e) => updateSlotState(cfg.key, { docNumber: e.target.value })}
+                placeholder={cfg.numberPlaceholder}
+                className="saas-input w-full h-9 px-3 rounded-xl text-xs"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Action & Status */}
+        <div className="space-y-2.5 pt-1">
+          <button
+            type="button"
+            onClick={() => handleAnalyzeSlot(cfg.key)}
+            disabled={st.isAnalyzing}
+            className="w-full h-10 px-4 rounded-xl bg-[#2B4D5F] hover:bg-[#1F3B4A] disabled:opacity-60 text-white text-xs font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap transition-colors cursor-pointer"
+          >
+            {st.isAnalyzing ? (
+              <>
+                <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                Menganalisis {cfg.levelGroup} ({st.progressPercent}%)
+              </>
+            ) : (
+              <>
+                <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+                Analisis {cfg.levelLabel}
+              </>
+            )}
+          </button>
+
+          {st.isAnalyzing && (
+            <div className="space-y-1">
+              <p className="text-[11px] text-[var(--app-text-muted)] truncate">{st.analysisStepText}</p>
+              <div className="w-full h-1.5 bg-[var(--app-surface-muted)] border border-[var(--app-border)] rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-[#2B4D5F] transition-all duration-200"
+                  style={{ width: `${st.progressPercent}%` }}
+                />
+              </div>
+            </div>
+          )}
+
+          {st.errorMsg && (
+            <div className="p-2.5 rounded-xl border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-200 text-xs flex items-start gap-2">
+              <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" />
+              <span>{st.errorMsg}</span>
+            </div>
+          )}
+
+          {st.syncedSummary && !st.isAnalyzing && (
+            <div className="p-2.5 rounded-xl border border-emerald-300/60 dark:border-emerald-700/60 bg-[var(--app-mint)] text-[var(--app-mint-ink)] text-xs space-y-0.5">
+              <p className="font-semibold flex items-center gap-1.5">
+                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                <span className="tabular-nums">
+                  Tersimpan Paten · {st.syncedSummary.subjectCount} Mapel
+                </span>
+              </p>
+              <p className="opacity-90 truncate">{st.syncedSummary.docName}</p>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  };
+
   const hasAnyUploadedCP = Boolean(
     analysisDraft ||
       adminUploadedCPs.length > 0 ||
-      agamaSyncSuccess ||
       StorageService.getMasterCPCatalog().length > 0 ||
       StorageService.getActiveMasterCP(currentUser.id) ||
       StorageService.getAdminMasterCP()
@@ -1745,9 +1881,9 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
             Upload &amp; Analisis Mendalam Capaian Pembelajaran
           </h1>
           <p className="text-sm text-[var(--app-text-muted)] max-w-3xl">
-            Unggah dokumen resmi Capaian Pembelajaran, jalankan analisis terstruktur berdasarkan
-            tingkat sekolah, kelas/fase, mata pelajaran, serta lingkup materi, lalu sinkronkan
-            otomatis ke Menu Profil Guru dan Menu Parameter Kurikulum.
+            Unggah dan analisis dokumen CP secara terpisah per tingkatan sekolah (SD, SMP, SMA)
+            untuk CP 046 maupun CP 20 Pendidikan Agama, lalu sinkronkan ke Menu Profil Guru dan
+            Parameter Kurikulum.
           </p>
         </div>
         {hasAnyUploadedCP && (
@@ -1782,403 +1918,50 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
         </div>
       )}
 
-      {/* Bagian 1: Upload File CP & Penamaan Dokumen */}
-      <section className="bg-[var(--app-surface)] border border-[var(--app-border)] rounded-2xl p-6 space-y-6">
+      {/* Bagian 1A: 3 Tempat Upload CP 046 (SD, SMP, SMA) */}
+      <section className="bg-[var(--app-surface)] border border-[var(--app-border)] rounded-2xl p-6 space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-4 border-b border-[var(--app-border)]">
           <div>
             <h2 className="text-base font-semibold text-[var(--app-text)]">
-              1. Upload File CP &amp; Penamaan Dokumen
+              1A. Upload CP 046/H/KR/2025 (Mapel Umum &amp; Pilihan) · 3 Tingkatan
             </h2>
             <p className="text-xs text-[var(--app-text-muted)] mt-0.5">
-              Format yang didukung: PDF, Word (DOCX/DOC), Excel (XLSX/XLS/CSV), TXT, JSON, atau Folder CP.
+              Analisis dijalankan terpisah untuk masing-masing tingkatan (SD, SMP, atau SMA) dan digabungkan non-destruktif · Format: PDF, Word, Excel, TXT, atau Folder.
             </p>
           </div>
-          {fileName && (
-            <button
-              type="button"
-              onClick={handleClearPickedFile}
-              className="h-9 px-3 rounded-xl border border-[var(--app-border)] bg-[var(--app-surface-muted)] hover:bg-[var(--app-accent-soft)] text-[var(--app-text)] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 self-start sm:self-auto transition-colors cursor-pointer"
-            >
-              <X className="w-3.5 h-3.5" />
-              Hapus Pilihan Berkas
-            </button>
-          )}
+          <span className="text-xs font-medium text-[var(--app-text-muted)] tabular-nums shrink-0">
+            {CP_046_SLOT_CONFIGS.filter((c) => slotStates[c.key].syncedSummary).length} / 3 tingkatan terunggah
+          </span>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Dropzone Upload File / Folder */}
-          <div className="lg:col-span-6 space-y-3">
-            <div
-              onDragOver={(e) => {
-                e.preventDefault();
-                setIsDragging(true);
-              }}
-              onDragLeave={() => setIsDragging(false)}
-              onDrop={handleDrop}
-              className={`rounded-2xl border-2 border-dashed p-6 transition-colors text-center ${
-                isDragging
-                  ? 'border-[#2B4D5F] bg-[var(--app-accent-soft)]'
-                  : selectedFile
-                  ? 'border-[var(--app-border-strong)] bg-[var(--app-surface-muted)]'
-                  : 'border-[var(--app-border-strong)] bg-[var(--app-surface-muted)] hover:border-[#2B4D5F]'
-              }`}
-            >
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.json"
-                onChange={handleFileInputChange}
-                className="hidden"
-              />
-              <input
-                ref={folderInputRef}
-                type="file"
-                {...({ webkitdirectory: '', directory: '' } as React.InputHTMLAttributes<HTMLInputElement>)}
-                multiple
-                onChange={handleFolderInputChange}
-                className="hidden"
-              />
+        <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
+          {CP_046_SLOT_CONFIGS.map((cfg) => renderSlotUploadCard(cfg))}
+        </div>
+      </section>
 
-              <div className="mx-auto w-11 h-11 rounded-xl bg-[var(--app-accent-soft)] border border-[var(--app-border-strong)] text-[#2B4D5F] dark:text-[#7EB3CC] flex items-center justify-center mb-3">
-                {folderFiles.length > 1 ? (
-                  <FolderOpen className="w-5 h-5" />
-                ) : selectedFile ? (
-                  <FileText className="w-5 h-5" />
-                ) : (
-                  <UploadCloud className="w-5 h-5" />
-                )}
-              </div>
-
-              {selectedFile ? (
-                <div className="space-y-1.5">
-                  <p className="text-sm font-semibold text-[var(--app-text)] break-all">
-                    {folderFiles.length > 1
-                      ? `${folderName || 'Folder CP'} (${folderFiles.length} berkas)`
-                      : fileName}
-                  </p>
-                  <p className="text-xs text-[var(--app-text-muted)] tabular-nums">
-                    {formatFileSize(fileSize)}
-                    {isReadingFile
-                      ? ' · Membaca keseluruhan berkas...'
-                      : rawTextContent
-                        ? ` · ${rawTextContent.length.toLocaleString('id-ID')} karakter teks terbaca`
-                        : ' · Siap diekstrak saat analisis'}
-                  </p>
-                </div>
-              ) : (
-                <div className="space-y-1">
-                  <p className="text-sm font-medium text-[var(--app-text)]">
-                    Tarik dan lepas file CP di sini
-                  </p>
-                  <p className="text-xs text-[var(--app-text-muted)]">
-                    atau pilih berkas dokumen tunggal maupun satu folder sekaligus
-                  </p>
-                </div>
-              )}
-
-              <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  className="h-10 px-4 rounded-xl bg-[var(--app-surface)] border border-[var(--app-border)] hover:bg-[var(--app-accent-soft)] text-[var(--app-text)] text-sm font-medium inline-flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
-                >
-                  <UploadCloud className="w-4 h-4 text-[#2B4D5F] dark:text-[#7EB3CC]" />
-                  Pilih File CP
-                </button>
-                <button
-                  type="button"
-                  onClick={() => folderInputRef.current?.click()}
-                  className="h-10 px-4 rounded-xl bg-[var(--app-surface)] border border-[var(--app-border)] hover:bg-[var(--app-accent-soft)] text-[var(--app-text)] text-sm font-medium inline-flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
-                >
-                  <FolderOpen className="w-4 h-4 text-[var(--app-text-muted)]" />
-                  Pilih Folder CP
-                </button>
-              </div>
-            </div>
+      {/* Bagian 1B: 3 Tempat Upload CP 20 Pendidikan Agama (SD, SMP, SMA) */}
+      <section className="bg-[var(--app-surface)] border border-[var(--app-border)] rounded-2xl p-6 space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-4 border-b border-[var(--app-border)]">
+          <div>
+            <h2 className="text-base font-semibold text-[var(--app-text)]">
+              1B. Upload CP 20/H/KR/2026 (Mapel Pendidikan Agama) · 3 Tingkatan
+            </h2>
+            <p className="text-xs text-[var(--app-text-muted)] mt-0.5">
+              Unggah dan analisis CP Pendidikan Agama &amp; Budi Pekerti per tingkatan (SD, SMP, atau SMA) tanpa menimpa mapel umum CP 046 ataupun tingkatan lainnya.
+            </p>
           </div>
-
-          {/* Form Penamaan & Eksekusi Analisis */}
-          <div className="lg:col-span-6 space-y-4">
-            <div>
-              <label
-                htmlFor="cp-doc-name"
-                className="block text-sm font-medium text-[var(--app-text)] mb-1.5"
-              >
-                Nama Dokumen CP <span className="text-rose-600 dark:text-rose-400">*</span>
-              </label>
-              <input
-                id="cp-doc-name"
-                type="text"
-                value={docName}
-                onChange={(e) => setDocName(e.target.value)}
-                placeholder="Contoh: CP BSKAP No. 046/H/KR/2025 Semua Jenjang"
-                className="saas-input w-full h-10 px-3.5 rounded-xl text-sm"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="cp-doc-number"
-                className="block text-sm font-medium text-[var(--app-text)] mb-1.5"
-              >
-                Nomor / Kode Dokumen SK (Opsional)
-              </label>
-              <input
-                id="cp-doc-number"
-                type="text"
-                value={docNumber}
-                onChange={(e) => setDocNumber(e.target.value)}
-                placeholder="Contoh: 046/H/KR/2025"
-                className="saas-input w-full h-10 px-3.5 rounded-xl text-sm"
-              />
-            </div>
-
-            <div className="pt-1 flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={handleDeepAnalysis}
-                disabled={isAnalyzing}
-                className="h-11 px-5 rounded-xl bg-[#2B4D5F] hover:bg-[#1F3B4A] disabled:opacity-60 text-white text-sm font-semibold inline-flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
-              >
-                {isAnalyzing ? (
-                  <>
-                    <RefreshCw className="w-4 h-4 animate-spin" />
-                    Menganalisis ({progressPercent}%)
-                  </>
-                ) : (
-                  <>
-                    <Sparkles className="w-4 h-4 text-amber-300" />
-                    Analisis Secara Mendalam
-                  </>
-                )}
-              </button>
-              <span className="text-xs text-[var(--app-text-muted)]">
-                Mengekstrak 3 tingkat sekolah (SD, SMP, SMA), kelas/fase, mata pelajaran &amp; lingkup materi.
-              </span>
-            </div>
-
-            {isAnalyzing && (
-              <div className="pt-2 space-y-2">
-                <div className="flex items-center justify-between text-xs text-[var(--app-text-muted)]">
-                  <span className="font-medium truncate pr-3">{analysisStepText}</span>
-                  <span className="font-semibold tabular-nums shrink-0">{progressPercent}%</span>
-                </div>
-                <div className="w-full h-2 bg-[var(--app-surface-muted)] border border-[var(--app-border)] rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-[#2B4D5F] transition-all duration-200"
-                    style={{ width: `${progressPercent}%` }}
-                  />
-                </div>
-              </div>
-            )}
-
-            {errorMsg && (
-              <div className="p-3 rounded-xl border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-200 text-xs flex items-start gap-2">
-                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" />
-                <span>{errorMsg}</span>
-              </div>
-            )}
-          </div>
+          <span className="text-xs font-medium text-[var(--app-text-muted)] tabular-nums shrink-0">
+            {CP_020_SLOT_CONFIGS.filter((c) => slotStates[c.key].syncedSummary).length} / 3 tingkatan terunggah
+          </span>
         </div>
 
-        {/* Bagian 1B: Upload CP ke-2 Khusus Mata Pelajaran Pendidikan Agama & Budi Pekerti */}
-        <div className="pt-6 border-t border-[var(--app-border)] space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-base font-semibold text-[var(--app-text)]">
-                  1B. Upload CP ke-2: Khusus Pendidikan Agama &amp; Budi Pekerti
-                </h2>
-                <span className="px-2 py-0.5 rounded-lg bg-[var(--app-mint)] text-[var(--app-mint-ink)] border border-emerald-300/60 dark:border-emerald-700/60 text-xs font-semibold">
-                  Gabung Non-Destruktif · Tersimpan Paten
-                </span>
-              </div>
-              <p className="text-xs text-[var(--app-text-muted)] mt-0.5">
-                Unggah dokumen CP khusus Pendidikan Agama &amp; Budi Pekerti (Islam, Kristen, Katolik, Hindu, Buddha, Khonghucu) agar digabungkan langsung ke SD (Fase A–C), SMP (Fase D), &amp; SMA (Fase E–F) tanpa menghapus mapel umum CP #1.
-              </p>
-            </div>
-            {agamaFileName && (
-              <button
-                type="button"
-                onClick={() => {
-                  setAgamaFile(null);
-                  setAgamaFileName('');
-                  setAgamaFileBase64('');
-                  setAgamaRawText('');
-                  setAgamaDocName('');
-                  setAgamaDocNumber('');
-                  setAgamaErrorMsg('');
-                  if (agamaFileInputRef.current) agamaFileInputRef.current.value = '';
-                }}
-                className="h-9 px-3 rounded-xl border border-[var(--app-border)] bg-[var(--app-surface-muted)] hover:bg-[var(--app-accent-soft)] text-[var(--app-text)] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 self-start sm:self-auto transition-colors cursor-pointer"
-              >
-                <X className="w-3.5 h-3.5" />
-                Hapus Berkas CP Agama
-              </button>
-            )}
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start p-4 rounded-2xl border border-[var(--app-border-strong)] bg-[var(--app-accent-soft)]">
-            <div className="lg:col-span-5 space-y-3">
-              <div className="rounded-xl border-2 border-dashed border-[var(--app-border-strong)] bg-[var(--app-surface)] p-5 text-center space-y-2.5">
-                <input
-                  ref={agamaFileInputRef}
-                  type="file"
-                  accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.json"
-                  onChange={(e) => {
-                    const f = e.target.files?.[0];
-                    if (f) handleSelectAgamaFile(f);
-                  }}
-                  className="hidden"
-                />
-                <div className="mx-auto w-10 h-10 rounded-xl bg-[var(--app-accent-soft)] border border-[var(--app-border-strong)] text-[#2B4D5F] dark:text-[#7EB3CC] flex items-center justify-center">
-                  <BookOpen className="w-5 h-5" />
-                </div>
-                {agamaFile ? (
-                  <div className="space-y-1">
-                    <p className="text-sm font-semibold text-[var(--app-text)] break-all">{agamaFileName}</p>
-                    <p className="text-xs text-[var(--app-text-muted)] tabular-nums">
-                      {formatFileSize(agamaFileSize)}
-                      {isReadingAgamaFile
-                        ? ' · Membaca berkas Agama...'
-                        : agamaRawText
-                        ? ` · ${agamaRawText.length.toLocaleString('id-ID')} karakter terbaca`
-                        : ' · Siap dianalisis'}
-                    </p>
-                  </div>
-                ) : (
-                  <div className="space-y-0.5">
-                    <p className="text-sm font-medium text-[var(--app-text)]">
-                      Unggah File CP Agama &amp; Budi Pekerti (CP #2)
-                    </p>
-                    <p className="text-xs text-[var(--app-text-muted)]">
-                      PDF, Word (DOCX/DOC), Excel, atau TXT
-                    </p>
-                  </div>
-                )}
-                <button
-                  type="button"
-                  onClick={() => agamaFileInputRef.current?.click()}
-                  className="h-9 px-4 rounded-xl bg-[var(--app-surface-muted)] border border-[var(--app-border)] hover:bg-[var(--app-accent-soft)] text-[var(--app-text)] text-xs font-semibold inline-flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
-                >
-                  <UploadCloud className="w-4 h-4 text-[#2B4D5F] dark:text-[#7EB3CC]" />
-                  Pilih File CP Pendidikan Agama
-                </button>
-              </div>
-            </div>
-
-            <div className="lg:col-span-7 space-y-3">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-[var(--app-text)] mb-1">
-                    Fokus Mapel Pendidikan Agama
-                  </label>
-                  <select
-                    value={agamaFocusSubject}
-                    onChange={(e) => setAgamaFocusSubject(e.target.value)}
-                    className="saas-input w-full h-10 px-3 rounded-xl text-xs font-medium"
-                  >
-                    <option value="AUTO">Otomatis Semua Agama dari Dokumen</option>
-                    <option value="Pendidikan Agama Islam & Budi Pekerti">
-                      Pendidikan Agama Islam &amp; Budi Pekerti
-                    </option>
-                    <option value="Pendidikan Agama Kristen & Budi Pekerti">
-                      Pendidikan Agama Kristen &amp; Budi Pekerti
-                    </option>
-                    <option value="Pendidikan Agama Katolik & Budi Pekerti">
-                      Pendidikan Agama Katolik &amp; Budi Pekerti
-                    </option>
-                    <option value="Pendidikan Agama Hindu & Budi Pekerti">
-                      Pendidikan Agama Hindu &amp; Budi Pekerti
-                    </option>
-                    <option value="Pendidikan Agama Buddha & Budi Pekerti">
-                      Pendidikan Agama Buddha &amp; Budi Pekerti
-                    </option>
-                    <option value="Pendidikan Agama Khonghucu & Budi Pekerti">
-                      Pendidikan Agama Khonghucu &amp; Budi Pekerti
-                    </option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-[var(--app-text)] mb-1">
-                    Nama Dokumen CP Agama
-                  </label>
-                  <input
-                    type="text"
-                    value={agamaDocName}
-                    onChange={(e) => setAgamaDocName(e.target.value)}
-                    placeholder="Contoh: CP Pendidikan Agama Islam & Budi Pekerti BSKAP"
-                    className="saas-input w-full h-10 px-3 rounded-xl text-xs"
-                  />
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                <button
-                  type="button"
-                  onClick={handleAnalyzeAndMergeAgamaCP}
-                  disabled={isAnalyzingAgama}
-                  className="h-10 px-5 rounded-xl bg-[#2B4D5F] hover:bg-[#1F3B4A] disabled:opacity-60 text-white text-xs font-semibold inline-flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
-                >
-                  {isAnalyzingAgama ? (
-                    <>
-                      <RefreshCw className="w-4 h-4 animate-spin" />
-                      Memproses CP Agama ({agamaProgress}%)
-                    </>
-                  ) : (
-                    <>
-                      <Sparkles className="w-4 h-4 text-amber-300" />
-                      Analisis &amp; Gabungkan CP Agama ke Aplikasi (Paten)
-                    </>
-                  )}
-                </button>
-                <span className="text-xs text-[var(--app-text-muted)]">
-                  Otomatis memetakan ke SD (Fase A–C), SMP (Fase D), SMA (Fase E–F), Profil Guru &amp; Parameter Kurikulum.
-                </span>
-              </div>
-
-              {isAnalyzingAgama && (
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between text-xs text-[var(--app-text-muted)]">
-                    <span className="font-medium truncate pr-2">{agamaStepText}</span>
-                    <span className="font-semibold tabular-nums">{agamaProgress}%</span>
-                  </div>
-                  <div className="w-full h-1.5 bg-[var(--app-surface)] border border-[var(--app-border)] rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-[#2B4D5F] transition-all duration-200"
-                      style={{ width: `${agamaProgress}%` }}
-                    />
-                  </div>
-                </div>
-              )}
-
-              {agamaErrorMsg && (
-                <div className="p-2.5 rounded-xl border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-200 text-xs flex items-start gap-2">
-                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" />
-                  <span>{agamaErrorMsg}</span>
-                </div>
-              )}
-
-              {agamaSyncSuccess && (
-                <div className="p-3 rounded-xl border border-emerald-300/60 dark:border-emerald-700/60 bg-[var(--app-mint)] text-[var(--app-mint-ink)] text-xs flex items-start gap-2">
-                  <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
-                  <div>
-                    <p className="font-semibold">
-                      CP ke-2 Pendidikan Agama &amp; Budi Pekerti Tersimpan Paten
-                    </p>
-                    <p className="opacity-90 mt-0.5">
-                      &ldquo;{agamaSyncSuccess.docName}&rdquo; ({agamaSyncSuccess.subjectsPreview.join(', ')}) telah digabungkan lintas {agamaSyncSuccess.levelCount} jenjang tanpa menimpa CP Utama #1.
-                    </p>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
+        <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
+          {CP_020_SLOT_CONFIGS.map((cfg) => renderSlotUploadCard(cfg))}
         </div>
 
         {/* Arsip Berkas CP Tersimpan (ditampilkan bila ada) */}
         {adminUploadedCPs.length > 0 && (
-          <div className="pt-4 border-t border-[var(--app-border)] space-y-3">
+          <div className="pt-5 border-t border-[var(--app-border)] space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-semibold text-[var(--app-text)] tabular-nums">
                 Daftar File CP Tersimpan Paten ({adminUploadedCPs.length})
@@ -2189,54 +1972,59 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
                 <thead>
                   <tr className="bg-[var(--app-surface-muted)] border-b border-[var(--app-border)] text-xs font-semibold text-[var(--app-text-muted)]">
                     <th className="py-2.5 px-3 w-12">No</th>
-                    <th className="py-2.5 px-3">Slot &amp; Status</th>
+                    <th className="py-2.5 px-3">Kategori &amp; Tingkatan</th>
                     <th className="py-2.5 px-3">Nama File / Dokumen CP</th>
                     <th className="py-2.5 px-3">No. SK</th>
-                    <th className="py-2.5 px-3">Cakupan Terdeteksi</th>
+                    <th className="py-2.5 px-3">Cakupan Mapel</th>
                     <th className="py-2.5 px-3">Diunggah</th>
                     <th className="py-2.5 px-3 text-right w-20">Hapus</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--app-border)] bg-[var(--app-surface)]">
-                  {adminUploadedCPs.map((item, idx) => (
-                    <tr key={item.id} className="hover:bg-[var(--app-surface-muted)] transition-colors">
-                      <td className="py-2.5 px-3 text-[var(--app-text-muted)] tabular-nums">{idx + 1}</td>
-                      <td className="py-2.5 px-3">
-                        <div className="flex flex-wrap items-center gap-1">
-                          <span
-                            className={`px-2 py-0.5 rounded-lg text-xs font-semibold border ${
-                              item.slot === 'agama'
-                                ? 'bg-[var(--app-peach)] text-[var(--app-peach-ink)] border-[var(--app-peach-border)]'
-                                : 'bg-[var(--app-accent-soft)] text-[#2B4D5F] dark:text-[#7EB3CC] border-[var(--app-border-strong)]'
-                            }`}
+                  {adminUploadedCPs.map((item, idx) => {
+                    const grp = item.level ? getSchoolLevelGroup(item.level) : null;
+                    const slotLabel =
+                      item.slot === 'agama'
+                        ? `CP 20 Agama${grp ? ` · ${grp}` : ''}`
+                        : `CP 046${grp ? ` · ${grp}` : ''}`;
+                    return (
+                      <tr key={item.id} className="hover:bg-[var(--app-surface-muted)] transition-colors">
+                        <td className="py-2.5 px-3 text-[var(--app-text-muted)] tabular-nums">
+                          {idx + 1}
+                        </td>
+                        <td className="py-2.5 px-3">
+                          <span className="text-xs font-semibold text-[var(--app-text)] whitespace-nowrap">
+                            {slotLabel}
+                          </span>
+                          <span className="text-xs text-emerald-700 dark:text-emerald-400 font-medium">
+                            {' · Paten'}
+                          </span>
+                        </td>
+                        <td className="py-2.5 px-3 font-medium text-[var(--app-text)]">
+                          {item.fileName}
+                        </td>
+                        <td className="py-2.5 px-3 text-[var(--app-text-muted)] tabular-nums">
+                          {item.docNumber || '—'}
+                        </td>
+                        <td className="py-2.5 px-3 text-[var(--app-text-muted)]">
+                          {[item.phase, item.subject].filter(Boolean).join(' · ') || 'Semua Mapel'}
+                        </td>
+                        <td className="py-2.5 px-3 text-[var(--app-text-muted)] text-xs tabular-nums">
+                          {formatDateID(item.uploadedAt)}
+                        </td>
+                        <td className="py-2.5 px-3 text-right">
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteUploadedRecord(item.id)}
+                            aria-label={`Hapus ${item.fileName}`}
+                            className="p-1.5 rounded-lg text-[var(--app-text-muted)] hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors cursor-pointer"
                           >
-                            {item.slot === 'agama' ? 'CP #2: Agama & BP' : 'CP Utama #1'}
-                          </span>
-                          <span className="px-1.5 py-0.5 rounded-lg bg-[var(--app-mint)] text-[var(--app-mint-ink)] border border-emerald-300/60 dark:border-emerald-700/60 text-xs font-medium">
-                            Paten
-                          </span>
-                        </div>
-                      </td>
-                      <td className="py-2.5 px-3 font-medium text-[var(--app-text)]">{item.fileName}</td>
-                      <td className="py-2.5 px-3 text-[var(--app-text-muted)]">{item.docNumber || '—'}</td>
-                      <td className="py-2.5 px-3 text-[var(--app-text-muted)]">
-                        {[item.level, item.phase, item.subject].filter(Boolean).join(' · ') || 'Semua Jenjang'}
-                      </td>
-                      <td className="py-2.5 px-3 text-[var(--app-text-muted)] text-xs tabular-nums">
-                        {formatDateID(item.uploadedAt)}
-                      </td>
-                      <td className="py-2.5 px-3 text-right">
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteUploadedRecord(item.id)}
-                          aria-label={`Hapus ${item.fileName}`}
-                          className="p-1.5 rounded-lg text-[var(--app-text-muted)] hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors cursor-pointer"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
@@ -2254,9 +2042,10 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
             Belum Ada Hasil Analisis Dokumen CP
           </h2>
           <p className="text-sm text-[var(--app-text-muted)] max-w-xl mx-auto">
-            Unggah file CP pada formulir di atas, isi penamaan dokumen, lalu klik tombol{' '}
-            <span className="font-semibold text-[var(--app-text)]">Analisis Secara Mendalam</span> untuk
-            memetakan tingkat sekolah, kelas/fase, mata pelajaran, dan lingkup materi ajar.
+            Unggah dokumen CP pada salah satu tempat upload tingkatan sekolah (SD, SMP, atau SMA) di
+            bagian <span className="font-semibold text-[var(--app-text)]">CP 046</span> atau{' '}
+            <span className="font-semibold text-[var(--app-text)]">CP 20 Agama</span> di atas, lalu
+            klik tombol analisis pada kartu tingkatan terkait.
           </p>
         </section>
       ) : (
@@ -2919,7 +2708,12 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
                                         {mIdx + 1}
                                       </td>
                                       <td className="py-2.5 px-3 font-medium text-[var(--app-text)]">
-                                        {mat.essentialMaterial}
+                                        {mat.babTitle && (
+                                          <span className="block text-xs font-bold text-[#2B4D5F] dark:text-[#7EB3CC] mb-0.5">
+                                            {mat.babTitle}
+                                          </span>
+                                        )}
+                                        <span>{mat.essentialMaterial}</span>
                                       </td>
                                       <td className="py-2.5 px-3 text-xs text-[var(--app-text-muted)]">
                                         {mat.elementName || 'Pemahaman Konsep'}
@@ -2974,8 +2768,8 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
                   3. Sinkronkan Otomatis ke Aplikasi
                 </h2>
                 <p className="text-sm text-[var(--app-text-muted)] max-w-3xl">
-                  Terapkan hasil analisis file CP{' '}
-                  <span className="font-semibold text-[var(--app-text)]">{docName || analysisDraft.docName}</span>{' '}
+                  Terapkan hasil analisis{' '}
+                  <span className="font-semibold text-[var(--app-text)]">{analysisDraft.docName}</span>{' '}
                   secara otomatis ke <span className="font-semibold text-[var(--app-text)]">Menu Profil Guru</span>{' '}
                   ({activeSubjectInspection?.subject || analysisDraft.primarySubject} ·{' '}
                   {getSchoolLevelDisplay(selectedLevelGroup).shortLabel} · Kelas {selectedGrade} /{' '}
@@ -2996,6 +2790,13 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
                   : 'Sinkronkan Otomatis ke Profil Guru & Parameter Kurikulum'}
               </button>
             </div>
+
+            {syncErrorMsg && (
+              <div className="p-3 rounded-xl border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-200 text-xs flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" />
+                <span>{syncErrorMsg}</span>
+              </div>
+            )}
 
             {syncSuccessInfo && (
               <div className="p-4 rounded-xl border border-emerald-300/60 dark:border-emerald-700/60 bg-[var(--app-mint)] text-[var(--app-mint-ink)] flex flex-col md:flex-row md:items-center md:justify-between gap-4">

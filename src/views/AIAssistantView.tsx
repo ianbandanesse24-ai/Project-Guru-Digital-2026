@@ -71,6 +71,9 @@ import {
   getSchoolLevelDisplay,
   TIERED_SCHOOL_LEVEL_CARDS,
   getSchoolLevelGroup,
+  isSameSchoolLevelGroup,
+  isSameSubjectName,
+  resolvePhaseByLevelAndGrade,
   type SchoolLevelGroup,
 } from '../lib/curriculumLevels';
 import { AI_VISUAL_PRESENTATION_SYSTEM_PROMPT } from '../lib/visualPresentationRules';
@@ -132,16 +135,21 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
   ));
 
   const [topic, setTopic] = useState<string>(() => {
+    const initialSub = initialProf.subject || initialMaster?.subject || 'Fisika';
+    const initialLvl = (initialProf.level || initialMaster?.level || 'SMA') as EducationLevel;
+    const initialGrd = Number(initialProf.grade || initialMaster?.grade || 10);
     const initialSem = (initialProf.semester || 'Ganjil') as SemesterType;
     const isGanjil = (initialSem as string) === 'Ganjil' || (initialSem as string) === '1';
-    const ctx = StorageService.getSyncedCurriculumContext(
-      initialProf.subject || initialMaster?.subject || 'Fisika',
-      Number(initialProf.grade || initialMaster?.grade || 10),
-      (initialProf.level || initialMaster?.level || 'SMA') as EducationLevel
+    const ctx = StorageService.getSyncedCurriculumContext(initialSub, initialGrd, initialLvl);
+    const initialMasterMatches = Boolean(
+      initialMaster &&
+        isSameSubjectName(initialMaster.subject, initialSub) &&
+        isSameSchoolLevelGroup(initialMaster.level, initialLvl) &&
+        Number(initialMaster.grade) === initialGrd
     );
     const mats = isGanjil
-      ? (initialMaster?.materialsSem1 && initialMaster.materialsSem1.length > 0 ? initialMaster.materialsSem1 : ctx.sem1Materials)
-      : (initialMaster?.materialsSem2 && initialMaster.materialsSem2.length > 0 ? initialMaster.materialsSem2 : ctx.sem2Materials);
+      ? (initialMasterMatches && initialMaster?.materialsSem1 && initialMaster.materialsSem1.length > 0 ? initialMaster.materialsSem1 : ctx.sem1Materials)
+      : (initialMasterMatches && initialMaster?.materialsSem2 && initialMaster.materialsSem2.length > 0 ? initialMaster.materialsSem2 : ctx.sem2Materials);
     return mats?.[0]?.essentialMaterial || mats?.[0]?.tpName || 'Kinematika & Dinamika Gerak Lurus';
   });
   const [modulOption, setModulOption] = useState<'lengkap' | 'rpp_1lembar'>('lengkap');
@@ -266,24 +274,54 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
 
   const currentProfileJp = getProfileJpPerWeek();
 
-  // Helper to extract Bab / Lingkup Materi Pokok from Profil Guru / Master CP / Synced Context
+  // Helper to extract Bab / Lingkup Materi Pokok strictly matching active Subject, Level & Grade
   const getProfileBabMaterials = (
     sem: SemesterType,
     master: ActiveMasterCPData | null = activeMasterCP,
-    ctx = syncedContext
+    ctx = syncedContext,
+    subFilter: string = subject,
+    lvlFilter: EducationLevel = level,
+    gradeFilter: number = grade
   ) => {
+    const masterMatches = Boolean(
+      master &&
+        isSameSubjectName(master.subject, subFilter) &&
+        isSameSchoolLevelGroup(master.level, lvlFilter) &&
+        Number(master.grade) === Number(gradeFilter)
+    );
+    const ctxMatches = Boolean(
+      ctx &&
+        isSameSubjectName(ctx.subject, subFilter) &&
+        isSameSchoolLevelGroup(ctx.level, lvlFilter) &&
+        Number(ctx.grade) === Number(gradeFilter)
+    );
+    const catalogFallback = !masterMatches
+      ? StorageService.findMasterCPEntry(
+          subFilter,
+          lvlFilter,
+          gradeFilter,
+          undefined,
+          resolvePhaseByLevelAndGrade(lvlFilter, gradeFilter)
+        )
+      : null;
+
+    const s1Source =
+      (masterMatches && master?.materialsSem1 && master.materialsSem1.length > 0 ? master.materialsSem1 : null) ||
+      (catalogFallback?.materialsSem1 && catalogFallback.materialsSem1.length > 0 ? catalogFallback.materialsSem1 : null) ||
+      (ctxMatches ? ctx?.sem1Materials : null) ||
+      [];
+    const s2Source =
+      (masterMatches && master?.materialsSem2 && master.materialsSem2.length > 0 ? master.materialsSem2 : null) ||
+      (catalogFallback?.materialsSem2 && catalogFallback.materialsSem2.length > 0 ? catalogFallback.materialsSem2 : null) ||
+      (ctxMatches ? ctx?.sem2Materials : null) ||
+      [];
+
     const isYear = (sem as string) === '1 Tahun' || (sem as string) === 'year';
     if (isYear) {
-      const s1 = (master?.materialsSem1 && master.materialsSem1.length > 0) ? master.materialsSem1 : (ctx?.sem1Materials || []);
-      const s2 = (master?.materialsSem2 && master.materialsSem2.length > 0) ? master.materialsSem2 : (ctx?.sem2Materials || []);
-      return [...s1, ...s2];
+      return [...s1Source, ...s2Source];
     }
     const isGanjil = (sem as string) === 'Ganjil' || (sem as string) === '1' || (sem as string) === 'Semester 1';
-    const masterMats = isGanjil ? master?.materialsSem1 : master?.materialsSem2;
-    if (masterMats && masterMats.length > 0) return masterMats;
-    const ctxMats = isGanjil ? ctx?.sem1Materials : ctx?.sem2Materials;
-    if (ctxMats && ctxMats.length > 0) return ctxMats;
-    return [];
+    return isGanjil ? s1Source : s2Source;
   };
 
   const refreshAiHistory = () => {
@@ -346,7 +384,7 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
 
       // Auto sync topic with Bab / Lingkup Materi Pokok from Profil Guru & Master CP
       const targetCtx = StorageService.getSyncedCurriculumContext(targetSub, targetGrade, targetLvl);
-      const mats = getProfileBabMaterials(targetSem, master, targetCtx);
+      const mats = getProfileBabMaterials(targetSem, master, targetCtx, targetSub, targetLvl, targetGrade);
       if (mats.length > 0 && (mats[0]?.essentialMaterial || mats[0]?.tpName)) {
         const newTopic = mats[0].essentialMaterial || mats[0].tpName;
         setTopic(newTopic);
@@ -427,8 +465,8 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
 
   // Available Bab materials for current semester and context
   const availableBabMaterials = useMemo(() => {
-    return getProfileBabMaterials(semester, activeMasterCP, syncedContext);
-  }, [semester, activeMasterCP, syncedContext]);
+    return getProfileBabMaterials(semester, activeMasterCP, syncedContext, subject, level, grade);
+  }, [semester, activeMasterCP, syncedContext, subject, level, grade]);
 
   // Extract individual TPs synchronized with Profil Guru (parsed from TP formulations)
   const allSyncedTPs: SyncedTPItem[] = useMemo(() => {
@@ -548,7 +586,7 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
     setSyncedContext(ctx);
 
     // Pick Bab / Lingkup Materi Pokok from Profil Guru
-    const materials = getProfileBabMaterials(targetSem, master, ctx);
+    const materials = getProfileBabMaterials(targetSem, master, ctx, targetSub, targetLvl, targetGrade);
     if (materials.length > 0) {
       setTopic(materials[0].essentialMaterial || materials[0].tpName);
     }
@@ -730,7 +768,21 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
     }
     const totalJP = meetingCount * hoursPerMeeting;
     const latestMaster = StorageService.getActiveMasterCP();
-    const activeDistribution = latestMaster || activeMasterCP || StorageService.getCPDistributions().find(p => p.subject.toLowerCase() === subject.toLowerCase());
+    const matchedMaster =
+      latestMaster &&
+      isSameSubjectName(latestMaster.subject, subject) &&
+      isSameSchoolLevelGroup(latestMaster.level, level) &&
+      Number(latestMaster.grade) === Number(grade)
+        ? latestMaster
+        : null;
+    const matchedCatalogEntry = StorageService.findMasterCPEntry(subject, level, grade, undefined, currentPhase);
+    const matchingPlan = StorageService.getCPDistributions().find(
+      (p) =>
+        isSameSubjectName(p.subject, subject) &&
+        isSameSchoolLevelGroup(p.level, level) &&
+        Number(p.grade) === Number(grade)
+    );
+    const activeDistribution = matchedCatalogEntry || matchedMaster || matchingPlan || activeMasterCP;
     
     const selectedTPObjects = allSyncedTPs.filter((t) => selectedTPIds.includes(t.id));
     const finalManualTP =
@@ -752,7 +804,7 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
       hoursPerMeeting,
       minutesPerJP,
       totalJP,
-      cpText: latestMaster?.cpText || activeMasterCP?.cpText || currentCP?.cpText || 'Memahami dan menganalisis gagasan serta pesan dalam konteks pembelajaran mendalam.',
+      cpText: matchedCatalogEntry?.cpText || matchedMaster?.cpText || currentCP?.cpText || 'Memahami dan menganalisis gagasan serta pesan dalam konteks pembelajaran mendalam.',
       distributionData: activeDistribution,
       kalenderData: StorageService.getKalenderPendidikan(),
       modulOption: activeDocType === 'modul_ajar' ? modulOption : undefined,
@@ -865,7 +917,22 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
       resolvedTopic = currentCP?.topic || `${subject} - Materi Pokok Semester ${semester}`;
     }
     const totalJP = meetingCount * hoursPerMeeting;
-    const activeDistribution = activeMasterCP || StorageService.getCPDistributions().find(p => p.subject.toLowerCase() === subject.toLowerCase());
+    const latestMasterGen = StorageService.getActiveMasterCP();
+    const matchedMasterGen =
+      latestMasterGen &&
+      isSameSubjectName(latestMasterGen.subject, subject) &&
+      isSameSchoolLevelGroup(latestMasterGen.level, level) &&
+      Number(latestMasterGen.grade) === Number(grade)
+        ? latestMasterGen
+        : null;
+    const matchedCatalogEntryGen = StorageService.findMasterCPEntry(subject, level, grade, undefined, currentPhase);
+    const matchingPlanGen = StorageService.getCPDistributions().find(
+      (p) =>
+        isSameSubjectName(p.subject, subject) &&
+        isSameSchoolLevelGroup(p.level, level) &&
+        Number(p.grade) === Number(grade)
+    );
+    const activeDistribution = matchedCatalogEntryGen || matchedMasterGen || matchingPlanGen || activeMasterCP;
     
     // Resolve marked TPs from Profil Guru or manual text
     const selectedTPObjects = allSyncedTPs.filter((t) => selectedTPIds.includes(t.id));
@@ -887,7 +954,7 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
       hoursPerMeeting,
       minutesPerJP,
       totalJP,
-      cpText: activeMasterCP?.cpText || currentCP?.cpText || 'Memahami dan menganalisis gagasan serta pesan dalam konteks pembelajaran mendalam.',
+      cpText: matchedCatalogEntryGen?.cpText || matchedMasterGen?.cpText || currentCP?.cpText || 'Memahami dan menganalisis gagasan serta pesan dalam konteks pembelajaran mendalam.',
       distributionData: activeDistribution,
       kalenderData: StorageService.getKalenderPendidikan(),
       modulOption: activeDocType === 'modul_ajar' ? modulOption : undefined,
@@ -1485,11 +1552,18 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
 
                     const masterForLvl = StorageService.getSubjectsFromMasterCPByLevel(newLvl);
                     const matched = masterForLvl.find(
-                      (m) => m.subject.trim().toLowerCase() === subject.trim().toLowerCase()
+                      (m) => isSameSubjectName(m.subject, subject)
                     );
                     if (!matched) {
                       const nextSub = masterForLvl[0]?.subject || '';
                       handleSubjectChange(nextSub, true);
+                    } else {
+                      const newCtx = StorageService.getSyncedCurriculumContext(matched.subject, nextG, newLvl);
+                      setSyncedContext(newCtx);
+                      const mats = getProfileBabMaterials(semester, activeMasterCP, newCtx, matched.subject, newLvl, nextG);
+                      if (mats.length > 0) {
+                        setTopic(mats[0].essentialMaterial || mats[0].tpName);
+                      }
                     }
                   }}
                   className="saas-input w-full px-2.5 py-1.5 rounded-lg font-semibold text-xs cursor-pointer"

@@ -2030,6 +2030,7 @@ export function deriveMaterialsFromCPTextAndElements(params: {
   phase?: string;
   totalHours?: number;
   jpPerWeek?: number;
+  existingPhaseMaterials?: CPMaterialItem[];
 }): {
   materialsSem1: CPMaterialItem[];
   materialsSem2: CPMaterialItem[];
@@ -2039,8 +2040,10 @@ export function deriveMaterialsFromCPTextAndElements(params: {
     elements = [],
     subject,
     grade,
+    phase = '',
     totalHours = 108,
     jpPerWeek = 3,
+    existingPhaseMaterials = [],
   } = params;
 
   const isGenericFillerMaterial = (val: string): boolean =>
@@ -2048,11 +2051,61 @@ export function deriveMaterialsFromCPTextAndElements(params: {
       (val || '').trim()
     );
 
+  const getPhaseGrades = (phs: string, g: number): number[] => {
+    const p = (phs || '').trim().toUpperCase();
+    if (p.includes('FASE A')) return [1, 2];
+    if (p.includes('FASE B')) return [3, 4];
+    if (p.includes('FASE C')) return [5, 6];
+    if (p.includes('FASE D')) return [7, 8, 9];
+    if (p.includes('FASE E')) return [10];
+    if (p.includes('FASE F')) return [11, 12];
+    if (g >= 1 && g <= 2) return [1, 2];
+    if (g >= 3 && g <= 4) return [3, 4];
+    if (g >= 5 && g <= 6) return [5, 6];
+    if (g >= 7 && g <= 9) return [7, 8, 9];
+    if (g === 10) return [10];
+    if (g >= 11 && g <= 12) return [11, 12];
+    return [g];
+  };
+
+  const phaseGrades = getPhaseGrades(phase, grade);
+  const gradeIdxInPhase = phaseGrades.indexOf(Number(grade));
+
+  const formatBabAndScope = (topic: string, scope: string, orderNum: number) => {
+    const cleanT = (topic || '').replace(/^Bab\s*\d+\s*[:\-–.]?\s*/i, '').trim();
+    const cleanS = (scope || '').trim();
+    const sameText = !cleanS || cleanT.toLowerCase() === cleanS.toLowerCase();
+    if (sameText) {
+      const colonIdx = cleanT.indexOf(':');
+      if (colonIdx > 2 && colonIdx < 60 && cleanT.slice(colonIdx + 1).trim().length > 0) {
+        return {
+          babTitle: `Bab ${orderNum}: ${cleanT.slice(0, colonIdx).trim()}`,
+          essentialMaterial: cleanT.slice(colonIdx + 1).trim(),
+        };
+      }
+      return {
+        babTitle: `Bab ${orderNum}: ${cleanT}`,
+        essentialMaterial: cleanT,
+      };
+    }
+    const prefixStripped = cleanS.startsWith(cleanT)
+      ? cleanS.slice(cleanT.length).replace(/^[\s:;\-–—]+/, '').trim()
+      : cleanS;
+    return {
+      babTitle: `Bab ${orderNum}: ${cleanT}`,
+      essentialMaterial: prefixStripped || cleanS,
+    };
+  };
+
+  const gradeDepthLabel =
+    phaseGrades.length <= 1 || gradeIdxInPhase <= 0
+      ? 'pengenalan konsep & fondasi pemahaman'
+      : gradeIdxInPhase === phaseGrades.length - 1
+      ? 'pendalaman analisis, sintesis, & proyek terapan'
+      : 'pengembangan & penerapan kontekstual';
+
   // 1. Try direct extraction from raw CP text
   const fromRaw = extractMaterialsFromRawCPText(rawText, subject, grade, totalHours, jpPerWeek);
-  if (fromRaw.materialsSem1.length > 0 && fromRaw.materialsSem2.length > 0) {
-    return fromRaw;
-  }
 
   // 2. Build topic-element pairs strictly from CP elements & CP prose
   const pairs: Array<{ topic: string; scope: string; elementName: string; elementDesc: string }> = [];
@@ -2117,7 +2170,7 @@ export function deriveMaterialsFromCPTextAndElements(params: {
         .split(/[;\n]|(?<=\.)\s+/)
         .map((c) => cleanCandidateTopicPhrase(c))
         .filter((c) => c.length >= 8 && !CP_FILLER_TOPIC_REGEX.test(c));
-      rawClauses.slice(0, 8).forEach((c, idx) => {
+      rawClauses.slice(0, 12).forEach((c, idx) => {
         sentencePool.push({
           text: c,
           elName: elements[idx % Math.max(1, elements.length)]?.name || `Elemen ${subject}`,
@@ -2125,6 +2178,75 @@ export function deriveMaterialsFromCPTextAndElements(params: {
       });
     }
     sentencePool.forEach((sp) => pushPair(sp.text, sp.text, sp.elName, sp.text));
+  }
+
+  // Also seed pairs from existingPhaseMaterials if extraction produced very few pairs
+  if (pairs.length < 2 && existingPhaseMaterials.length > 0) {
+    existingPhaseMaterials.forEach((m) => {
+      const label = (m.babTitle || '').replace(/^Bab\s*\d+\s*[:\-–.]?\s*/i, '').trim() || m.essentialMaterial;
+      pushPair(label, m.essentialMaterial || label, m.elementName || `Elemen ${subject}`, m.essentialMaterial || '');
+    });
+  }
+
+  // When a multi-grade phase has enough distinct CP topics (>= phaseGrades.length * 2),
+  // distribute progressive slices per grade so each class gets tailored Sem 1 & Sem 2 chapters from the CP.
+  const combinedFromRaw = [...fromRaw.materialsSem1, ...fromRaw.materialsSem2];
+  if (phaseGrades.length > 1 && gradeIdxInPhase >= 0) {
+    const poolPairs: Array<{ topic: string; scope: string; elementName: string }> =
+      combinedFromRaw.length >= phaseGrades.length * 2
+        ? combinedFromRaw.map((m) => ({
+            topic: (m.babTitle || '').replace(/^Bab\s*\d+\s*[:\-–.]?\s*/i, '').trim() || m.essentialMaterial,
+            scope: m.essentialMaterial,
+            elementName: m.elementName || `Elemen ${subject}`,
+          }))
+        : pairs;
+
+    if (poolPairs.length >= phaseGrades.length * 2) {
+      const sliceStart = Math.floor((gradeIdxInPhase * poolPairs.length) / phaseGrades.length);
+      const sliceEnd = Math.floor(((gradeIdxInPhase + 1) * poolPairs.length) / phaseGrades.length);
+      const gradeSlice = poolPairs.slice(sliceStart, Math.max(sliceStart + 2, sliceEnd));
+      const mid = Math.ceil(gradeSlice.length / 2);
+      const sem1Slice = gradeSlice.slice(0, mid);
+      const sem2Slice = gradeSlice.slice(mid);
+      const totalCount = Math.max(1, sem1Slice.length + sem2Slice.length);
+      const hoursPerItem = Math.max(4, Math.round(totalHours / totalCount));
+
+      const toGradeItem = (
+        p: { topic: string; scope: string; elementName: string },
+        sem: 1 | 2,
+        idx: number,
+        globalOrder: number
+      ): CPMaterialItem => {
+        const splitPair = formatBabAndScope(p.topic, p.scope, globalOrder);
+        return {
+          id: `cp-derived-${sem}-${grade}-${idx + 1}`,
+          semester: sem,
+          orderNumber: globalOrder,
+          tpCode: `TP.${grade}.${sem}.${idx + 1}`,
+          tpName:
+            sem === 1
+              ? `Melakukan ${gradeDepthLabel} terkait ${p.topic} pada mata pelajaran ${subject} Kelas ${grade} sesuai CP.`
+              : `Mengaplikasikan dan mengevaluasi ${p.topic} (${gradeDepthLabel}) dalam konteks nyata ${subject} Kelas ${grade}.`,
+          babTitle: splitPair.babTitle,
+          essentialMaterial: splitPair.essentialMaterial,
+          elementName: p.elementName,
+          allocatedHours: hoursPerItem,
+          meetingCount: Math.max(1, Math.round(hoursPerItem / (jpPerWeek || 1))),
+          tpCount: 2,
+          assessmentStrategy: sem === 1 ? 'Tes Formatif & Kinerja' : 'Asesmen Sumatif & Portofolio',
+          deepLearningMethod: `Mindful & Meaningful (${gradeDepthLabel}): ${p.topic}.`,
+        };
+      };
+
+      return {
+        materialsSem1: sem1Slice.map((p, i) => toGradeItem(p, 1, i, i + 1)),
+        materialsSem2: sem2Slice.map((p, i) => toGradeItem(p, 2, i, sem1Slice.length + i + 1)),
+      };
+    }
+  }
+
+  if (fromRaw.materialsSem1.length > 0 && fromRaw.materialsSem2.length > 0) {
+    return fromRaw;
   }
 
   // Combine partial raw extraction with CP element-derived pairs
@@ -2136,28 +2258,8 @@ export function deriveMaterialsFromCPTextAndElements(params: {
     const mid = Math.ceil(capped.length / 2);
     const sem1Slice = capped.slice(0, mid);
     const sem2Slice = capped.slice(mid);
-    // If only 1 topic existed in very terse CP, split across elements or keep factual single-element grounding
     const totalCount = Math.max(1, sem1Slice.length + sem2Slice.length);
-    const hoursPerItem = Math.max(2, Math.round(totalHours / totalCount));
-
-    const formatBabAndScope = (topic: string, scope: string, orderNum: number) => {
-      const cleanT = topic.trim();
-      const cleanS = scope.trim();
-      const sameText = cleanT.toLowerCase() === cleanS.toLowerCase() || !cleanS;
-      if (sameText) {
-        return {
-          babTitle: `Bab ${orderNum}`,
-          essentialMaterial: cleanT,
-        };
-      }
-      const prefixStripped = cleanS.startsWith(cleanT)
-        ? cleanS.slice(cleanT.length).replace(/^[\s:;\-–—]+/, '').trim()
-        : cleanS;
-      return {
-        babTitle: `Bab ${orderNum}: ${cleanT}`,
-        essentialMaterial: prefixStripped || cleanS,
-      };
-    };
+    const hoursPerItem = Math.max(4, Math.round(totalHours / totalCount));
 
     const toItem = (
       p: { topic: string; scope: string; elementName: string },
@@ -2173,7 +2275,7 @@ export function deriveMaterialsFromCPTextAndElements(params: {
         tpCode: `TP.${grade}.${sem}.${idx + 1}`,
         tpName:
           sem === 1
-            ? `Memahami dan menganalisis ${p.topic} pada mata pelajaran ${subject} sesuai Capaian Pembelajaran.`
+            ? `Melakukan ${gradeDepthLabel} terkait ${p.topic} pada mata pelajaran ${subject} sesuai Capaian Pembelajaran.`
             : `Menerapkan dan mengevaluasi ${p.topic} dalam konteks pemecahan masalah ${subject}.`,
         babTitle: splitPair.babTitle,
         essentialMaterial: splitPair.essentialMaterial,
@@ -2182,13 +2284,32 @@ export function deriveMaterialsFromCPTextAndElements(params: {
         meetingCount: Math.max(1, Math.round(hoursPerItem / (jpPerWeek || 1))),
         tpCount: 2,
         assessmentStrategy: sem === 1 ? 'Tes Formatif & Kinerja' : 'Asesmen Sumatif & Portofolio',
-        deepLearningMethod: `Mindful & Meaningful: Mengkaji ${p.topic} berdasarkan Capaian Pembelajaran ${subject}.`,
+        deepLearningMethod: `Mindful & Meaningful (${gradeDepthLabel}): Mengkaji ${p.topic} berdasarkan Capaian Pembelajaran ${subject}.`,
       };
     };
 
+    const outSem1 = sem1Slice.map((p, i) => toItem(p, 1, i, i + 1));
+    let outSem2 = sem2Slice.map((p, i) => toItem(p, 2, i, sem1Slice.length + i + 1));
+    // Guarantee Semester 2 is populated even if CP had only 1 compact topic
+    if (outSem2.length === 0 && outSem1.length === 1) {
+      const base = outSem1[0];
+      outSem2 = [
+        {
+          ...base,
+          id: `cp-derived-2-${grade}-1`,
+          semester: 2,
+          orderNumber: 2,
+          tpCode: `TP.${grade}.2.1`,
+          babTitle: `Bab 2: Penerapan & Proyek ${base.babTitle?.replace(/^Bab\s*\d+\s*[:\-–.]?\s*/i, '') || subject}`,
+          tpName: `Menerapkan dan merefleksikan ${base.essentialMaterial} dalam proyek kontekstual ${subject} Kelas ${grade}.`,
+          assessmentStrategy: 'Asesmen Sumatif & Proyek Terapan',
+        },
+      ];
+    }
+
     return {
-      materialsSem1: sem1Slice.map((p, i) => toItem(p, 1, i, i + 1)),
-      materialsSem2: sem2Slice.map((p, i) => toItem(p, 2, i, sem1Slice.length + i + 1)),
+      materialsSem1: outSem1,
+      materialsSem2: outSem2,
     };
   }
 
@@ -2200,17 +2321,17 @@ export function deriveMaterialsFromCPTextAndElements(params: {
 
   if (seededSem1.length === 0 && remainingPairs.length > 0) {
     const take = remainingPairs.slice(0, Math.min(3, remainingPairs.length));
-    const hrs = Math.max(2, Math.round(totalHours / Math.max(1, take.length + seededSem2.length)));
+    const hrs = Math.max(4, Math.round(totalHours / Math.max(1, take.length + seededSem2.length)));
     take.forEach((p, i) => {
-      const sameText = p.topic.trim().toLowerCase() === p.scope.trim().toLowerCase();
+      const splitPair = formatBabAndScope(p.topic, p.scope, i + 1);
       seededSem1.push({
         id: `cp-derived-1-${grade}-${i + 1}`,
         semester: 1,
         orderNumber: i + 1,
         tpCode: `TP.${grade}.1.${i + 1}`,
         tpName: `Memahami dan menganalisis ${p.topic} sesuai Capaian Pembelajaran ${subject}.`,
-        babTitle: sameText ? `Bab ${i + 1}` : `Bab ${i + 1}: ${p.topic}`,
-        essentialMaterial: sameText ? p.topic : p.scope,
+        babTitle: splitPair.babTitle,
+        essentialMaterial: splitPair.essentialMaterial,
         elementName: p.elementName,
         allocatedHours: hrs,
         meetingCount: Math.max(1, Math.round(hrs / (jpPerWeek || 1))),
@@ -2224,17 +2345,17 @@ export function deriveMaterialsFromCPTextAndElements(params: {
   if (seededSem2.length === 0 && remainingPairs.length > 0) {
     const startOrder = seededSem1.length;
     const take = remainingPairs.slice(0, Math.min(3, remainingPairs.length));
-    const hrs = Math.max(2, Math.round(totalHours / Math.max(1, startOrder + take.length)));
+    const hrs = Math.max(4, Math.round(totalHours / Math.max(1, startOrder + take.length)));
     take.forEach((p, i) => {
-      const sameText = p.topic.trim().toLowerCase() === p.scope.trim().toLowerCase();
+      const splitPair = formatBabAndScope(p.topic, p.scope, startOrder + i + 1);
       seededSem2.push({
         id: `cp-derived-2-${grade}-${i + 1}`,
         semester: 2,
         orderNumber: startOrder + i + 1,
         tpCode: `TP.${grade}.2.${i + 1}`,
         tpName: `Menerapkan dan mengevaluasi ${p.topic} sesuai Capaian Pembelajaran ${subject}.`,
-        babTitle: sameText ? `Bab ${startOrder + i + 1}` : `Bab ${startOrder + i + 1}: ${p.topic}`,
-        essentialMaterial: sameText ? p.topic : p.scope,
+        babTitle: splitPair.babTitle,
+        essentialMaterial: splitPair.essentialMaterial,
         elementName: p.elementName,
         allocatedHours: hrs,
         meetingCount: Math.max(1, Math.round(hrs / (jpPerWeek || 1))),
@@ -2244,7 +2365,6 @@ export function deriveMaterialsFromCPTextAndElements(params: {
       });
     });
   } else if (seededSem2.length === 0 && seededSem1.length >= 2) {
-    // Rebalance parsed CP materials across Sem 1 and Sem 2 instead of fabricating Sem 2
     const mid = Math.ceil(seededSem1.length / 2);
     const moved = seededSem1.splice(mid);
     moved.forEach((m, i) => {
@@ -2278,6 +2398,7 @@ export function analyzeCPTextHeuristic(params: {
   phaseHint?: string;
   totalHoursHint?: number;
   jpPerWeekHint?: number;
+  strictLevelFilter?: SchoolLevelGroup;
   strictDocumentOnly?: boolean;
   getFallbackPreset?: (subject: string, level: SchoolLevel, grade: number, phase?: string) => {
     cpSummary?: string;
@@ -2331,11 +2452,25 @@ export function analyzeCPTextHeuristic(params: {
 
   const meta = detectLevelPhaseGradeFromText(
     combinedSource,
-    params.levelHint,
+    params.strictLevelFilter ? (params.strictLevelFilter as SchoolLevel) : params.levelHint,
     params.gradeHint,
     params.phaseHint,
     candidatePrimaryForLevel
   );
+
+  if (params.strictLevelFilter) {
+    const strictLvl = params.strictLevelFilter as SchoolLevel;
+    const validGrade =
+      params.strictLevelFilter === 'SD'
+        ? meta.grade >= 1 && meta.grade <= 6 ? meta.grade : 4
+        : params.strictLevelFilter === 'SMP'
+          ? meta.grade >= 7 && meta.grade <= 9 ? meta.grade : 7
+          : meta.grade >= 10 && meta.grade <= 12 ? meta.grade : 10;
+    meta.level = strictLvl;
+    meta.grade = validGrade;
+    meta.phase = resolvePhaseByLevelAndGrade(strictLvl, validGrade);
+    meta.subLevelLabel = getSchoolLevelDisplay(strictLvl, validGrade).subLabel;
+  }
 
   // Detect all subjects mentioned in raw text / filename (respecting SMA vs SMP vs SD separation)
   const detectedSubjects = extractSubjectsFromCPText(combinedSource, meta.level);
@@ -2688,7 +2823,48 @@ export function analyzeCPTextHeuristic(params: {
   const levelSections = splitCPTextBySchoolLevel(params.rawText || '');
   let analyzedSubjects: CPSubjectEntry[] = [];
 
-  if (levelSections.size >= 2) {
+  if (params.strictLevelFilter) {
+    const strictGrp = params.strictLevelFilter;
+    const matchedStrictText = levelSections.get(strictGrp);
+    const scopedSource =
+      matchedStrictText && matchedStrictText.trim().length >= 40
+        ? matchedStrictText
+        : params.rawText || '';
+    const secLevel = strictGrp as SchoolLevel;
+    const secSectionMap = buildSubjectSectionMap(scopedSource);
+    const secSubjects = extractSubjectsFromCPText(`${params.fileName || ''}\n${scopedSource}`, secLevel);
+    const detectedSecMeta = detectLevelPhaseGradeFromText(
+      scopedSource.slice(0, 6000),
+      secLevel,
+      meta.grade,
+      meta.phase,
+      secSubjects[0] || primarySubject
+    );
+    const scopedGrade =
+      strictGrp === 'SD' && (detectedSecMeta.grade < 1 || detectedSecMeta.grade > 6)
+        ? 4
+        : strictGrp === 'SMP' && (detectedSecMeta.grade < 7 || detectedSecMeta.grade > 9)
+          ? 7
+          : strictGrp === 'SMA' && (detectedSecMeta.grade < 10 || detectedSecMeta.grade > 12)
+            ? 10
+            : detectedSecMeta.grade;
+    const secMeta = {
+      level: secLevel,
+      subLevelLabel: getSchoolLevelDisplay(secLevel, scopedGrade).subLabel,
+      grade: scopedGrade,
+      phase: resolvePhaseByLevelAndGrade(secLevel, scopedGrade),
+    };
+    const targetList =
+      secSubjects.length > 0
+        ? secSubjects
+        : detectedSubjects.length > 0
+          ? detectedSubjects
+          : [primarySubject];
+    targetList.forEach((sub) => {
+      analyzedSubjects.push(...buildEntriesAcrossPhases(sub, secMeta, scopedSource, targetList, secSectionMap));
+    });
+    analyzedSubjects = analyzedSubjects.filter((s) => isSameSchoolLevelGroup(s.level, strictGrp));
+  } else if (levelSections.size >= 2) {
     levelSections.forEach((secText, grp) => {
       const secLevel = grp as SchoolLevel;
       const secSectionMap = buildSubjectSectionMap(secText);
@@ -2736,7 +2912,7 @@ export function analyzeCPTextHeuristic(params: {
   }
 
   if (analyzedSubjects.length === 0) {
-    analyzedSubjects = [buildEntryForSubject(primarySubject)];
+    analyzedSubjects = [buildEntryForSubject(primarySubject, meta)];
   }
 
   const primaryEntry =

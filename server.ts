@@ -17,10 +17,12 @@ import {
   extractAllHeadedSubjectsFromText,
   extractCPDocumentInsights,
   getSchoolLevelDisplay,
+  getSchoolLevelGroup,
   mergeAnalyzedSubjects,
   normalizeSchoolLevel,
   resolvePhaseByLevelAndGrade,
 } from './src/lib/curriculumLevels';
+import { splitBabAndLingkupMateri } from './src/lib/curriculumData';
 import { getSubjectPresetByGrade } from './src/lib/subjectMaterialPresets';
 import { AI_VISUAL_PRESENTATION_SYSTEM_PROMPT } from './src/lib/visualPresentationRules';
 import type { CPCoverageReport, CPDocumentInsights, StructuredCPAnalysisOutput } from './src/types';
@@ -692,7 +694,7 @@ let cachedAdminSettings: any = {
   totalAIDocsPurgedCount: 0,
   enable12hCurriculumReset: false,
   curriculumResetIntervalHours: 0,
-  cpResetTimestamp: '',
+  cpResetTimestamp: '2026-12-15T09:40:00.000Z',
   lastUpdated: new Date().toISOString(),
   updatedBy: 'Sistem Master Admin',
 };
@@ -861,9 +863,11 @@ app.post('/api/admin/settings', (req, res) => {
   try {
     const updated = req.body;
     if (updated && typeof updated === 'object') {
+      const incomingReset = typeof updated.cpResetTimestamp === 'string' ? updated.cpResetTimestamp.trim() : '';
       cachedAdminSettings = {
         ...cachedAdminSettings,
         ...updated,
+        cpResetTimestamp: incomingReset || cachedAdminSettings.cpResetTimestamp || '2026-12-15T09:40:00.000Z',
         lastUpdated: new Date().toISOString(),
       };
       savePersistedAdminSettings(cachedAdminSettings);
@@ -889,7 +893,7 @@ let persistedAdminCPCatalog: {
   catalog: [],
   activeMasterCP: null,
   updatedAt: '',
-  cpResetTimestamp: '',
+  cpResetTimestamp: '2026-12-15T09:40:00.000Z',
 };
 
 const sanitizeNoSMKServerEntry = (item: any) => {
@@ -1719,7 +1723,14 @@ app.post('/api/ai/analyze-cp-file', async (req, res) => {
       jpPerWeek: reqJp,
       totalTPCount: reqTPCount,
       customPrompt,
+      strictLevelFilter: reqStrictLevelFilter,
+      cpCategory: reqCpCategory,
     } = req.body;
+
+    const strictLevelFilter: 'SD' | 'SMP' | 'SMA' | undefined =
+      reqStrictLevelFilter === 'SD' || reqStrictLevelFilter === 'SMP' || reqStrictLevelFilter === 'SMA'
+        ? reqStrictLevelFilter
+        : undefined;
 
     if (!fileContent && !fileBase64 && !reqSubject) {
       return res.status(400).json({ error: 'Konten file, file dokumen (PDF/Word/Excel/Gambar), atau mata pelajaran harus disediakan.' });
@@ -1849,9 +1860,15 @@ app.post('/api/ai/analyze-cp-file', async (req, res) => {
         };
 
     const subject = effectiveReqSubject || 'Mata Pelajaran Teridentifikasi';
-    const level = detectedServerMeta.level || reqLevel || 'SMA';
-    const phase = detectedServerMeta.phase || reqPhase || 'Fase E';
-    const grade = detectedServerMeta.grade || reqGrade || (level === 'SD' ? 4 : level === 'SMP' ? 7 : 10);
+    const level = strictLevelFilter || detectedServerMeta.level || reqLevel || 'SMA';
+    const grade = (() => {
+      const rawG = Number(detectedServerMeta.grade || reqGrade);
+      if (strictLevelFilter === 'SD') return rawG >= 1 && rawG <= 6 ? rawG : 4;
+      if (strictLevelFilter === 'SMP') return rawG >= 7 && rawG <= 9 ? rawG : 7;
+      if (strictLevelFilter === 'SMA') return rawG >= 10 && rawG <= 12 ? rawG : 10;
+      return rawG || (level === 'SD' ? 4 : level === 'SMP' ? 7 : 10);
+    })();
+    const phase = resolvePhaseByLevelAndGrade(level as any, grade) || detectedServerMeta.phase || reqPhase || 'Fase E';
     const totalHours = Number(reqHours) || (level === 'SD' ? 144 : 108);
     const jpPerWeek = Number(reqJp) || (level === 'SD' ? 4 : 3);
     const sem1Hours = Math.round(totalHours / 2);
@@ -1877,27 +1894,41 @@ app.post('/api/ai/analyze-cp-file', async (req, res) => {
       for (let chunkIdx = 0; chunkIdx < chunksToRun.length; chunkIdx++) {
         const chunkText = chunksToRun[chunkIdx];
         try {
+          const levelScopeInstruction = strictLevelFilter === 'SD'
+            ? 'FOKUS KHUSUS TINGKAT SD/MI/PAKET A SAJA (Fase A Kelas 1–2, Fase B Kelas 3–4, Fase C Kelas 5–6). ABAIKAN dan JANGAN keluarkan entri SMP, SMA, SMK, atau PAUD!'
+            : strictLevelFilter === 'SMP'
+              ? 'FOKUS KHUSUS TINGKAT SMP/MTs/PAKET B SAJA (Fase D Kelas 7–9). ABAIKAN dan JANGAN keluarkan entri SD, SMA, SMK, atau PAUD!'
+              : strictLevelFilter === 'SMA'
+                ? 'FOKUS KHUSUS TINGKAT SMA/MA/PAKET C SAJA (Fase E Kelas 10, Fase F Kelas 11–12). ABAIKAN dan JANGAN keluarkan entri SD, SMP, SMK, atau PAUD!'
+                : 'Cakupan tingkat SD/MI/Paket A (Fase A–C), SMP/MTs/Paket B (Fase D), dan SMA/MA/Paket C (Fase E–F). Abaikan bagian SMK/MAK dan PAUD.';
+
+          const categoryScopeInstruction = reqCpCategory === '020_agama'
+            ? 'Dokumen ini adalah CP BSKAP No. 020/H/KR/2026 Khusus Mata Pelajaran Pendidikan Agama & Budi Pekerti. Fokus mengekstrak mata pelajaran Pendidikan Agama & Budi Pekerti pada tingkatan yang diminta.'
+            : 'Dokumen ini adalah CP BSKAP No. 046/H/KR/2025. Ekstrak seluruh mata pelajaran umum/wajib dan pilihan pada tingkatan yang diminta.';
+
           const deepAnalysisPrompt = `
-          Anda adalah Kurikulum & Data Extraction Engineer spesialis Kurikulum Merdeka (Kepka BSKAP No. 046/H/KR/2025). Tugas Anda adalah mengekstrak secara mendalam daftar mata pelajaran, jumlah mata pelajaran per jenjang/lampiran, serta ruang lingkup materi/kompetensi per Fase dan Kelas khusus untuk tingkat SD/MI/Paket A (Fase A: Kelas I–II, Fase B: Kelas III–IV, Fase C: Kelas V–VI), SMP/MTs/Paket B (Fase D: Kelas VII–IX), dan SMA/MA/Paket C (Fase E: Kelas X; Fase F: Kelas XI–XII). Abaikan bagian SMK/MAK dan jangan sertakan audit perangkat ajar atau informasi di luar katalog mata pelajaran dan ruang lingkup materinya.
+          Anda adalah Kurikulum & Data Extraction Engineer spesialis Kurikulum Merdeka. ${levelScopeInstruction} ${categoryScopeInstruction} Jangan sertakan audit perangkat ajar atau informasi di luar katalog mata pelajaran dan ruang lingkup materinya.
 
           ATURAN KETAT (ANTI-HALUSINASI & ANTI-PANGKAS):
           1. SUMBER TUNGGAL: Gunakan HANYA informasi yang tertulis eksplisit di potongan teks CP di bawah ini. DILARANG mengarang mata pelajaran, fase, atau ruang lingkup materi yang tidak tercantum.
           2. JANGAN MERINGKAS BERLEBIHAN: Setiap ruang lingkup materi harus memuat kata kunci konsep, objek kajian, elemen, dan batasan ruang lingkup (misalnya rentang bilangan, jenis teks, topik sains/sosial, atau subelemen) sesuai bunyi CP.
           3. CATAT PENGECUALIAN & CATATAN KHUSUS: Jika suatu mapel tidak memiliki CP pada fase tertentu (misal Bahasa Inggris mulai Fase B; IPAS Fase B/C; Informatika di Fase D/E/F; IPA/IPS terpadu vs terpisah), tulis eksplisit pada "specialNotes".
           4. SERTAKAN REFERENSI LOKASI: Cantumkan nomor Lampiran (mis. Lampiran II) dan halaman PDF dari penanda "--- [Halaman X] ---" pada field "locationRef" (contoh: "Lampiran II · Hal. 45–52").
-          5. KELENGKAPAN SEKUENSIAL: Ini adalah bagian ke-${chunkIdx + 1} dari total ${totalChunksNeeded} bagian dokumen (total ${extractedText.length.toLocaleString('id-ID')} karakter). Ekstrak seluruh mata pelajaran yang terbaca di bagian ini secara berurutan (SD -> SMP -> SMA) tanpa memangkas satu mapel pun, dan JANGAN menebak bagian yang belum muncul di potongan ini.
+          5. KELENGKAPAN SEKUENSIAL: Ini adalah bagian ke-${chunkIdx + 1} dari total ${totalChunksNeeded} bagian dokumen (total ${extractedText.length.toLocaleString('id-ID')} karakter). ${strictLevelFilter ? `Ekstrak HANYA mata pelajaran pada jenjang ${strictLevelFilter} yang terbaca di bagian ini tanpa memangkas satu mapel pun dan JANGAN memasukkan jenjang lain.` : 'Ekstrak seluruh mata pelajaran yang terbaca di bagian ini secara berurutan (SD -> SMP -> SMA) tanpa memangkas satu mapel pun, dan JANGAN menebak bagian yang belum muncul di potongan ini.'}
 
           INFORMASI DOKUMEN:
           - Nama File: "${fileName || 'Capaian Pembelajaran'}"
+          ${strictLevelFilter ? `- Target Jenjang Tunggal: ${strictLevelFilter}` : ''}
           ${customPrompt ? `- Catatan Khusus: ${customPrompt}` : ''}
 
           ${chunkText ? `KONTEN TEKS DOKUMEN CP (BAGIAN ${chunkIdx + 1}/${totalChunksNeeded}):\n---\n${chunkText}\n---` : '(Dokumen terlampir via format PDF/gambar inline)'}
 
-          INSTRUKSI EKSTRAKSI PRESISI:
-          1. Daftarkan HANYA mata pelajaran yang benar-benar muncul dalam teks di atas pada array "analyzedSubjects", dipisahkan presisi per jenjang (SD / SMP / SMA), fase (Fase A–F), dan kelas (1–12).
+          INSTRUKSI EKSTRAKSI PRESISI (FOKUS BAB & LINGKUP MATERI PER JENJANG, KELAS, & MAPEL SEMESTER 1 & 2):
+          1. Daftarkan HANYA mata pelajaran yang benar-benar muncul dalam teks di atas pada array "analyzedSubjects", dipisahkan presisi per tingkatan sekolah${strictLevelFilter ? ` (WAJIB HANYA ${strictLevelFilter})` : ' (SD / SMP / SMA)'}, fase, dan jenjang kelas${strictLevelFilter === 'SD' ? ' (Kelas 1–6)' : strictLevelFilter === 'SMP' ? ' (Kelas 7–9)' : strictLevelFilter === 'SMA' ? ' (Kelas 10–12)' : ' (SD: Kelas 1–6, SMP: Kelas 7–9, SMA: Kelas 10–12)'}. Jika satu fase mencakup beberapa kelas, pecahlah alur Bab & Lingkup Materi dari prasyarat/konkret ke lanjutan/abstrak untuk masing-masing kelas dalam fase tersebut bila memadai.
           2. Pisahkan "categoryTag": "Umum/Wajib" atau "Pilihan/Tingkat Lanjut" sesuai kelompok mapel dalam dokumen.
-          3. Untuk setiap entri pada "materialsSem1" & "materialsSem2", gunakan format "Bab X: <Judul Ruang Lingkup Materi Spesifik dari Teks CP>" yang memuat kata kunci konsep & batasan lingkup asli dokumen (DILARANG mengarang judul generik seperti "Konsep Dasar 1" atau "Unit 1").
-          4. Cantumkan "elements" sesuai elemen CP resmi lengkap dengan "description", "essentialMaterials" (objek kajian/konsep kunci), dan "competencies".
+          3. WAJIB pisahkan dengan tegas field "babTitle" (contoh: "Bab 1: Pengukuran & Besaran Fisika") dan field "essentialMaterial" (Lingkup Materi spesifik berisi 3–6 subtopik/konsep kunci & batasan ruang lingkup dari bunyi CP, DILARANG mengarang judul generik seperti "Konsep Dasar 1" atau "Unit 1").
+          4. WAJIB isi "materialsSem1" (Semester 1 / Ganjil) dan "materialsSem2" (Semester 2 / Genap) secara seimbang untuk setiap entri mata pelajaran & kelas yang terdeteksi sehingga langsung tampil di menu Parameter Kurikulum.
+          5. Cantumkan "elements" sesuai elemen CP resmi lengkap dengan "description", "essentialMaterials" (objek kajian/konsep kunci), dan "competencies". Elemen keterampilan proses tidak berdiri sebagai bab terpisah, melainkan terintegrasi di dalam bab.
 
           FORMAT OUTPUT JSON MURNI VALID:
           {
@@ -1936,8 +1967,9 @@ app.post('/api/ai/analyze-cp-file', async (req, res) => {
                   {
                     "orderNumber": 1,
                     "tpCode": "TP.10.1.1",
+                    "babTitle": "Bab 1: Judul Bab Spesifik dari CP",
+                    "essentialMaterial": "Subtopik 1, Subtopik 2, Subtopik 3 (Lingkup Materi Spesifik sesuai CP)",
                     "tpName": "Rumusan TP operasional berdasarkan teks CP",
-                    "essentialMaterial": "Bab 1: Ruang Lingkup Materi Spesifik (Konsep & Batasan dari CP)",
                     "elementName": "Elemen CP Terkait",
                     "allocatedHours": 18,
                     "assessmentStrategy": "Tes Formatif & Kinerja",
@@ -1948,8 +1980,9 @@ app.post('/api/ai/analyze-cp-file', async (req, res) => {
                   {
                     "orderNumber": 2,
                     "tpCode": "TP.10.2.1",
+                    "babTitle": "Bab 2: Judul Bab Lanjutan Semester 2 dari CP",
+                    "essentialMaterial": "Subtopik 1, Subtopik 2, Subtopik 3 (Lingkup Materi Spesifik Semester 2 dari CP)",
                     "tpName": "Rumusan TP operasional berdasarkan teks CP",
-                    "essentialMaterial": "Bab 2: Ruang Lingkup Materi Spesifik Semester 2 dari CP",
                     "elementName": "Elemen CP Terkait",
                     "allocatedHours": 18,
                     "assessmentStrategy": "Penilaian Sumatif",
@@ -2038,6 +2071,7 @@ app.post('/api/ai/analyze-cp-file', async (req, res) => {
         phaseHint: phase,
         totalHoursHint: totalHours,
         jpPerWeekHint: jpPerWeek,
+        strictLevelFilter,
         strictDocumentOnly: strictDocMode,
         getFallbackPreset: strictDocMode
           ? undefined
@@ -2082,11 +2116,12 @@ app.post('/api/ai/analyze-cp-file', async (req, res) => {
         fileName: fileName || `Capaian Pembelajaran ${aiMeta.subject || subject}`,
         rawText: effectiveRawText,
         subjectHint: reqSubject || aiMeta.subject,
-        levelHint: resolvedAiLevel,
+        levelHint: strictLevelFilter || resolvedAiLevel,
         gradeHint: resolvedAiGrade,
         phaseHint: resolvedAiPhase,
         totalHoursHint: Number(aiMeta.totalHoursPerYear) || totalHours,
         jpPerWeekHint: Number(aiMeta.jpPerWeek) || jpPerWeek,
+        strictLevelFilter,
         strictDocumentOnly: strictDocMode,
         getFallbackPreset: strictDocMode
           ? undefined
@@ -2119,6 +2154,26 @@ app.post('/api/ai/analyze-cp-file', async (req, res) => {
               );
               const eGrd = rawGrd;
               const ePhs = rawPhs || resolvePhaseByLevelAndGrade(eLvl, eGrd);
+              const eJp = Number(entry?.jpPerWeek) || jpPerWeek;
+              const eHours = Number(entry?.totalHoursPerYear) || totalHours;
+              const normalizeServerMats = (arr: any[], sem: 1 | 2, offset: number) =>
+                (Array.isArray(arr) ? arr : []).map((m: any, mIdx: number) => {
+                  const splitM = splitBabAndLingkupMateri(m?.essentialMaterial, m?.babTitle, offset + mIdx + 1);
+                  return {
+                    ...m,
+                    id: m?.id || `ai-${eLvl.toLowerCase()}-${eGrd}-s${sem}-${mIdx + 1}`,
+                    semester: sem,
+                    orderNumber: Number(m?.orderNumber) || offset + mIdx + 1,
+                    tpCode: m?.tpCode || `TP.${eGrd}.${sem}.${mIdx + 1}`,
+                    babTitle: splitM.babTitle,
+                    essentialMaterial: splitM.lingkupMateri || String(m?.essentialMaterial || ''),
+                    elementName: m?.elementName || (entry?.elements?.[0]?.name) || 'Pemahaman Konsep',
+                    allocatedHours: Number(m?.allocatedHours) || Math.max(4, Math.round(eHours / 6)),
+                    tpCount: Number(m?.tpCount) || 2,
+                  };
+                });
+              const normSem1 = normalizeServerMats(entry?.materialsSem1, 1, 0);
+              const normSem2 = normalizeServerMats(entry?.materialsSem2, 2, normSem1.length);
               return {
                 ...entry,
                 level: eLvl,
@@ -2133,19 +2188,37 @@ app.post('/api/ai/analyze-cp-file', async (req, res) => {
                     : undefined,
                 locationRef: typeof entry?.locationRef === 'string' && entry.locationRef.trim() ? entry.locationRef.trim() : undefined,
                 specialNotes: typeof entry?.specialNotes === 'string' && entry.specialNotes.trim() ? entry.specialNotes.trim() : undefined,
-                jpPerWeek: Number(entry?.jpPerWeek) || jpPerWeek,
-                totalHoursPerYear: Number(entry?.totalHoursPerYear) || totalHours,
+                jpPerWeek: eJp,
+                totalHoursPerYear: eHours,
+                materialsSem1: normSem1,
+                materialsSem2: normSem2,
               };
             })
+            .filter((entry: any) => !strictLevelFilter || getSchoolLevelGroup(entry.level) === strictLevelFilter)
         : [];
 
-      analysisResult.analyzedSubjects = mergeAnalyzedSubjects(
+      const mergedByLevel = mergeAnalyzedSubjects(
         normalizedAiSubjects,
         heuristicSupp.analyzedSubjects
       );
+      analysisResult.analyzedSubjects = strictLevelFilter
+        ? mergedByLevel.filter((e: any) => getSchoolLevelGroup(e.level) === strictLevelFilter)
+        : mergedByLevel;
     }
 
-    const finalSubjects = Array.isArray(analysisResult.analyzedSubjects) ? analysisResult.analyzedSubjects : [];
+    const rawFinalSubjects = Array.isArray(analysisResult.analyzedSubjects) ? analysisResult.analyzedSubjects : [];
+    const finalSubjects = strictLevelFilter
+      ? rawFinalSubjects.filter((e: any) => getSchoolLevelGroup(e?.level || level) === strictLevelFilter)
+      : rawFinalSubjects;
+    if (strictLevelFilter && analysisResult) {
+      analysisResult.analyzedSubjects = finalSubjects;
+      if (analysisResult.identifiedMetadata) {
+        analysisResult.identifiedMetadata.level = strictLevelFilter;
+        analysisResult.identifiedMetadata.grade = grade;
+        analysisResult.identifiedMetadata.phase = phase;
+        analysisResult.identifiedMetadata.subLevelLabel = getSchoolLevelDisplay(strictLevelFilter, grade).subLabel;
+      }
+    }
     const levelRecap = buildLevelRecapFromSubjects(finalSubjects, effectiveRawText || extractedText);
     const phaseDirectory = buildPhaseDirectoryByLevel(finalSubjects, effectiveRawText || extractedText);
     const totalChars = extractedText.length;

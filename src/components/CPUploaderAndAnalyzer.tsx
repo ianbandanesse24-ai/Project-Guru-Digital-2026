@@ -598,7 +598,7 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
             lastSyncedAt: new Date().toISOString(),
           };
 
-          StorageService.setActiveMasterCP(jsonMaster);
+          StorageService.setActiveMasterCP(jsonMaster, undefined, true);
           const currentProf = StorageService.getSchoolProfile();
           StorageService.saveSchoolProfile({
             ...currentProf,
@@ -966,7 +966,7 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
       };
 
       // Save to Active Master CP Storage (also updates MASTER_CP_CATALOG for analyzedSubjects)
-      StorageService.setActiveMasterCP(finalMaster);
+      StorageService.setActiveMasterCP(finalMaster, undefined, true);
 
       // Sinkronkan ke Profil Guru Mapel
       const currentSchoolProf = StorageService.getSchoolProfile();
@@ -1131,7 +1131,7 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
     };
 
     // 1. Simpan ke Active Master CP
-    StorageService.setActiveMasterCP(updatedMaster);
+    StorageService.setActiveMasterCP(updatedMaster, undefined, true);
 
     // 2. Simpan ke Profil Sekolah / Profil Guru Mapel
     const currentSchoolProf = StorageService.getSchoolProfile();

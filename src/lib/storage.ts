@@ -36,7 +36,7 @@ import {
   CurriculumResetStats,
   SchoolLevel,
 } from '../types';
-import { INITIAL_CLASSES, INITIAL_STUDENTS, INITIAL_CP_REFERENCES } from './curriculumData';
+import { INITIAL_CLASSES, INITIAL_STUDENTS, INITIAL_CP_REFERENCES, splitBabAndLingkupMateri } from './curriculumData';
 import { getSubjectPresetByGrade } from './subjectMaterialPresets';
 import {
   analyzeCPTextHeuristic,
@@ -88,6 +88,37 @@ export interface BothCPsDirectory {
     uniqueSubjectCount: number;
   };
   totalUniquePairs: number;
+}
+
+export interface CurriculumMappedGradeEntry {
+  grade: number;
+  phase: string;
+  jpPerWeek: number;
+  totalHoursPerYear: number;
+  materialsSem1: CPMaterialItem[];
+  materialsSem2: CPMaterialItem[];
+}
+
+export interface CurriculumMappedSubjectItem {
+  subject: string;
+  slot: 'primary' | 'agama';
+  categoryTag: 'Umum/Wajib' | 'Pilihan/Tingkat Lanjut';
+  docNumber?: string;
+  sourceFileName?: string;
+  levelGroup: SchoolLevelGroup;
+  grades: number[];
+  phases: string[];
+  gradeEntries: CurriculumMappedGradeEntry[];
+  primaryEntry: CurriculumMappedGradeEntry;
+}
+
+export interface CurriculumLevelMappingGroup {
+  levelGroup: SchoolLevelGroup;
+  label: string;
+  grades: number[];
+  subjects: CurriculumMappedSubjectItem[];
+  totalSubjects: number;
+  totalBabs: number;
 }
 
 export type { SchoolProfile, TokenVoucher, TokenQuotaStatus, AdminSystemSettings, CurriculumResetStats };
@@ -156,7 +187,7 @@ export const DEFAULT_ADMIN_SETTINGS: AdminSystemSettings = {
   lastCurriculumResetTimestamp: 'Kurikulum & Perangkat',
   nextCurriculumResetTimestamp: 'Siklus 24 Jam (Khusus Kurikulum & Perangkat)',
   totalCurriculumResetCount: 0,
-  cpResetTimestamp: '',
+  cpResetTimestamp: '2026-12-15T09:40:00.000Z',
   lastUpdated: new Date().toISOString(),
   updatedBy: 'Sistem Master Admin',
 };
@@ -230,14 +261,14 @@ export const DEFAULT_SCHOOL_PROFILE: SchoolProfile = {
   city: 'Maluku Tengah',
   semester: 'Ganjil',
   academicYear: '2026/2027',
-  subject: 'Biologi',
+  subject: '',
   level: 'SMA',
   grade: 11,
   phase: 'Fase F',
   jpPerWeek: 3,
   totalHoursPerYear: 108,
   timeAllocationPerWeek: '45 Menit',
-  cpText: 'Peserta didik memahami keanekaragaman hayati Indonesia, virus dan peranannya, bioteknologi konvensional dan modern, serta inovasi pelestarian lingkungan dan ekosistem maritim/daratan.',
+  cpText: '',
 };
 
 export const INITIAL_CP_DISTRIBUTIONS: CPDistributionPlan[] = [];
@@ -446,6 +477,19 @@ export class StorageService {
     if (this._isHydratingOfficialCP) return false;
     this._isHydratingOfficialCP = true;
     try {
+      const appliedResetEpoch = loadFromStorage<string>(KEYS.LAST_CP_RESET_EPOCH, '');
+      const adminSettings = loadFromStorage<AdminSystemSettings>(KEYS.ADMIN_SETTINGS, DEFAULT_ADMIN_SETTINGS);
+      const settingsResetEpoch =
+        typeof adminSettings.cpResetTimestamp === 'string'
+          ? adminSettings.cpResetTimestamp.trim()
+          : '';
+      const activeResetEpoch = settingsResetEpoch || appliedResetEpoch;
+
+      // Respect explicit CP reset: do NOT re-inject preset CPs as uploaded Admin CPs once reset is active.
+      if (!options?.force && activeResetEpoch) {
+        return false;
+      }
+
       const appliedVersion = loadFromStorage<string>(KEYS.LAST_OFFICIAL_CP_BASELINE, '');
       const rawCatalog = loadFromStorage<ActiveMasterCPData[]>(KEYS.MASTER_CP_CATALOG, []);
       const has046InCatalog = rawCatalog.some(
@@ -455,7 +499,6 @@ export class StorageService {
         (c) => c && (c.docNumber === '020/H/KR/2026' || String(c.id || '').startsWith('official-020'))
       );
 
-      const adminSettings = loadFromStorage<AdminSystemSettings>(KEYS.ADMIN_SETTINGS, DEFAULT_ADMIN_SETTINGS);
       const existingUploads = Array.isArray(adminSettings.adminUploadedCPs) ? adminSettings.adminUploadedCPs : [];
       const has046Upload = existingUploads.some((u) => u && u.id === 'official-cp-bskap-046-2025');
       const has020Upload = existingUploads.some((u) => u && u.id === 'official-cp-bskap-020-2026');
@@ -1891,17 +1934,53 @@ export class StorageService {
           }))
       : [];
 
-    const existingMasterAgamaSubs = (existingMaster?.analyzedSubjects || [])
+    const existingMasterSubs: CPSubjectEntry[] = Array.isArray(existingMaster?.analyzedSubjects)
+      ? existingMaster!.analyzedSubjects
+          .filter((s) => s && String(s.level || '').toUpperCase() !== 'SMK' && Number(s.grade) !== 13)
+          .map((s) => ({
+            ...s,
+            slot: s.slot || (existingMaster?.slot === 'agama' ? 'agama' : 'primary'),
+            sourceFileName: s.sourceFileName || existingMaster?.fileName,
+            docNumber: s.docNumber || existingMaster?.docNumber,
+            level: normalizeSchoolLevel(s.level, s.subject),
+          }))
+      : [];
+
+    const existingMasterAgamaSubs = existingMasterSubs
       .filter((s) => s.slot === 'agama' || /agama|budi\s*pekerti|kepercayaan/i.test(s.subject))
       .map((s) => ({ ...s, slot: s.slot || ('agama' as const) }));
 
-    const existingMasterPrimarySubs = (existingMaster?.analyzedSubjects || [])
+    const existingMasterPrimarySubs = existingMasterSubs
       .filter((s) => s.slot !== 'agama')
       .map((s) => ({ ...s, slot: s.slot || ('primary' as const) }));
 
-    const preservedOtherSlotSubs =
-      !skipReverseSync
-        ? currentSlot !== 'agama'
+    const currentEditedEntry: CPSubjectEntry | null = masterData.subject?.trim()
+      ? {
+          id: masterData.id,
+          slot: currentSlot,
+          sourceFileName: masterData.fileName,
+          docNumber: masterData.docNumber,
+          subject: masterData.subject,
+          level: normalizeSchoolLevel(masterData.level, masterData.subject),
+          subLevelLabel: masterData.subLevelLabel || getSchoolLevelDisplay(masterData.level, Number(masterData.grade) || 10).subLabel,
+          grade: masterData.grade,
+          phase: masterData.phase,
+          categoryTag: masterData.categoryTag,
+          locationRef: masterData.locationRef,
+          specialNotes: masterData.specialNotes,
+          jpPerWeek: effectiveJpPerWeek,
+          totalHoursPerYear: totSem1 + totSem2,
+          cpText: compactCpText.slice(0, 12000),
+          elements: masterData.elements,
+          materialsSem1: normSem1,
+          materialsSem2: normSem2,
+        }
+      : null;
+
+    let preservedOtherSlotSubs: CPSubjectEntry[];
+    if (!skipReverseSync) {
+      preservedOtherSlotSubs =
+        currentSlot !== 'agama'
           ? mergeAnalyzedSubjects(
               incomingSubs,
               existingAgamaCatalogSubs.length > 0 ? existingAgamaCatalogSubs : existingMasterAgamaSubs
@@ -1909,8 +1988,28 @@ export class StorageService {
           : mergeAnalyzedSubjects(
               existingPrimaryCatalogSubs.length > 0 ? existingPrimaryCatalogSubs : existingMasterPrimarySubs,
               incomingSubs
+            );
+    } else {
+      const basePool = mergeAnalyzedSubjects(
+        existingMasterSubs.length > 0 ? existingMasterSubs : [...existingPrimaryCatalogSubs, ...existingAgamaCatalogSubs],
+        incomingSubs
+      );
+      if (currentEditedEntry) {
+        const editedGrp = getSchoolLevelGroup(currentEditedEntry.level);
+        const editedGrd = Number(currentEditedEntry.grade);
+        const withoutOldMatch = basePool.filter(
+          (s) =>
+            !(
+              isSameSubjectName(s.subject, currentEditedEntry.subject) &&
+              getSchoolLevelGroup(s.level) === editedGrp &&
+              Number(s.grade) === editedGrd
             )
-        : incomingSubs;
+        );
+        preservedOtherSlotSubs = [currentEditedEntry, ...withoutOldMatch];
+      } else {
+        preservedOtherSlotSubs = basePool;
+      }
+    }
 
     const compactAnalyzedSubjects =
       preservedOtherSlotSubs.length > 0
@@ -1919,7 +2018,7 @@ export class StorageService {
             slot: sub.slot || currentSlot,
             sourceFileName: sub.sourceFileName || masterData.fileName,
             docNumber: sub.docNumber || masterData.docNumber,
-            cpText: (sub.cpText || '').slice(0, 4000),
+            cpText: (sub.cpText || '').slice(0, 12000),
           }))
         : undefined;
 
@@ -1942,8 +2041,11 @@ export class StorageService {
     };
 
     saveToStorage(key, normalizedMasterData);
+    if (userId !== DEFAULT_ADMIN.id && (resolvedUploadedByRole === 'admin' || this.getCurrentUser()?.role === 'admin')) {
+      saveToStorage(this.getUserScopedKey(KEYS.ACTIVE_MASTER_CP, DEFAULT_ADMIN.id), normalizedMasterData);
+    }
 
-    // Also auto-save/update in CP Distributions: REPLACE OLD CPs so newly uploaded CP is solely active
+    // Also auto-save/update in CP Distributions preserving all other analyzed subjects/levels/grades
     const planId = masterData.id?.startsWith('plan-') || masterData.id?.startsWith('master-') ? masterData.id : `master-plan-${masterData.id || Date.now()}`;
 
     const distPlan: CPDistributionPlan = {
@@ -1970,14 +2072,15 @@ export class StorageService {
       createdAt: masterData.uploadedAt || new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };
-    // Upsert in CP Distributions preserving plans from other slots (e.g., Agama Slot #2 alongside Primary Slot #1)
+    const normLvlGrp = getSchoolLevelGroup(normalizedMasterData.level);
     const existingDists = this.getCPDistributions(userId).filter(
       (p) =>
         p.id !== planId &&
-        !(p.subject.trim().toLowerCase() === normalizedMasterData.subject.trim().toLowerCase() &&
+        !(
+          isSameSubjectName(p.subject, normalizedMasterData.subject) &&
           Number(p.grade) === Number(normalizedMasterData.grade) &&
-          p.level === normalizedMasterData.level) &&
-        (normalizedMasterData.slot === 'agama' ? true : p.id.startsWith('plan-agama-'))
+          getSchoolLevelGroup(p.level) === normLvlGrp
+        )
     );
     this.saveCPDistributions([distPlan, ...existingDists], userId);
 
@@ -1997,7 +2100,7 @@ export class StorageService {
       }
     } catch {}
 
-    // Also register in CP References bank preserving references from other slots
+    // Also register in CP References bank preserving references from other subjects/levels/slots
     const refId = `ref-master-${normalizedMasterData.id || Date.now()}`;
     const cpRef: CPReference = {
       id: refId,
@@ -2023,10 +2126,11 @@ export class StorageService {
     const preservedRefs = this.getCPReferences(userId).filter(
       (r) =>
         r.id !== refId &&
-        !(r.subject.trim().toLowerCase() === normalizedMasterData.subject.trim().toLowerCase() &&
+        !(
+          isSameSubjectName(r.subject, normalizedMasterData.subject) &&
           Number(r.grade) === Number(normalizedMasterData.grade) &&
-          r.level === normalizedMasterData.level) &&
-        (normalizedMasterData.slot === 'agama' ? true : r.id.startsWith('ref-agama-'))
+          getSchoolLevelGroup(r.level) === normLvlGrp
+        )
     );
     this.saveCPReferences([cpRef, ...preservedRefs], userId);
 
@@ -2127,7 +2231,7 @@ export class StorageService {
               specialNotes: entry.specialNotes,
               jpPerWeek: entry.jpPerWeek || normalizedMasterData.jpPerWeek,
               totalHoursPerYear: entry.totalHoursPerYear || normalizedMasterData.totalHoursPerYear,
-              cpText: (entry.cpText || compactCpText).slice(0, 4000),
+              cpText: (entry.cpText || compactCpText).slice(0, 12000),
               elements: entry.elements || normalizedMasterData.elements,
               materialsSem1: entry.materialsSem1?.length ? entry.materialsSem1 : normalizedMasterData.materialsSem1,
               materialsSem2: entry.materialsSem2?.length ? entry.materialsSem2 : normalizedMasterData.materialsSem2,
@@ -2137,7 +2241,7 @@ export class StorageService {
           ? [
               {
                 ...catalogBase,
-                cpText: compactCpText.slice(0, 4000),
+                cpText: compactCpText.slice(0, 12000),
                 updatedAt: new Date().toISOString(),
               },
             ]
@@ -2330,7 +2434,7 @@ export class StorageService {
     const combinedAnalyzedSubjects = mergeAnalyzedSubjects(existingSubjects, entriesToMerge).map((s) => ({
       ...s,
       slot: s.slot || 'primary',
-      cpText: (s.cpText || '').slice(0, 4000),
+      cpText: (s.cpText || '').slice(0, 12000),
     }));
 
     const baseMaster: ActiveMasterCPData = existingMaster
@@ -2382,7 +2486,7 @@ export class StorageService {
         specialNotes: entry.specialNotes,
         jpPerWeek: entry.jpPerWeek || agamaMaster.jpPerWeek || (lvl === 'SD' ? 4 : 3),
         totalHoursPerYear: entry.totalHoursPerYear || agamaMaster.totalHoursPerYear || (lvl === 'SD' ? 144 : 108),
-        cpText: (entry.cpText || agamaMaster.cpText || '').slice(0, 4000),
+        cpText: (entry.cpText || agamaMaster.cpText || '').slice(0, 12000),
         elements: entry.elements && entry.elements.length > 0 ? entry.elements : agamaMaster.elements,
         materialsSem1: entry.materialsSem1?.length ? entry.materialsSem1 : agamaMaster.materialsSem1,
         materialsSem2: entry.materialsSem2?.length ? entry.materialsSem2 : agamaMaster.materialsSem2,
@@ -2521,6 +2625,435 @@ export class StorageService {
   }
 
   /**
+   * Menggabungkan hasil analisis CP terisolasi per (slot, tingkatan sekolah) secara non-destruktif
+   * untuk 6 tempat upload Admin: CP 046 (SD, SMP, SMA) dan CP 20 Agama (SD, SMP, SMA).
+   * Hanya mengganti entri pada (slot, levelGroup) yang bersangkutan tanpa menimpa 5 slot lainnya.
+   */
+  static async mergeSlotCPToMaster(
+    slotMaster: ActiveMasterCPData,
+    slotEntries: CPSubjectEntry[],
+    options: {
+      slot: 'primary' | 'agama';
+      levelGroup: SchoolLevelGroup;
+      userId?: string;
+      updateSchoolProfileSubject?: boolean;
+    }
+  ): Promise<{
+    mergedActiveMaster: ActiveMasterCPData;
+    mergedCount: number;
+    serverSaved: boolean;
+  }> {
+    const { slot, levelGroup } = options;
+    const targetUserId = options.userId || this.getCurrentUserId() || DEFAULT_ADMIN.id;
+    const adminMaster = this.getActiveMasterCP(DEFAULT_ADMIN.id);
+    const scopedMaster = this.getActiveMasterCP(targetUserId);
+    const existingMaster = adminMaster || scopedMaster;
+    const currentUser = this.getCurrentUser();
+    const nowIso = new Date().toISOString();
+    const roleTag = slotMaster.uploadedByRole || currentUser?.role || 'admin';
+    const fallbackGrade = levelGroup === 'SD' ? 4 : levelGroup === 'SMP' ? 7 : 10;
+
+    const rawEntries: CPSubjectEntry[] =
+      Array.isArray(slotEntries) && slotEntries.length > 0
+        ? slotEntries
+        : slotMaster.subject
+        ? [
+            {
+              id: slotMaster.id,
+              subject: slotMaster.subject,
+              level: normalizeSchoolLevel(slotMaster.level || levelGroup, slotMaster.subject),
+              subLevelLabel:
+                slotMaster.subLevelLabel ||
+                getSchoolLevelDisplay(levelGroup, Number(slotMaster.grade) || fallbackGrade).subLabel,
+              grade: Number(slotMaster.grade) || fallbackGrade,
+              phase:
+                slotMaster.phase ||
+                resolvePhaseByLevelAndGrade(levelGroup, Number(slotMaster.grade) || fallbackGrade),
+              categoryTag: slotMaster.categoryTag,
+              jpPerWeek: slotMaster.jpPerWeek,
+              totalHoursPerYear: slotMaster.totalHoursPerYear,
+              cpText: slotMaster.cpText,
+              elements: slotMaster.elements || [],
+              materialsSem1: slotMaster.materialsSem1 || [],
+              materialsSem2: slotMaster.materialsSem2 || [],
+            },
+          ]
+        : [];
+
+    const filteredForLevel = rawEntries
+      .map((entry) => {
+        const lvl = normalizeSchoolLevel(entry.level || levelGroup, entry.subject);
+        const grd = Number(entry.grade) || fallbackGrade;
+        const phs = entry.phase || resolvePhaseByLevelAndGrade(lvl, grd);
+        return {
+          ...entry,
+          slot,
+          sourceFileName: entry.sourceFileName || slotMaster.fileName,
+          docNumber: entry.docNumber || slotMaster.docNumber,
+          level: lvl,
+          subLevelLabel: entry.subLevelLabel || getSchoolLevelDisplay(lvl, grd).subLabel,
+          grade: grd,
+          phase: phs,
+          cpText: (entry.cpText || slotMaster.cpText || '').slice(0, 12000),
+        };
+      })
+      .filter((entry) => isSameSchoolLevelGroup(entry.level, levelGroup));
+
+    const dedupedSlotEntries = mergeAnalyzedSubjects([], filteredForLevel).map((e) => ({
+      ...e,
+      slot,
+      sourceFileName: e.sourceFileName || slotMaster.fileName,
+      docNumber: e.docNumber || slotMaster.docNumber,
+    }));
+
+    const existingSubjects: CPSubjectEntry[] = existingMaster
+      ? Array.isArray(existingMaster.analyzedSubjects) && existingMaster.analyzedSubjects.length > 0
+        ? existingMaster.analyzedSubjects.map((s) => ({
+            ...s,
+            slot: s.slot || (existingMaster.slot === 'agama' ? 'agama' : 'primary'),
+            sourceFileName: s.sourceFileName || existingMaster.fileName,
+            docNumber: s.docNumber || existingMaster.docNumber,
+            level: normalizeSchoolLevel(s.level, s.subject),
+          }))
+        : existingMaster.subject
+        ? [
+            {
+              id: existingMaster.id,
+              slot: existingMaster.slot === 'agama' ? 'agama' : 'primary',
+              sourceFileName: existingMaster.fileName,
+              docNumber: existingMaster.docNumber,
+              subject: existingMaster.subject,
+              level: normalizeSchoolLevel(existingMaster.level, existingMaster.subject),
+              subLevelLabel: existingMaster.subLevelLabel,
+              grade: existingMaster.grade,
+              phase: existingMaster.phase,
+              jpPerWeek: existingMaster.jpPerWeek,
+              totalHoursPerYear: existingMaster.totalHoursPerYear,
+              cpText: (existingMaster.cpText || '').slice(0, 12000),
+              elements: existingMaster.elements || [],
+              materialsSem1: existingMaster.materialsSem1 || [],
+              materialsSem2: existingMaster.materialsSem2 || [],
+            },
+          ]
+        : []
+      : [];
+
+    // Preserve all entries from the OTHER 5 (slot, levelGroup) buckets untouched
+    const preservedSubjects = existingSubjects.filter(
+      (s) => !((s.slot || 'primary') === slot && isSameSchoolLevelGroup(s.level, levelGroup))
+    );
+
+    // Prevent CP 046 ('primary') from overwriting a dedicated CP 20 ('agama') subject on the same level
+    const agamaKeys = new Set(
+      preservedSubjects
+        .filter((s) => (s.slot || 'primary') === 'agama')
+        .map(
+          (s) =>
+            `${s.subject.trim().toLowerCase()}__${getSchoolLevelGroup(s.level)}__${(s.phase || '').trim().toLowerCase()}__${Number(s.grade) || 0}`
+        )
+    );
+    const nonConflictingSlotEntries =
+      slot === 'primary'
+        ? dedupedSlotEntries.filter((s) => {
+            const key = `${s.subject.trim().toLowerCase()}__${getSchoolLevelGroup(s.level)}__${(s.phase || '').trim().toLowerCase()}__${Number(s.grade) || 0}`;
+            return !agamaKeys.has(key);
+          })
+        : dedupedSlotEntries;
+
+    const combinedAnalyzedSubjects = [...preservedSubjects, ...nonConflictingSlotEntries];
+    const leadEntry = nonConflictingSlotEntries[0] || dedupedSlotEntries[0];
+
+    const baseMaster: ActiveMasterCPData = existingMaster
+      ? {
+          ...existingMaster,
+          isPermanent: true,
+          analyzedSubjects: combinedAnalyzedSubjects,
+          coverageReport: slotMaster.coverageReport || existingMaster.coverageReport,
+          documentInsights: slotMaster.documentInsights || existingMaster.documentInsights,
+          executiveSummary: slotMaster.executiveSummary || existingMaster.executiveSummary,
+          syncStatus: 'synced',
+          lastSyncedAt: nowIso,
+          updatedAt: nowIso,
+        }
+      : {
+          ...slotMaster,
+          slot,
+          level: levelGroup,
+          isPermanent: true,
+          analyzedSubjects: combinedAnalyzedSubjects,
+          syncStatus: 'synced',
+          lastSyncedAt: nowIso,
+          updatedAt: nowIso,
+        };
+
+    // If existingMaster has no subject yet or belongs to same slot+level, refresh primary fields safely
+    if (!existingMaster || ((existingMaster.slot || 'primary') === slot && isSameSchoolLevelGroup(existingMaster.level, levelGroup))) {
+      if (leadEntry) {
+        baseMaster.subject = leadEntry.subject;
+        baseMaster.level = leadEntry.level;
+        baseMaster.subLevelLabel = leadEntry.subLevelLabel;
+        baseMaster.grade = leadEntry.grade;
+        baseMaster.phase = leadEntry.phase;
+        baseMaster.materialsSem1 = leadEntry.materialsSem1 || [];
+        baseMaster.materialsSem2 = leadEntry.materialsSem2 || [];
+      }
+    }
+
+    saveToStorage(this.getUserScopedKey(KEYS.ACTIVE_MASTER_CP, targetUserId), baseMaster);
+    if (targetUserId !== DEFAULT_ADMIN.id && (currentUser?.role === 'admin' || roleTag === 'admin' || !adminMaster)) {
+      saveToStorage(this.getUserScopedKey(KEYS.ACTIVE_MASTER_CP, DEFAULT_ADMIN.id), baseMaster);
+    }
+
+    // Replace only the matching (slot, levelGroup) entries in Master CP Catalog
+    const preservedCatalog = this.getMasterCPCatalog().filter((c) => {
+      const cSlot = c.slot || 'primary';
+      const cSameSlotAndLevel = cSlot === slot && isSameSchoolLevelGroup(c.level, levelGroup);
+      if (!cSameSlotAndLevel) return true;
+      // Preserve entries from a different role if non-admin
+      if (roleTag === 'admin') return false;
+      return c.uploadedByRole === 'admin';
+    });
+
+    const normalizedSlotEntries = nonConflictingSlotEntries.map((entry) => {
+      const eSem1 = (entry.materialsSem1 || []).map((m, idx) => {
+        const split = splitBabAndLingkupMateri(m.essentialMaterial, m.babTitle, idx + 1);
+        return {
+          ...m,
+          babTitle: split.babTitle,
+          essentialMaterial: split.lingkupMateri,
+        };
+      });
+      const eSem2 = (entry.materialsSem2 || []).map((m, idx) => {
+        const split = splitBabAndLingkupMateri(m.essentialMaterial, m.babTitle, eSem1.length + idx + 1);
+        return {
+          ...m,
+          babTitle: split.babTitle,
+          essentialMaterial: split.lingkupMateri,
+        };
+      });
+      return {
+        ...entry,
+        materialsSem1: eSem1,
+        materialsSem2: eSem2,
+      };
+    });
+
+    const newCatalogItems: ActiveMasterCPData[] = normalizedSlotEntries.map((entry, idx) => {
+      const lvl = normalizeSchoolLevel(entry.level || levelGroup, entry.subject);
+      const grd = Number(entry.grade) || fallbackGrade;
+      const phs = entry.phase || resolvePhaseByLevelAndGrade(lvl, grd);
+      return {
+        ...slotMaster,
+        id: entry.id || `${slotMaster.id}-${slot}-${levelGroup}-${idx + 1}`,
+        slot,
+        isPermanent: true,
+        uploadedByRole: roleTag,
+        uploadedByName: slotMaster.uploadedByName || currentUser?.name || DEFAULT_ADMIN.name,
+        subject: entry.subject,
+        level: lvl,
+        subLevelLabel: entry.subLevelLabel || getSchoolLevelDisplay(lvl, grd).subLabel,
+        grade: grd,
+        phase: phs,
+        categoryTag: entry.categoryTag,
+        locationRef: entry.locationRef,
+        specialNotes: entry.specialNotes,
+        jpPerWeek: entry.jpPerWeek || slotMaster.jpPerWeek || (lvl === 'SD' ? 4 : 3),
+        totalHoursPerYear: entry.totalHoursPerYear || slotMaster.totalHoursPerYear || (lvl === 'SD' ? 144 : 108),
+        cpText: (entry.cpText || slotMaster.cpText || '').slice(0, 12000),
+        elements: entry.elements && entry.elements.length > 0 ? entry.elements : slotMaster.elements || [],
+        materialsSem1: entry.materialsSem1?.length ? entry.materialsSem1 : slotMaster.materialsSem1 || [],
+        materialsSem2: entry.materialsSem2?.length ? entry.materialsSem2 : slotMaster.materialsSem2 || [],
+        syncStatus: 'synced',
+        lastSyncedAt: nowIso,
+        updatedAt: nowIso,
+      };
+    });
+
+    const updatedCatalog = [...newCatalogItems, ...preservedCatalog];
+    this.saveMasterCPCatalog(updatedCatalog);
+
+    // Upsert CPDistributionPlan & CPReference for ALL analyzed entries in this (slot, levelGroup)
+    const distPrefix = slot === 'agama' ? 'plan-agama' : 'plan-cp046';
+    const refPrefix = slot === 'agama' ? 'ref-agama' : 'ref-cp046';
+    const slotPrefixDist = `${distPrefix}-${levelGroup.toLowerCase()}`;
+    const slotPrefixRef = `${refPrefix}-${levelGroup.toLowerCase()}`;
+    const slotTagLabel = slot === 'agama' ? `CP 20 Agama (${levelGroup})` : `CP 046 (${levelGroup})`;
+    const refSubject = leadEntry?.subject || slotMaster.subject;
+    const refGrade = Number(leadEntry?.grade || slotMaster.grade || fallbackGrade);
+    const refPhase = leadEntry?.phase || slotMaster.phase || resolvePhaseByLevelAndGrade(levelGroup, refGrade);
+    const currentProfile = this.getSchoolProfile(targetUserId);
+
+    const slotEntriesForDist =
+      normalizedSlotEntries.length > 0
+        ? normalizedSlotEntries
+        : [
+            {
+              id: slotMaster.id,
+              subject: refSubject,
+              level: levelGroup,
+              grade: refGrade,
+              phase: refPhase,
+              jpPerWeek: slotMaster.jpPerWeek,
+              totalHoursPerYear: slotMaster.totalHoursPerYear,
+              cpText: slotMaster.cpText,
+              elements: slotMaster.elements || [],
+              materialsSem1: slotMaster.materialsSem1 || [],
+              materialsSem2: slotMaster.materialsSem2 || [],
+            } as CPSubjectEntry,
+          ];
+
+    const newSlotDistPlans: CPDistributionPlan[] = slotEntriesForDist.map((entry, idx) => {
+      const eGrd = Number(entry.grade) || fallbackGrade;
+      const ePhs = entry.phase || resolvePhaseByLevelAndGrade(levelGroup, eGrd);
+      const eSlug = entry.subject.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      const eSem1 = entry.materialsSem1 || [];
+      const eSem2 = entry.materialsSem2 || [];
+      return {
+        id: `${slotPrefixDist}-${eSlug}-${eGrd}-${idx + 1}`,
+        teacherName: slotMaster.teacherName || currentUser?.name || 'Guru Pengampu',
+        teacherNip: (slotMaster as any).teacherNip || currentProfile.teacherNip,
+        subject: entry.subject,
+        schoolName: slotMaster.schoolName || currentProfile.schoolName,
+        level: levelGroup,
+        grade: eGrd,
+        phase: ePhs,
+        academicYear: slotMaster.academicYear || this.getAcademicYear(targetUserId) || '2026/2027',
+        semesterOption: 'all',
+        totalHoursPerYear:
+          entry.totalHoursPerYear ||
+          eSem1.reduce((s, m) => s + (Number(m.allocatedHours) || 0), 0) +
+            eSem2.reduce((s, m) => s + (Number(m.allocatedHours) || 0), 0) ||
+          slotMaster.totalHoursPerYear,
+        totalTPCount: eSem1.length + eSem2.length,
+        jpPerWeek: entry.jpPerWeek || slotMaster.jpPerWeek,
+        timeAllocationPerWeek: slotMaster.timeAllocationPerWeek,
+        cpText: (entry.cpText || slotMaster.cpText || '').slice(0, 12000),
+        elements: (entry.elements || slotMaster.elements || []).map((e) => ({
+          name: e.name,
+          description: e.description,
+        })),
+        materialsSem1: eSem1,
+        materialsSem2: eSem2,
+        totalHoursSem1: eSem1.reduce((s, m) => s + (Number(m.allocatedHours) || 0), 0),
+        totalHoursSem2: eSem2.reduce((s, m) => s + (Number(m.allocatedHours) || 0), 0),
+        createdAt: slotMaster.uploadedAt || nowIso,
+        updatedAt: nowIso,
+      };
+    });
+
+    const preservedDists = this.getCPDistributions(targetUserId).filter(
+      (d) => !d.id.startsWith(slotPrefixDist)
+    );
+    this.saveCPDistributions([...newSlotDistPlans, ...preservedDists], targetUserId);
+
+    const newSlotRefs: CPReference[] = slotEntriesForDist.map((entry, idx) => {
+      const eGrd = Number(entry.grade) || fallbackGrade;
+      const ePhs = entry.phase || resolvePhaseByLevelAndGrade(levelGroup, eGrd);
+      const eSlug = entry.subject.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      return {
+        id: `${slotPrefixRef}-${eSlug}-${eGrd}-${idx + 1}`,
+        title: `[${slotTagLabel}] ${entry.subject} (${ePhs})`,
+        level: levelGroup,
+        phase: ePhs,
+        grade: eGrd,
+        subject: entry.subject,
+        curriculumVersion: slot === 'agama' ? 'BSKAP No. 020/H/KR/2026' : 'BSKAP No. 046/H/KR/2025',
+        uploadedAt: (slotMaster.uploadedAt || nowIso).substring(0, 16),
+        uploadedBy: slotMaster.teacherName || currentUser?.name || DEFAULT_ADMIN.name,
+        fileName: slotMaster.fileName,
+        cpText: (entry.cpText || slotMaster.cpText || '').slice(0, 12000),
+        elements: (entry.elements || slotMaster.elements || []).map((el) => ({
+          name: el.name,
+          description: el.description,
+          competencies: el.competencies || [],
+          essentialMaterials: el.essentialMaterials || [],
+        })),
+        rawText: (entry.cpText || slotMaster.cpText || '').slice(0, 12000),
+        aiAnalysisSummary: slotMaster.executiveSummary,
+      };
+    });
+
+    const preservedRefs = this.getCPReferences(targetUserId).filter(
+      (r) => !r.id.startsWith(slotPrefixRef)
+    );
+    this.saveCPReferences([...newSlotRefs, ...preservedRefs], targetUserId);
+
+    if (roleTag === 'admin') {
+      this.recordAdminUploadedCP(
+        {
+          ...slotMaster,
+          slot,
+          level: levelGroup,
+          grade: refGrade,
+          phase: refPhase,
+          subject:
+            nonConflictingSlotEntries.length > 1
+              ? `${nonConflictingSlotEntries.length} Mapel (${nonConflictingSlotEntries
+                  .slice(0, 3)
+                  .map((s) => s.subject)
+                  .join(', ')}${nonConflictingSlotEntries.length > 3 ? ', ...' : ''})`
+              : refSubject,
+          isPermanent: true,
+        },
+        currentUser
+      );
+    }
+
+    if (options.updateSchoolProfileSubject || !currentProfile.subject?.trim()) {
+      this.saveSchoolProfile(
+        {
+          ...currentProfile,
+          subject: refSubject,
+          level: levelGroup,
+          grade: refGrade,
+          phase: refPhase,
+          jpPerWeek: leadEntry?.jpPerWeek || slotMaster.jpPerWeek,
+          totalHoursPerYear: leadEntry?.totalHoursPerYear || slotMaster.totalHoursPerYear,
+          cpText: (leadEntry?.cpText || slotMaster.cpText || '').slice(0, 12000),
+        },
+        targetUserId,
+        true
+      );
+    }
+
+    let catalogSaved = false;
+    let settingsSaved = false;
+    if (roleTag === 'admin') {
+      const adminCatalog = updatedCatalog.filter((c) => c.uploadedByRole === 'admin');
+      [catalogSaved, settingsSaved] = await Promise.all([
+        this.syncAdminCPCatalogToServer(adminCatalog, baseMaster),
+        this.syncAdminSettingsNow(),
+      ]);
+    }
+
+    try {
+      if (typeof window !== 'undefined') {
+        const refreshedProfile = this.getSchoolProfile(targetUserId);
+        window.dispatchEvent(new Event('storage'));
+        window.dispatchEvent(new Event('master-cp-catalog-updated'));
+        window.dispatchEvent(new CustomEvent('master-cp-updated', { detail: baseMaster }));
+        window.dispatchEvent(new CustomEvent('school-profile-updated', { detail: refreshedProfile }));
+        window.dispatchEvent(
+          new CustomEvent('curriculum-parameters-synced', {
+            detail: { profile: refreshedProfile, masterCP: baseMaster, slot, levelGroup },
+          })
+        );
+        window.dispatchEvent(
+          new CustomEvent('curriculum-materials-changed', {
+            detail: { masterCP: baseMaster, slot, levelGroup },
+          })
+        );
+      }
+    } catch {}
+
+    return {
+      mergedActiveMaster: baseMaster,
+      mergedCount: nonConflictingSlotEntries.length,
+      serverSaved: catalogSaved || settingsSaved,
+    };
+  }
+
+  /**
    * Mengambil daftar Mata Pelajaran & Bab/Lingkup Materi Sem 1 & 2 dari CP Master (diutamakan CP BSKAP 046 yang diupload Admin)
    * yang sesuai dengan Tingkat Sekolah yang dipilih (SD/MI/Paket A, SMP/MTs/Paket B, SMA/MA/Paket C)
    */
@@ -2535,6 +3068,7 @@ export class StorageService {
         const lowerSub = cleanSub.toLowerCase();
         if (
           !cleanSub ||
+          /^\d+\s+mapel\b/i.test(cleanSub) ||
           lowerSub === 'mata pelajaran teridentifikasi' ||
           lowerSub === 'mata pelajaran umum' ||
           lowerSub === 'cp bskap 046' ||
@@ -2678,7 +3212,13 @@ export class StorageService {
 
         const adminCPs = this.getAdminUploadedCPs();
         adminCPs.forEach((item) => {
-          if (item.subject && item.level && isSameSchoolLevelGroup(item.level, level) && isSubjectAllowedForLevel(item.subject, level)) {
+          if (
+            item.subject &&
+            !/^\d+\s+mapel\b/i.test(item.subject.trim()) &&
+            item.level &&
+            isSameSchoolLevelGroup(item.level, level) &&
+            isSubjectAllowedForLevel(item.subject, level)
+          ) {
             addEntry({
               id: item.id,
               slot: item.slot === 'agama' ? 'agama' : 'primary',
@@ -2769,7 +3309,7 @@ export class StorageService {
       categoryTag?: 'Umum/Wajib' | 'Pilihan/Tingkat Lanjut'
     ) => {
       const clean = (sub || '').trim().toLowerCase();
-      if (!clean) return;
+      if (!clean || /^\d+\s+mapel\b/i.test(clean)) return;
       const grp = getSchoolLevelGroup(lvl);
       const mapKey = `${grp}__${clean}`;
       if (slot === 'agama') {
@@ -2787,12 +3327,14 @@ export class StorageService {
 
     sourceDocs.forEach((doc) => {
       const docSlot = doc.slot === 'agama' ? 'agama' : 'primary';
-      if (doc.subject) {
+      if (doc.subject && !/^\d+\s+mapel\b/i.test(doc.subject.trim())) {
         recordCoverage(doc.subject, doc.level, doc.phase, doc.grade, docSlot, doc.categoryTag);
       }
       if (Array.isArray(doc.analyzedSubjects)) {
         doc.analyzedSubjects.forEach((e) => {
-          recordCoverage(e.subject, e.level, e.phase, e.grade, e.slot || docSlot, e.categoryTag);
+          if (e.subject && !/^\d+\s+mapel\b/i.test(e.subject.trim())) {
+            recordCoverage(e.subject, e.level, e.phase, e.grade, e.slot || docSlot, e.categoryTag);
+          }
         });
       }
     });
@@ -3026,10 +3568,17 @@ export class StorageService {
     const effJp = entry.jpPerWeek || (normLevel === 'SD' ? 4 : normLevel === 'SMA' && numGrade >= 11 ? 5 : 3);
     const effHours = entry.totalHoursPerYear || effJp * 36;
 
-    // 1. If this is a custom uploaded CP document with its own CP text / elements, derive strictly from it first
+    // 1. If this is an Admin/custom uploaded CP document with its own CP text, elements, or phase materials,
+    // derive & calibrate strictly from the uploaded CP first (so every grade 1-12 reflects the uploaded CP).
     const isCustomUploadedEntry = !String(entry.id || '').startsWith('official-');
+    const entryPhaseMaterials: CPMaterialItem[] = [
+      ...(entry.materialsSem1 || []),
+      ...(entry.materialsSem2 || []),
+    ];
     const hasEntryCP = Boolean(
-      (entry.cpText && entry.cpText.trim().length >= 30) || (entry.elements && entry.elements.length > 0)
+      (entry.cpText && entry.cpText.trim().length >= 30) ||
+      (entry.elements && entry.elements.length > 0) ||
+      entryPhaseMaterials.length > 0
     );
     if (isCustomUploadedEntry && hasEntryCP) {
       const derivedFromDoc = deriveMaterialsFromCPTextAndElements({
@@ -3040,6 +3589,7 @@ export class StorageService {
         phase: resolvedPhase,
         totalHours: effHours,
         jpPerWeek: effJp,
+        existingPhaseMaterials: entryPhaseMaterials,
       });
       if (derivedFromDoc.materialsSem1.length > 0 || derivedFromDoc.materialsSem2.length > 0) {
         return {
@@ -3052,6 +3602,27 @@ export class StorageService {
           totalHoursPerYear: effHours,
           materialsSem1: derivedFromDoc.materialsSem1,
           materialsSem2: derivedFromDoc.materialsSem2,
+        };
+      }
+      if ((entry.materialsSem1?.length || 0) > 0 || (entry.materialsSem2?.length || 0) > 0) {
+        return {
+          ...entry,
+          level: normLevel,
+          subLevelLabel: getSchoolLevelDisplay(normLevel, numGrade).subLabel,
+          grade: numGrade,
+          phase: resolvedPhase,
+          jpPerWeek: effJp,
+          totalHoursPerYear: effHours,
+          materialsSem1: (entry.materialsSem1 || []).map((m, idx) => ({
+            ...m,
+            id: `cal-${slug}-${numGrade}-s1-${idx + 1}`,
+            tpCode: `TP.${numGrade}.1.${idx + 1}`,
+          })),
+          materialsSem2: (entry.materialsSem2 || []).map((m, idx) => ({
+            ...m,
+            id: `cal-${slug}-${numGrade}-s2-${idx + 1}`,
+            tpCode: `TP.${numGrade}.2.${idx + 1}`,
+          })),
         };
       }
     }
@@ -3199,6 +3770,113 @@ export class StorageService {
     if (withMaterials) return withMaterials;
 
     return allCandidates[0] || null;
+  }
+
+  /**
+   * Memetakan seluruh Mata Pelajaran, BAB, dan Lingkup Materi Semester 1 & 2
+   * per tingkatan sekolah (SD, SMP, SMA) langsung dari seluruh dokumen CP teranalisis
+   * untuk ditampilkan pada Menu Parameter Kurikulum & disinkronkan ke semua perangkat ajar.
+   */
+  static getCurriculumMappingByLevel(userId?: string): Record<SchoolLevelGroup, CurriculumLevelMappingGroup> {
+    this.ensureOfficialCP046And020Synced();
+    const both = this.getAllSubjectsFromBothCPs(userId);
+    const levelDefs: Array<{ group: SchoolLevelGroup; label: string; grades: number[] }> = [
+      { group: 'SD', label: 'SD / MI / Paket A (Kelas 1–6 · Fase A–C)', grades: [1, 2, 3, 4, 5, 6] },
+      { group: 'SMP', label: 'SMP / MTs / Paket B (Kelas 7–9 · Fase D)', grades: [7, 8, 9] },
+      { group: 'SMA', label: 'SMA / MA / Paket C (Kelas 10–12 · Fase E–F)', grades: [10, 11, 12] },
+    ];
+
+    const normalizeMats = (items: CPMaterialItem[] = [], offset: number = 0): CPMaterialItem[] =>
+      items.map((m, idx) => {
+        const split = splitBabAndLingkupMateri(m.essentialMaterial, m.babTitle, offset + idx + 1);
+        return {
+          ...m,
+          babTitle: split.babTitle,
+          essentialMaterial: split.lingkupMateri,
+        };
+      });
+
+    const result = {} as Record<SchoolLevelGroup, CurriculumLevelMappingGroup>;
+
+    levelDefs.forEach((def) => {
+      const subjectsRaw = both.byLevel[def.group] || [];
+      const mappedSubjects: CurriculumMappedSubjectItem[] = subjectsRaw.map((entry) => {
+        const coveredGrades =
+          entry.gradesList && entry.gradesList.length > 0
+            ? entry.gradesList.filter((g) => def.grades.includes(g))
+            : [];
+        const fallbackG = Number(entry.grade) || def.grades[0];
+        const targetGrades =
+          coveredGrades.length > 0
+            ? coveredGrades
+            : def.grades.includes(fallbackG)
+            ? [fallbackG]
+            : [def.grades[0]];
+
+        const gradeEntries: CurriculumMappedGradeEntry[] = targetGrades.map((g) => {
+          const ph = resolvePhaseByLevelAndGrade(def.group, g);
+          const calibrated = this.findMasterCPEntry(entry.subject, def.group, g, userId, ph) || entry;
+          const s1 = normalizeMats(calibrated.materialsSem1 || [], 0);
+          const s2 = normalizeMats(calibrated.materialsSem2 || [], s1.length);
+          const totalH =
+            s1.reduce((acc, m) => acc + (Number(m.allocatedHours) || 0), 0) +
+            s2.reduce((acc, m) => acc + (Number(m.allocatedHours) || 0), 0);
+          return {
+            grade: g,
+            phase: calibrated.phase || ph,
+            jpPerWeek: calibrated.jpPerWeek || entry.jpPerWeek || (def.group === 'SD' ? 4 : 3),
+            totalHoursPerYear: totalH || calibrated.totalHoursPerYear || 108,
+            materialsSem1: s1,
+            materialsSem2: s2,
+          };
+        });
+
+        const primaryEntry =
+          gradeEntries.find((ge) => ge.materialsSem1.length + ge.materialsSem2.length > 0) ||
+          gradeEntries[0];
+
+        const phases = Array.from(
+          new Set(
+            [
+              ...(entry.phasesList || []),
+              ...gradeEntries.map((ge) => ge.phase),
+            ].filter(Boolean)
+          )
+        ).sort();
+
+        return {
+          subject: entry.subject,
+          slot: entry.slot,
+          categoryTag: entry.categoryTag || 'Umum/Wajib',
+          docNumber: entry.docNumber,
+          sourceFileName: entry.sourceFileName,
+          levelGroup: def.group,
+          grades: targetGrades,
+          phases,
+          gradeEntries,
+          primaryEntry,
+        };
+      });
+
+      const totalBabs = mappedSubjects.reduce(
+        (sum, sub) =>
+          sum +
+          sub.primaryEntry.materialsSem1.length +
+          sub.primaryEntry.materialsSem2.length,
+        0
+      );
+
+      result[def.group] = {
+        levelGroup: def.group,
+        label: def.label,
+        grades: def.grades,
+        subjects: mappedSubjects,
+        totalSubjects: mappedSubjects.length,
+        totalBabs,
+      };
+    });
+
+    return result;
   }
 
   static addClass(cls: Omit<ClassRoom, 'id'>, userId?: string): ClassRoom {
@@ -3572,10 +4250,18 @@ export class StorageService {
       (masterData.fileName || '').trim() ||
       `Dokumen_CP_${masterData.subject || 'Umum'}_${masterData.phase || 'Fase'}.pdf`;
 
+    const targetSlot = masterData.slot || 'primary';
+    const targetLevelGrp = masterData.level ? getSchoolLevelGroup(masterData.level) : null;
+
     const existingIdx = existingList.findIndex(
       (item) =>
         item.id === masterData.id ||
-        item.fileName.toLowerCase() === cleanFileName.toLowerCase()
+        (targetLevelGrp
+          ? (item.slot || 'primary') === targetSlot &&
+            Boolean(item.level) &&
+            getSchoolLevelGroup(item.level as SchoolLevel) === targetLevelGrp
+          : (item.slot || 'primary') === targetSlot &&
+            item.fileName.toLowerCase() === cleanFileName.toLowerCase())
     );
 
     if (existingIdx >= 0) {
@@ -3900,15 +4586,32 @@ export class StorageService {
         no: idx + 1,
       }));
 
-    // Keep Master CP Catalog & server CP Catalog synchronized with deleted item
+    // Keep Master CP Catalog, Active Master CP, & server CP Catalog synchronized with deleted (slot, levelGroup)
     try {
       const removedFile = (removedItem?.fileName || '').trim().toLowerCase();
+      const removedSlot = removedItem?.slot || 'primary';
+      const removedLevelGrp = removedItem?.level ? getSchoolLevelGroup(removedItem.level) : null;
+
+      const matchesRemovedSlotAndLevel = (
+        entrySlot?: string,
+        entryLevel?: SchoolLevel | string,
+        entryFile?: string,
+        entryId?: string
+      ): boolean => {
+        if (entryId && entryId === id) return true;
+        const slotMatches = (entrySlot || 'primary') === removedSlot;
+        if (removedLevelGrp) {
+          return slotMatches && Boolean(entryLevel) && isSameSchoolLevelGroup(entryLevel as SchoolLevel, removedLevelGrp);
+        }
+        if (removedFile && (entryFile || '').trim().toLowerCase() === removedFile && slotMatches) {
+          return true;
+        }
+        return false;
+      };
+
       const updatedCatalog = this.getMasterCPCatalog().filter((c) => {
         if (c.uploadedByRole !== 'admin') return true;
-        if (c.id === id) return false;
-        if (removedFile && (c.fileName || '').trim().toLowerCase() === removedFile) return false;
-        if (removedItem?.slot === 'agama' && c.slot === 'agama') return false;
-        return true;
+        return !matchesRemovedSlotAndLevel(c.slot, c.level, c.fileName, c.id);
       });
       this.saveMasterCPCatalog(updatedCatalog);
 
@@ -3918,35 +4621,73 @@ export class StorageService {
         return [];
       }
 
-      // Remove matching distributions & references if deleting a specific slot/file
+      // Prune ONLY the deleted (slot, levelGroup) entries from ACTIVE_MASTER_CP
       const uid = this.getCurrentUserId();
-      if (removedFile || removedItem?.slot === 'agama') {
-        const remainingRefs = this.getCPReferences(uid).filter((r) => {
-          if (removedFile && (r.fileName || '').trim().toLowerCase() === removedFile) return false;
-          if (removedItem?.slot === 'agama' && r.id.startsWith('ref-agama-')) return false;
-          return true;
-        });
-        this.saveCPReferences(remainingRefs, uid);
-
-        if (removedItem?.slot === 'agama') {
-          const remainingDists = this.getCPDistributions(uid).filter(
-            (d) => !d.id.startsWith('plan-agama-')
-          );
-          this.saveCPDistributions(remainingDists, uid);
+      let updatedAdminActive: ActiveMasterCPData | null | undefined = undefined;
+      const targetUserIds = Array.from(new Set([DEFAULT_ADMIN.id, uid].filter(Boolean) as string[]));
+      targetUserIds.forEach((userKeyId) => {
+        const active = this.getActiveMasterCP(userKeyId);
+        if (!active) return;
+        const nextSubjects = (active.analyzedSubjects || []).filter(
+          (s) => !matchesRemovedSlotAndLevel(s.slot, s.level, s.sourceFileName, s.id)
+        );
+        const nextActive: ActiveMasterCPData | null =
+          nextSubjects.length > 0
+            ? {
+                ...active,
+                subject: nextSubjects[0].subject,
+                level: nextSubjects[0].level,
+                subLevelLabel: nextSubjects[0].subLevelLabel,
+                grade: nextSubjects[0].grade,
+                phase: nextSubjects[0].phase,
+                materialsSem1: nextSubjects[0].materialsSem1 || [],
+                materialsSem2: nextSubjects[0].materialsSem2 || [],
+                analyzedSubjects: nextSubjects,
+                updatedAt: new Date().toISOString(),
+              }
+            : null;
+        saveToStorage(this.getUserScopedKey(KEYS.ACTIVE_MASTER_CP, userKeyId), nextActive);
+        if (userKeyId === DEFAULT_ADMIN.id) {
+          updatedAdminActive = nextActive;
         }
-      }
+      });
+
+      const remainingRefs = this.getCPReferences(uid).filter((r) => {
+        if (removedLevelGrp) {
+          const prefix = removedSlot === 'agama' ? `ref-agama-${removedLevelGrp.toLowerCase()}` : `ref-cp046-${removedLevelGrp.toLowerCase()}`;
+          if (r.id === prefix || r.id.startsWith(`${prefix}-`)) return false;
+          if (removedFile && (r.fileName || '').trim().toLowerCase() === removedFile && isSameSchoolLevelGroup(r.level, removedLevelGrp)) {
+            return false;
+          }
+          return true;
+        }
+        return !(removedFile && (r.fileName || '').trim().toLowerCase() === removedFile);
+      });
+      this.saveCPReferences(remainingRefs, uid);
+
+      const remainingDists = this.getCPDistributions(uid).filter((d) => {
+        if (removedLevelGrp) {
+          const prefix = removedSlot === 'agama' ? `plan-agama-${removedLevelGrp.toLowerCase()}` : `plan-cp046-${removedLevelGrp.toLowerCase()}`;
+          if (d.id === prefix || d.id.startsWith(`${prefix}-`)) return false;
+          return true;
+        }
+        return !(removedSlot === 'agama' && d.id.startsWith('plan-agama-'));
+      });
+      this.saveCPDistributions(remainingDists, uid);
 
       this.saveAdminSettings({
         adminUploadedCPs: filtered,
         updatedBy: this.getCurrentUser()?.name || DEFAULT_ADMIN.name,
       });
       this.syncAdminSettingsNow().catch(() => {});
-      this.syncAdminCPCatalogToServer(remainingAdminCatalog, undefined);
+      this.syncAdminCPCatalogToServer(remainingAdminCatalog, updatedAdminActive);
     } catch {}
 
     try {
       if (typeof window !== 'undefined') {
         window.dispatchEvent(new CustomEvent('admin-cp-updated', { detail: filtered }));
+        window.dispatchEvent(new Event('master-cp-catalog-updated'));
+        window.dispatchEvent(new Event('master-cp-updated'));
       }
     } catch {}
 
@@ -3964,7 +4705,7 @@ export class StorageService {
         .map((item) => ({
           ...item,
           level: normalizeSchoolLevel(item.level, item.subject),
-          cpText: (item.cpText || '').slice(0, 4000),
+          cpText: (item.cpText || '').slice(0, 12000),
         }));
       let compactActive: ActiveMasterCPData | null | undefined = undefined;
       if (activeMasterCP !== undefined) {
@@ -3980,7 +4721,7 @@ export class StorageService {
                 .map((s) => ({
                   ...s,
                   level: normalizeSchoolLevel(s.level, s.subject),
-                  cpText: (s.cpText || '').slice(0, 4000),
+                  cpText: (s.cpText || '').slice(0, 12000),
                 })),
             }
           : null;
@@ -4098,7 +4839,10 @@ export class StorageService {
 
         let finalCPs: AdminUploadedCPItem[] = localCPs || [];
         if (Array.isArray(serverCPs)) {
-          if (serverTs > localTs) {
+          if (serverResetEpoch && serverCPs.length === 0) {
+            const resetMs = Date.parse(serverResetEpoch) || 0;
+            finalCPs = (localCPs || []).filter((item) => (Date.parse(item?.uploadedAt || '') || 0) > resetMs);
+          } else if (serverTs > localTs) {
             finalCPs = serverCPs;
           } else if (serverCPs.length > 0) {
             if (Array.isArray(localCPs) && localCPs.length === 0 && localTs > serverTs) {
