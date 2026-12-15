@@ -598,7 +598,7 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
             lastSyncedAt: new Date().toISOString(),
           };
 
-          StorageService.setActiveMasterCP(jsonMaster, undefined, true);
+          StorageService.setActiveMasterCP(jsonMaster, undefined, false);
           const currentProf = StorageService.getSchoolProfile();
           StorageService.saveSchoolProfile({
             ...currentProf,
@@ -607,15 +607,19 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
             grade: resolvedGrd,
             phase: resolvedPhs,
             jpPerWeek: resolvedJpW,
+            totalHoursPerYear: resolvedHrs,
+            timeAllocationPerWeek: `${resolvedJpW} x ${resolvedLvl === 'SD' ? '35' : resolvedLvl === 'SMP' ? '40' : '45'} Menit`,
+            cpText: jsonMaster.cpText,
           });
 
           setMasterData(jsonMaster);
-          setSyncedNotification(`Dokumen CP ${resolvedSub} (${resolvedLvl} - ${resolvedPhs}) Berhasil Diadopsi & Disinkronkan Otomatis ke 9 Perangkat Ajar!`);
+          setSyncedNotification(`Dokumen CP ${resolvedSub} (${resolvedLvl} - ${resolvedPhs}) Berhasil Diadopsi & Disinkronkan Otomatis ke Profil Guru, Parameter Kurikulum & 10 Perangkat Ajar!`);
           setShowCompletionModal(true);
 
           try {
             window.dispatchEvent(new Event('storage'));
             window.dispatchEvent(new CustomEvent('master-cp-updated', { detail: jsonMaster }));
+            window.dispatchEvent(new CustomEvent('curriculum-parameters-synced', { detail: jsonMaster }));
           } catch {}
 
           if (onAnalysisComplete) onAnalysisComplete(jsonMaster);
@@ -633,7 +637,7 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
 
       // Check rawTextContent for explicit CP heading (e.g. "CAPAIAN PEMBELAJARAN BIOLOGI") so stale UI state doesn't override document content
       const explicitHeadedSubs = rawTextContent.trim()
-        ? extractAllHeadedSubjectsFromText(rawTextContent.slice(0, 20000))
+        ? extractAllHeadedSubjectsFromText(rawTextContent)
         : [];
       const effectiveSubjectHint =
         explicitHeadedSubs.length === 1
@@ -701,7 +705,7 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
       // Smooth jump to 100%
       setProgressPercent(100);
       setCurrentPhaseTitle('100% Selesai & Tersinkronisasi Otomatis!');
-      setCurrentPhaseDetail('CP Resmi telah selesai dianalisis secara mendalam dan disinkronkan otomatis ke seluruh 9 perangkat ajar.');
+      setCurrentPhaseDetail('CP Resmi telah selesai dianalisis secara mendalam dan disinkronkan otomatis ke Profil Guru, Parameter Kurikulum & 10 perangkat ajar.');
 
       const detectedMeta = resData.identifiedMetadata || {};
 
@@ -919,6 +923,7 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
         }
       }
 
+      const resolvedTimeAlloc = `${resolvedJp} x ${resolvedLevel === 'SD' ? '35' : resolvedLevel === 'SMP' ? '40' : '45'} Menit`;
       const finalMaster: ActiveMasterCPData = {
         id: `cp-master-${Date.now()}`,
         fileName: fileName.trim() || `Dokumen CP ${resolvedSubject} ${resolvedPhase}`,
@@ -936,9 +941,10 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
         subject: resolvedSubject,
         teacherName: teacherName || currentUser.name,
         schoolName,
-        academicYear: '2025/2026',
+        academicYear: StorageService.getAcademicYear() || '2026/2027',
         totalHoursPerYear: resolvedHours,
         jpPerWeek: resolvedJp,
+        timeAllocationPerWeek: resolvedTimeAlloc,
         cpText: resolvedCpText,
         elements: resData.elements || [
           {
@@ -965,10 +971,10 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
         lastSyncedAt: new Date().toISOString(),
       };
 
-      // Save to Active Master CP Storage (also updates MASTER_CP_CATALOG for analyzedSubjects)
-      StorageService.setActiveMasterCP(finalMaster, undefined, true);
+      // Save & auto-sync to Active Master CP, Catalog, CPDistributions, CPReferences, SchoolProfile, Kaldik, and invalidate stale AI Docs
+      StorageService.setActiveMasterCP(finalMaster, undefined, false);
 
-      // Sinkronkan ke Profil Guru Mapel
+      // Update complete Profil Guru Mapel
       const currentSchoolProf = StorageService.getSchoolProfile();
       StorageService.saveSchoolProfile({
         ...currentSchoolProf,
@@ -977,16 +983,19 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
         grade: resolvedGrade,
         phase: resolvedPhase,
         jpPerWeek: resolvedJp,
+        totalHoursPerYear: resolvedHours,
+        timeAllocationPerWeek: resolvedTimeAlloc,
+        cpText: resolvedCpText,
       });
 
       setMasterData(finalMaster);
-      setSyncedNotification(`Dokumen CP ${resolvedSubject} (${resolvedLevel} - ${resolvedPhase}, Kelas ${resolvedGrade}) Berhasil Dianalisis 100% & Disinkronkan Otomatis ke Seluruh Perangkat Ajar!`);
+      setSyncedNotification(`Dokumen CP ${resolvedSubject} (${resolvedLevel} - ${resolvedPhase}, Kelas ${resolvedGrade}) Berhasil Dianalisis 100% & Tersimpan Otomatis ke Profil Guru, Parameter Kurikulum & 10 Perangkat Ajar!`);
       setShowCompletionModal(true);
 
       // Add Global Notification for Dashboard Homepage
       StorageService.addNotification({
         title: `CP Master ${resolvedSubject} Berhasil Diunggah & Dianalisis`,
-        message: `Dokumen CP ${resolvedSubject} (${resolvedLevel} Kelas ${resolvedGrade} - ${resolvedPhase}) berhasil dianalisis 100% dari file "${fileName || 'Dokumen CP'}" dan tersinkron ke Parameter Kurikulum & 9 Perangkat Ajar.`,
+        message: `Dokumen CP ${resolvedSubject} (${resolvedLevel} Kelas ${resolvedGrade} - ${resolvedPhase}) berhasil dianalisis 100% dari file "${fileName || 'Dokumen CP'}" dan tersinkron otomatis ke Profil Guru, Parameter Kurikulum & 10 Perangkat Ajar.`,
         type: 'sync',
         metadata: {
           subject: resolvedSubject,
@@ -1008,7 +1017,7 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
         userName: currentUser.name,
         userRole: currentUser.role,
         action: 'Analisis CP Resmi 100% Selesai',
-        details: `Berhasil menganalisis mendalam CP ${resolvedSubject} (${resolvedLevel} - ${resolvedPhase}) dari dokumen ${fileName || 'Unggahan'} dan tersinkron ke 9 perangkat ajar.`,
+        details: `Berhasil menganalisis mendalam CP ${resolvedSubject} (${resolvedLevel} - ${resolvedPhase}) dari dokumen ${fileName || 'Unggahan'} dan tersinkron otomatis ke Profil Guru, Parameter Kurikulum & 10 perangkat ajar.`,
         status: 'success',
       });
 
@@ -1130,10 +1139,10 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
       lastSyncedAt: new Date().toISOString(),
     };
 
-    // 1. Simpan ke Active Master CP
-    StorageService.setActiveMasterCP(updatedMaster, undefined, true);
+    // 1. Simpan ke Active Master CP & Katalog (secara otomatis memperbarui seluruh distribusi & memvalidasi cache perangkat ajar)
+    StorageService.setActiveMasterCP(updatedMaster, undefined, false);
 
-    // 2. Simpan ke Profil Sekolah / Profil Guru Mapel
+    // 2. Simpan ke Profil Sekolah / Profil Guru Mapel lengkap dengan cpText & alokasi waktu
     const currentSchoolProf = StorageService.getSchoolProfile();
     StorageService.saveSchoolProfile({
       ...currentSchoolProf,
@@ -1144,9 +1153,10 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
       jpPerWeek: resolvedJp,
       totalHoursPerYear: resolvedTotalHours,
       timeAllocationPerWeek: updatedMaster.timeAllocationPerWeek,
+      cpText: updatedMaster.cpText || currentSchoolProf.cpText,
     });
 
-    // 3. Simpan ke CPDistributionPlan
+    // 3. Upsert CPDistributionPlan untuk mata pelajaran aktif sambil menjaga mapel lain tetap tersimpan
     const existingPlans = StorageService.getCPDistributions();
     const sem1TotalHours = formattedSem1.reduce((acc, curr) => acc + (Number(curr.allocatedHours) || 0), 0);
     const sem2TotalHours = formattedSem2.reduce((acc, curr) => acc + (Number(curr.allocatedHours) || 0), 0);
@@ -1155,16 +1165,18 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
       teacherName: teacherName || currentUser.name,
       teacherNip: currentSchoolProf.teacherNip || '',
       subject: resolvedSubject,
-      schoolName: schoolName || currentSchoolProf.schoolName || 'SMA NEGERI 30 MALUKU TENGAH',
+      schoolName: schoolName || currentSchoolProf.schoolName || 'Satuan Pendidikan',
       grade: resolvedGrade,
       level: resolvedLevel,
       phase: resolvedPhase,
-      academicYear: currentSchoolProf.academicYear || '2025/2026',
+      academicYear: currentSchoolProf.academicYear || '2026/2027',
       semesterOption: 'all',
       totalHoursPerYear: resolvedTotalHours,
       totalTPCount: totalTP,
       jpPerWeek: resolvedJp,
       timeAllocationPerWeek: updatedMaster.timeAllocationPerWeek || `${resolvedJp} x 45 Menit`,
+      cpText: updatedMaster.cpText,
+      elements: (updatedMaster.elements || []).map((e) => ({ name: e.name, description: e.description })),
       materialsSem1: formattedSem1,
       materialsSem2: formattedSem2,
       totalHoursSem1: sem1TotalHours,
@@ -1172,8 +1184,16 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };
-    // Otomatis hapus seluruh CP lama dari aplikasi dan ganti dengan CP baru yang diupload
-    StorageService.saveCPDistributions([newPlan]);
+    const filteredOtherPlans = existingPlans.filter(
+      (p) =>
+        p.id !== newPlan.id &&
+        !(
+          p.subject.trim().toLowerCase() === resolvedSubject.trim().toLowerCase() &&
+          Number(p.grade) === Number(resolvedGrade) &&
+          p.level === resolvedLevel
+        )
+    );
+    StorageService.saveCPDistributions([newPlan, ...filteredOtherPlans]);
 
     // 4. Catat Audit Log
     StorageService.addAccessLog({
@@ -1182,14 +1202,14 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
       userName: currentUser.name,
       userRole: currentUser.role,
       action: 'Sinkronisasi Parameter Kurikulum 100%',
-      details: `Menyinkronkan hasil analisis CP ${resolvedSubject} (${resolvedLevel} - ${resolvedPhase}, Kelas ${resolvedGrade}) ke Parameter Kurikulum & seluruh 9 perangkat ajar.`,
+      details: `Menyinkronkan hasil analisis CP ${resolvedSubject} (${resolvedLevel} - ${resolvedPhase}, Kelas ${resolvedGrade}) ke Profil Guru, Parameter Kurikulum & seluruh 10 perangkat ajar.`,
       status: 'success',
     });
 
     // Add Global Notification for Homepage & Notification Center
     StorageService.addNotification({
       title: `⚡ CP Master ${resolvedSubject} Sukses Tersinkron`,
-      message: `Parameter Kurikulum ${resolvedSubject} (${resolvedLevel} Kelas ${resolvedGrade} - ${resolvedPhase}) berhasil disinkronkan 100%! ${totalBab} Bab Materi & ${totalTP} TP kini aktif terhubung ke seluruh 9 Perangkat Ajar.`,
+      message: `Parameter Kurikulum ${resolvedSubject} (${resolvedLevel} Kelas ${resolvedGrade} - ${resolvedPhase}) berhasil disinkronkan 100%! ${totalBab} Bab Materi & ${totalTP} TP kini aktif terhubung ke seluruh 10 Perangkat Ajar.`,
       type: 'sync',
       metadata: {
         subject: resolvedSubject,
@@ -1220,7 +1240,7 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
 
     setShowSyncParamModal(true);
     setSyncedNotification(
-      `✓ Parameter Kurikulum Berhasil Disinkronkan! ${resolvedSubject} (Kelas ${resolvedGrade} ${resolvedPhase}, ${totalBab} Bab, ${totalTP} TP) terhubung penuh ke 9 Perangkat Ajar.`
+      `✓ Parameter Kurikulum Berhasil Disinkronkan! ${resolvedSubject} (Kelas ${resolvedGrade} ${resolvedPhase}, ${totalBab} Bab, ${totalTP} TP) terhubung penuh ke 10 Perangkat Ajar.`
     );
 
     // 5. Broadcast synchronization events
@@ -1472,7 +1492,7 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
                   <FolderSync className="w-4 h-4 text-[#2B4D5F] dark:text-[#7EB3CC]" />
                   <span>Sinkronisasi Parameter Kurikulum Terpadu:</span>
                 </div>
-                <span className="text-[10px] text-emerald-700 dark:text-emerald-300 font-mono font-bold">1-Klik ke 9 Modul</span>
+                <span className="text-[10px] text-emerald-700 dark:text-emerald-300 font-mono font-bold">1-Klik ke 10 Modul</span>
               </div>
               <p className="text-[11px] text-[var(--app-text-muted)] leading-relaxed">
                 Menyinkronkan hasil analisis CP (Mata Pelajaran, Bab &amp; Lingkup Materi Sem 1 &amp; 2, Jenjang Kelas, dan Alokasi Beban JP) langsung ke <strong className="text-[var(--app-text)]">Parameter Kurikulum</strong> sehingga otomatis aktif di semua perangkat ajar (TP, ATP, PROTA, PROSEM, KKTP, RPM / Modul Ajar, LKPD, dan Rubrik).
@@ -1570,7 +1590,7 @@ export const CPUploaderAndAnalyzer: React.FC<CPUploaderAndAnalyzerProps> = ({
                     <span className="text-xs text-[var(--app-text-muted)] font-mono">100% Terkoneksi</span>
                   </div>
                   <h3 className="text-lg sm:text-xl font-bold text-[var(--app-text)] mt-0.5">
-                    Tersinkron dengan Parameter Kurikulum &amp; 9 Perangkat Ajar
+                    Tersinkron dengan Parameter Kurikulum &amp; 10 Perangkat Ajar
                   </h3>
                 </div>
               </div>

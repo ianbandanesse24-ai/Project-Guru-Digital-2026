@@ -391,7 +391,7 @@ export const AnalisisCPView: React.FC<AnalisisCPViewProps> = ({
 
     setIsAnalyzingCP(true);
     try {
-      const headedSubs = extractAllHeadedSubjectsFromText(sourceText.slice(0, 20000));
+      const headedSubs = extractAllHeadedSubjectsFromText(sourceText);
       const effectiveSubHint =
         headedSubs.length === 1
           ? headedSubs[0]
@@ -399,7 +399,7 @@ export const AnalisisCPView: React.FC<AnalisisCPViewProps> = ({
             ? headedSubs.find((s) => s.toLowerCase() === subject.trim().toLowerCase()) || headedSubs[0]
             : subject;
       const detectedPreMeta = detectLevelPhaseGradeFromText(
-        `${fileNameHint || ''}\n${sourceText.slice(0, 6000)}`,
+        `${fileNameHint || ''}\n${sourceText.slice(0, 12000)}`,
         level,
         grade,
         phase,
@@ -602,16 +602,56 @@ export const AnalisisCPView: React.FC<AnalisisCPViewProps> = ({
       if (nextSem2.length > 0) setMaterialsSem2(nextSem2);
       setAnalyzedSubjects(mergedAnalyzedSubjects);
 
+      // Automatically persist and sync analyzed CP to Profil Guru, Parameter Kurikulum, and all Perangkat Ajar
+      const totalAnalyzedHours =
+        nextSem1.reduce((acc, m) => acc + (Number(m.allocatedHours) || 0), 0) +
+          nextSem2.reduce((acc, m) => acc + (Number(m.allocatedHours) || 0), 0) ||
+        108;
+      const autoUpdatedMaster: ActiveMasterCPData = {
+        id: activeMasterCP?.id || `cp-${Date.now()}`,
+        fileName: fileNameHint || activeMasterCP?.fileName || `Dokumen_Analisis_CP_${nextSubject.replace(/\s+/g, '_')}.pdf`,
+        fileType: activeMasterCP?.fileType || 'application/pdf',
+        fileSize: activeMasterCP?.fileSize || sourceText.length,
+        uploadedAt: new Date().toISOString(),
+        level: nextLevel,
+        subLevelLabel: getSchoolLevelDisplay(nextLevel, nextGrade).subLabel,
+        grade: nextGrade,
+        phase: nextPhase,
+        subject: nextSubject,
+        teacherName: schoolProfile.teacherName || 'Guru Pengampu',
+        teacherNip: schoolProfile.teacherNip || '-',
+        schoolName: schoolProfile.schoolName || 'Satuan Pendidikan',
+        headmasterName: schoolProfile.headmasterName || 'Kepala Sekolah',
+        headmasterNip: schoolProfile.headmasterNip || '-',
+        city: schoolProfile.city || 'Kota Satuan Pendidikan',
+        academicYear,
+        totalHoursPerYear: totalAnalyzedHours,
+        jpPerWeek,
+        timeAllocationPerWeek: `${jpPerWeek} x ${nextLevel === 'SD' ? '35' : nextLevel === 'SMP' ? '40' : '45'} Menit`,
+        cpText: sourceText,
+        elements: nextElements,
+        materialsSem1: nextSem1,
+        materialsSem2: nextSem2,
+        analyzedSubjects: mergedAnalyzedSubjects,
+        structuredAnalysis: structuredJson || undefined,
+        isPermanent: true,
+        syncStatus: 'synced',
+        lastSyncedAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      };
+      StorageService.setActiveMasterCP(autoUpdatedMaster, undefined, false);
+      setActiveMasterCP(StorageService.getActiveMasterCP() || autoUpdatedMaster);
+
       if (structuredJson && structuredJson.bab.length === 0 && structuredJson.catatan?.length > 0) {
         showAppToast(structuredJson.catatan[0], 'warning');
       } else if (structuredErrorMsg) {
         setSaveToast(
-          `Analisis struktural selesai (${nextSem1.length + nextSem2.length} Bab). Catatan AI terstruktur: ${structuredErrorMsg}`
+          `Analisis & sinkronisasi otomatis selesai (${nextSem1.length + nextSem2.length} Bab). Catatan AI terstruktur: ${structuredErrorMsg}`
         );
         setTimeout(() => setSaveToast(null), 6000);
       } else {
         setSaveToast(
-          `Berhasil menganalisis ${mergedAnalyzedSubjects.length} Mata Pelajaran, ${nextElements.length} Elemen CP & ${nextSem1.length + nextSem2.length} Bab Pembelajaran Mendalam (${nextSem1.length} Bab Sem 1, ${nextSem2.length} Bab Sem 2)! Klik "Simpan & Sinkronkan" untuk menerapkan ke semua modul.`
+          `Berhasil menganalisis & menyimpan otomatis ${mergedAnalyzedSubjects.length} Mata Pelajaran, ${nextElements.length} Elemen CP & ${nextSem1.length + nextSem2.length} Bab ke Profil Guru, Parameter Kurikulum & seluruh Perangkat Ajar!`
         );
         setTimeout(() => setSaveToast(null), 5000);
       }
@@ -620,14 +660,14 @@ export const AnalisisCPView: React.FC<AnalisisCPViewProps> = ({
     }
   };
 
-  // Direct CP Document Upload (extract text + immediately analyze materi ajar / Bab / lingkup materi)
+  // Direct CP Document Upload (extract text + immediately analyze & auto-sync)
   const handleDirectCPDocUpload = async (file: File) => {
     setIsProcessingFile(true);
     try {
       const parsed = await UniversalFileParser.parseFile(file);
       if (parsed.extractedText) {
         const fullText = parsed.extractedText;
-        setCpText(fullText.slice(0, 120000));
+        setCpText(fullText);
         await handleAnalyzeCPToMaterials(fullText, file.name);
       } else {
         setSaveToast(`Berkas "${file.name}" terbaca sebagai dokumen biner. Klik "Analisis CP" atau tempel teks CP untuk mengekstrak Bab.`);
@@ -715,7 +755,7 @@ export const AnalisisCPView: React.FC<AnalisisCPViewProps> = ({
       updatedAt: new Date().toISOString(),
     };
 
-    StorageService.setActiveMasterCP(updatedMaster, undefined, true);
+    StorageService.setActiveMasterCP(updatedMaster, undefined, false);
     setActiveMasterCP(StorageService.getActiveMasterCP() || updatedMaster);
 
     if (structuredAnalysis && structuredAnalysis.bab.length > 0) {

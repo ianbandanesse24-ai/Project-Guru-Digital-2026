@@ -1077,7 +1077,7 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
         kktpScope: (activeDocType === 'kktp' || activeDocType === 'ai_kktp') ? kktpScope : undefined,
         subTopics: selectedTPObjects.length > 0 ? selectedTPObjects.map((t) => t.text) : undefined,
         customPrompt,
-        cpText: activeMasterCP?.cpText || currentCP?.cpText,
+        cpText: matchedCatalogEntryGen?.cpText || matchedMasterGen?.cpText || currentCP?.cpText,
         distributionData: activeDistribution,
         kalenderData: StorageService.getKalenderPendidikan(),
         schoolProfile: StorageService.getSchoolProfile(),

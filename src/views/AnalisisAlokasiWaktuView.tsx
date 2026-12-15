@@ -97,19 +97,35 @@ export const AnalisisAlokasiWaktuView: React.FC<AnalisisAlokasiWaktuViewProps> =
   // School Profile & Master CP metadata
   const schoolProfile = StorageService.getSchoolProfile();
   const masterCP = StorageService.getActiveMasterCP();
+  const initialTargetSub = schoolProfile.subject || masterCP?.subject || 'Fisika';
+  const initialTargetLvl = ((schoolProfile.level || masterCP?.level || 'SMA') as EducationLevel);
+  const initialTargetGrd = Number(schoolProfile.grade || masterCP?.grade || (initialTargetLvl === 'SD' ? 4 : initialTargetLvl === 'SMP' ? 7 : 10));
+  const initialTargetPhs = schoolProfile.phase || resolvePhaseByLevelAndGrade(initialTargetLvl, initialTargetGrd);
+  const matchedInitialCP = StorageService.findMasterCPEntry(
+    initialTargetSub,
+    initialTargetLvl,
+    initialTargetGrd,
+    undefined,
+    initialTargetPhs
+  ) || (masterCP &&
+    isSameSubjectName(masterCP.subject, initialTargetSub) &&
+    isSameSchoolLevelGroup(masterCP.level, initialTargetLvl) &&
+    Number(masterCP.grade) === initialTargetGrd
+    ? masterCP
+    : null);
 
   // Pilihan Semester (1 = Ganjil, 2 = Genap) — hanya menampilkan semester yang dipilih
   const [selectedSemester, setSelectedSemester] = useState<'Ganjil' | 'Genap'>(() =>
     schoolProfile.semester === 'Genap' ? 'Genap' : 'Ganjil'
   );
 
-  const [subject, setSubject] = useState<string>(masterCP?.subject || schoolProfile.subject || 'Fisika');
+  const [subject, setSubject] = useState<string>(matchedInitialCP?.subject || initialTargetSub);
   const [level, setLevel] = useState<EducationLevel>(
-    (masterCP?.level as EducationLevel) || (schoolProfile.level as EducationLevel) || 'SMA'
+    ((matchedInitialCP?.level || initialTargetLvl) as EducationLevel)
   );
-  const [grade, setGrade] = useState<number>(Number(masterCP?.grade || schoolProfile.grade) || 10);
+  const [grade, setGrade] = useState<number>(Number(matchedInitialCP?.grade || initialTargetGrd));
   const [jpPerWeek, setJpPerWeek] = useState<number>(
-    Number(schoolProfile.jpPerWeek || masterCP?.jpPerWeek || kalenderData.semester1?.jpPerWeek) || 3
+    Number(schoolProfile.jpPerWeek || matchedInitialCP?.jpPerWeek || kalenderData.semester1?.jpPerWeek) || 3
   );
   const [academicYear, setAcademicYear] = useState<string>(
     kalenderData.tahunAjaran || schoolProfile.academicYear || masterCP?.academicYear || '2025/2026'
@@ -117,26 +133,18 @@ export const AnalisisAlokasiWaktuView: React.FC<AnalisisAlokasiWaktuViewProps> =
 
   // Materials / Chapters for reference in Distribusi JP table
   const [materialsSem1, setMaterialsSem1] = useState<CPMaterialItem[]>(() => {
-    if (
-      masterCP?.materialsSem1 &&
-      masterCP.materialsSem1.length > 0 &&
-      Number(masterCP.grade) === Number(grade)
-    ) {
-      return masterCP.materialsSem1;
+    if (matchedInitialCP?.materialsSem1 && matchedInitialCP.materialsSem1.length > 0) {
+      return matchedInitialCP.materialsSem1;
     }
-    const preset = getSubjectPresetByGrade(subject, level, grade);
+    const preset = getSubjectPresetByGrade(initialTargetSub, initialTargetLvl, initialTargetGrd);
     return (preset.materialsSem1 || []).map((m, idx) => ({ ...m, id: `mat-1-${idx + 1}` }));
   });
 
   const [materialsSem2, setMaterialsSem2] = useState<CPMaterialItem[]>(() => {
-    if (
-      masterCP?.materialsSem2 &&
-      masterCP.materialsSem2.length > 0 &&
-      Number(masterCP.grade) === Number(grade)
-    ) {
-      return masterCP.materialsSem2;
+    if (matchedInitialCP?.materialsSem2 && matchedInitialCP.materialsSem2.length > 0) {
+      return matchedInitialCP.materialsSem2;
     }
-    const preset = getSubjectPresetByGrade(subject, level, grade);
+    const preset = getSubjectPresetByGrade(initialTargetSub, initialTargetLvl, initialTargetGrd);
     return (preset.materialsSem2 || []).map((m, idx) => ({ ...m, id: `mat-2-${idx + 1}` }));
   });
 

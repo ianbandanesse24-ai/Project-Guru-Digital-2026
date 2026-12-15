@@ -82,8 +82,9 @@ export class UniversalFileParser {
             if (headers && headers.length > 0) {
               sheetMd += '| ' + headers.map((h: any) => String(h || '').trim() || '-').join(' | ') + ' |\n';
               sheetMd += '| ' + headers.map(() => ':---').join(' | ') + ' |\n';
-              for (let i = 1; i < Math.min(rawData.length, 100); i++) {
+              for (let i = 1; i < rawData.length; i++) {
                 const row = rawData[i];
+                if (!row || row.every((cell: any) => String(cell ?? '').trim() === '')) continue;
                 sheetMd += '| ' + headers.map((_: any, colIdx: number) => String(row[colIdx] || '').replace(/\|/g, '\\|').trim()).join(' | ') + ' |\n';
               }
             }

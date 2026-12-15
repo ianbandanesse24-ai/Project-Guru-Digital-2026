@@ -142,8 +142,22 @@ export default function App() {
     // Inisialisasi sinkronisasi otomatis dual cloud (Supabase & GitHub)
     CloudAutoSyncService.init();
     // Sinkronisasi daftar CP & pengaturan admin dari server agar semua jenjang terisi otomatis
-    StorageService.fetchAdminSettingsFromServer();
-    StorageService.fetchAdminCPCatalogFromServer();
+    const pullLatestAdminCP = () => {
+      StorageService.fetchAdminSettingsFromServer();
+      StorageService.fetchAdminCPCatalogFromServer();
+    };
+    pullLatestAdminCP();
+
+    const handleFocusPull = () => {
+      pullLatestAdminCP();
+    };
+    window.addEventListener('focus', handleFocusPull);
+    const adminSyncInterval = setInterval(pullLatestAdminCP, 30000);
+
+    return () => {
+      window.removeEventListener('focus', handleFocusPull);
+      clearInterval(adminSyncInterval);
+    };
   }, []);
 
   // Sync notifications and token quota periodically & on storage changes
@@ -208,6 +222,8 @@ export default function App() {
     setSchoolProfile(StorageService.getSchoolProfile());
     setNotifications(StorageService.getNotifications());
     setShowAuthModal(false);
+    StorageService.fetchAdminSettingsFromServer();
+    StorageService.fetchAdminCPCatalogFromServer();
     handleNavigateView('welcome_sync');
   };
 

@@ -420,7 +420,7 @@ export const AgamaIslamCPUploadModal: React.FC<AgamaIslamCPUploadModalProps> = (
       materialsSem2: sem2Items,
       executiveSummary:
         apiResultData?.executiveSummary ||
-        `CP ke-2 Khusus ${subjectName} (${level} Kelas ${grade} / ${phase}) dari dokumen "${resolvedFileName}" telah digabungkan secara paten & disinkronkan ke seluruh 9 perangkat ajar.`,
+        `CP ke-2 Khusus ${subjectName} (${level} Kelas ${grade} / ${phase}) dari dokumen "${resolvedFileName}" telah digabungkan secara paten & disinkronkan ke seluruh 10 perangkat ajar.`,
       kktpSummary:
         apiResultData?.kktpSummary ||
         'Interval Ketuntasan: 0-40% (Perlu Bimbingan), 41-65% (Cukup/Remedial), 66-85% (Baik/Tuntas), 86-100% (Sangat Baik/Pengayaan).',
@@ -492,14 +492,14 @@ export const AgamaIslamCPUploadModal: React.FC<AgamaIslamCPUploadModalProps> = (
                   Khusus Semua Mapel Agama &amp; Budi Pekerti
                 </span>
                 <span className="px-2 py-0.5 rounded-md bg-white/10 text-white/90 text-[10px] font-semibold">
-                  Sinkron 9 Perangkat Ajar
+                  Sinkron 10 Perangkat Ajar
                 </span>
               </div>
               <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-white">
                 Upload CP Khusus {subjectName}
               </h2>
               <p className="text-xs text-white/80 mt-0.5">
-                Unggah dokumen CP resmi Mata Pelajaran Agama untuk langsung disinkronkan ke seluruh 9 perangkat ajar.
+                Unggah dokumen CP resmi Mata Pelajaran Agama untuk langsung disinkronkan ke seluruh 10 perangkat ajar.
               </p>
             </div>
           </div>

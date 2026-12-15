@@ -904,7 +904,7 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
 
       const hintMeta = detectMetadataFromFilename(recordedFileName || resolvedDocTitle);
       const headedSubsInRaw = currentRawText.trim()
-        ? extractAllHeadedSubjectsFromText(currentRawText.slice(0, 20000))
+        ? extractAllHeadedSubjectsFromText(currentRawText)
         : [];
       const agamaFocusLabel =
         cfg.category === '020_agama'
@@ -1364,6 +1364,7 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
         academicYear: schoolProfile.academicYear || '2026/2027',
         totalHoursPerYear: targetHours,
         jpPerWeek: leadEntry.jpPerWeek || defaultJpForLevel,
+        timeAllocationPerWeek: `${leadEntry.jpPerWeek || defaultJpForLevel} x ${cfg.levelGroup === 'SD' ? '35' : cfg.levelGroup === 'SMP' ? '40' : '45'} Menit`,
         cpText: leadEntry.cpText || effectiveRawText || `Capaian Pembelajaran ${targetSubject}`,
         elements: leadEntry.elements || [],
         materialsSem1: targetSem1,
@@ -1379,16 +1380,10 @@ export const UploadCPMasterView: React.FC<UploadCPMasterViewProps> = ({ onNaviga
         lastSyncedAt: nowIso,
       };
 
-      const existingCatalogSubs = StorageService.getAllSubjectsFromBothCPs().all;
-      const profileSubMissingFromCatalog = !existingCatalogSubs.some(
-        (s) =>
-          isSameSubjectName(s.subject, schoolProfile.subject || '') &&
-          isSameSchoolLevelGroup(s.level, schoolProfile.level || 'SMA')
-      );
       const mergeResult = await StorageService.mergeSlotCPToMaster(slotMaster, taggedEntries, {
         slot: cfg.storageSlot,
         levelGroup: cfg.levelGroup,
-        updateSchoolProfileSubject: !analysisDraft || profileSubMissingFromCatalog,
+        updateSchoolProfileSubject: true,
       });
 
       const mergedAllSubjects = mergeResult.mergedActiveMaster.analyzedSubjects || taggedEntries;

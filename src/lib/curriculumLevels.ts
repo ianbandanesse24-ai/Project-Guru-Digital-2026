@@ -1782,7 +1782,7 @@ export function extractElementsFromRawCPText(
         competencies: allComps,
         essentialMaterials:
           allTopics.length > 0
-            ? allTopics.filter((_, tIdx) => tIdx % foundNames.length === idx).slice(0, 5)
+            ? allTopics.filter((_, tIdx) => tIdx % foundNames.length === idx).slice(0, 12)
             : [`Materi Pokok ${elName} (${subject})`],
       }));
     }
@@ -1797,21 +1797,21 @@ export function extractElementsFromRawCPText(
         competencies: allComps,
         essentialMaterials:
           allTopics.length > 0
-            ? allTopics.slice(0, 6)
+            ? allTopics.slice(0, 12)
             : [`Materi Esensial ${subject} (${subLevelLabel})`],
       },
     ];
   }
 
-  return sections.slice(0, 8).map((sec) => {
+  return sections.slice(0, 20).map((sec) => {
     const secTopics = extractTopicsFromCPProse(sec.body);
     return {
       name: sec.name,
-      description: sec.body.length > 420 ? sec.body.substring(0, 417).trim() + '...' : sec.body,
+      description: sec.body.length > 600 ? sec.body.substring(0, 597).trim() + '...' : sec.body,
       competencies: extractCompetenciesFromCPText(sec.body),
       essentialMaterials:
         secTopics.length > 0
-          ? secTopics.slice(0, 6)
+          ? secTopics.slice(0, 12)
           : [cleanCandidateTopicPhrase(sec.body.split(/[.,;]/)[0] || sec.name) || sec.name],
     };
   });
@@ -1944,9 +1944,9 @@ export function extractMaterialsFromRawCPText(
     sem2Topics.push(...neutralTopics.slice(mid));
   } else if (neutralTopics.length > 0 && (sem1Topics.length === 0 || sem2Topics.length === 0)) {
     for (const nt of neutralTopics) {
-      if (sem1Topics.length <= sem2Topics.length && sem1Topics.length < 4) {
+      if (sem1Topics.length <= sem2Topics.length && sem1Topics.length < 8) {
         sem1Topics.push(nt);
-      } else if (sem2Topics.length < 4) {
+      } else if (sem2Topics.length < 8) {
         sem2Topics.push(nt);
       }
     }
@@ -1956,8 +1956,8 @@ export function extractMaterialsFromRawCPText(
     sem2Topics.push(...moved);
   }
 
-  const finalSem1 = sem1Topics.slice(0, 5);
-  const finalSem2 = sem2Topics.slice(0, 5);
+  const finalSem1 = sem1Topics.slice(0, 10);
+  const finalSem2 = sem2Topics.slice(0, 10);
 
   const totalItems = finalSem1.length + finalSem2.length;
   if (totalItems === 0) {
@@ -2170,7 +2170,7 @@ export function deriveMaterialsFromCPTextAndElements(params: {
         .split(/[;\n]|(?<=\.)\s+/)
         .map((c) => cleanCandidateTopicPhrase(c))
         .filter((c) => c.length >= 8 && !CP_FILLER_TOPIC_REGEX.test(c));
-      rawClauses.slice(0, 12).forEach((c, idx) => {
+      rawClauses.slice(0, 24).forEach((c, idx) => {
         sentencePool.push({
           text: c,
           elName: elements[idx % Math.max(1, elements.length)]?.name || `Elemen ${subject}`,
@@ -2254,7 +2254,7 @@ export function deriveMaterialsFromCPTextAndElements(params: {
   const seededSem2 = [...fromRaw.materialsSem2];
 
   if (seededSem1.length === 0 && seededSem2.length === 0 && pairs.length > 0) {
-    const capped = pairs.slice(0, 8);
+    const capped = pairs.slice(0, 16);
     const mid = Math.ceil(capped.length / 2);
     const sem1Slice = capped.slice(0, mid);
     const sem2Slice = capped.slice(mid);

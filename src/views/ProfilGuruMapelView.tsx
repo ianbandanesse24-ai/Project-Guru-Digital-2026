@@ -72,6 +72,11 @@ import {
   isSameSchoolLevelGroup,
   resolvePhaseByLevelAndGrade,
   isSameSubjectName,
+  analyzeCPTextHeuristic,
+  extractAllHeadedSubjectsFromText,
+  detectLevelPhaseGradeFromText,
+  mergeAnalyzedSubjects,
+  normalizeSchoolLevel,
 } from '../lib/curriculumLevels';
 import { getDefaultTPText, countTPsInText, parseTPList, generateAutoTPForMaterial } from '../lib/curriculumData';
 import { showAppToast } from '../lib/toast';
@@ -831,7 +836,237 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
     }
   };
 
-  // File Upload Handler (PDF, Word docx, Text)
+  // Helper: Analyze full CP text/file and persist to ActiveMasterCP, SchoolProfile, CPDistributionPlan, Catalog & all 10 Perangkat Ajar
+  const analyzeAndSyncCPDocument = async (opts: {
+    rawText: string;
+    file?: File | null;
+    fileBase64?: string;
+    fileName?: string;
+    fileType?: string;
+    fileSize?: number;
+    preserveExistingMaterialsWhenNoRawChange?: boolean;
+  }) => {
+    const cleanText = (opts.rawText || '').trim();
+    const resolvedFileName =
+      opts.fileName || opts.file?.name || `CP_${subject}_${phase}_${academicYear.replace('/', '-')}.docx`;
+
+    let apiData: any = null;
+    let apiRawText = '';
+
+    if (cleanText.length >= 30 || opts.fileBase64) {
+      const headedSubs = cleanText ? extractAllHeadedSubjectsFromText(cleanText) : [];
+      const effectiveSubHint =
+        headedSubs.length === 1
+          ? headedSubs[0]
+          : headedSubs.length > 1
+            ? headedSubs.find((s) => s.toLowerCase() === subject.trim().toLowerCase()) || headedSubs[0]
+            : subject;
+      const preMeta = cleanText
+        ? detectLevelPhaseGradeFromText(`${resolvedFileName}\n${cleanText.slice(0, 12000)}`, level, grade, phase, effectiveSubHint)
+        : { level, grade: Number(grade), phase };
+
+      try {
+        const res = await fetch('/api/ai/analyze-cp-file', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            fileName: resolvedFileName,
+            fileBase64: opts.fileBase64 || '',
+            fileType: opts.fileType || opts.file?.type || 'application/pdf',
+            fileContent: cleanText,
+            subject: effectiveSubHint,
+            level: preMeta.level,
+            grade: preMeta.grade,
+            phase: preMeta.phase,
+            jpPerWeek,
+            totalHoursPerYear,
+          }),
+        });
+        if (res.ok) {
+          const json = await res.json();
+          if (json?.success && json.data) {
+            apiData = json.data;
+            apiRawText = json.rawText || json.data.extractedCpText || '';
+          }
+        }
+      } catch {
+        // fallback handled below
+      }
+    }
+
+    const effectiveText = (cleanText || apiRawText || '').trim();
+    const heuristicData = effectiveText
+      ? analyzeCPTextHeuristic({
+          fileName: resolvedFileName,
+          rawText: effectiveText,
+          subjectHint: subject,
+          levelHint: level,
+          gradeHint: Number(grade),
+          phaseHint: phase,
+          totalHoursHint: totalHoursPerYear,
+          jpPerWeekHint: jpPerWeek,
+          strictDocumentOnly: effectiveText.length >= 120,
+          getFallbackPreset: (sub, lvl, grd, phs) => getSubjectPresetByGrade(sub, lvl, grd, phs),
+        })
+      : null;
+
+    const meta = apiData?.identifiedMetadata || heuristicData?.identifiedMetadata || {};
+    const nextSubject =
+      meta.subject && meta.subject !== 'Mata Pelajaran Teridentifikasi'
+        ? String(meta.subject)
+        : subject;
+    const nextLevel = normalizeSchoolLevel(meta.level || level, nextSubject) as SchoolLevel;
+    const nextGrade = Number(meta.grade) || Number(grade) || (nextLevel === 'SD' ? 4 : nextLevel === 'SMP' ? 7 : 10);
+    const nextPhase = meta.phase || resolvePhaseByLevelAndGrade(nextLevel, nextGrade);
+    const nextJp = Number(meta.jpPerWeek) || jpPerWeek;
+
+    const apiSem1: CPMaterialItem[] = Array.isArray(apiData?.materialsSem1) ? apiData.materialsSem1 : [];
+    const apiSem2: CPMaterialItem[] = Array.isArray(apiData?.materialsSem2) ? apiData.materialsSem2 : [];
+    const heurSem1: CPMaterialItem[] = heuristicData?.materialsSem1 || [];
+    const heurSem2: CPMaterialItem[] = heuristicData?.materialsSem2 || [];
+
+    let nextSem1: CPMaterialItem[] =
+      apiSem1.length > 0 ? apiSem1 : heurSem1.length > 0 ? heurSem1 : [...materialsSem1];
+    let nextSem2: CPMaterialItem[] =
+      apiSem2.length > 0 ? apiSem2 : heurSem2.length > 0 ? heurSem2 : [...materialsSem2];
+
+    if (nextSem1.length === 0 && nextSem2.length === 0) {
+      const preset = getSubjectPresetByGrade(nextSubject, nextLevel, nextGrade, nextPhase);
+      if (preset) {
+        nextSem1 = preset.materialsSem1.map((m, idx) => ({ ...m, id: `mat-1-${Date.now()}-${idx}` }));
+        nextSem2 = preset.materialsSem2.map((m, idx) => ({ ...m, id: `mat-2-${Date.now()}-${idx}` }));
+      }
+    }
+
+    nextSem1 = nextSem1.map((m, idx) => ({
+      ...m,
+      id: m.id || `mat-1-${Date.now()}-${idx + 1}`,
+      semester: 1,
+      orderNumber: m.orderNumber || idx + 1,
+    }));
+    nextSem2 = nextSem2.map((m, idx) => ({
+      ...m,
+      id: m.id || `mat-2-${Date.now()}-${idx + 1}`,
+      semester: 2,
+      orderNumber: m.orderNumber || nextSem1.length + idx + 1,
+    }));
+
+    const nextElements =
+      Array.isArray(apiData?.elements) && apiData.elements.length > 0
+        ? apiData.elements
+        : Array.isArray(heuristicData?.elements) && heuristicData.elements.length > 0
+          ? heuristicData.elements
+          : activeMasterCP?.elements && activeMasterCP.elements.length > 0
+            ? activeMasterCP.elements
+            : [
+                {
+                  name: 'Pemahaman Konsep',
+                  description: `Peserta didik mampu memahami konsep fundamental ${nextSubject}, menganalisis hukum dan prinsip ilmiah, serta mengaitkannya dengan fenomena faktual.`,
+                  competencies: ['Mengamati', 'Menjelaskan', 'Menganalisis', 'Mengevaluasi'],
+                  essentialMaterials: nextSem1.concat(nextSem2).map((m) => m.essentialMaterial),
+                },
+                {
+                  name: 'Keterampilan Proses',
+                  description: `Peserta didik mampu merencanakan dan melaksanakan penyelidikan ilmiah, menginterpretasi data empiris, serta mengomunikasikan kesimpulan secara kolaboratif.`,
+                  competencies: ['Merancang Percobaan', 'Mengumpulkan Data', 'Menyimpulkan', 'Mempresentasikan'],
+                  essentialMaterials: ['Metode Ilmiah', 'Pengolahan Data', 'Proyek Berbasis Solusi'],
+                },
+              ];
+
+    const mergedSubs = mergeAnalyzedSubjects(
+      Array.isArray(apiData?.analyzedSubjects) ? apiData.analyzedSubjects : [],
+      heuristicData?.analyzedSubjects || []
+    );
+
+    const calcTotalHours =
+      nextSem1.reduce((acc, m) => acc + (Number(m.allocatedHours) || 0), 0) +
+        nextSem2.reduce((acc, m) => acc + (Number(m.allocatedHours) || 0), 0) ||
+      totalHoursPerYear;
+
+    const finalCpText = effectiveText || cpText;
+    const nowIso = new Date().toISOString();
+
+    setSubject(nextSubject);
+    setLevel(nextLevel);
+    setGrade(nextGrade);
+    setPhase(nextPhase);
+    setJpPerWeek(nextJp);
+    setTotalHoursPerYear(calcTotalHours);
+    if (finalCpText) setCpText(finalCpText);
+    setMaterialsSem1(nextSem1);
+    setMaterialsSem2(nextSem2);
+
+    const masterCPData: ActiveMasterCPData = {
+      id: `master-${Date.now()}`,
+      fileName: resolvedFileName,
+      fileType: opts.fileType || opts.file?.type || 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      fileSize: opts.fileSize || opts.file?.size || finalCpText.length || 45200,
+      uploadedAt: nowIso,
+      level: nextLevel,
+      subLevelLabel: getSchoolLevelDisplay(nextLevel, nextGrade).subLabel,
+      grade: nextGrade,
+      phase: nextPhase,
+      subject: nextSubject,
+      teacherName,
+      teacherNip,
+      schoolName,
+      principalName,
+      principalNip,
+      city,
+      academicYear,
+      totalHoursPerYear: calcTotalHours,
+      jpPerWeek: nextJp,
+      timeAllocationPerWeek,
+      cpText: finalCpText,
+      elements: nextElements,
+      materialsSem1: nextSem1,
+      materialsSem2: nextSem2,
+      analyzedSubjects: mergedSubs.length > 0 ? mergedSubs : activeMasterCP?.analyzedSubjects,
+      slot: activeMasterCP?.slot || 'primary',
+      docNumber: activeMasterCP?.docNumber,
+      executiveSummary:
+        apiData?.executiveSummary ||
+        heuristicData?.executiveSummary ||
+        `Analisis CP ${nextSubject} ${nextLevel} (${nextPhase} Kelas ${nextGrade}) oleh ${teacherName || 'Guru Pengampu'} berhasil disinkronkan otomatis ke Profil Guru, Parameter Kurikulum & seluruh Perangkat Ajar.`,
+      uploadedByRole: opts.file || effectiveText ? currentUser?.role : activeMasterCP?.uploadedByRole,
+      uploadedByName: opts.file || effectiveText ? currentUser?.name : activeMasterCP?.uploadedByName,
+      isPermanent: true,
+      syncStatus: 'synced',
+      lastSyncedAt: nowIso,
+      updatedAt: nowIso,
+    };
+
+    const updatedProfile: SchoolProfile = {
+      ...StorageService.getSchoolProfile(),
+      schoolName,
+      teacherName,
+      teacherNip,
+      headmasterName: principalName,
+      headmasterNip: principalNip,
+      principalName,
+      principalNip,
+      wakaName,
+      wakaNip,
+      academicYear,
+      city,
+      subject: nextSubject,
+      level: nextLevel,
+      grade: Number(nextGrade),
+      phase: nextPhase,
+      jpPerWeek: nextJp,
+      totalHoursPerYear: calcTotalHours,
+      timeAllocationPerWeek,
+      cpText: finalCpText,
+    };
+    StorageService.saveSchoolProfile(updatedProfile);
+    StorageService.setActiveMasterCP(masterCPData, undefined, false);
+    setActiveMasterCP(StorageService.getActiveMasterCP() || masterCPData);
+    setPlans(StorageService.getCPDistributions());
+
+    return { masterCPData, nextSem1, nextSem2, nextSubject, mergedCount: mergedSubs.length };
+  };
+
+  // File Upload Handler (PDF, Word docx, Excel, Text) -> Auto-Analyze full content & auto-sync all teaching tools
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -841,48 +1076,31 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
 
     try {
       const parsed = await UniversalFileParser.parseFile(file);
-      const textToUse = parsed.extractedText && parsed.extractedText.trim().length > 20
+      const rawExtracted = parsed.extractedText && parsed.extractedText.trim().length > 20
         ? parsed.extractedText
-        : await file.text();
+        : '';
+      const isBinaryPlaceholder =
+        rawExtracted.startsWith('[Dokumen PDF terlampir:') ||
+        rawExtracted.startsWith('[Lampiran Gambar Visual:') ||
+        rawExtracted.startsWith('[Gambar Format Dokumen');
+      const textToUse = !isBinaryPlaceholder && rawExtracted ? rawExtracted : '';
 
-      setCpText(textToUse);
+      if (textToUse) {
+        setCpText(textToUse);
+      }
 
-      // Also update master CP with file metadata
-      const currentMaster = StorageService.getActiveMasterCP();
-      const updatedMaster: ActiveMasterCPData = {
-        id: currentMaster?.id || `master-cp-${Date.now()}`,
-        slot: currentMaster?.slot || activeMasterCP?.slot || 'primary',
-        docNumber: currentMaster?.docNumber || activeMasterCP?.docNumber,
+      const synced = await analyzeAndSyncCPDocument({
+        rawText: textToUse,
+        file,
+        fileBase64: parsed.base64,
         fileName: file.name,
         fileType: file.type,
         fileSize: file.size,
-        uploadedAt: new Date().toISOString(),
-        teacherName,
-        teacherNip,
-        schoolName,
-        principalName,
-        principalNip,
-        academicYear,
-        city,
-        subject,
-        level,
-        grade,
-        phase,
-        jpPerWeek,
-        timeAllocationPerWeek,
-        materialsSem1,
-        materialsSem2,
-        totalHoursPerYear,
-        cpText: textToUse,
-        elements: activeMasterCP?.elements || [],
-        analyzedSubjects: currentMaster?.analyzedSubjects || activeMasterCP?.analyzedSubjects,
-        uploadedByRole: currentUser?.role,
-        uploadedByName: currentUser?.name,
-      };
-      StorageService.setActiveMasterCP(updatedMaster, undefined, true);
-      setActiveMasterCP(StorageService.getActiveMasterCP() || updatedMaster);
+      });
 
-      showNotif(`Berhasil mengunggah & mengekstraksi berkas "${file.name}" (${(file.size / 1024).toFixed(1)} KB). Capaian Pembelajaran terpasang!`);
+      showNotif(
+        `Dokumen "${file.name}" selesai dianalisis menyeluruh (${synced.nextSem1.length + synced.nextSem2.length} Bab, ${Math.max(1, synced.mergedCount)} Mapel) & tersimpan otomatis ke Profil Guru, Parameter Kurikulum, dan seluruh Perangkat Ajar!`
+      );
     } catch (err: any) {
       console.error(err);
       showNotif('Gagal membaca file: ' + err.message, 'error');
@@ -904,200 +1122,40 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
     }
 
     setIsAnalyzing(true);
-    setAnalysisProgress(5);
-    setAnalysisStep('1/6: Mengekstrak Dokumen CP & Verifikasi Parameter Kurikulum...');
+    setAnalysisProgress(10);
+    setAnalysisStep('1/6: Mengekstrak seluruh isi Dokumen CP & Verifikasi Parameter Kurikulum...');
 
-    const steps = [
-      { progress: 18, step: '2/6: Identifikasi Elemen CP & Taksonomi Bloom HOTS (C4-C6)...' },
-      { progress: 42, step: '3/6: Merumuskan Tujuan Pembelajaran (TP) Deep Learning (Mindful, Meaningful, Joyful)...' },
-      { progress: 68, step: '4/6: Membagi Materi Esensial & Alokasi JP Semester 1 (Ganjil) & Semester 2 (Genap)...' },
-      { progress: 88, step: '5/6: Menyusun Kriteria Ketercapaian (KKTP), Asesmen & Pemetaan Seluruh Perangkat...' },
-      { progress: 100, step: '6/6: Selesai! Sinkronisasi otomatis ke 9 modul perangkat pembelajaran...' },
+    let fileBase64 = '';
+    if (uploadedFile) {
+      try {
+        const parsed = await UniversalFileParser.parseFile(uploadedFile);
+        fileBase64 = parsed.base64 || '';
+      } catch {}
+    }
+
+    setAnalysisProgress(35);
+    setAnalysisStep('2/6: Menganalisis Elemen CP, Materi Pokok, & Taksonomi Deep Learning...');
+
+    await analyzeAndSyncCPDocument({
+      rawText: cpText,
+      file: uploadedFile,
+      fileBase64,
+      fileName: uploadedFile?.name,
+      fileType: uploadedFile?.type,
+      fileSize: uploadedFile?.size,
+    });
+
+    const tailSteps = [
+      { progress: 65, step: '4/6: Menyusun Alokasi JP Semester 1 & Semester 2 & Kalender Pendidikan...' },
+      { progress: 88, step: '5/6: Menyimpan Permanen ke Profil Guru & Parameter Kurikulum...' },
+      { progress: 100, step: '6/6: Selesai! Sinkronisasi otomatis ke 10 modul perangkat pembelajaran...' },
     ];
 
-    for (let i = 0; i < steps.length; i++) {
-      await new Promise((resolve) => setTimeout(resolve, 600));
-      setAnalysisProgress(steps[i].progress);
-      setAnalysisStep(steps[i].step);
+    for (let i = 0; i < tailSteps.length; i++) {
+      await new Promise((resolve) => setTimeout(resolve, 250));
+      setAnalysisProgress(tailSteps[i].progress);
+      setAnalysisStep(tailSteps[i].step);
     }
-
-    // Generate balanced materials if empty
-    let newSem1 = [...materialsSem1];
-    let newSem2 = [...materialsSem2];
-
-    const preset = getSubjectPresetByGrade(subject, level, Number(grade), phase);
-
-    if (newSem1.length === 0 && newSem2.length === 0) {
-      if (preset) {
-        newSem1 = preset.materialsSem1.map((m, idx) => ({
-          ...m,
-          id: `mat-1-${Date.now()}-${idx}`,
-        }));
-        newSem2 = preset.materialsSem2.map((m, idx) => ({
-          ...m,
-          id: `mat-2-${Date.now()}-${idx}`,
-        }));
-      } else {
-        const tpHalf = Math.max(2, Math.ceil(totalTPCount / 2));
-        const jpHalf1 = Math.floor(totalHoursPerYear / 2);
-        const jpHalf2 = totalHoursPerYear - jpHalf1;
-
-        newSem1 = [
-          {
-            id: `mat-1-${Date.now()}-1`,
-            semester: 1,
-            orderNumber: 1,
-            tpCode: `TP.${grade}.1.1`,
-            tpName: `Memahami hakikat, ruang lingkup konsep esensial, dan prinsip penyelidikan ilmiah pada materi ${subject}.`,
-            essentialMaterial: `Konsep Dasar, Hakikat & Prinsip ${subject}`,
-            elementName: 'Pemahaman Konsep & Keterampilan Proses',
-            allocatedHours: Math.floor(jpHalf1 / 2),
-            assessmentStrategy: 'Tes Formatif Tertulis & Observasi Sikap Ilmiah',
-            deepLearningMethod: 'Mindful: Observasi kesadaran konsep & refleksi terstruktur.',
-          },
-          {
-            id: `mat-1-${Date.now()}-2`,
-            semester: 1,
-            orderNumber: 2,
-            tpCode: `TP.${grade}.1.2`,
-            tpName: `Menganalisis fenomena kontekstual, pemecahan masalah analitis, dan aplikasi terapan ${subject} dalam kehidupan nyata.`,
-            essentialMaterial: `Aplikasi Kontekstual & Studi Kasus ${subject}`,
-            elementName: 'Pemahaman Konsep & Nalar Kritis',
-            allocatedHours: Math.ceil(jpHalf1 / 2),
-            assessmentStrategy: 'Asesmen Kinerja Portofolio & Tes Sumatif Tengah Semester',
-            deepLearningMethod: 'Meaningful: Eksplorasi studi kasus nyata & pemecahan masalah relevan.',
-          },
-        ];
-
-        newSem2 = [
-          {
-            id: `mat-2-${Date.now()}-1`,
-            semester: 2,
-            orderNumber: 3,
-            tpCode: `TP.${grade}.2.1`,
-            tpName: `Menginvestigasi dinamika lanjutan, eksperimen laboratorium, dan elaborasi teoretis pada materi ${subject}.`,
-            essentialMaterial: `Dinamika & Eksperimen Lanjutan ${subject}`,
-            elementName: 'Keterampilan Proses & Analisis',
-            allocatedHours: Math.floor(jpHalf2 / 2),
-            assessmentStrategy: 'Penilaian Kinerja Praktikum & Uji Formatif',
-            deepLearningMethod: 'Joyful: Diskusi kelompok kolaboratif & eksperimen hands-on menyenangkan.',
-          },
-          {
-            id: `mat-2-${Date.now()}-2`,
-            semester: 2,
-            orderNumber: 4,
-            tpCode: `TP.${grade}.2.2`,
-            tpName: `Merancang proyek rekayasa, karya inovasi, dan mengomunikasikan gagasan solusi ilmiah materi ${subject}.`,
-            essentialMaterial: `Proyek Inovasi & Rekayasa Terapan ${subject}`,
-            elementName: 'Keterampilan Proses & Kreativitas',
-            allocatedHours: Math.ceil(jpHalf2 / 2),
-            assessmentStrategy: 'Asesmen Sumatif Akhir Tahun (Karya Proyek & Presentasi)',
-            deepLearningMethod: 'Mindful, Meaningful, Joyful: Gelar karya dan presentasi reflektif terpadu.',
-          },
-        ];
-      }
-    }
-
-    setMaterialsSem1(newSem1);
-    setMaterialsSem2(newSem2);
-
-    // Construct Master CP Data
-    const masterCPData: ActiveMasterCPData = {
-      id: `master-${Date.now()}`,
-      fileName: uploadedFile?.name || `CP_${subject}_${phase}_${academicYear.replace('/', '-')}.docx`,
-      fileType: uploadedFile?.type || 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-      fileSize: uploadedFile?.size || 45200,
-      uploadedAt: new Date().toISOString().replace('T', ' ').substring(0, 16),
-      level,
-      grade,
-      phase,
-      subject,
-      teacherName,
-      schoolName,
-      academicYear,
-      totalHoursPerYear,
-      jpPerWeek,
-      timeAllocationPerWeek,
-      cpText,
-      elements: [
-        {
-          name: 'Pemahaman Konsep',
-          description: `Peserta didik mampu memahami konsep fundamental ${subject}, menganalisis hukum dan prinsip ilmiah, serta mengaitkannya dengan fenomena faktual.`,
-          competencies: ['Mengamati', 'Menjelaskan', 'Menganalisis', 'Mengevaluasi'],
-          essentialMaterials: newSem1.concat(newSem2).map((m) => m.essentialMaterial),
-        },
-        {
-          name: 'Keterampilan Proses',
-          description: `Peserta didik mampu merencanakan dan melaksanakan penyelidikan ilmiah, menginterpretasi data empiris, serta mengomunikasikan kesimpulan secara kolaboratif.`,
-          competencies: ['Merancang Percobaan', 'Mengumpulkan Data', 'Menyimpulkan', 'Mempresentasikan'],
-          essentialMaterials: ['Metode Ilmiah', 'Pengolahan Data', 'Proyek Berbasis Solusi'],
-        },
-      ],
-      materialsSem1: newSem1,
-      materialsSem2: newSem2,
-      analyzedSubjects: activeMasterCP?.analyzedSubjects,
-      slot: activeMasterCP?.slot || 'primary',
-      docNumber: activeMasterCP?.docNumber,
-      executiveSummary: `Analisis CP ${subject} ${level} (${phase} Kelas ${grade}) oleh Guru ${teacherName} berhasil disinkronkan. Terbagi atas ${newSem1.length} TP di Semester 1 (${newSem1.reduce((s, i) => s + i.allocatedHours, 0)} JP) dan ${newSem2.length} TP di Semester 2 (${newSem2.reduce((s, i) => s + i.allocatedHours, 0)} JP) dengan pendekatan Deep Learning 3 Pilar.`,
-      uploadedByRole: uploadedFile ? currentUser?.role : activeMasterCP?.uploadedByRole,
-      uploadedByName: uploadedFile ? currentUser?.name : activeMasterCP?.uploadedByName,
-      syncStatus: 'synced',
-      lastSyncedAt: new Date().toISOString(),
-    };
-
-    // Save to Master CP & School Profile
-    StorageService.setActiveMasterCP(masterCPData, undefined, true);
-    setActiveMasterCP(StorageService.getActiveMasterCP() || masterCPData);
-
-    const updatedProfile: SchoolProfile = {
-      ...StorageService.getSchoolProfile(),
-      schoolName,
-      teacherName,
-      teacherNip,
-      headmasterName: principalName,
-      headmasterNip: principalNip,
-      principalName,
-      principalNip,
-      academicYear,
-      city,
-      subject,
-      level,
-      grade: Number(grade),
-      phase,
-      jpPerWeek,
-      totalHoursPerYear,
-      timeAllocationPerWeek,
-    };
-    StorageService.saveSchoolProfile(updatedProfile);
-
-    // Save CPDistributionPlan
-    const distPlan: CPDistributionPlan = {
-      id: `plan-${Date.now()}`,
-      teacherName,
-      teacherNip,
-      subject,
-      schoolName,
-      level,
-      grade,
-      phase,
-      academicYear,
-      semesterOption: 'all',
-      totalHoursPerYear,
-      totalTPCount:
-        newSem1.reduce((sum, m) => sum + (m.tpCount || 1), 0) +
-        newSem2.reduce((sum, m) => sum + (m.tpCount || 1), 0),
-      jpPerWeek,
-      timeAllocationPerWeek,
-      cpText,
-      materialsSem1: newSem1,
-      materialsSem2: newSem2,
-      totalHoursSem1: newSem1.reduce((s, i) => s + i.allocatedHours, 0),
-      totalHoursSem2: newSem2.reduce((s, i) => s + i.allocatedHours, 0),
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    };
-    StorageService.saveCPDistribution(distPlan);
-    setPlans(StorageService.getCPDistributions());
 
     setIsAnalyzing(false);
     setShowSyncSuccessModal(true);

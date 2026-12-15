@@ -694,7 +694,7 @@ let cachedAdminSettings: any = {
   totalAIDocsPurgedCount: 0,
   enable12hCurriculumReset: false,
   curriculumResetIntervalHours: 0,
-  cpResetTimestamp: '2026-12-15T09:40:00.000Z',
+  cpResetTimestamp: '',
   lastUpdated: new Date().toISOString(),
   updatedBy: 'Sistem Master Admin',
 };
@@ -863,11 +863,14 @@ app.post('/api/admin/settings', (req, res) => {
   try {
     const updated = req.body;
     if (updated && typeof updated === 'object') {
-      const incomingReset = typeof updated.cpResetTimestamp === 'string' ? updated.cpResetTimestamp.trim() : '';
+      const hasExplicitReset = typeof updated.cpResetTimestamp === 'string';
+      const incomingReset = hasExplicitReset
+        ? updated.cpResetTimestamp.trim()
+        : (cachedAdminSettings.cpResetTimestamp || '');
       cachedAdminSettings = {
         ...cachedAdminSettings,
         ...updated,
-        cpResetTimestamp: incomingReset || cachedAdminSettings.cpResetTimestamp || '2026-12-15T09:40:00.000Z',
+        cpResetTimestamp: incomingReset,
         lastUpdated: new Date().toISOString(),
       };
       savePersistedAdminSettings(cachedAdminSettings);
@@ -893,7 +896,7 @@ let persistedAdminCPCatalog: {
   catalog: [],
   activeMasterCP: null,
   updatedAt: '',
-  cpResetTimestamp: '2026-12-15T09:40:00.000Z',
+  cpResetTimestamp: '',
 };
 
 const sanitizeNoSMKServerEntry = (item: any) => {
@@ -981,14 +984,29 @@ app.post('/api/admin/cp-catalog', (req, res) => {
           : null
         : persistedAdminCPCatalog.activeMasterCP;
 
+    const hasUploadedData = sanitizedCatalog.length > 0 || Boolean(sanitizedActive);
+    const nextVersion = updatedAt || new Date().toISOString();
+    const nextResetTimestamp = hasUploadedData
+      ? ''
+      : (persistedAdminCPCatalog.cpResetTimestamp || cachedAdminSettings.cpResetTimestamp || '');
+
     persistedAdminCPCatalog = {
       catalog: sanitizedCatalog,
       activeMasterCP: sanitizedActive,
-      updatedAt: updatedAt || new Date().toISOString(),
-      cpResetTimestamp:
-        persistedAdminCPCatalog.cpResetTimestamp || cachedAdminSettings.cpResetTimestamp || '',
+      updatedAt: nextVersion,
+      cpResetTimestamp: nextResetTimestamp,
     };
     savePersistedAdminCPCatalog(persistedAdminCPCatalog);
+
+    if (hasUploadedData && cachedAdminSettings.cpResetTimestamp) {
+      cachedAdminSettings = {
+        ...cachedAdminSettings,
+        cpResetTimestamp: '',
+        lastUpdated: nextVersion,
+      };
+      savePersistedAdminSettings(cachedAdminSettings);
+    }
+
     res.json({
       success: true,
       count: persistedAdminCPCatalog.catalog.length,
@@ -1664,8 +1682,9 @@ app.post('/api/ai/parse-uploaded-file', async (req, res) => {
             if (headers && headers.length > 0) {
               sMd += '| ' + headers.map((h: any) => String(h || '').trim() || '-').join(' | ') + ' |\n';
               sMd += '| ' + headers.map(() => ':---').join(' | ') + ' |\n';
-              for (let i = 1; i < Math.min(rawData.length, 2000); i++) {
+              for (let i = 1; i < rawData.length; i++) {
                 const row = rawData[i];
+                if (!row || row.every((cell: any) => String(cell ?? '').trim() === '')) continue;
                 sMd += '| ' + headers.map((_: any, colIdx: number) => String(row[colIdx] || '').replace(/\|/g, '\\|').trim()).join(' | ') + ' |\n';
               }
             }
@@ -1836,7 +1855,7 @@ app.post('/api/ai/analyze-cp-file', async (req, res) => {
     let summaryMarkdown = '';
 
     const headedTextSubs = extractedText.trim()
-      ? extractAllHeadedSubjectsFromText(extractedText.slice(0, 25000))
+      ? extractAllHeadedSubjectsFromText(extractedText)
       : [];
     const effectiveReqSubject =
       headedTextSubs.length === 1
@@ -1847,7 +1866,7 @@ app.post('/api/ai/analyze-cp-file', async (req, res) => {
 
     const detectedServerMeta = extractedText.trim()
       ? detectLevelPhaseGradeFromText(
-          `${fileName || ''}\n${extractedText.slice(0, 8000)}`,
+          `${fileName || ''}\n${extractedText.slice(0, 16000)}`,
           reqLevel as any,
           reqGrade,
           reqPhase,
@@ -1878,7 +1897,7 @@ app.post('/api/ai/analyze-cp-file', async (req, res) => {
     const sem2TPCount = tpCount - sem1TPCount;
 
     const AI_CHUNK_SIZE = 180000;
-    const MAX_AI_CHUNKS = 8;
+    const MAX_AI_CHUNKS = 50;
     const textChunks: string[] = [];
     if (extractedText.trim()) {
       for (let offset = 0; offset < extractedText.length && textChunks.length < MAX_AI_CHUNKS; offset += AI_CHUNK_SIZE) {
@@ -2015,7 +2034,7 @@ app.post('/api/ai/analyze-cp-file', async (req, res) => {
           `;
 
           const contentPayload: any =
-            chunkIdx === 0 && pdfInlinePart && chunkText.length < 180000
+            chunkIdx === 0 && pdfInlinePart && (chunkText.trim().length < 500 || extractedText.length <= AI_CHUNK_SIZE)
               ? [pdfInlinePart, deepAnalysisPrompt]
               : deepAnalysisPrompt;
 
@@ -2046,6 +2065,66 @@ app.post('/api/ai/analyze-cp-file', async (req, res) => {
                 const prevSubs = Array.isArray(analysisResult.analyzedSubjects) ? analysisResult.analyzedSubjects : [];
                 const nextSubs = Array.isArray(parsedChunk.analyzedSubjects) ? parsedChunk.analyzedSubjects : [];
                 analysisResult.analyzedSubjects = [...prevSubs, ...nextSubs];
+
+                // Merge extractedCpText across chunks
+                if (typeof parsedChunk.extractedCpText === 'string' && parsedChunk.extractedCpText.trim()) {
+                  analysisResult.extractedCpText = [analysisResult.extractedCpText, parsedChunk.extractedCpText.trim()]
+                    .filter(Boolean)
+                    .join('\n\n');
+                }
+
+                // Merge elements uniquely by name
+                const prevEls = Array.isArray(analysisResult.elements) ? analysisResult.elements : [];
+                const nextEls = Array.isArray(parsedChunk.elements) ? parsedChunk.elements : [];
+                const elMap = new Map<string, any>();
+                [...prevEls, ...nextEls].forEach((el: any) => {
+                  const key = String(el?.name || '').trim().toLowerCase();
+                  if (!key) return;
+                  const existing = elMap.get(key);
+                  if (!existing || String(el?.description || '').length > String(existing?.description || '').length) {
+                    elMap.set(key, el);
+                  }
+                });
+                analysisResult.elements = Array.from(elMap.values());
+
+                // Merge materialsSem1 & materialsSem2 uniquely
+                const dedupeMats = (arr: any[]) => {
+                  const seen = new Set<string>();
+                  return arr.filter((m: any) => {
+                    const key = `${String(m?.babTitle || '').toLowerCase()}::${String(m?.essentialMaterial || '').toLowerCase()}`;
+                    if (!key || key === '::' || seen.has(key)) return false;
+                    seen.add(key);
+                    return true;
+                  });
+                };
+                if (Array.isArray(parsedChunk.materialsSem1) && parsedChunk.materialsSem1.length > 0) {
+                  analysisResult.materialsSem1 = dedupeMats([...(analysisResult.materialsSem1 || []), ...parsedChunk.materialsSem1]);
+                }
+                if (Array.isArray(parsedChunk.materialsSem2) && parsedChunk.materialsSem2.length > 0) {
+                  analysisResult.materialsSem2 = dedupeMats([...(analysisResult.materialsSem2 || []), ...parsedChunk.materialsSem2]);
+                }
+
+                // Merge executiveSummary & documentInsights
+                if (typeof parsedChunk.executiveSummary === 'string' && parsedChunk.executiveSummary.trim()) {
+                  analysisResult.executiveSummary = [analysisResult.executiveSummary, parsedChunk.executiveSummary.trim()]
+                    .filter(Boolean)
+                    .join(' ');
+                }
+                if (parsedChunk.documentInsights && typeof parsedChunk.documentInsights === 'object') {
+                  const prevIns = analysisResult.documentInsights || {};
+                  const nextIns = parsedChunk.documentInsights;
+                  analysisResult.documentInsights = {
+                    diktumSummary: [prevIns.diktumSummary, nextIns.diktumSummary].filter(Boolean).join(' ').trim(),
+                    legalBasis: Array.from(new Set([...(prevIns.legalBasis || []), ...(nextIns.legalBasis || [])])),
+                    revokedRegulations: Array.from(new Set([...(prevIns.revokedRegulations || []), ...(nextIns.revokedRegulations || [])])),
+                    lampiranMap: [...(prevIns.lampiranMap || []), ...(nextIns.lampiranMap || [])],
+                    deepLearningAndDimensions: [prevIns.deepLearningAndDimensions, nextIns.deepLearningAndDimensions].filter(Boolean).join(' ').trim(),
+                    phaseContinuityNotes: [prevIns.phaseContinuityNotes, nextIns.phaseContinuityNotes].filter(Boolean).join(' ').trim(),
+                  };
+                }
+                if (typeof parsedChunk.kktpSummary === 'string' && parsedChunk.kktpSummary.trim() && !analysisResult.kktpSummary) {
+                  analysisResult.kktpSummary = parsedChunk.kktpSummary.trim();
+                }
               }
             } catch (e) {
               console.warn('Could not parse JSON directly from Gemini CP analysis:', (e as Error)?.message);
