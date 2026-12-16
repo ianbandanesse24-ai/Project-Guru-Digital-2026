@@ -22,42 +22,29 @@ export const SchoolProfileModal: React.FC<SchoolProfileModalProps> = ({
   const [savedSuccess, setSavedSuccess] = useState(false);
   const [autoSavedTime, setAutoSavedTime] = useState<string | null>(null);
   const [showAgamaIslamCPModal, setShowAgamaIslamCPModal] = useState(false);
-  const [lockMessage, setLockMessage] = useState<string | null>(null);
-  const lastPersistedRef = useRef<string>(JSON.stringify(profile));
-  const isAdmin = StorageService.isAdminAccount();
+  const isInitialMount = useRef(true);
 
+  // Auto-save on change with 600ms debounce
   useEffect(() => {
-    if (isOpen) {
-      const fresh = StorageService.getSchoolProfile();
-      setProfile(fresh);
-      lastPersistedRef.current = JSON.stringify(fresh);
-      setLockMessage(null);
+    if (isInitialMount.current) {
+      isInitialMount.current = false;
+      return;
     }
-  }, [isOpen]);
-
-  // Auto-save only when modal is open and profile has actually changed
-  useEffect(() => {
-    if (!isOpen) return;
-    const serialized = JSON.stringify(profile);
-    if (serialized === lastPersistedRef.current) return;
-
     const timer = setTimeout(() => {
       StorageService.saveSchoolProfile(profile);
-      lastPersistedRef.current = serialized;
       const now = new Date();
       setAutoSavedTime(`${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}`);
       onSaved();
     }, 600);
 
     return () => clearTimeout(timer);
-  }, [profile, isOpen]);
+  }, [profile]);
 
   if (!isOpen) return null;
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
     StorageService.saveSchoolProfile(profile);
-    lastPersistedRef.current = JSON.stringify(profile);
     setSavedSuccess(true);
     setTimeout(() => {
       setSavedSuccess(false);
@@ -97,12 +84,6 @@ export const SchoolProfileModal: React.FC<SchoolProfileModalProps> = ({
             <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-lg flex items-center space-x-2">
               <CheckCircle2 className="w-4 h-4 text-emerald-600" />
               <span>Profil sekolah & kop dokumen berhasil disimpan otomatis!</span>
-            </div>
-          )}
-
-          {lockMessage && (
-            <div className="p-2.5 bg-amber-50 border border-amber-200 text-amber-800 rounded-lg text-[11px] font-semibold">
-              {lockMessage}
             </div>
           )}
 
@@ -183,11 +164,6 @@ export const SchoolProfileModal: React.FC<SchoolProfileModalProps> = ({
                   value={profile.subject || 'Fisika'}
                   onChange={(e) => {
                     const val = e.target.value;
-                    if (!isAdmin && StorageService.isSubjectLockedForTeacher(val)) {
-                      setLockMessage('Maksimal 2 mata pelajaran untuk pengguna biasa. Lepas salah satu di Profil Guru Mapel untuk mengganti.');
-                      return;
-                    }
-                    setLockMessage(null);
                     const wasAgama = isAgamaIslamSubject(profile.subject);
                     setProfile({ ...profile, subject: val });
                     if (isAgamaIslamSubject(val) && !wasAgama) {
@@ -221,26 +197,15 @@ export const SchoolProfileModal: React.FC<SchoolProfileModalProps> = ({
                   value={profile.level || 'SMA'}
                   onChange={(e) => {
                     const newLvl = e.target.value as any;
-                    if (!isAdmin && StorageService.isLevelLockedForTeacher(newLvl)) {
-                      setLockMessage('Tingkat sekolah terkunci untuk pengguna biasa. Hanya Admin yang dapat membuka kunci.');
-                      return;
-                    }
-                    setLockMessage(null);
                     const defaultGrade = newLvl === 'SD' ? 4 : newLvl === 'SMP' ? 7 : 10;
                     const defaultPhase = newLvl === 'SD' ? 'Fase B' : newLvl === 'SMP' ? 'Fase D' : 'Fase E';
                     setProfile({ ...profile, level: newLvl, grade: defaultGrade, phase: defaultPhase });
                   }}
                   className="saas-input w-full"
                 >
-                  <option value="SD" disabled={!isAdmin && StorageService.isLevelLockedForTeacher('SD')}>
-                    SD (Sekolah Dasar) {!isAdmin && StorageService.isLevelLockedForTeacher('SD') ? '(Terkunci)' : ''}
-                  </option>
-                  <option value="SMP" disabled={!isAdmin && StorageService.isLevelLockedForTeacher('SMP')}>
-                    SMP (Menengah Pertama) {!isAdmin && StorageService.isLevelLockedForTeacher('SMP') ? '(Terkunci)' : ''}
-                  </option>
-                  <option value="SMA" disabled={!isAdmin && StorageService.isLevelLockedForTeacher('SMA')}>
-                    SMA (Menengah Atas) {!isAdmin && StorageService.isLevelLockedForTeacher('SMA') ? '(Terkunci)' : ''}
-                  </option>
+                  <option value="SD">SD (Sekolah Dasar)</option>
+                  <option value="SMP">SMP (Menengah Pertama)</option>
+                  <option value="SMA">SMA (Menengah Atas)</option>
                 </select>
               </div>
             </div>
@@ -252,11 +217,6 @@ export const SchoolProfileModal: React.FC<SchoolProfileModalProps> = ({
                   value={profile.grade || 10}
                   onChange={(e) => {
                     const g = Number(e.target.value);
-                    if (!isAdmin && StorageService.isGradeLockedForTeacher(g)) {
-                      setLockMessage('Tingkat kelas terkunci untuk pengguna biasa. Hanya Admin yang dapat membuka kunci.');
-                      return;
-                    }
-                    setLockMessage(null);
                     const lvl = profile.level || 'SMA';
                     let ph = 'Fase E';
                     if (lvl === 'SD') ph = g <= 2 ? 'Fase A' : g <= 4 ? 'Fase B' : 'Fase C';
@@ -271,21 +231,17 @@ export const SchoolProfileModal: React.FC<SchoolProfileModalProps> = ({
                     : profile.level === 'SMP'
                     ? [7, 8, 9]
                     : [10, 11, 12]
-                  ).map((g) => {
-                    const gLocked = !isAdmin && StorageService.isGradeLockedForTeacher(g);
-                    return (
-                      <option key={g} value={g} disabled={gLocked}>
-                        Kelas {g} {gLocked ? '(Terkunci)' : ''}
-                      </option>
-                    );
-                  })}
+                  ).map((g) => (
+                    <option key={g} value={g}>
+                      Kelas {g}
+                    </option>
+                  ))}
                 </select>
               </div>
               <div>
                 <label className="block text-[var(--app-text)] font-medium mb-1">Fase Kurikulum</label>
                 <input
                   type="text"
-                  readOnly={!isAdmin && StorageService.isGradeLockActive()}
                   value={profile.phase || 'Fase E'}
                   onChange={(e) => setProfile({ ...profile, phase: e.target.value })}
                   className="saas-input w-full font-semibold"

@@ -336,28 +336,9 @@ export const AnalisisCPView: React.FC<AnalisisCPViewProps> = ({
   const handleCustomFormatChange = (newConfig: CustomFormatConfig) => {
     setCustomFormatConfig(newConfig);
     try {
-      const sanitizedConfig: CustomFormatConfig = newConfig.formatFile
-        ? {
-            ...newConfig,
-            formatFile: {
-              ...newConfig.formatFile,
-              base64:
-                newConfig.formatFile.base64 && newConfig.formatFile.base64.length <= 16384
-                  ? newConfig.formatFile.base64
-                  : undefined,
-              previewUrl:
-                newConfig.formatFile.previewUrl && newConfig.formatFile.previewUrl.length <= 16384
-                  ? newConfig.formatFile.previewUrl
-                  : undefined,
-              extractedText: newConfig.formatFile.extractedText
-                ? newConfig.formatFile.extractedText.slice(0, 35000)
-                : undefined,
-            },
-          }
-        : newConfig;
-      localStorage.setItem('kurikulum_custom_format_analisis_cp', JSON.stringify(sanitizedConfig));
+      localStorage.setItem('kurikulum_custom_format_analisis_cp', JSON.stringify(newConfig));
     } catch (e) {
-      console.warn('Quota warning saving custom format config:', e);
+      console.error(e);
     }
     setSaveToast(
       newConfig.useCustomFormat
@@ -1497,47 +1478,31 @@ export const AnalisisCPView: React.FC<AnalisisCPViewProps> = ({
                             ) : (
                               <div className="flex flex-wrap gap-1.5">
                                 {list.map((entry, idx) => {
-                                  const isAdminUser = StorageService.isAdminAccount();
-                                  const entryGrade = Number(entry.grade) || (card.group === 'SD' ? 4 : card.group === 'SMP' ? 7 : 10);
                                   const isSelected =
                                     getSchoolLevelGroup(level) === card.group &&
                                     entry.subject.trim().toLowerCase() === subject.trim().toLowerCase();
-                                  const isEntryLocked =
-                                    !isAdminUser &&
-                                    (StorageService.isLevelLockedForTeacher(entry.level) ||
-                                      StorageService.isGradeLockedForTeacher(entryGrade) ||
-                                      StorageService.isSubjectLockedForTeacher(entry.subject));
                                   return (
                                     <button
                                       key={`acp-sub-${card.group}-${entry.subject}-${idx}`}
                                       type="button"
                                       onClick={() => {
-                                        if (isEntryLocked) {
-                                          setSaveToast(
-                                            `Akses "${entry.subject}" (${card.group} Kelas ${entryGrade}) terkunci untuk pengguna biasa (Batas jenjang/kelas & maksimal 2 mapel).`
-                                          );
-                                          setTimeout(() => setSaveToast(null), 4000);
-                                          return;
-                                        }
                                         setSubject(entry.subject);
                                         setLevel(entry.level);
-                                        setGrade(entryGrade);
-                                        setPhase(entry.phase || resolvePhaseByLevelAndGrade(entry.level, entryGrade));
+                                        setGrade(Number(entry.grade) || (card.group === 'SD' ? 4 : card.group === 'SMP' ? 7 : 10));
+                                        setPhase(entry.phase || resolvePhaseByLevelAndGrade(entry.level, Number(entry.grade) || 10));
                                         if (entry.jpPerWeek) setJpPerWeek(entry.jpPerWeek);
                                         if (entry.cpText) setCpText(entry.cpText);
                                         if (entry.elements && entry.elements.length > 0) setElements(entry.elements);
                                         if (entry.materialsSem1 && entry.materialsSem1.length > 0) setMaterialsSem1(entry.materialsSem1);
                                         if (entry.materialsSem2 && entry.materialsSem2.length > 0) setMaterialsSem2(entry.materialsSem2);
                                       }}
-                                      className={`px-2.5 py-1 rounded-lg border text-[11px] font-semibold transition ${
-                                        isEntryLocked
-                                          ? 'bg-gray-100 dark:bg-slate-900/50 text-gray-400 border-gray-200 dark:border-slate-800 opacity-60 cursor-not-allowed'
-                                          : isSelected
-                                          ? 'bg-[#2B4D5F] text-white border-[#2B4D5F] cursor-pointer'
-                                          : 'bg-[var(--app-surface-muted)] text-[var(--app-text)] border-[var(--app-border)] hover:border-[#2B4D5F] dark:hover:border-[#7EB3CC] hover:text-[#2B4D5F] dark:hover:text-[#7EB3CC] cursor-pointer'
+                                      className={`px-2.5 py-1 rounded-lg border text-[11px] font-semibold transition cursor-pointer ${
+                                        isSelected
+                                          ? 'bg-[#2B4D5F] text-white border-[#2B4D5F]'
+                                          : 'bg-[var(--app-surface-muted)] text-[var(--app-text)] border-[var(--app-border)] hover:border-[#2B4D5F] dark:hover:border-[#7EB3CC] hover:text-[#2B4D5F] dark:hover:text-[#7EB3CC]'
                                       }`}
                                     >
-                                      {isEntryLocked ? `🔒 ${entry.subject}` : entry.subject}
+                                      {entry.subject}
                                     </button>
                                   );
                                 })}

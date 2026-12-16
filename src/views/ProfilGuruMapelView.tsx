@@ -104,7 +104,6 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
   onNavigate,
 }) => {
   const currentUser = StorageService.getCurrentUser();
-  const isAdmin = StorageService.isAdminAccount();
   const [plans, setPlans] = useState<CPDistributionPlan[]>([]);
   const [selectedPlanId, setSelectedPlanId] = useState<string>('');
   const [activeTab, setActiveTab] = useState<'profile' | 'sem1' | 'sem2' | 'preview'>(initialTab);
@@ -163,10 +162,7 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
     return allowed[1] || prof.subject2 || '';
   });
   const [level, setLevel] = useState<SchoolLevel>('SMA');
-  const [levelLocked, setLevelLocked] = useState<boolean>(() => !StorageService.isAdminAccount() && StorageService.isLevelLockActive());
-  const [gradeLocked, setGradeLocked] = useState<boolean>(() => !StorageService.isAdminAccount() && StorageService.isGradeLockActive());
-  const effectiveLevelLocked = !isAdmin && levelLocked;
-  const effectiveGradeLocked = !isAdmin && gradeLocked;
+  const [levelLocked, setLevelLocked] = useState<boolean>(true);
   const [grade, setGrade] = useState<number | string>(10);
   const [phase, setPhase] = useState<string>('Fase E');
   const [jpPerWeek, setJpPerWeek] = useState<number>(3);
@@ -404,26 +400,14 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
     const cleanSub = (newSub || '').trim();
     if (!cleanSub) return;
 
-    // Penguncian jenjang, kelas & batas maksimal 2 mapel HANYA berlaku bagi pengguna biasa, TIDAK bagi Admin
-    if (!isAdmin) {
-      const lockedLvl = StorageService.getLockedSchoolLevel();
-      if (effectiveLevelLocked && overrideLevel && getSchoolLevelGroup(overrideLevel) !== getSchoolLevelGroup(lockedLvl)) {
-        showNotif(`Jenjang selain ${lockedLvl} terkunci! Hanya Admin Utama yang dapat membuka kunci tingkat sekolah.`, 'error');
-        return;
-      }
-      const lockedGrd = StorageService.getLockedGrade();
-      if (effectiveGradeLocked && overrideGrade !== undefined && Number(overrideGrade) !== lockedGrd) {
-        showNotif(`Tingkat kelas selain Kelas ${lockedGrd} terkunci! Hanya Admin Utama yang dapat membuka kunci tingkat kelas.`, 'error');
-        return;
-      }
-      const currentAllowed = StorageService.getTeacherAllowedSubjects();
-      if (currentAllowed.length >= 2 && !currentAllowed.some((s) => isSameSubjectName(s, cleanSub))) {
-        showNotif(
-          `Mata pelajaran "${cleanSub}" terkunci! Pengguna biasa maksimal memilih 2 mapel (${currentAllowed.join(' & ')}).`,
-          'error'
-        );
-        return;
-      }
+    // Acuan Maksimal 2 Mapel: Jika sudah ada 2 mapel terpilih, tolak mapel baru
+    const currentAllowed = StorageService.getTeacherAllowedSubjects();
+    if (currentAllowed.length >= 2 && !currentAllowed.some((s) => isSameSubjectName(s, cleanSub))) {
+      showNotif(
+        `Mata pelajaran "${cleanSub}" terkunci! Akun guru ini telah mencapai batas maksimal 2 mapel (${currentAllowed.join(' & ')}).`,
+        'error'
+      );
+      return;
     }
 
     const targetLvl = (overrideLevel || level || 'SMA') as SchoolLevel;
@@ -493,11 +477,7 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
     if (!clean || isSameSubjectName(clean, subject)) return;
     setSubject2(clean);
     StorageService.setTeacherSelectedSubjects([subject, clean]);
-    showNotif(
-      isAdmin
-        ? `Mata pelajaran ke-2 "${clean}" ditambahkan (Mode Admin: bebas tanpa batas).`
-        : `Mata pelajaran ke-2 "${clean}" berhasil ditambahkan. Kuota maksimal 2 mapel kini aktif.`
-    );
+    showNotif(`Mata pelajaran ke-2 "${clean}" berhasil ditambahkan. Kuota maksimal 2 mapel kini aktif.`);
   };
 
   const handleRemoveSubject2 = () => {
@@ -508,13 +488,6 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
 
   // Automatically update phase & materials when grade changes
   const handleGradeChange = (newGrade: number) => {
-    if (!isAdmin && effectiveGradeLocked && Number(newGrade) !== StorageService.getLockedGrade()) {
-      showNotif(
-        `Tingkat kelas selain Kelas ${StorageService.getLockedGrade()} terkunci! Hanya Admin Utama yang dapat membuka kunci tingkat kelas.`,
-        'error'
-      );
-      return;
-    }
     setGrade(newGrade);
     const targetLvl = (level || 'SMA') as 'SMA' | 'SMP' | 'SD';
     const newPhase = resolvePhaseByLevelAndGrade(targetLvl, newGrade);
@@ -644,6 +617,7 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
 
   // Automatically update grade & materials when Phase changes
   const handlePhaseChange = (newPhase: string) => {
+    setPhase(newPhase);
     let targetGrade = Number(grade);
     if (newPhase === 'Fase A') targetGrade = 1;
     else if (newPhase === 'Fase B') targetGrade = 4;
@@ -652,15 +626,6 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
     else if (newPhase === 'Fase E') targetGrade = 10;
     else if (newPhase === 'Fase F') targetGrade = 11;
 
-    if (!isAdmin && effectiveGradeLocked && targetGrade !== StorageService.getLockedGrade()) {
-      showNotif(
-        `Fase / tingkat kelas selain Kelas ${StorageService.getLockedGrade()} terkunci! Hanya Admin Utama yang dapat membuka kunci tingkat kelas.`,
-        'error'
-      );
-      return;
-    }
-
-    setPhase(newPhase);
     setGrade(targetGrade);
     const targetLvl = (level || 'SMA') as 'SMA' | 'SMP' | 'SD';
     const masterMatch = StorageService.findMasterCPEntry(subject || 'Fisika', targetLvl, targetGrade);
@@ -1236,9 +1201,8 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
     const sem2Hours = materialsSem2.reduce((acc, m) => acc + (Number(m.allocatedHours) || 0), 0);
     const totalCalcHours = (sem1Hours + sem2Hours) > 0 ? (sem1Hours + sem2Hours) : totalHoursPerYear;
 
-    const existingProf = StorageService.getSchoolProfile();
     const updatedProfile: SchoolProfile = {
-      ...existingProf,
+      ...StorageService.getSchoolProfile(),
       schoolName,
       teacherName,
       teacherNip,
@@ -1251,17 +1215,9 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
       academicYear,
       city,
       subject,
-      subject2: subject2.trim() || undefined,
-      selectedSubjects: isAdmin
-        ? existingProf.selectedSubjects
-        : [subject, subject2].map((s) => s.trim()).filter(Boolean).slice(0, 2),
       level,
       grade: Number(grade) || 10,
       phase,
-      isLevelLocked: isAdmin ? (existingProf.isLevelLocked ?? true) : levelLocked,
-      lockedLevel: isAdmin ? existingProf.lockedLevel : level,
-      isGradeLocked: isAdmin ? (existingProf.isGradeLocked ?? true) : gradeLocked,
-      lockedGrade: isAdmin ? existingProf.lockedGrade : (Number(grade) || 10),
       jpPerWeek,
       totalHoursPerYear: totalCalcHours,
       timeAllocationPerWeek,
@@ -1926,113 +1882,80 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
                     <div>
                       <div className="flex items-center justify-between mb-1">
                         <label className="block text-[var(--app-text)] font-bold">1. Tingkat Sekolah / Jenjang *</label>
-                        {isAdmin ? (
-                          <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 inline-flex items-center gap-0.5">
-                            <Unlock className="w-3 h-3" />
-                            <span>Admin: Bebas</span>
-                          </span>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => {
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const isAdminMain = currentUser?.role === 'admin' || currentUser?.email?.toLowerCase() === 'ian.bandanesse24@gmail.com';
+                            if (levelLocked && !isAdminMain) {
                               showNotif('Maaf, hanya Admin Utama yang dapat membuka kunci tingkat sekolah.', 'error');
-                            }}
-                            className="text-[10px] font-bold text-[#2B4D5F] dark:text-[#7EB3CC] hover:underline inline-flex items-center gap-0.5 cursor-pointer"
-                          >
-                            {effectiveLevelLocked ? (
-                              <>
-                                <Lock className="w-3 h-3 text-[#2B4D5F] dark:text-[#7EB3CC]" />
-                                <span>Terkunci (Admin)</span>
-                              </>
-                            ) : (
-                              <>
-                                <Unlock className="w-3 h-3 text-amber-600" />
-                                <span className="text-amber-600">Dibuka Admin</span>
-                              </>
-                            )}
-                          </button>
-                        )}
+                              return;
+                            }
+                            setLevelLocked((prev) => {
+                              const next = !prev;
+                              showNotif(next ? `Jenjang sekolah ${level} dikunci kembali.` : 'Kunci jenjang dibuka oleh Admin Utama.');
+                              return next;
+                            });
+                          }}
+                          className="text-[10px] font-bold text-[#2B4D5F] dark:text-[#7EB3CC] hover:underline inline-flex items-center gap-0.5 cursor-pointer"
+                        >
+                          {levelLocked ? (
+                            <>
+                              <Lock className="w-3 h-3 text-[#2B4D5F] dark:text-[#7EB3CC]" />
+                              <span>Terkunci (Buka)</span>
+                            </>
+                          ) : (
+                            <>
+                              <Unlock className="w-3 h-3 text-amber-600" />
+                              <span className="text-amber-600">Terbuka (Kunci)</span>
+                            </>
+                          )}
+                        </button>
                       </div>
                       <select
                         value={level}
                         onChange={(e) => {
                           const val = e.target.value as SchoolLevel;
-                          if (effectiveLevelLocked && val !== level) {
+                          const isAdminMain = currentUser?.role === 'admin' || currentUser?.email?.toLowerCase() === 'ian.bandanesse24@gmail.com';
+                          if (levelLocked && val !== level && !isAdminMain) {
                             showNotif(`Jenjang selain ${level} terkunci! Hanya Admin Utama yang dapat mengubah atau membuka kunci.`, 'error');
                             return;
                           }
                           handleLevelChange(val);
+                          setLevelLocked(true);
                         }}
-                        className={`saas-input w-full p-2.5 rounded-xl font-semibold ${effectiveLevelLocked ? 'bg-[var(--app-accent-soft)]/30 border-[#2B4D5F]/40' : ''}`}
+                        className={`saas-input w-full p-2.5 rounded-xl font-semibold ${levelLocked ? 'bg-[var(--app-accent-soft)]/30 border-[#2B4D5F]/40' : ''}`}
                       >
-                        <option value="SD" disabled={effectiveLevelLocked && level !== 'SD'} className={effectiveLevelLocked && level !== 'SD' ? 'bg-gray-100 text-gray-400 opacity-50' : ''}>
-                          SD / MI / Paket A {effectiveLevelLocked && level !== 'SD' ? '(🔒 Terkunci)' : effectiveLevelLocked && level === 'SD' ? '(✓ Terpilih & Terkunci)' : ''}
+                        <option value="SD" disabled={levelLocked && level !== 'SD'} className={levelLocked && level !== 'SD' ? 'bg-gray-100 text-gray-400 opacity-50' : ''}>
+                          SD / MI / Paket A {levelLocked && level !== 'SD' ? '(🔒 Terkunci)' : level === 'SD' ? '(✓ Terpilih & Terkunci)' : ''}
                         </option>
-                        <option value="SMP" disabled={effectiveLevelLocked && level !== 'SMP'} className={effectiveLevelLocked && level !== 'SMP' ? 'bg-gray-100 text-gray-400 opacity-50' : ''}>
-                          SMP / MTs / Paket B {effectiveLevelLocked && level !== 'SMP' ? '(🔒 Terkunci)' : effectiveLevelLocked && level === 'SMP' ? '(✓ Terpilih & Terkunci)' : ''}
+                        <option value="SMP" disabled={levelLocked && level !== 'SMP'} className={levelLocked && level !== 'SMP' ? 'bg-gray-100 text-gray-400 opacity-50' : ''}>
+                          SMP / MTs / Paket B {levelLocked && level !== 'SMP' ? '(🔒 Terkunci)' : level === 'SMP' ? '(✓ Terpilih & Terkunci)' : ''}
                         </option>
-                        <option value="SMA" disabled={effectiveLevelLocked && level !== 'SMA'} className={effectiveLevelLocked && level !== 'SMA' ? 'bg-gray-100 text-gray-400 opacity-50' : ''}>
-                          SMA / MA / Paket C {effectiveLevelLocked && level !== 'SMA' ? '(🔒 Terkunci)' : effectiveLevelLocked && level === 'SMA' ? '(✓ Terpilih & Terkunci)' : ''}
+                        <option value="SMA" disabled={levelLocked && level !== 'SMA'} className={levelLocked && level !== 'SMA' ? 'bg-gray-100 text-gray-400 opacity-50' : ''}>
+                          SMA / MA / Paket C {levelLocked && level !== 'SMA' ? '(🔒 Terkunci)' : level === 'SMA' ? '(✓ Terpilih & Terkunci)' : ''}
                         </option>
                       </select>
-                      {effectiveLevelLocked && (
+                      {levelLocked && (
                         <p className="text-[10px] text-[var(--app-text-muted)] mt-1 flex items-center gap-1">
                           <Lock className="w-2.5 h-2.5 text-[#2B4D5F] dark:text-[#7EB3CC] shrink-0" />
-                          <span>Acuan pengguna biasa: Jenjang <strong>{level}</strong> aktif. Jenjang lain terkunci abu-abu.</span>
+                          <span>Acuan: Jenjang <strong>{level}</strong> aktif. Jenjang lain terkunci abu-abu di seluruh aplikasi.</span>
                         </p>
                       )}
                     </div>
 
                     <div>
-                      <div className="flex items-center justify-between mb-1">
-                        <label className="block text-[var(--app-text)] font-bold">Tingkat / Kelas</label>
-                        {isAdmin ? (
-                          <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 inline-flex items-center gap-0.5">
-                            <Unlock className="w-3 h-3" />
-                            <span>Admin: Bebas</span>
-                          </span>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              showNotif('Maaf, hanya Admin Utama yang dapat membuka kunci tingkat kelas.', 'error');
-                            }}
-                            className="text-[10px] font-bold text-[#2B4D5F] dark:text-[#7EB3CC] hover:underline inline-flex items-center gap-0.5 cursor-pointer"
-                          >
-                            {effectiveGradeLocked ? (
-                              <>
-                                <Lock className="w-3 h-3 text-[#2B4D5F] dark:text-[#7EB3CC]" />
-                                <span>Terkunci (Admin)</span>
-                              </>
-                            ) : (
-                              <>
-                                <Unlock className="w-3 h-3 text-amber-600" />
-                                <span className="text-amber-600">Dibuka Admin</span>
-                              </>
-                            )}
-                          </button>
-                        )}
-                      </div>
+                      <label className="block text-[var(--app-text)] font-bold mb-1">Tingkat / Kelas</label>
                       <select
                         value={grade}
                         onChange={(e) => handleGradeChange(Number(e.target.value))}
-                        className={`saas-input w-full p-2.5 rounded-xl font-semibold ${effectiveGradeLocked ? 'bg-[var(--app-accent-soft)]/30 border-[#2B4D5F]/40' : ''}`}
+                        className="saas-input w-full p-2.5 rounded-xl font-semibold"
                       >
-                        {availableGrades.map((g) => {
-                          const gLocked = effectiveGradeLocked && Number(g) !== StorageService.getLockedGrade();
-                          return (
-                            <option key={g} value={g} disabled={gLocked} className={gLocked ? 'bg-gray-100 text-gray-400 opacity-50' : ''}>
-                              Kelas {g} {gLocked ? '(🔒 Terkunci)' : ''}
-                            </option>
-                          );
-                        })}
+                        {availableGrades.map((g) => (
+                          <option key={g} value={g}>
+                            Kelas {g}
+                          </option>
+                        ))}
                       </select>
-                      {effectiveGradeLocked && (
-                        <p className="text-[10px] text-[var(--app-text-muted)] mt-1 flex items-center gap-1">
-                          <Lock className="w-2.5 h-2.5 text-[#2B4D5F] dark:text-[#7EB3CC] shrink-0" />
-                          <span>Kelas <strong>{StorageService.getLockedGrade()}</strong> aktif terkunci untuk pengguna biasa.</span>
-                        </p>
-                      )}
                     </div>
 
                     <div>
@@ -2042,21 +1965,12 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
                         onChange={(e) => handlePhaseChange(e.target.value)}
                         className="saas-input w-full p-2.5 rounded-xl text-[#2B4D5F] dark:text-[#7EB3CC] font-bold"
                       >
-                        {[
-                          { val: 'Fase A', label: 'Fase A (Kelas 1-2 SD/MI/Paket A)', grades: [1, 2] },
-                          { val: 'Fase B', label: 'Fase B (Kelas 3-4 SD/MI/Paket A)', grades: [3, 4] },
-                          { val: 'Fase C', label: 'Fase C (Kelas 5-6 SD/MI/Paket A)', grades: [5, 6] },
-                          { val: 'Fase D', label: 'Fase D (Kelas 7-9 SMP/MTs/Paket B)', grades: [7, 8, 9] },
-                          { val: 'Fase E', label: 'Fase E (Kelas 10 SMA/MA/Paket C)', grades: [10] },
-                          { val: 'Fase F', label: 'Fase F (Kelas 11-12 SMA/MA/Paket C)', grades: [11, 12] },
-                        ].map((phOpt) => {
-                          const phLocked = effectiveGradeLocked && !phOpt.grades.includes(StorageService.getLockedGrade());
-                          return (
-                            <option key={phOpt.val} value={phOpt.val} disabled={phLocked}>
-                              {phOpt.label} {phLocked ? '(🔒 Terkunci)' : ''}
-                            </option>
-                          );
-                        })}
+                        <option value="Fase A">Fase A (Kelas 1-2 SD/MI/Paket A)</option>
+                        <option value="Fase B">Fase B (Kelas 3-4 SD/MI/Paket A)</option>
+                        <option value="Fase C">Fase C (Kelas 5-6 SD/MI/Paket A)</option>
+                        <option value="Fase D">Fase D (Kelas 7-9 SMP/MTs/Paket B)</option>
+                        <option value="Fase E">Fase E (Kelas 10 SMA/MA/Paket C)</option>
+                        <option value="Fase F">Fase F (Kelas 11-12 SMA/MA/Paket C)</option>
                       </select>
                     </div>
                   </div>
@@ -2068,19 +1982,13 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
                         <label className="block text-[var(--app-text)] font-bold">
                           2. Mata Pelajaran yang Diampu ({currentLevelLabel}) *
                         </label>
-                        {isAdmin ? (
-                          <span className="text-[10px] px-2 py-0.5 rounded-md font-bold border bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800">
-                            Mode Admin: Bebas Semua Mapel (Tanpa Batas)
-                          </span>
-                        ) : (
-                          <span className={`text-[10px] px-2 py-0.5 rounded-md font-bold border tabular-nums ${
-                            subject2.trim()
-                              ? 'bg-amber-100 text-amber-900 border-amber-300 dark:bg-amber-950/60 dark:text-amber-300'
-                              : 'bg-[var(--app-accent-soft)] text-[#2B4D5F] dark:text-[#7EB3CC] border-[var(--app-border-strong)]'
-                          }`}>
-                            {subject2.trim() ? '2 / 2 Mapel Terpilih (Kunci Aktif)' : '1 / 2 Mapel Terpilih'}
-                          </span>
-                        )}
+                        <span className={`text-[10px] px-2 py-0.5 rounded-md font-bold border tabular-nums ${
+                          subject2.trim()
+                            ? 'bg-amber-100 text-amber-900 border-amber-300 dark:bg-amber-950/60 dark:text-amber-300'
+                            : 'bg-[var(--app-accent-soft)] text-[#2B4D5F] dark:text-[#7EB3CC] border-[var(--app-border-strong)]'
+                        }`}>
+                          {subject2.trim() ? '2 / 2 Mapel Terpilih (Kunci Aktif)' : '1 / 2 Mapel Terpilih'}
+                        </span>
                       </div>
                       <span className="text-[11px] text-[#2B4D5F] dark:text-[#7EB3CC] font-semibold">
                         {levelSubjectOptions.length > 0
@@ -2089,22 +1997,14 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
                       </span>
                     </div>
 
-                    {/* Kuota 2 Mapel Cards (Untuk Admin bebas tanpa batas) */}
+                    {/* Kuota 2 Mapel Cards */}
                     <div className="p-3 rounded-xl bg-[var(--app-surface-muted)] border border-[var(--app-border)] space-y-2">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="text-[11px] font-bold text-[var(--app-text)] flex items-center gap-1">
-                          {isAdmin ? (
-                            <Unlock className="w-3.5 h-3.5 text-emerald-600" />
-                          ) : (
-                            <Lock className="w-3.5 h-3.5 text-[#2B4D5F] dark:text-[#7EB3CC]" />
-                          )}
-                          <span>{isAdmin ? 'Akses Penuh Admin (Semua Jenjang, Kelas & Mapel Bebas):' : 'Acuan Akun Pengguna Biasa (Maksimal 2 Mapel):'}</span>
+                          <Lock className="w-3.5 h-3.5 text-[#2B4D5F] dark:text-[#7EB3CC]" />
+                          <span>Acuan Akun Guru (Maksimal 2 Mapel):</span>
                         </span>
-                        {isAdmin ? (
-                          <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-md border border-emerald-200 dark:border-emerald-800">
-                            ✓ Tidak ada batasan pemilihan mapel bagi Admin
-                          </span>
-                        ) : subject2.trim() ? (
+                        {subject2.trim() ? (
                           <span className="text-[10px] font-bold text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 px-2 py-0.5 rounded-md border border-amber-200 dark:border-amber-800">
                             🔒 Kuota 2 Mapel Penuh — Mapel lain otomatis terkunci abu-abu
                           </span>
@@ -2169,7 +2069,6 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
                       const cp2LevelEntries = activeLevelEntries.filter((e) => e.slot === 'agama');
 
                       const isSubOptionLocked = (subName: string) => {
-                        if (isAdmin) return false;
                         return StorageService.isSubjectLockedForTeacher(subName);
                       };
 
@@ -2185,7 +2084,7 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
                                 if (e.target.value && e.target.value !== 'Lainnya') {
                                   if (isSubOptionLocked(e.target.value)) {
                                     showNotif(
-                                      `Mapel "${e.target.value}" terkunci! Pengguna biasa maksimal memilih 2 mapel (${subject} & ${subject2}). Lepaskan Mapel 2 terlebih dahulu jika ingin mengganti.`,
+                                      `Mapel "${e.target.value}" terkunci! Akun ini telah memilih 2 mapel (${subject} & ${subject2}). Lepaskan Mapel 2 terlebih dahulu jika ingin mengganti.`,
                                       'error'
                                     );
                                     return;
@@ -2540,29 +2439,23 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
                                       item.phasesList.length > 0 ? item.phasesList.join(', ') : item.phase;
                                     const babCount = (item.materialsSem1?.length || 0) + (item.materialsSem2?.length || 0);
                                     const isPilihan = item.categoryTag === 'Pilihan/Tingkat Lanjut';
-                                    const isItemLevelLocked = effectiveLevelLocked && item.levelGroup !== getSchoolLevelGroup(StorageService.getLockedSchoolLevel());
-                                    const isItemGradeLocked = effectiveGradeLocked && !item.gradesList.includes(StorageService.getLockedGrade()) && Number(targetGrd) !== StorageService.getLockedGrade();
-                                    const isItemSubLocked = !isAdmin && StorageService.isSubjectLockedForTeacher(item.subject);
-                                    const isItemLocked = isItemLevelLocked || isItemGradeLocked || isItemSubLocked;
 
                                     return (
                                       <button
                                         key={`pg-dir-${grp.key}-${item.levelGroup}-${item.subject}`}
                                         type="button"
                                         onClick={() => handleSubjectChange(item.subject, targetLvl, targetGrd, item.phase)}
-                                        className={`p-2 rounded-xl border text-left transition flex items-start justify-between gap-2 ${
-                                          isItemLocked
-                                            ? 'bg-gray-100 dark:bg-slate-900/50 text-gray-400 border-gray-200 dark:border-slate-800 opacity-55 cursor-not-allowed'
-                                            : isSelected
-                                            ? 'bg-[#2B4D5F] text-white border-[#1F3B4A] cursor-pointer'
-                                            : 'bg-[var(--app-surface)] hover:bg-[var(--app-accent-soft)] text-[var(--app-text)] border-[var(--app-border)] hover:border-[var(--app-border-strong)] cursor-pointer'
+                                        className={`p-2 rounded-xl border text-left transition cursor-pointer flex items-start justify-between gap-2 ${
+                                          isSelected
+                                            ? 'bg-[#2B4D5F] text-white border-[#1F3B4A]'
+                                            : 'bg-[var(--app-surface)] hover:bg-[var(--app-accent-soft)] text-[var(--app-text)] border-[var(--app-border)] hover:border-[var(--app-border-strong)]'
                                         }`}
                                       >
                                         <div className="min-w-0">
                                           <div className="text-[11px] font-extrabold leading-snug break-words">
-                                            {isItemLocked ? `🔒 ${item.subject}` : item.subject}
+                                            {item.subject}
                                           </div>
-                                          <div className={`text-[10px] mt-0.5 font-medium tabular-nums ${isSelected && !isItemLocked ? 'text-white/90' : 'text-[var(--app-text-muted)]'}`}>
+                                          <div className={`text-[10px] mt-0.5 font-medium tabular-nums ${isSelected ? 'text-white/90' : 'text-[var(--app-text-muted)]'}`}>
                                             {item.levelGroup} &bull; {phaseDisplay}
                                             {babCount > 0 ? ` • ${babCount} Bab` : ''}
                                           </div>

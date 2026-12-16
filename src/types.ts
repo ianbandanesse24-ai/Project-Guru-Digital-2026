@@ -247,8 +247,6 @@ export interface SchoolProfile {
   selectedSubjects?: string[];
   isLevelLocked?: boolean;
   lockedLevel?: SchoolLevel;
-  isGradeLocked?: boolean;
-  lockedGrade?: number | string;
   level?: SchoolLevel;
   grade?: number | string;
   phase?: string;
