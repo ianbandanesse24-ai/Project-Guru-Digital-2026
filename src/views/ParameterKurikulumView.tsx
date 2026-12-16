@@ -536,8 +536,16 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
     }
   };
 
+  const [levelLocked, setLevelLocked] = useState<boolean>(true);
+
   // Level change handler: dahulukan Tingkat Sekolah -> otomatis filter & muat Mata Pelajaran + Bab Sem 1 & 2 dari CP Admin
   const handleLevelChange = (newLevel: SchoolLevel) => {
+    const lockedLvl = StorageService.getLockedSchoolLevel();
+    if (levelLocked && getSchoolLevelGroup(newLevel) !== getSchoolLevelGroup(lockedLvl)) {
+      setSaveToast(`Jenjang selain ${lockedLvl} terkunci sesuai Profil Guru! Klik 'Buka' jika ingin mengubah.`);
+      setTimeout(() => setSaveToast(null), 4000);
+      return;
+    }
     hasUserEditedRef.current = false;
     const levelOpt = SCHOOL_LEVEL_OPTIONS.find((o) => o.level === newLevel) || SCHOOL_LEVEL_OPTIONS[2];
     const masterEntries = StorageService.getSubjectsFromMasterCPByLevel(newLevel);
@@ -716,6 +724,19 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
   ) => {
     const cleanSub = newSubject.trim();
     if (!cleanSub) return;
+
+    // Aturan maksimal 2 mapel
+    const currentAllowed = StorageService.getTeacherAllowedSubjects();
+    if (currentAllowed.length >= 2 && !currentAllowed.some((s) => isSameSubjectName(s, cleanSub))) {
+      setSaveToast(
+        `Mata pelajaran "${cleanSub}" terkunci! Akun guru ini telah mencapai batas maksimal 2 mapel (${currentAllowed.join(' & ')}).`
+      );
+      setTimeout(() => setSaveToast(null), 4500);
+      return;
+    }
+    if (!currentAllowed.some((s) => isSameSubjectName(s, cleanSub))) {
+      StorageService.setTeacherSelectedSubjects([...currentAllowed, cleanSub]);
+    }
 
     hasUserEditedRef.current = false;
     const targetLevel: SchoolLevel = overrideLevel || level;
