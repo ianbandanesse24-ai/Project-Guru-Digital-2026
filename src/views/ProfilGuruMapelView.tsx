@@ -1885,9 +1885,14 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
                         <button
                           type="button"
                           onClick={() => {
+                            const isAdminMain = currentUser?.role === 'admin' || currentUser?.email?.toLowerCase() === 'ian.bandanesse24@gmail.com';
+                            if (levelLocked && !isAdminMain) {
+                              showNotif('Maaf, hanya Admin Utama yang dapat membuka kunci tingkat sekolah.', 'error');
+                              return;
+                            }
                             setLevelLocked((prev) => {
                               const next = !prev;
-                              showNotif(next ? `Jenjang sekolah ${level} dikunci kembali.` : 'Kunci jenjang dibuka sementara untuk pemilihan.');
+                              showNotif(next ? `Jenjang sekolah ${level} dikunci kembali.` : 'Kunci jenjang dibuka oleh Admin Utama.');
                               return next;
                             });
                           }}
@@ -1910,8 +1915,9 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
                         value={level}
                         onChange={(e) => {
                           const val = e.target.value as SchoolLevel;
-                          if (levelLocked && val !== level) {
-                            showNotif(`Jenjang selain ${level} terkunci sesuai Profil Guru! Klik 'Buka' jika ingin mengubah.`, 'error');
+                          const isAdminMain = currentUser?.role === 'admin' || currentUser?.email?.toLowerCase() === 'ian.bandanesse24@gmail.com';
+                          if (levelLocked && val !== level && !isAdminMain) {
+                            showNotif(`Jenjang selain ${level} terkunci! Hanya Admin Utama yang dapat mengubah atau membuka kunci.`, 'error');
                             return;
                           }
                           handleLevelChange(val);
