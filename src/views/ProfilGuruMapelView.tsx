@@ -46,6 +46,8 @@ import {
   Calculator,
   ChevronDown,
   ChevronRight,
+  Lock,
+  Unlock,
 } from 'lucide-react';
 import {
   SchoolLevel,
@@ -154,7 +156,13 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
 
   // 2. PARAMETER KURIKULUM & BEBAN MENGAJAR
   const [subject, setSubject] = useState<string>('Fisika');
+  const [subject2, setSubject2] = useState<string>(() => {
+    const prof = StorageService.getSchoolProfile();
+    const allowed = StorageService.getTeacherAllowedSubjects();
+    return allowed[1] || prof.subject2 || '';
+  });
   const [level, setLevel] = useState<SchoolLevel>('SMA');
+  const [levelLocked, setLevelLocked] = useState<boolean>(true);
   const [grade, setGrade] = useState<number | string>(10);
   const [phase, setPhase] = useState<string>('Fase E');
   const [jpPerWeek, setJpPerWeek] = useState<number>(3);
@@ -392,6 +400,16 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
     const cleanSub = (newSub || '').trim();
     if (!cleanSub) return;
 
+    // Acuan Maksimal 2 Mapel: Jika sudah ada 2 mapel terpilih, tolak mapel baru
+    const currentAllowed = StorageService.getTeacherAllowedSubjects();
+    if (currentAllowed.length >= 2 && !currentAllowed.some((s) => isSameSubjectName(s, cleanSub))) {
+      showNotif(
+        `Mata pelajaran "${cleanSub}" terkunci! Akun guru ini telah mencapai batas maksimal 2 mapel (${currentAllowed.join(' & ')}).`,
+        'error'
+      );
+      return;
+    }
+
     const targetLvl = (overrideLevel || level || 'SMA') as SchoolLevel;
     const defaultLvlGrade = targetLvl === 'SD' ? 4 : targetLvl === 'SMP' ? 7 : 10;
     const targetGrade = overrideGrade ?? (overrideLevel ? defaultLvlGrade : (Number(grade) || defaultLvlGrade));
@@ -452,6 +470,20 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
         ? 'CP #1 (Umum/Pilihan)'
         : 'Template Standar';
     showNotif(`Mata Pelajaran "${cleanSub}" (${targetLvl} • Kelas ${targetGrade} / ${resolvedPhase}) dipilih & disinkronkan dari ${sourceTag}!`);
+  };
+
+  const handleAddSubject2 = (newSub: string) => {
+    const clean = (newSub || '').trim();
+    if (!clean || isSameSubjectName(clean, subject)) return;
+    setSubject2(clean);
+    StorageService.setTeacherSelectedSubjects([subject, clean]);
+    showNotif(`Mata pelajaran ke-2 "${clean}" berhasil ditambahkan. Kuota maksimal 2 mapel kini aktif.`);
+  };
+
+  const handleRemoveSubject2 = () => {
+    setSubject2('');
+    StorageService.setTeacherSelectedSubjects([subject]);
+    showNotif(`Mata pelajaran ke-2 dihapus. Slot mapel ke-2 kini dapat diisi kembali.`);
   };
 
   // Automatically update phase & materials when grade changes
@@ -1848,16 +1880,61 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
                   {/* Jenjang, Kelas & Fase (Dipilih lebih dahulu agar daftar Mata Pelajaran mengikuti jenjang) */}
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
-                      <label className="block text-[var(--app-text)] font-bold mb-1">1. Tingkat Sekolah / Jenjang *</label>
+                      <div className="flex items-center justify-between mb-1">
+                        <label className="block text-[var(--app-text)] font-bold">1. Tingkat Sekolah / Jenjang *</label>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setLevelLocked((prev) => {
+                              const next = !prev;
+                              showNotif(next ? `Jenjang sekolah ${level} dikunci kembali.` : 'Kunci jenjang dibuka sementara untuk pemilihan.');
+                              return next;
+                            });
+                          }}
+                          className="text-[10px] font-bold text-[#2B4D5F] dark:text-[#7EB3CC] hover:underline inline-flex items-center gap-0.5 cursor-pointer"
+                        >
+                          {levelLocked ? (
+                            <>
+                              <Lock className="w-3 h-3 text-[#2B4D5F] dark:text-[#7EB3CC]" />
+                              <span>Terkunci (Buka)</span>
+                            </>
+                          ) : (
+                            <>
+                              <Unlock className="w-3 h-3 text-amber-600" />
+                              <span className="text-amber-600">Terbuka (Kunci)</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
                       <select
                         value={level}
-                        onChange={(e) => handleLevelChange(e.target.value as SchoolLevel)}
-                        className="saas-input w-full p-2.5 rounded-xl font-semibold"
+                        onChange={(e) => {
+                          const val = e.target.value as SchoolLevel;
+                          if (levelLocked && val !== level) {
+                            showNotif(`Jenjang selain ${level} terkunci sesuai Profil Guru! Klik 'Buka' jika ingin mengubah.`, 'error');
+                            return;
+                          }
+                          handleLevelChange(val);
+                          setLevelLocked(true);
+                        }}
+                        className={`saas-input w-full p-2.5 rounded-xl font-semibold ${levelLocked ? 'bg-[var(--app-accent-soft)]/30 border-[#2B4D5F]/40' : ''}`}
                       >
-                        <option value="SD">SD / MI / Paket A</option>
-                        <option value="SMP">SMP / MTs / Paket B</option>
-                        <option value="SMA">SMA / MA / Paket C</option>
+                        <option value="SD" disabled={levelLocked && level !== 'SD'} className={levelLocked && level !== 'SD' ? 'bg-gray-100 text-gray-400 opacity-50' : ''}>
+                          SD / MI / Paket A {levelLocked && level !== 'SD' ? '(🔒 Terkunci)' : level === 'SD' ? '(✓ Terpilih & Terkunci)' : ''}
+                        </option>
+                        <option value="SMP" disabled={levelLocked && level !== 'SMP'} className={levelLocked && level !== 'SMP' ? 'bg-gray-100 text-gray-400 opacity-50' : ''}>
+                          SMP / MTs / Paket B {levelLocked && level !== 'SMP' ? '(🔒 Terkunci)' : level === 'SMP' ? '(✓ Terpilih & Terkunci)' : ''}
+                        </option>
+                        <option value="SMA" disabled={levelLocked && level !== 'SMA'} className={levelLocked && level !== 'SMA' ? 'bg-gray-100 text-gray-400 opacity-50' : ''}>
+                          SMA / MA / Paket C {levelLocked && level !== 'SMA' ? '(🔒 Terkunci)' : level === 'SMA' ? '(✓ Terpilih & Terkunci)' : ''}
+                        </option>
                       </select>
+                      {levelLocked && (
+                        <p className="text-[10px] text-[var(--app-text-muted)] mt-1 flex items-center gap-1">
+                          <Lock className="w-2.5 h-2.5 text-[#2B4D5F] dark:text-[#7EB3CC] shrink-0" />
+                          <span>Acuan: Jenjang <strong>{level}</strong> aktif. Jenjang lain terkunci abu-abu di seluruh aplikasi.</span>
+                        </p>
+                      )}
                     </div>
 
                     <div>
@@ -1893,16 +1970,86 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
                   </div>
 
                   {/* Mata Pelajaran (Dipisahkan sesuai Tingkat Sekolah & KEDUA CP: CP #1 + CP #2 Agama) */}
-                  <div>
-                    <div className="flex flex-wrap items-center justify-between gap-1.5 mb-1.5">
-                      <label className="block text-[var(--app-text)] font-bold">
-                        2. Mata Pelajaran ({currentLevelLabel}) *
-                      </label>
+                  <div className="space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-1.5">
+                      <div className="flex items-center gap-1.5">
+                        <label className="block text-[var(--app-text)] font-bold">
+                          2. Mata Pelajaran yang Diampu ({currentLevelLabel}) *
+                        </label>
+                        <span className={`text-[10px] px-2 py-0.5 rounded-md font-bold border tabular-nums ${
+                          subject2.trim()
+                            ? 'bg-amber-100 text-amber-900 border-amber-300 dark:bg-amber-950/60 dark:text-amber-300'
+                            : 'bg-[var(--app-accent-soft)] text-[#2B4D5F] dark:text-[#7EB3CC] border-[var(--app-border-strong)]'
+                        }`}>
+                          {subject2.trim() ? '2 / 2 Mapel Terpilih (Kunci Aktif)' : '1 / 2 Mapel Terpilih'}
+                        </span>
+                      </div>
                       <span className="text-[11px] text-[#2B4D5F] dark:text-[#7EB3CC] font-semibold">
                         {levelSubjectOptions.length > 0
                           ? `✓ Tersedia ${levelSubjectOptions.length} Mapel (CP #1 + CP #2)`
                           : `Belum ada CP dianalisis untuk ${currentLevelLabel}`}
                       </span>
+                    </div>
+
+                    {/* Kuota 2 Mapel Cards */}
+                    <div className="p-3 rounded-xl bg-[var(--app-surface-muted)] border border-[var(--app-border)] space-y-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-[11px] font-bold text-[var(--app-text)] flex items-center gap-1">
+                          <Lock className="w-3.5 h-3.5 text-[#2B4D5F] dark:text-[#7EB3CC]" />
+                          <span>Acuan Akun Guru (Maksimal 2 Mapel):</span>
+                        </span>
+                        {subject2.trim() ? (
+                          <span className="text-[10px] font-bold text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 px-2 py-0.5 rounded-md border border-amber-200 dark:border-amber-800">
+                            🔒 Kuota 2 Mapel Penuh — Mapel lain otomatis terkunci abu-abu
+                          </span>
+                        ) : (
+                          <span className="text-[10px] font-semibold text-[var(--app-text-muted)]">
+                            Tersisa 1 slot mapel tambahan
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        {/* Slot 1: Mapel Utama */}
+                        <div className="p-2.5 rounded-xl border border-[var(--app-border-strong)] bg-[var(--app-surface)] flex items-center justify-between gap-2">
+                          <div className="min-w-0">
+                            <span className="text-[10px] font-bold text-[#2B4D5F] dark:text-[#7EB3CC] block">
+                              Mapel #1 (Utama):
+                            </span>
+                            <span className="text-xs font-black text-[var(--app-text)] truncate block">
+                              {subject || 'Belum dipilih'}
+                            </span>
+                          </div>
+                          <span className="px-2 py-0.5 rounded-md text-[9px] font-bold bg-[#2B4D5F] text-white shrink-0">
+                            Aktif
+                          </span>
+                        </div>
+
+                        {/* Slot 2: Mapel Tambahan / Kedua */}
+                        <div className="p-2.5 rounded-xl border border-[var(--app-border-strong)] bg-[var(--app-surface)] flex items-center justify-between gap-2">
+                          <div className="min-w-0">
+                            <span className="text-[10px] font-bold text-[var(--app-mint-ink)] block">
+                              Mapel #2 (Tambahan):
+                            </span>
+                            <span className="text-xs font-black text-[var(--app-text)] truncate block">
+                              {subject2 || 'Belum diisi (Tersedia)'}
+                            </span>
+                          </div>
+                          {subject2 ? (
+                            <button
+                              type="button"
+                              onClick={handleRemoveSubject2}
+                              className="px-2 py-1 rounded-md text-[9px] font-bold bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-400 hover:bg-rose-100 border border-rose-200 dark:border-rose-800 transition cursor-pointer shrink-0"
+                            >
+                              ✕ Lepas
+                            </button>
+                          ) : (
+                            <span className="px-2 py-0.5 rounded-md text-[9px] font-bold bg-[var(--app-surface-muted)] text-[var(--app-text-muted)] border border-[var(--app-border)] shrink-0">
+                              Slot Bebas
+                            </span>
+                          )}
+                        </div>
+                      </div>
                     </div>
 
                     {(() => {
@@ -1915,69 +2062,133 @@ export const ProfilGuruMapelView: React.FC<ProfilGuruMapelViewProps> = ({
                       );
                       const cp2LevelEntries = activeLevelEntries.filter((e) => e.slot === 'agama');
 
+                      const isSubOptionLocked = (subName: string) => {
+                        return StorageService.isSubjectLockedForTeacher(subName);
+                      };
+
                       return (
-                        <div className="flex flex-col sm:flex-row gap-2">
-                          <select
-                            value={
-                              levelSubjectOptions.find((s) => s.toLowerCase() === subject.trim().toLowerCase()) ||
-                              (levelSubjectOptions.length === 0 && !subject.trim() ? '' : 'Lainnya')
-                            }
-                            onChange={(e) => {
-                              if (e.target.value && e.target.value !== 'Lainnya') {
-                                handleSubjectChange(e.target.value);
+                        <div className="space-y-2">
+                          <div className="flex flex-col sm:flex-row gap-2">
+                            <select
+                              value={
+                                levelSubjectOptions.find((s) => s.toLowerCase() === subject.trim().toLowerCase()) ||
+                                (levelSubjectOptions.length === 0 && !subject.trim() ? '' : 'Lainnya')
                               }
-                            }}
-                            className="saas-input p-2.5 rounded-xl font-semibold"
-                          >
-                            {activeLevelEntries.length > 0 ? (
-                              <>
-                                {cp1WajibEntries.length > 0 && (
-                                  <optgroup label={`CP #1 (046/2025) Mapel Umum / Wajib — ${currentLevelLabel} (${cp1WajibEntries.length} Mapel)`}>
-                                    {cp1WajibEntries.map((entry) => (
-                                      <option key={`pg-cp1-w-${entry.subject}`} value={entry.subject}>
-                                        {entry.subject}
-                                      </option>
-                                    ))}
-                                  </optgroup>
-                                )}
-                                {cp1PilihanEntries.length > 0 && (
-                                  <optgroup label={`CP #1 (046/2025) Mapel Pilihan / Tingkat Lanjut — ${currentLevelLabel} (${cp1PilihanEntries.length} Mapel)`}>
-                                    {cp1PilihanEntries.map((entry) => (
-                                      <option key={`pg-cp1-p-${entry.subject}`} value={entry.subject}>
-                                        {entry.subject}
-                                      </option>
-                                    ))}
-                                  </optgroup>
-                                )}
-                                {cp2LevelEntries.length > 0 && (
-                                  <optgroup label={`CP #2 (020/2026) Pendidikan Agama & Budi Pekerti — ${currentLevelLabel} (${cp2LevelEntries.length} Mapel)`}>
-                                    {cp2LevelEntries.map((entry) => (
-                                      <option key={`pg-cp2-${entry.subject}`} value={entry.subject}>
-                                        {entry.subject}
-                                      </option>
-                                    ))}
-                                  </optgroup>
-                                )}
-                              </>
-                            ) : (
-                              <option value="" disabled>
-                                -- Belum ada CP yang dianalisis untuk {currentLevelLabel} --
-                              </option>
-                            )}
-                            <option value="Lainnya">-- Tulis Manual --</option>
-                          </select>
-                          <input
-                            type="text"
-                            value={subject}
-                            onChange={(e) => setSubject(e.target.value)}
-                            onBlur={() => {
-                              if (subject.trim()) {
-                                handleSubjectChange(subject.trim());
-                              }
-                            }}
-                            placeholder="Nama Mata Pelajaran"
-                            className="saas-input flex-1 p-2.5 rounded-xl text-[#2B4D5F] dark:text-[#7EB3CC] font-bold"
-                          />
+                              onChange={(e) => {
+                                if (e.target.value && e.target.value !== 'Lainnya') {
+                                  if (isSubOptionLocked(e.target.value)) {
+                                    showNotif(
+                                      `Mapel "${e.target.value}" terkunci! Akun ini telah memilih 2 mapel (${subject} & ${subject2}). Lepaskan Mapel 2 terlebih dahulu jika ingin mengganti.`,
+                                      'error'
+                                    );
+                                    return;
+                                  }
+                                  handleSubjectChange(e.target.value);
+                                }
+                              }}
+                              className="saas-input p-2.5 rounded-xl font-semibold"
+                            >
+                              {activeLevelEntries.length > 0 ? (
+                                <>
+                                  {cp1WajibEntries.length > 0 && (
+                                    <optgroup label={`CP #1 (046/2025) Mapel Umum / Wajib — ${currentLevelLabel} (${cp1WajibEntries.length} Mapel)`}>
+                                      {cp1WajibEntries.map((entry) => {
+                                        const locked = isSubOptionLocked(entry.subject);
+                                        return (
+                                          <option
+                                            key={`pg-cp1-w-${entry.subject}`}
+                                            value={entry.subject}
+                                            disabled={locked}
+                                            className={locked ? 'bg-gray-100 text-gray-400 opacity-50' : ''}
+                                          >
+                                            {entry.subject} {locked ? '(🔒 Terkunci - Batas 2 Mapel)' : ''}
+                                          </option>
+                                        );
+                                      })}
+                                    </optgroup>
+                                  )}
+                                  {cp1PilihanEntries.length > 0 && (
+                                    <optgroup label={`CP #1 (046/2025) Mapel Pilihan / Tingkat Lanjut — ${currentLevelLabel} (${cp1PilihanEntries.length} Mapel)`}>
+                                      {cp1PilihanEntries.map((entry) => {
+                                        const locked = isSubOptionLocked(entry.subject);
+                                        return (
+                                          <option
+                                            key={`pg-cp1-p-${entry.subject}`}
+                                            value={entry.subject}
+                                            disabled={locked}
+                                            className={locked ? 'bg-gray-100 text-gray-400 opacity-50' : ''}
+                                          >
+                                            {entry.subject} {locked ? '(🔒 Terkunci - Batas 2 Mapel)' : ''}
+                                          </option>
+                                        );
+                                      })}
+                                    </optgroup>
+                                  )}
+                                  {cp2LevelEntries.length > 0 && (
+                                    <optgroup label={`CP #2 (020/2026) Pendidikan Agama & Budi Pekerti — ${currentLevelLabel} (${cp2LevelEntries.length} Mapel)`}>
+                                      {cp2LevelEntries.map((entry) => {
+                                        const locked = isSubOptionLocked(entry.subject);
+                                        return (
+                                          <option
+                                            key={`pg-cp2-${entry.subject}`}
+                                            value={entry.subject}
+                                            disabled={locked}
+                                            className={locked ? 'bg-gray-100 text-gray-400 opacity-50' : ''}
+                                          >
+                                            {entry.subject} {locked ? '(🔒 Terkunci - Batas 2 Mapel)' : ''}
+                                          </option>
+                                        );
+                                      })}
+                                    </optgroup>
+                                  )}
+                                </>
+                              ) : (
+                                <option value="" disabled>
+                                  -- Belum ada CP yang dianalisis untuk {currentLevelLabel} --
+                                </option>
+                              )}
+                              <option value="Lainnya">-- Tulis Manual --</option>
+                            </select>
+                            <input
+                              type="text"
+                              value={subject}
+                              onChange={(e) => setSubject(e.target.value)}
+                              onBlur={() => {
+                                if (subject.trim()) {
+                                  handleSubjectChange(subject.trim());
+                                }
+                              }}
+                              placeholder="Nama Mata Pelajaran Utama"
+                              className="saas-input flex-1 p-2.5 rounded-xl text-[#2B4D5F] dark:text-[#7EB3CC] font-bold"
+                            />
+                          </div>
+
+                          {/* Tombol Cepat Menambahkan Mapel ke-2 jika slot 2 masih kosong */}
+                          {!subject2.trim() && (
+                            <div className="flex items-center gap-2 p-2 rounded-lg bg-[var(--app-accent-soft)]/50 border border-[var(--app-border)]">
+                              <span className="text-[11px] font-bold text-[var(--app-text)] shrink-0">
+                                + Daftarkan Mapel ke-2 (Opsional):
+                              </span>
+                              <select
+                                value=""
+                                onChange={(e) => {
+                                  if (e.target.value) {
+                                    handleAddSubject2(e.target.value);
+                                  }
+                                }}
+                                className="saas-input py-1 px-2 text-xs rounded-lg font-semibold flex-1"
+                              >
+                                <option value="">-- Pilih Mapel ke-2 dari CP {currentLevelLabel} --</option>
+                                {levelSubjectOptions
+                                  .filter((s) => !isSameSubjectName(s, subject))
+                                  .map((s) => (
+                                    <option key={`opt2-${s}`} value={s}>
+                                      {s}
+                                    </option>
+                                  ))}
+                              </select>
+                            </div>
+                          )}
                         </div>
                       );
                     })()}

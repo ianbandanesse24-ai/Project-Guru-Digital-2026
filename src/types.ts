@@ -243,6 +243,10 @@ export interface SchoolProfile {
   phone?: string;
   logoUrl?: string;
   subject?: string;
+  subject2?: string;
+  selectedSubjects?: string[];
+  isLevelLocked?: boolean;
+  lockedLevel?: SchoolLevel;
   level?: SchoolLevel;
   grade?: number | string;
   phase?: string;

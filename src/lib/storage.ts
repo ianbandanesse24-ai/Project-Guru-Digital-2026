@@ -4289,6 +4289,91 @@ export class StorageService {
     } catch {}
   }
 
+  /**
+   * Mengambil jenjang sekolah yang terkunci untuk akun guru berdasarkan Profil Guru.
+   */
+  static getLockedSchoolLevel(userId?: string): SchoolLevel {
+    const profile = this.getSchoolProfile(userId);
+    return (profile.level || 'SMA') as SchoolLevel;
+  }
+
+  /**
+   * Memeriksa apakah jenjang tertentu terkunci untuk akun guru saat ini.
+   * Tingkat sekolah di luar pilihan Profil Guru akan terkunci (tidak bisa diklik).
+   */
+  static isLevelLockedForTeacher(levelToCheck?: string, userId?: string): boolean {
+    if (!levelToCheck) return false;
+    const lockedLvl = this.getLockedSchoolLevel(userId);
+    return getSchoolLevelGroup(levelToCheck) !== getSchoolLevelGroup(lockedLvl);
+  }
+
+  /**
+   * Mengambil daftar mata pelajaran yang diizinkan untuk akun guru (Maksimal 2 mapel).
+   * Acuan utama berasal dari Menu Profil Guru.
+   */
+  static getTeacherAllowedSubjects(userId?: string): string[] {
+    const profile = this.getSchoolProfile(userId);
+    const result: string[] = [];
+    const addIfValid = (sub?: string) => {
+      const clean = (sub || '').trim();
+      if (!clean) return;
+      if (!result.some((s) => isSameSubjectName(s, clean))) {
+        result.push(clean);
+      }
+    };
+
+    if (Array.isArray(profile.selectedSubjects)) {
+      profile.selectedSubjects.forEach(addIfValid);
+    }
+    addIfValid(profile.subject);
+    addIfValid(profile.subject2);
+
+    return result.slice(0, 2);
+  }
+
+  /**
+   * Memeriksa apakah suatu mata pelajaran terkunci.
+   * Apabila akun guru sudah memilih 2 mapel, maka secara otomatis seluruh mapel lainnya terkunci abu-abu.
+   */
+  static isSubjectLockedForTeacher(subjectToCheck?: string, userId?: string): boolean {
+    const clean = (subjectToCheck || '').trim();
+    if (!clean) return false;
+    const allowed = this.getTeacherAllowedSubjects(userId);
+    // Jika belum ada 2 mapel terpilih, mapel baru belum terkunci
+    if (allowed.length < 2) {
+      return false;
+    }
+    // Jika kuota 2 mapel sudah penuh, hanya 2 mapel tersebut yang aktif; selainnya terkunci
+    return !allowed.some((s) => isSameSubjectName(s, clean));
+  }
+
+  /**
+   * Memperbarui daftar 2 mata pelajaran yang dipilih oleh akun guru.
+   */
+  static setTeacherSelectedSubjects(subjects: string[], userId?: string): string[] {
+    const profile = this.getSchoolProfile(userId);
+    const uniqueSubs: string[] = [];
+    subjects.forEach((s) => {
+      const clean = (s || '').trim();
+      if (clean && !uniqueSubs.some((u) => isSameSubjectName(u, clean)) && uniqueSubs.length < 2) {
+        uniqueSubs.push(clean);
+      }
+    });
+
+    profile.selectedSubjects = uniqueSubs;
+    if (uniqueSubs.length > 0) {
+      profile.subject = uniqueSubs[0];
+    }
+    if (uniqueSubs.length > 1) {
+      profile.subject2 = uniqueSubs[1];
+    } else {
+      delete profile.subject2;
+    }
+
+    this.saveSchoolProfile(profile, userId);
+    return uniqueSubs;
+  }
+
   static getAdminSettings(): AdminSystemSettings {
     return loadFromStorage<AdminSystemSettings>(KEYS.ADMIN_SETTINGS, DEFAULT_ADMIN_SETTINGS);
   }
