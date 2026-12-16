@@ -700,22 +700,55 @@ let cachedAdminSettings: any = {
 };
 
 const ADMIN_SETTINGS_FILE = path.join(process.cwd(), '.data', 'admin-settings.json');
+const APP_PERMANENT_STATE_FILE = path.join(process.cwd(), '.data', 'app-permanent-state.json');
+
+function safeWriteJsonAtomic(filePath: string, data: any, pretty: boolean = false) {
+  try {
+    const dir = path.dirname(filePath);
+    if (!fs.existsSync(dir)) {
+      fs.mkdirSync(dir, { recursive: true });
+    }
+    const serialized = pretty ? JSON.stringify(data, null, 2) : JSON.stringify(data);
+    const tmpPath = `${filePath}.tmp`;
+    const bakPath = `${filePath}.bak`;
+    if (fs.existsSync(filePath)) {
+      try {
+        fs.copyFileSync(filePath, bakPath);
+      } catch {}
+    }
+    fs.writeFileSync(tmpPath, serialized, 'utf-8');
+    fs.renameSync(tmpPath, filePath);
+  } catch (err) {
+    console.warn(`Atomic write notice for ${path.basename(filePath)}:`, err);
+  }
+}
+
+function safeReadJsonWithBackup<T>(filePath: string): T | null {
+  for (const candidate of [filePath, `${filePath}.bak`]) {
+    try {
+      if (fs.existsSync(candidate)) {
+        const raw = fs.readFileSync(candidate, 'utf-8');
+        if (raw && raw.trim()) {
+          return JSON.parse(raw) as T;
+        }
+      }
+    } catch {}
+  }
+  return null;
+}
 
 function loadPersistedAdminSettings() {
   try {
-    if (fs.existsSync(ADMIN_SETTINGS_FILE)) {
-      const raw = fs.readFileSync(ADMIN_SETTINGS_FILE, 'utf-8');
-      const parsed = JSON.parse(raw);
-      if (parsed && typeof parsed === 'object') {
-        const deprecatedModels = new Set(['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-3.7-flash', 'gemini-flash-latest']);
-        if (deprecatedModels.has(parsed.preferredModel)) {
-          parsed.preferredModel = 'gemini-3.8-flash';
-        }
-        if (deprecatedModels.has(parsed.fallbackModel)) {
-          parsed.fallbackModel = 'gemini-3.1-flash-lite';
-        }
-        cachedAdminSettings = { ...cachedAdminSettings, ...parsed };
+    const parsed = safeReadJsonWithBackup<any>(ADMIN_SETTINGS_FILE);
+    if (parsed && typeof parsed === 'object') {
+      const deprecatedModels = new Set(['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-3.7-flash', 'gemini-flash-latest']);
+      if (deprecatedModels.has(parsed.preferredModel)) {
+        parsed.preferredModel = 'gemini-3.8-flash';
       }
+      if (deprecatedModels.has(parsed.fallbackModel)) {
+        parsed.fallbackModel = 'gemini-3.1-flash-lite';
+      }
+      cachedAdminSettings = { ...cachedAdminSettings, ...parsed };
     }
   } catch (err) {
     console.warn('Could not load persisted admin settings:', err);
@@ -723,15 +756,7 @@ function loadPersistedAdminSettings() {
 }
 
 function savePersistedAdminSettings(settings: any) {
-  try {
-    const dir = path.dirname(ADMIN_SETTINGS_FILE);
-    if (!fs.existsSync(dir)) {
-      fs.mkdirSync(dir, { recursive: true });
-    }
-    fs.writeFileSync(ADMIN_SETTINGS_FILE, JSON.stringify(settings, null, 2), 'utf-8');
-  } catch (err) {
-    console.warn('Could not save persisted admin settings:', err);
-  }
+  safeWriteJsonAtomic(ADMIN_SETTINGS_FILE, settings, true);
 }
 
 loadPersistedAdminSettings();
@@ -919,20 +944,17 @@ const sanitizeNoSMKServerEntry = (item: any) => {
 
 function loadPersistedAdminCPCatalog() {
   try {
-    if (fs.existsSync(ADMIN_CP_CATALOG_FILE)) {
-      const raw = fs.readFileSync(ADMIN_CP_CATALOG_FILE, 'utf-8');
-      const parsed = JSON.parse(raw);
-      if (parsed && typeof parsed === 'object') {
-        const rawCatalog = Array.isArray(parsed.catalog) ? parsed.catalog : [];
-        persistedAdminCPCatalog = {
-          catalog: rawCatalog
-            .filter((c: any) => c && String(c.level || '').toUpperCase() !== 'SMK' && Number(c.grade) !== 13)
-            .map(sanitizeNoSMKServerEntry),
-          activeMasterCP: parsed.activeMasterCP ? sanitizeNoSMKServerEntry(parsed.activeMasterCP) : null,
-          updatedAt: parsed.updatedAt || '',
-          cpResetTimestamp: parsed.cpResetTimestamp || '',
-        };
-      }
+    const parsed = safeReadJsonWithBackup<any>(ADMIN_CP_CATALOG_FILE);
+    if (parsed && typeof parsed === 'object') {
+      const rawCatalog = Array.isArray(parsed.catalog) ? parsed.catalog : [];
+      persistedAdminCPCatalog = {
+        catalog: rawCatalog
+          .filter((c: any) => c && String(c.level || '').toUpperCase() !== 'SMK' && Number(c.grade) !== 13)
+          .map(sanitizeNoSMKServerEntry),
+        activeMasterCP: parsed.activeMasterCP ? sanitizeNoSMKServerEntry(parsed.activeMasterCP) : null,
+        updatedAt: parsed.updatedAt || '',
+        cpResetTimestamp: parsed.cpResetTimestamp || '',
+      };
     }
   } catch (err) {
     console.warn('Could not load persisted admin CP catalog:', err);
@@ -945,16 +967,36 @@ function savePersistedAdminCPCatalog(data: {
   updatedAt: string;
   cpResetTimestamp?: string;
 }) {
+  safeWriteJsonAtomic(ADMIN_CP_CATALOG_FILE, data, false);
+}
+
+let persistedAppPermanentState: {
+  entries: Record<string, string>;
+  updatedAt: string;
+} = {
+  entries: {},
+  updatedAt: '',
+};
+
+function loadPersistedAppPermanentState() {
   try {
-    const dir = path.dirname(ADMIN_CP_CATALOG_FILE);
-    if (!fs.existsSync(dir)) {
-      fs.mkdirSync(dir, { recursive: true });
+    const parsed = safeReadJsonWithBackup<any>(APP_PERMANENT_STATE_FILE);
+    if (parsed && typeof parsed === 'object' && parsed.entries && typeof parsed.entries === 'object') {
+      persistedAppPermanentState = {
+        entries: parsed.entries,
+        updatedAt: parsed.updatedAt || '',
+      };
     }
-    fs.writeFileSync(ADMIN_CP_CATALOG_FILE, JSON.stringify(data), 'utf-8');
   } catch (err) {
-    console.warn('Could not save persisted admin CP catalog:', err);
+    console.warn('Could not load persisted app permanent state:', err);
   }
 }
+
+function savePersistedAppPermanentState() {
+  safeWriteJsonAtomic(APP_PERMANENT_STATE_FILE, persistedAppPermanentState, false);
+}
+
+loadPersistedAppPermanentState();
 
 loadPersistedAdminCPCatalog();
 
@@ -1042,6 +1084,55 @@ app.delete('/api/admin/cp-catalog', (req, res) => {
     });
   } catch (err: any) {
     res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.get('/api/app/state', (req, res) => {
+  res.json({
+    success: true,
+    entries: persistedAppPermanentState.entries || {},
+    updatedAt: persistedAppPermanentState.updatedAt || '',
+    count: Object.keys(persistedAppPermanentState.entries || {}).length,
+  });
+});
+
+app.post('/api/app/state', (req, res) => {
+  try {
+    const { entries, replace = false } = req.body || {};
+    if (!entries || typeof entries !== 'object' || Array.isArray(entries)) {
+      return res.status(400).json({ success: false, error: 'Payload state tidak valid.' });
+    }
+
+    const nextEntries: Record<string, string> = replace
+      ? {}
+      : { ...(persistedAppPermanentState.entries || {}) };
+
+    Object.entries(entries).forEach(([k, v]) => {
+      if (!k || typeof k !== 'string') return;
+      if (v === null || v === undefined) {
+        delete nextEntries[k];
+      } else if (typeof v === 'string') {
+        nextEntries[k] = v;
+      } else {
+        try {
+          nextEntries[k] = JSON.stringify(v);
+        } catch {}
+      }
+    });
+
+    persistedAppPermanentState = {
+      entries: nextEntries,
+      updatedAt: new Date().toISOString(),
+    };
+    savePersistedAppPermanentState();
+
+    return res.json({
+      success: true,
+      count: Object.keys(persistedAppPermanentState.entries).length,
+      updatedAt: persistedAppPermanentState.updatedAt,
+    });
+  } catch (err: any) {
+    return res.status(500).json({ success: false, error: err?.message || 'Gagal menyimpan status permanen aplikasi.' });
   }
 });
 
@@ -3275,6 +3366,24 @@ Keterangan variabel:
   }
 });
 
+// Global Express error middleware so unexpected route errors return clean JSON without crashing
+app.use((err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+  console.warn('Handled Express route error:', err?.message || err);
+  if (res.headersSent) return;
+  res.status(err?.status || 500).json({
+    success: false,
+    error: err?.message || 'Terjadi kendala sementara pada server.',
+  });
+});
+
+process.on('uncaughtException', (err) => {
+  console.warn('Recovered from uncaughtException in server:', err?.message || err);
+});
+
+process.on('unhandledRejection', (reason) => {
+  console.warn('Recovered from unhandledRejection in server:', (reason as any)?.message || reason);
+});
+
 // ==========================================
 // VITE MIDDLEWARE & SERVER STARTUP
 // ==========================================
@@ -3301,6 +3410,9 @@ async function startServer() {
 
     const server = app.listen(PORT, '0.0.0.0', () => {
       console.log(`Server E - Project Guru Digital running on http://localhost:${PORT}`);
+    });
+    server.on('error', (err: any) => {
+      console.warn('HTTP server socket notice:', err?.message || err);
     });
   } catch (err) {
     console.error('Failed to start server:', err);

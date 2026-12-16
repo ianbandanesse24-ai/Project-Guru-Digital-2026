@@ -500,6 +500,243 @@ function compactLocalStorageForQuota(excludeKey?: string): void {
   } catch {}
 }
 
+function isPersistentAppKey(key: string): boolean {
+  if (!key) return false;
+  if (key === 'agk_current_draft' || key.endsWith('_agk_current_draft') || key.startsWith('agk_current_draft_')) {
+    return false;
+  }
+  return (
+    key.startsWith('agk_') ||
+    key.startsWith('kurikulum_custom_format_')
+  );
+}
+
+// ==========================================
+// INDEXEDDB PERMANENT MIRROR & SERVER SYNC
+// ==========================================
+const IDB_NAME = 'agk_permanent_db';
+const IDB_STORE = 'kv_store';
+let idbPromise: Promise<IDBDatabase | null> | null = null;
+const pendingServerEntries = new Map<string, string>();
+let serverPushTimer: ReturnType<typeof setTimeout> | null = null;
+let isHydratingFromServer = false;
+
+function openPermanentIDB(): Promise<IDBDatabase | null> {
+  if (typeof window === 'undefined' || !('indexedDB' in window)) {
+    return Promise.resolve(null);
+  }
+  if (idbPromise) return idbPromise;
+
+  idbPromise = new Promise((resolve) => {
+    try {
+      const req = window.indexedDB.open(IDB_NAME, 1);
+      req.onupgradeneeded = () => {
+        try {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) {
+            db.createObjectStore(IDB_STORE);
+          }
+        } catch {
+          // ignore upgrade issues
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve(null);
+    } catch {
+      resolve(null);
+    }
+  });
+  return idbPromise;
+}
+
+async function idbSetEntry(key: string, serialized: string): Promise<void> {
+  try {
+    const db = await openPermanentIDB();
+    if (!db) return;
+    await new Promise<void>((resolve) => {
+      try {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put(serialized, key);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      } catch {
+        resolve();
+      }
+    });
+  } catch {
+    // ignore IDB write error
+  }
+}
+
+async function idbGetAllEntries(): Promise<Record<string, string>> {
+  try {
+    const db = await openPermanentIDB();
+    if (!db) return {};
+    return await new Promise<Record<string, string>>((resolve) => {
+      try {
+        const tx = db.transaction(IDB_STORE, 'readonly');
+        const store = tx.objectStore(IDB_STORE);
+        const result: Record<string, string> = {};
+        const req = store.openCursor();
+        req.onsuccess = () => {
+          const cursor = req.result;
+          if (cursor) {
+            if (typeof cursor.key === 'string' && typeof cursor.value === 'string') {
+              result[cursor.key] = cursor.value;
+            }
+            cursor.continue();
+          } else {
+            resolve(result);
+          }
+        };
+        req.onerror = () => resolve({});
+      } catch {
+        resolve({});
+      }
+    });
+  } catch {
+    return {};
+  }
+}
+
+function collectAllLocalPersistentEntries(): Record<string, string> {
+  const entries: Record<string, string> = {};
+  if (isStorageAvailable()) {
+    try {
+      for (let i = 0; i < window.localStorage.length; i++) {
+        const k = window.localStorage.key(i);
+        if (!k || !isPersistentAppKey(k)) continue;
+        const val = window.localStorage.getItem(k);
+        if (typeof val === 'string') {
+          entries[k] = val;
+        }
+      }
+    } catch {
+      // ignore localStorage read issues
+    }
+  }
+  inMemoryStorage.forEach((v, k) => {
+    if (isPersistentAppKey(k) && !entries[k]) {
+      entries[k] = v;
+    }
+  });
+  return entries;
+}
+
+function scheduleServerPermanentFlush(): void {
+  if (typeof window === 'undefined' || isHydratingFromServer) return;
+  if (serverPushTimer) {
+    clearTimeout(serverPushTimer);
+  }
+  serverPushTimer = setTimeout(() => {
+    serverPushTimer = null;
+    void flushPendingServerEntries();
+  }, 900);
+}
+
+async function flushPendingServerEntries(): Promise<void> {
+  if (typeof window === 'undefined' || pendingServerEntries.size === 0) return;
+  const payload: Record<string, string> = {};
+  pendingServerEntries.forEach((val, key) => {
+    payload[key] = val;
+  });
+  pendingServerEntries.clear();
+
+  try {
+    const res = await fetch('/api/app/state', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ entries: payload }),
+      keepalive: true,
+    });
+    if (!res.ok) {
+      // Re-queue on failure so data is not lost
+      Object.entries(payload).forEach(([k, v]) => {
+        if (!pendingServerEntries.has(k)) pendingServerEntries.set(k, v);
+      });
+    }
+  } catch {
+    Object.entries(payload).forEach(([k, v]) => {
+      if (!pendingServerEntries.has(k)) pendingServerEntries.set(k, v);
+    });
+  }
+}
+
+function queuePermanentMirrorSave(key: string, serialized: string): void {
+  if (!isPersistentAppKey(key)) return;
+  void idbSetEntry(key, serialized);
+  if (!isHydratingFromServer) {
+    pendingServerEntries.set(key, serialized);
+    scheduleServerPermanentFlush();
+  }
+}
+
+function isPlainObjectRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function repairLoadedValue<T>(parsed: unknown, defaultValue: T): { value: T; repaired: boolean } {
+  if (Array.isArray(defaultValue)) {
+    if (!Array.isArray(parsed)) {
+      return { value: defaultValue, repaired: true };
+    }
+    return { value: parsed as unknown as T, repaired: false };
+  }
+
+  if (isPlainObjectRecord(defaultValue)) {
+    if (!isPlainObjectRecord(parsed)) {
+      return { value: defaultValue, repaired: true };
+    }
+    let mutated = false;
+    const merged: Record<string, unknown> = { ...parsed };
+    Object.keys(defaultValue).forEach((prop) => {
+      const defPropVal = (defaultValue as Record<string, unknown>)[prop];
+      const curPropVal = merged[prop];
+      if (curPropVal === undefined || curPropVal === null) {
+        merged[prop] = defPropVal;
+        mutated = true;
+      } else if (Array.isArray(defPropVal) && !Array.isArray(curPropVal)) {
+        merged[prop] = defPropVal;
+        mutated = true;
+      } else if (isPlainObjectRecord(defPropVal) && !isPlainObjectRecord(curPropVal)) {
+        merged[prop] = defPropVal;
+        mutated = true;
+      } else if (isPlainObjectRecord(defPropVal) && isPlainObjectRecord(curPropVal)) {
+        const nestedMerged: Record<string, unknown> = { ...curPropVal };
+        let nestedMutated = false;
+        Object.keys(defPropVal).forEach((subProp) => {
+          const subDef = defPropVal[subProp];
+          const subCur = nestedMerged[subProp];
+          if (subCur === undefined || subCur === null || (Array.isArray(subDef) && !Array.isArray(subCur))) {
+            nestedMerged[subProp] = subDef;
+            nestedMutated = true;
+          }
+        });
+        if (nestedMutated) {
+          merged[prop] = nestedMerged;
+          mutated = true;
+        }
+      }
+    });
+    return { value: (mutated ? merged : parsed) as T, repaired: mutated };
+  }
+
+  if (typeof defaultValue === 'string' && typeof parsed !== 'string') {
+    return { value: (parsed == null ? defaultValue : String(parsed)) as unknown as T, repaired: true };
+  }
+  if (typeof defaultValue === 'number' && (typeof parsed !== 'number' || Number.isNaN(parsed))) {
+    return { value: defaultValue, repaired: true };
+  }
+  if (typeof defaultValue === 'boolean' && typeof parsed !== 'boolean') {
+    return { value: Boolean(parsed) as unknown as T, repaired: true };
+  }
+
+  if (parsed === undefined || (parsed === null && defaultValue !== null)) {
+    return { value: defaultValue, repaired: true };
+  }
+  return { value: parsed as T, repaired: false };
+}
+
 function safeSetLocalItem(key: string, serialized: string): boolean {
   if (!isStorageAvailable()) {
     inMemoryStorage.set(key, serialized);
@@ -534,12 +771,14 @@ export function loadFromStorage<T>(key: string, defaultValue: T): T {
   try {
     const cachedSession = volatileLargePayloadCache.get(key);
     if (cachedSession) {
-      return JSON.parse(cachedSession) as T;
+      const parsed = JSON.parse(cachedSession);
+      return repairLoadedValue(parsed, defaultValue).value;
     }
 
     const memRaw = inMemoryStorage.get(key);
     if (memRaw) {
-      return JSON.parse(memRaw) as T;
+      const parsed = JSON.parse(memRaw);
+      return repairLoadedValue(parsed, defaultValue).value;
     }
 
     if (isStorageAvailable()) {
@@ -549,14 +788,29 @@ export function loadFromStorage<T>(key: string, defaultValue: T): T {
         safeSetLocalItem(key, serializedDefault);
         return defaultValue;
       }
-      return JSON.parse(raw) as T;
+      const parsed = JSON.parse(raw);
+      const { value, repaired } = repairLoadedValue(parsed, defaultValue);
+      if (repaired) {
+        try {
+          safeSetLocalItem(key, JSON.stringify(value));
+        } catch {
+          // ignore repair write-back issues
+        }
+      }
+      return value;
     } else {
       const serializedDefault = JSON.stringify(defaultValue);
       inMemoryStorage.set(key, serializedDefault);
       return defaultValue;
     }
   } catch (err) {
-    console.warn(`Fallback default for key ${key}:`, err);
+    console.warn(`Auto-recovered corrupt storage key ${key}:`, err);
+    try {
+      const serializedDefault = JSON.stringify(defaultValue);
+      safeSetLocalItem(key, serializedDefault);
+    } catch {
+      // ignore
+    }
     return defaultValue;
   }
 }
@@ -583,6 +837,7 @@ export function saveToStorage<T>(key: string, value: T): void {
     }
 
     safeSetLocalItem(key, jsonVal);
+    queuePermanentMirrorSave(key, jsonVal);
 
     if (key !== KEYS.CURRENT_USER && key !== KEYS.SUPABASE_CONFIG) {
       setTimeout(() => {
@@ -6581,5 +6836,175 @@ export class StorageService {
         this.setActiveMasterCP(masterCP, userId, true);
       }
     }
+  }
+
+  // ==========================================
+  // PERMANENT SERVER + INDEXEDDB SNAPSHOT & AUTO-RECOVERY
+  // ==========================================
+  static compactAndRecoverStorage(): { repairedCount: number; compactedCount: number } {
+    let repairedCount = 0;
+    let compactedCount = 0;
+    compactLocalStorageForQuota();
+
+    if (isStorageAvailable()) {
+      try {
+        const keysSnapshot: string[] = [];
+        for (let i = 0; i < window.localStorage.length; i++) {
+          const k = window.localStorage.key(i);
+          if (k) keysSnapshot.push(k);
+        }
+
+        keysSnapshot.forEach((k) => {
+          if (!isPersistentAppKey(k)) return;
+          const raw = window.localStorage.getItem(k);
+          if (!raw) return;
+          try {
+            const parsed = JSON.parse(raw);
+            const sanitized = sanitizeStorageValueForQuota(k, parsed);
+            const nextJson = JSON.stringify(sanitized);
+            if (nextJson.length < raw.length - 512) {
+              safeSetLocalItem(k, nextJson);
+              compactedCount++;
+            }
+          } catch {
+            // Corrupt JSON found -> try reading clean fallback or remove so default value can hydrate cleanly
+            try {
+              window.localStorage.removeItem(k);
+              repairedCount++;
+            } catch {
+              // ignore
+            }
+          }
+        });
+      } catch {
+        // ignore
+      }
+    }
+
+    return { repairedCount, compactedCount };
+  }
+
+  static async pushPermanentStateToServer(immediate = false): Promise<boolean> {
+    if (typeof window === 'undefined') return false;
+    try {
+      const localEntries = collectAllLocalPersistentEntries();
+      if (Object.keys(localEntries).length === 0) return false;
+
+      // Mirror everything into IndexedDB as well
+      Object.entries(localEntries).forEach(([k, v]) => {
+        void idbSetEntry(k, v);
+      });
+
+      if (!immediate && pendingServerEntries.size > 0) {
+        await flushPendingServerEntries();
+        return true;
+      }
+
+      const res = await fetch('/api/app/state', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ entries: localEntries }),
+        keepalive: true,
+      });
+      return res.ok;
+    } catch {
+      return false;
+    }
+  }
+
+  static async hydratePermanentStateFromServer(): Promise<number> {
+    if (typeof window === 'undefined') return 0;
+    let restoredCount = 0;
+    isHydratingFromServer = true;
+    try {
+      // 1. Restore from IndexedDB first for any key missing in localStorage (offline resilience)
+      const idbEntries = await idbGetAllEntries();
+      Object.entries(idbEntries).forEach(([k, v]) => {
+        if (!isPersistentAppKey(k) || typeof v !== 'string') return;
+        const existing = isStorageAvailable() ? window.localStorage.getItem(k) : inMemoryStorage.get(k);
+        if (!existing) {
+          try {
+            JSON.parse(v);
+            safeSetLocalItem(k, v);
+            restoredCount++;
+          } catch {
+            // ignore invalid JSON entry in IDB
+          }
+        }
+      });
+
+      // 2. Pull permanent server snapshot from .data/app-permanent-state.json
+      const res = await fetch('/api/app/state', { method: 'GET' });
+      if (res.ok) {
+        const data = await res.json();
+        const serverEntries = (data?.entries && typeof data.entries === 'object')
+          ? (data.entries as Record<string, string>)
+          : {};
+        const serverKeys = Object.keys(serverEntries);
+
+        if (serverKeys.length > 0) {
+          serverKeys.forEach((k) => {
+            if (!isPersistentAppKey(k)) return;
+            const serverVal = serverEntries[k];
+            if (typeof serverVal !== 'string' || !serverVal.trim()) return;
+            try {
+              const parsedServer = JSON.parse(serverVal);
+              const existingRaw = isStorageAvailable()
+                ? window.localStorage.getItem(k)
+                : inMemoryStorage.get(k);
+
+              // Do not overwrite non-empty local active session if already populated, unless local is missing/empty
+              const shouldRestore =
+                !existingRaw ||
+                existingRaw === '[]' ||
+                existingRaw === '{}' ||
+                existingRaw === 'null';
+
+              if (shouldRestore) {
+                const sanitized = sanitizeStorageValueForQuota(k, parsedServer);
+                const serialized = JSON.stringify(sanitized);
+                safeSetLocalItem(k, serialized);
+                void idbSetEntry(k, serialized);
+                restoredCount++;
+              }
+            } catch {
+              // skip invalid server entry
+            }
+          });
+        }
+
+        // 3. Push any local keys that server does not have yet (so initial snapshot is saved permanently on server)
+        const localEntries = collectAllLocalPersistentEntries();
+        const missingOnServer: Record<string, string> = {};
+        Object.entries(localEntries).forEach(([k, v]) => {
+          if (!serverEntries[k]) {
+            missingOnServer[k] = v;
+          }
+          void idbSetEntry(k, v);
+        });
+        if (Object.keys(missingOnServer).length > 0) {
+          void fetch('/api/app/state', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ entries: missingOnServer }),
+          }).catch(() => {});
+        }
+      }
+
+      if (restoredCount > 0) {
+        storageListeners.forEach((fn) => {
+          try {
+            fn('agk_permanent_hydrated');
+          } catch {
+            // ignore
+          }
+        });
+      }
+    } catch {
+      // offline fallback gracefully ignored
+    } finally {
+      isHydratingFromServer = false;
+    }
+    return restoredCount;
   }
 }

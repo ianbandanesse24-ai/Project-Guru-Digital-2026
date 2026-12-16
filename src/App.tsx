@@ -135,8 +135,20 @@ export default function App() {
     } catch {}
   }, []);
 
-  // Dual Cloud Auto-Sync Runner & Official CP BSKAP 046/2025 + 020/2026 Auto-Hydration
+  // Dual Cloud Auto-Sync Runner, Permanent App State Hydration, & Official CP BSKAP Auto-Hydration
   useEffect(() => {
+    // Pulihkan snapshot permanen dari server & IndexedDB jika cache browser sempat dibersihkan
+    void StorageService.hydratePermanentStateFromServer().then((restored) => {
+      if (restored > 0) {
+        const refreshedUser = StorageService.getCurrentUser();
+        if (refreshedUser) setCurrentUser(refreshedUser);
+        setSchoolProfile(StorageService.getSchoolProfile());
+        setTheme(StorageService.getTheme());
+        setNotifications(StorageService.getNotifications());
+        setTokenQuota(StorageService.getTokenQuotaStatus(refreshedUser));
+      }
+    });
+
     // Sinkronkan otomatis seluruh mata pelajaran resmi CP BSKAP No. 046/2025 & No. 020/2026 ke seluruh aplikasi
     StorageService.ensureOfficialCP046And020Synced();
     // Inisialisasi sinkronisasi otomatis dual cloud (Supabase & GitHub)
@@ -151,12 +163,31 @@ export default function App() {
     const handleFocusPull = () => {
       pullLatestAdminCP();
     };
+    const handleFlushPermanent = () => {
+      void StorageService.pushPermanentStateToServer(true);
+    };
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') {
+        handleFlushPermanent();
+      }
+    };
+
     window.addEventListener('focus', handleFocusPull);
+    window.addEventListener('pagehide', handleFlushPermanent);
+    window.addEventListener('beforeunload', handleFlushPermanent);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
     const adminSyncInterval = setInterval(pullLatestAdminCP, 30000);
+    const permanentPushInterval = setInterval(() => {
+      void StorageService.pushPermanentStateToServer(false);
+    }, 60000);
 
     return () => {
       window.removeEventListener('focus', handleFocusPull);
+      window.removeEventListener('pagehide', handleFlushPermanent);
+      window.removeEventListener('beforeunload', handleFlushPermanent);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       clearInterval(adminSyncInterval);
+      clearInterval(permanentPushInterval);
     };
   }, []);
 

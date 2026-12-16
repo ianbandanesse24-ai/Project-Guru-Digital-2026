@@ -1,5 +1,6 @@
 import React, { Component, type ErrorInfo, type ReactNode } from 'react';
 import { RefreshCw, Home, ShieldAlert } from 'lucide-react';
+import { StorageService } from '../lib/storage';
 
 export interface ErrorBoundaryProps {
   children: ReactNode;
@@ -11,19 +12,23 @@ export interface ErrorBoundaryState {
   hasError: boolean;
   error: Error | null;
   errorInfo: ErrorInfo | null;
+  autoRecoveredCount: number;
 }
 
 export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
+  private recoveryTimer: ReturnType<typeof setTimeout> | null = null;
+
   constructor(props: ErrorBoundaryProps) {
     super(props);
     this.state = {
       hasError: false,
       error: null,
       errorInfo: null,
+      autoRecoveredCount: 0,
     };
   }
 
-  public static getDerivedStateFromError(error: Error): ErrorBoundaryState {
+  public static getDerivedStateFromError(error: Error): Partial<ErrorBoundaryState> {
     return {
       hasError: true,
       error,
@@ -32,15 +37,47 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   }
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo): void {
-    console.error('Uncaught error in React Component:', error, errorInfo);
+    console.warn('Auto-recovering React component error:', error, errorInfo);
+    try {
+      StorageService.compactAndRecoverStorage();
+    } catch {
+      // ignore storage compaction failure
+    }
+
+    if (this.state.autoRecoveredCount < 1) {
+      if (this.recoveryTimer) clearTimeout(this.recoveryTimer);
+      this.recoveryTimer = setTimeout(() => {
+        this.setState((prev) => ({
+          hasError: false,
+          error: null,
+          errorInfo: null,
+          autoRecoveredCount: prev.autoRecoveredCount + 1,
+        }));
+      }, 60);
+      return;
+    }
+
     this.setState({
       error,
       errorInfo,
     });
   }
 
+  public componentWillUnmount(): void {
+    if (this.recoveryTimer) {
+      clearTimeout(this.recoveryTimer);
+      this.recoveryTimer = null;
+    }
+  }
+
   private handleReload = (): void => {
-    this.setState({ hasError: false, error: null, errorInfo: null });
+    try {
+      StorageService.compactAndRecoverStorage();
+      void StorageService.pushPermanentStateToServer(true);
+    } catch {
+      // ignore
+    }
+    this.setState({ hasError: false, error: null, errorInfo: null, autoRecoveredCount: 0 });
     if (this.props.onReset) {
       this.props.onReset();
     } else {
@@ -49,7 +86,12 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   };
 
   private handleGoHome = (): void => {
-    this.setState({ hasError: false, error: null, errorInfo: null });
+    try {
+      StorageService.compactAndRecoverStorage();
+    } catch {
+      // ignore
+    }
+    this.setState({ hasError: false, error: null, errorInfo: null, autoRecoveredCount: 0 });
     try {
       window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     } catch {
@@ -59,6 +101,14 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 
   public render(): ReactNode {
     if (this.state.hasError) {
+      if (this.state.autoRecoveredCount < 1) {
+        return (
+          <div className="min-h-[240px] w-full flex items-center justify-center p-6">
+            <div className="text-xs font-medium text-[var(--app-text-muted)]">Memulihkan tampilan dan data secara otomatis...</div>
+          </div>
+        );
+      }
+
       return (
         <div className="min-h-[400px] w-full flex items-center justify-center p-6 bg-[var(--app-surface-muted)] rounded-2xl border border-[var(--app-border)] my-6">
           <div className="max-w-xl w-full bg-[var(--app-surface)] border border-[var(--app-border)] shadow-xl rounded-2xl p-6 sm:p-8 text-center">
@@ -87,7 +137,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                 className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#2B4D5F] hover:bg-[#1F3A48] text-white font-semibold text-sm transition-all shadow-xs flex items-center justify-center gap-2"
               >
                 <RefreshCw className="w-4 h-4" />
-                Muat Ulang Halaman
+                Pulihkan Data &amp; Muat Ulang
               </button>
 
               <button
