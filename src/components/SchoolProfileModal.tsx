@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { School, X, Save, CheckCircle2 } from 'lucide-react';
+import { School, X, Save, CheckCircle2, Lock } from 'lucide-react';
 import { SchoolProfile, StorageService } from '../lib/storage';
 import {
   AgamaIslamCPUploadModal,
@@ -18,19 +18,31 @@ export const SchoolProfileModal: React.FC<SchoolProfileModalProps> = ({
   onClose,
   onSaved,
 }) => {
+  const isAdmin = StorageService.isAdminAccount();
   const [profile, setProfile] = useState<SchoolProfile>(() => StorageService.getSchoolProfile());
   const [savedSuccess, setSavedSuccess] = useState(false);
   const [autoSavedTime, setAutoSavedTime] = useState<string | null>(null);
+  const [lockMessage, setLockMessage] = useState<string | null>(null);
   const [showAgamaIslamCPModal, setShowAgamaIslamCPModal] = useState(false);
-  const isInitialMount = useRef(true);
+  const lastPersistedRef = useRef<string>('');
 
-  // Auto-save on change with 600ms debounce
+  // Refresh latest profile whenever modal opens without triggering an immediate auto-save
   useEffect(() => {
-    if (isInitialMount.current) {
-      isInitialMount.current = false;
+    if (!isOpen) return;
+    const fresh = StorageService.getSchoolProfile();
+    lastPersistedRef.current = JSON.stringify(fresh);
+    setProfile(fresh);
+  }, [isOpen]);
+
+  // Auto-save only when modal is open and profile actually changed
+  useEffect(() => {
+    if (!isOpen) return;
+    const serialized = JSON.stringify(profile);
+    if (!lastPersistedRef.current || serialized === lastPersistedRef.current) {
       return;
     }
     const timer = setTimeout(() => {
+      lastPersistedRef.current = serialized;
       StorageService.saveSchoolProfile(profile);
       const now = new Date();
       setAutoSavedTime(`${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}`);
@@ -38,12 +50,18 @@ export const SchoolProfileModal: React.FC<SchoolProfileModalProps> = ({
     }, 600);
 
     return () => clearTimeout(timer);
-  }, [profile]);
+  }, [profile, isOpen]);
 
   if (!isOpen) return null;
 
+  const showLockError = (msg: string) => {
+    setLockMessage(msg);
+    setTimeout(() => setLockMessage(null), 4000);
+  };
+
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
+    lastPersistedRef.current = JSON.stringify(profile);
     StorageService.saveSchoolProfile(profile);
     setSavedSuccess(true);
     setTimeout(() => {
@@ -84,6 +102,12 @@ export const SchoolProfileModal: React.FC<SchoolProfileModalProps> = ({
             <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-lg flex items-center space-x-2">
               <CheckCircle2 className="w-4 h-4 text-emerald-600" />
               <span>Profil sekolah & kop dokumen berhasil disimpan otomatis!</span>
+            </div>
+          )}
+          {lockMessage && (
+            <div className="p-3 bg-rose-50 border border-rose-200 text-rose-800 rounded-lg flex items-center space-x-2">
+              <Lock className="w-4 h-4 text-rose-600 shrink-0" />
+              <span>{lockMessage}</span>
             </div>
           )}
 
@@ -164,6 +188,10 @@ export const SchoolProfileModal: React.FC<SchoolProfileModalProps> = ({
                   value={profile.subject || 'Fisika'}
                   onChange={(e) => {
                     const val = e.target.value;
+                    if (!isAdmin && StorageService.isSubjectLockedForTeacher(val)) {
+                      showLockError('Kuota maksimal 2 mata pelajaran sudah aktif untuk akun pengguna biasa. Hanya Admin Utama yang bebas mengganti.');
+                      return;
+                    }
                     const wasAgama = isAgamaIslamSubject(profile.subject);
                     setProfile({ ...profile, subject: val });
                     if (isAgamaIslamSubject(val) && !wasAgama) {
@@ -197,15 +225,25 @@ export const SchoolProfileModal: React.FC<SchoolProfileModalProps> = ({
                   value={profile.level || 'SMA'}
                   onChange={(e) => {
                     const newLvl = e.target.value as any;
+                    if (!isAdmin && StorageService.isLevelLockedForTeacher(newLvl)) {
+                      showLockError('Jenjang sekolah selain jenjang aktif terkunci bagi pengguna biasa. Hanya Admin Utama yang dapat mengubah.');
+                      return;
+                    }
                     const defaultGrade = newLvl === 'SD' ? 4 : newLvl === 'SMP' ? 7 : 10;
                     const defaultPhase = newLvl === 'SD' ? 'Fase B' : newLvl === 'SMP' ? 'Fase D' : 'Fase E';
                     setProfile({ ...profile, level: newLvl, grade: defaultGrade, phase: defaultPhase });
                   }}
                   className="saas-input w-full"
                 >
-                  <option value="SD">SD (Sekolah Dasar)</option>
-                  <option value="SMP">SMP (Menengah Pertama)</option>
-                  <option value="SMA">SMA (Menengah Atas)</option>
+                  <option value="SD" disabled={!isAdmin && StorageService.isLevelLockedForTeacher('SD')}>
+                    SD (Sekolah Dasar) {!isAdmin && StorageService.isLevelLockedForTeacher('SD') ? '(Terkunci)' : ''}
+                  </option>
+                  <option value="SMP" disabled={!isAdmin && StorageService.isLevelLockedForTeacher('SMP')}>
+                    SMP (Menengah Pertama) {!isAdmin && StorageService.isLevelLockedForTeacher('SMP') ? '(Terkunci)' : ''}
+                  </option>
+                  <option value="SMA" disabled={!isAdmin && StorageService.isLevelLockedForTeacher('SMA')}>
+                    SMA (Menengah Atas) {!isAdmin && StorageService.isLevelLockedForTeacher('SMA') ? '(Terkunci)' : ''}
+                  </option>
                 </select>
               </div>
             </div>
@@ -217,6 +255,10 @@ export const SchoolProfileModal: React.FC<SchoolProfileModalProps> = ({
                   value={profile.grade || 10}
                   onChange={(e) => {
                     const g = Number(e.target.value);
+                    if (!isAdmin && StorageService.isGradeLockedForTeacher(g)) {
+                      showLockError(`Kelas selain Kelas ${StorageService.getLockedGrade()} terkunci bagi pengguna biasa. Hanya Admin Utama yang dapat membuka.`);
+                      return;
+                    }
                     const lvl = profile.level || 'SMA';
                     let ph = 'Fase E';
                     if (lvl === 'SD') ph = g <= 2 ? 'Fase A' : g <= 4 ? 'Fase B' : 'Fase C';
@@ -231,11 +273,14 @@ export const SchoolProfileModal: React.FC<SchoolProfileModalProps> = ({
                     : profile.level === 'SMP'
                     ? [7, 8, 9]
                     : [10, 11, 12]
-                  ).map((g) => (
-                    <option key={g} value={g}>
-                      Kelas {g}
-                    </option>
-                  ))}
+                  ).map((g) => {
+                    const gLocked = !isAdmin && StorageService.isGradeLockedForTeacher(g);
+                    return (
+                      <option key={g} value={g} disabled={gLocked}>
+                        Kelas {g} {gLocked ? '(Terkunci)' : ''}
+                      </option>
+                    );
+                  })}
                 </select>
               </div>
               <div>
@@ -243,8 +288,9 @@ export const SchoolProfileModal: React.FC<SchoolProfileModalProps> = ({
                 <input
                   type="text"
                   value={profile.phase || 'Fase E'}
+                  disabled={!isAdmin && StorageService.isGradeLockActive()}
                   onChange={(e) => setProfile({ ...profile, phase: e.target.value })}
-                  className="saas-input w-full font-semibold"
+                  className={`saas-input w-full font-semibold ${!isAdmin && StorageService.isGradeLockActive() ? 'opacity-60 cursor-not-allowed' : ''}`}
                   placeholder="Contoh: Fase E, Fase F..."
                 />
               </div>

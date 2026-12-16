@@ -394,14 +394,131 @@ export const INITIAL_ACCESS_LOGS: AccessLog[] = [];
 type StorageChangeListener = (key: string) => void;
 const storageListeners: StorageChangeListener[] = [];
 
-// In-memory fallback map for non-browser / server environments
+// In-memory fallback map & large-payload session cache so localStorage quota exhaustion never crashes the app
 const inMemoryStorage = new Map<string, string>();
+const volatileLargePayloadCache = new Map<string, string>();
 
 function isStorageAvailable(): boolean {
   try {
     return typeof window !== 'undefined' && typeof window.localStorage !== 'undefined' && window.localStorage !== null;
   } catch {
     return false;
+  }
+}
+
+function stripLargeBlobsDeep<T>(val: T): T {
+  if (!val || typeof val !== 'object') return val;
+  if (Array.isArray(val)) {
+    return val.map((item) => stripLargeBlobsDeep(item)) as unknown as T;
+  }
+  const obj = val as Record<string, any>;
+  let mutated = false;
+  const clone: Record<string, any> = { ...obj };
+  const blobFields = ['base64Data', 'base64', 'fileBase64', 'previewUrl'];
+  blobFields.forEach((field) => {
+    if (typeof clone[field] === 'string' && clone[field].length > 16384) {
+      delete clone[field];
+      mutated = true;
+    }
+  });
+  Object.keys(clone).forEach((k) => {
+    const child = clone[k];
+    if (child && typeof child === 'object') {
+      const strippedChild = stripLargeBlobsDeep(child);
+      if (strippedChild !== child) {
+        clone[k] = strippedChild;
+        mutated = true;
+      }
+    }
+  });
+  return (mutated ? clone : val) as T;
+}
+
+function sanitizeStorageValueForQuota<T>(key: string, value: T): T {
+  if (!value || typeof value !== 'object') return value;
+
+  // Strip heavy base64 / previewUrl blobs from known large keys before persisting to 5MB localStorage
+  if (
+    key === KEYS.KALENDER_PENDIDIKAN ||
+    key.startsWith(`${KEYS.KALENDER_PENDIDIKAN}_`) ||
+    key.startsWith('kurikulum_custom_format_') ||
+    key === KEYS.ACTIVE_MASTER_CP ||
+    key.startsWith(`${KEYS.ACTIVE_MASTER_CP}_`)
+  ) {
+    return stripLargeBlobsDeep(value);
+  }
+
+  // Cap access logs so they never bloat localStorage
+  if ((key === KEYS.ACCESS_LOGS || key.startsWith(`${KEYS.ACCESS_LOGS}_`)) && Array.isArray(value)) {
+    return value.slice(0, 80) as unknown as T;
+  }
+
+  return stripLargeBlobsDeep(value);
+}
+
+function compactLocalStorageForQuota(excludeKey?: string): void {
+  if (!isStorageAvailable()) return;
+  try {
+    const allKeys: string[] = [];
+    for (let i = 0; i < window.localStorage.length; i++) {
+      const k = window.localStorage.key(i);
+      if (k) allKeys.push(k);
+    }
+
+    allKeys.forEach((k) => {
+      if (k === excludeKey) return;
+      try {
+        if (k === KEYS.ACCESS_LOGS || k.startsWith(`${KEYS.ACCESS_LOGS}_`)) {
+          window.localStorage.setItem(k, JSON.stringify([]));
+          return;
+        }
+        if (k === 'agk_current_draft' || k.endsWith('_agk_current_draft') || k.startsWith('agk_current_draft_')) {
+          window.localStorage.removeItem(k);
+          return;
+        }
+        const raw = window.localStorage.getItem(k);
+        if (raw && raw.length > 45000) {
+          if (k === KEYS.KALENDER_PENDIDIKAN || k.startsWith(`${KEYS.KALENDER_PENDIDIKAN}_`) || k.startsWith('kurikulum_custom_format_')) {
+            const parsed = JSON.parse(raw);
+            const cleaned = stripLargeBlobsDeep(parsed);
+            if (cleaned && typeof cleaned === 'object' && typeof (cleaned as any).extractedText === 'string' && (cleaned as any).extractedText.length > 25000) {
+              (cleaned as any).extractedText = (cleaned as any).extractedText.slice(0, 25000);
+            }
+            window.localStorage.setItem(k, JSON.stringify(cleaned));
+          } else if (k === KEYS.AI_DOCS || k.startsWith(`${KEYS.AI_DOCS}_`)) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 12) {
+              window.localStorage.setItem(k, JSON.stringify(parsed.slice(0, 12)));
+            }
+          } else if (raw.includes('data:') || raw.includes('base64')) {
+            const parsed = JSON.parse(raw);
+            window.localStorage.setItem(k, JSON.stringify(stripLargeBlobsDeep(parsed)));
+          }
+        }
+      } catch {}
+    });
+  } catch {}
+}
+
+function safeSetLocalItem(key: string, serialized: string): boolean {
+  if (!isStorageAvailable()) {
+    inMemoryStorage.set(key, serialized);
+    return false;
+  }
+  try {
+    window.localStorage.setItem(key, serialized);
+    inMemoryStorage.delete(key);
+    return true;
+  } catch {
+    compactLocalStorageForQuota(key);
+    try {
+      window.localStorage.setItem(key, serialized);
+      inMemoryStorage.delete(key);
+      return true;
+    } catch {
+      inMemoryStorage.set(key, serialized);
+      return false;
+    }
   }
 }
 
@@ -415,60 +532,58 @@ export function addStorageListener(listener: StorageChangeListener): () => void 
 
 export function loadFromStorage<T>(key: string, defaultValue: T): T {
   try {
+    const cachedSession = volatileLargePayloadCache.get(key);
+    if (cachedSession) {
+      return JSON.parse(cachedSession) as T;
+    }
+
+    const memRaw = inMemoryStorage.get(key);
+    if (memRaw) {
+      return JSON.parse(memRaw) as T;
+    }
+
     if (isStorageAvailable()) {
       const raw = window.localStorage.getItem(key);
       if (!raw) {
-        window.localStorage.setItem(key, JSON.stringify(defaultValue));
+        const serializedDefault = JSON.stringify(defaultValue);
+        safeSetLocalItem(key, serializedDefault);
         return defaultValue;
       }
       return JSON.parse(raw) as T;
     } else {
-      const raw = inMemoryStorage.get(key);
-      if (!raw) {
-        inMemoryStorage.set(key, JSON.stringify(defaultValue));
-        return defaultValue;
-      }
-      return JSON.parse(raw) as T;
+      const serializedDefault = JSON.stringify(defaultValue);
+      inMemoryStorage.set(key, serializedDefault);
+      return defaultValue;
     }
   } catch (err) {
-    console.error(`Error loading key ${key}:`, err);
+    console.warn(`Fallback default for key ${key}:`, err);
     return defaultValue;
   }
 }
 
 export function saveToStorage<T>(key: string, value: T): void {
   try {
-    const jsonVal = JSON.stringify(value);
-    const prevVal = isStorageAvailable() ? window.localStorage.getItem(key) : inMemoryStorage.get(key);
+    const fullJsonVal = JSON.stringify(value);
+    const sanitizedForStorage = sanitizeStorageValueForQuota(key, value);
+    const jsonVal = JSON.stringify(sanitizedForStorage);
+
+    // Keep full payload (including any transient attachment) in memory cache for the active session
+    if (fullJsonVal.length > jsonVal.length) {
+      volatileLargePayloadCache.set(key, fullJsonVal);
+    } else {
+      volatileLargePayloadCache.delete(key);
+    }
+
+    const prevVal = isStorageAvailable()
+      ? (window.localStorage.getItem(key) ?? inMemoryStorage.get(key))
+      : inMemoryStorage.get(key);
     // If the data hasn't changed, do not re-write or trigger listener callbacks to prevent infinite update loops
-    if (prevVal === jsonVal) {
+    if (prevVal === jsonVal && !volatileLargePayloadCache.has(key)) {
       return;
     }
-    if (isStorageAvailable()) {
-      try {
-        window.localStorage.setItem(key, jsonVal);
-      } catch (quotaErr) {
-        // Recover cleanly from localStorage quota exhaustion by compacting logs & oversized non-essential caches
-        try {
-          const allKeys: string[] = [];
-          for (let i = 0; i < window.localStorage.length; i++) {
-            const k = window.localStorage.key(i);
-            if (k) allKeys.push(k);
-          }
-          allKeys.forEach((k) => {
-            if (k === KEYS.ACCESS_LOGS || k.startsWith(`${KEYS.ACCESS_LOGS}_`)) {
-              window.localStorage.setItem(k, JSON.stringify([]));
-            }
-          });
-          window.localStorage.setItem(key, jsonVal);
-        } catch {
-          inMemoryStorage.set(key, jsonVal);
-          console.warn(`LocalStorage quota fallback to memory for ${key}:`, quotaErr);
-        }
-      }
-    } else {
-      inMemoryStorage.set(key, jsonVal);
-    }
+
+    safeSetLocalItem(key, jsonVal);
+
     if (key !== KEYS.CURRENT_USER && key !== KEYS.SUPABASE_CONFIG) {
       setTimeout(() => {
         storageListeners.forEach((fn) => {
@@ -481,7 +596,7 @@ export function saveToStorage<T>(key: string, value: T): void {
       }, 0);
     }
   } catch (err) {
-    console.error(`Error saving key ${key}:`, err);
+    console.warn(`Storage save fallback for key ${key}:`, err);
   }
 }
 
@@ -954,28 +1069,30 @@ export class StorageService {
 
       // Clear current user's isolated data
       if (userId) {
-        window.localStorage.setItem(this.getUserScopedKey(KEYS.CLASSES, userId), JSON.stringify([]));
-        window.localStorage.setItem(this.getUserScopedKey(KEYS.STUDENTS, userId), JSON.stringify([]));
-        window.localStorage.setItem(this.getUserScopedKey(KEYS.ATTENDANCE, userId), JSON.stringify([]));
-        window.localStorage.setItem(this.getUserScopedKey(KEYS.SCHEDULE, userId), JSON.stringify([]));
-        window.localStorage.setItem(this.getUserScopedKey(KEYS.AGENDA, userId), JSON.stringify([]));
-        window.localStorage.setItem(this.getUserScopedKey(KEYS.JOURNAL, userId), JSON.stringify([]));
-        window.localStorage.setItem(this.getUserScopedKey(KEYS.HOMEROOM, userId), JSON.stringify([]));
-        window.localStorage.setItem(this.getUserScopedKey(KEYS.DAILY_GRADES, userId), JSON.stringify([]));
-        window.localStorage.setItem(this.getUserScopedKey(KEYS.PTS_GRADES, userId), JSON.stringify([]));
-        window.localStorage.setItem(this.getUserScopedKey(KEYS.PAS_GRADES, userId), JSON.stringify([]));
-        window.localStorage.setItem(this.getUserScopedKey(KEYS.RECAP_GRADES, userId), JSON.stringify([]));
-        window.localStorage.setItem(this.getUserScopedKey(KEYS.GRADES_UNIFIED, userId), JSON.stringify([]));
-        window.localStorage.setItem(this.getUserScopedKey(KEYS.AI_DOCS, userId), JSON.stringify([]));
-        window.localStorage.setItem(this.getUserScopedKey(KEYS.CP_DISTRIBUTIONS, userId), JSON.stringify([]));
-        window.localStorage.setItem(this.getUserScopedKey(KEYS.ACTIVE_MASTER_CP, userId), JSON.stringify(null));
-        window.localStorage.setItem(this.getUserScopedKey(KEYS.FEEDBACKS, userId), JSON.stringify([]));
-        window.localStorage.setItem(this.getUserScopedKey(KEYS.NOTIFICATIONS, userId), JSON.stringify([]));
-        window.localStorage.removeItem(this.getUserScopedKey('agk_current_draft', userId));
+        safeSetLocalItem(this.getUserScopedKey(KEYS.CLASSES, userId), JSON.stringify([]));
+        safeSetLocalItem(this.getUserScopedKey(KEYS.STUDENTS, userId), JSON.stringify([]));
+        safeSetLocalItem(this.getUserScopedKey(KEYS.ATTENDANCE, userId), JSON.stringify([]));
+        safeSetLocalItem(this.getUserScopedKey(KEYS.SCHEDULE, userId), JSON.stringify([]));
+        safeSetLocalItem(this.getUserScopedKey(KEYS.AGENDA, userId), JSON.stringify([]));
+        safeSetLocalItem(this.getUserScopedKey(KEYS.JOURNAL, userId), JSON.stringify([]));
+        safeSetLocalItem(this.getUserScopedKey(KEYS.HOMEROOM, userId), JSON.stringify([]));
+        safeSetLocalItem(this.getUserScopedKey(KEYS.DAILY_GRADES, userId), JSON.stringify([]));
+        safeSetLocalItem(this.getUserScopedKey(KEYS.PTS_GRADES, userId), JSON.stringify([]));
+        safeSetLocalItem(this.getUserScopedKey(KEYS.PAS_GRADES, userId), JSON.stringify([]));
+        safeSetLocalItem(this.getUserScopedKey(KEYS.RECAP_GRADES, userId), JSON.stringify([]));
+        safeSetLocalItem(this.getUserScopedKey(KEYS.GRADES_UNIFIED, userId), JSON.stringify([]));
+        safeSetLocalItem(this.getUserScopedKey(KEYS.AI_DOCS, userId), JSON.stringify([]));
+        safeSetLocalItem(this.getUserScopedKey(KEYS.CP_DISTRIBUTIONS, userId), JSON.stringify([]));
+        safeSetLocalItem(this.getUserScopedKey(KEYS.ACTIVE_MASTER_CP, userId), JSON.stringify(null));
+        safeSetLocalItem(this.getUserScopedKey(KEYS.FEEDBACKS, userId), JSON.stringify([]));
+        safeSetLocalItem(this.getUserScopedKey(KEYS.NOTIFICATIONS, userId), JSON.stringify([]));
+        try {
+          window.localStorage.removeItem(this.getUserScopedKey('agk_current_draft', userId));
+        } catch {}
       }
 
-      window.localStorage.setItem(KEYS.CURRENT_USER, JSON.stringify(currentUser || DEFAULT_ADMIN));
-      window.localStorage.setItem('agk_fresh_clean_v4', 'true');
+      safeSetLocalItem(KEYS.CURRENT_USER, JSON.stringify(currentUser || DEFAULT_ADMIN));
+      safeSetLocalItem('agk_fresh_clean_v4', 'true');
 
       // Notify all listeners
       Object.values(KEYS).forEach((k) => {
@@ -1034,7 +1151,7 @@ export class StorageService {
             }
           }
         } catch {}
-        window.localStorage.setItem(cleanCurriculumKey, 'true');
+        safeSetLocalItem(cleanCurriculumKey, 'true');
       }
     } catch {}
   }
@@ -4191,7 +4308,7 @@ export class StorageService {
         }
       }
       if (kaldikChanged) {
-        this.saveKalenderPendidikan(kaldik, userId);
+        this.saveKalenderPendidikan(kaldik, userId, true);
       }
     }
 
@@ -4290,25 +4407,82 @@ export class StorageService {
   }
 
   /**
+   * Memeriksa apakah akun saat ini (atau userId tertentu) adalah Admin Utama.
+   * Admin Utama bebas dari pembatasan penguncian jenjang, kelas, maupun batas 2 mapel.
+   */
+  static isAdminAccount(userId?: string): boolean {
+    const currentUser = this.getCurrentUser();
+    const users = this.getUsers();
+    const targetUser = userId ? users.find((u) => u.id === userId) || currentUser : currentUser;
+    if (!targetUser) return false;
+    const email = (targetUser.email || '').trim().toLowerCase();
+    return (
+      targetUser.role === 'admin' ||
+      email === DEFAULT_ADMIN.email.toLowerCase() ||
+      email === 'ian.bandanesse24@gmaip.com'
+    );
+  }
+
+  /**
    * Mengambil jenjang sekolah yang terkunci untuk akun guru berdasarkan Profil Guru.
    */
   static getLockedSchoolLevel(userId?: string): SchoolLevel {
     const profile = this.getSchoolProfile(userId);
-    return (profile.level || 'SMA') as SchoolLevel;
+    return (profile.lockedLevel || profile.level || 'SMA') as SchoolLevel;
+  }
+
+  /**
+   * Mengambil tingkat kelas yang terkunci untuk akun guru berdasarkan Profil Guru.
+   */
+  static getLockedGrade(userId?: string): number {
+    const profile = this.getSchoolProfile(userId);
+    const lvl = this.getLockedSchoolLevel(userId);
+    const fallbackGrade = lvl === 'SD' ? 4 : lvl === 'SMP' ? 7 : 10;
+    return Number(profile.lockedGrade || profile.grade || fallbackGrade);
+  }
+
+  /**
+   * Memeriksa apakah status kunci jenjang aktif pada profil pengguna.
+   */
+  static isLevelLockActive(userId?: string): boolean {
+    const profile = this.getSchoolProfile(userId);
+    return profile.isLevelLocked !== false;
+  }
+
+  /**
+   * Memeriksa apakah status kunci tingkat kelas aktif pada profil pengguna.
+   */
+  static isGradeLockActive(userId?: string): boolean {
+    const profile = this.getSchoolProfile(userId);
+    return profile.isGradeLocked !== false;
   }
 
   /**
    * Memeriksa apakah jenjang tertentu terkunci untuk akun guru saat ini.
-   * Tingkat sekolah di luar pilihan Profil Guru akan terkunci (tidak bisa diklik).
+   * Penguncian HANYA berlaku untuk pengguna biasa (tidak pada Admin).
    */
   static isLevelLockedForTeacher(levelToCheck?: string, userId?: string): boolean {
     if (!levelToCheck) return false;
+    if (this.isAdminAccount(userId)) return false;
+    if (!this.isLevelLockActive(userId)) return false;
     const lockedLvl = this.getLockedSchoolLevel(userId);
     return getSchoolLevelGroup(levelToCheck) !== getSchoolLevelGroup(lockedLvl);
   }
 
   /**
-   * Mengambil daftar mata pelajaran yang diizinkan untuk akun guru (Maksimal 2 mapel).
+   * Memeriksa apakah tingkat kelas tertentu terkunci untuk akun guru saat ini.
+   * Penguncian HANYA berlaku untuk pengguna biasa (tidak pada Admin).
+   */
+  static isGradeLockedForTeacher(gradeToCheck?: number | string, userId?: string): boolean {
+    if (gradeToCheck === undefined || gradeToCheck === null || gradeToCheck === '') return false;
+    if (this.isAdminAccount(userId)) return false;
+    if (!this.isGradeLockActive(userId)) return false;
+    const lockedGrade = this.getLockedGrade(userId);
+    return Number(gradeToCheck) !== lockedGrade;
+  }
+
+  /**
+   * Mengambil daftar mata pelajaran yang diizinkan untuk akun guru (Maksimal 2 mapel untuk pengguna biasa; Admin bebas).
    * Acuan utama berasal dari Menu Profil Guru.
    */
   static getTeacherAllowedSubjects(userId?: string): string[] {
@@ -4328,16 +4502,17 @@ export class StorageService {
     addIfValid(profile.subject);
     addIfValid(profile.subject2);
 
-    return result.slice(0, 2);
+    return this.isAdminAccount(userId) ? result : result.slice(0, 2);
   }
 
   /**
    * Memeriksa apakah suatu mata pelajaran terkunci.
-   * Apabila akun guru sudah memilih 2 mapel, maka secara otomatis seluruh mapel lainnya terkunci abu-abu.
+   * Penguncian batas maksimal 2 mapel HANYA berlaku untuk pengguna biasa (tidak pada Admin).
    */
   static isSubjectLockedForTeacher(subjectToCheck?: string, userId?: string): boolean {
     const clean = (subjectToCheck || '').trim();
     if (!clean) return false;
+    if (this.isAdminAccount(userId)) return false;
     const allowed = this.getTeacherAllowedSubjects(userId);
     // Jika belum ada 2 mapel terpilih, mapel baru belum terkunci
     if (allowed.length < 2) {
@@ -4348,14 +4523,15 @@ export class StorageService {
   }
 
   /**
-   * Memperbarui daftar 2 mata pelajaran yang dipilih oleh akun guru.
+   * Memperbarui daftar mata pelajaran yang dipilih oleh akun guru (maksimal 2 mapel untuk pengguna biasa; Admin bebas).
    */
   static setTeacherSelectedSubjects(subjects: string[], userId?: string): string[] {
     const profile = this.getSchoolProfile(userId);
+    const isAdmin = this.isAdminAccount(userId);
     const uniqueSubs: string[] = [];
     subjects.forEach((s) => {
       const clean = (s || '').trim();
-      if (clean && !uniqueSubs.some((u) => isSameSubjectName(u, clean)) && uniqueSubs.length < 2) {
+      if (clean && !uniqueSubs.some((u) => isSameSubjectName(u, clean)) && (isAdmin || uniqueSubs.length < 2)) {
         uniqueSubs.push(clean);
       }
     });
@@ -4370,7 +4546,7 @@ export class StorageService {
       delete profile.subject2;
     }
 
-    this.saveSchoolProfile(profile, userId);
+    this.saveSchoolProfile(profile, userId, true);
     return uniqueSubs;
   }
 
@@ -4683,25 +4859,27 @@ export class StorageService {
             key.endsWith(`_${KEYS.ACTIVE_MASTER_CP}`) ||
             key.startsWith(`${KEYS.ACTIVE_MASTER_CP}_`)
           ) {
-            window.localStorage.setItem(key, JSON.stringify(null));
+            safeSetLocalItem(key, JSON.stringify(null));
           } else if (
             key === KEYS.CP_DISTRIBUTIONS ||
             key.endsWith(`_${KEYS.CP_DISTRIBUTIONS}`) ||
             key.startsWith(`${KEYS.CP_DISTRIBUTIONS}_`)
           ) {
-            window.localStorage.setItem(key, JSON.stringify([]));
+            safeSetLocalItem(key, JSON.stringify([]));
           } else if (
             key === KEYS.CP_REFS ||
             key.endsWith(`_${KEYS.CP_REFS}`) ||
             key.startsWith(`${KEYS.CP_REFS}_`)
           ) {
-            window.localStorage.setItem(key, JSON.stringify([]));
+            safeSetLocalItem(key, JSON.stringify([]));
           } else if (
             key === 'agk_current_draft' ||
             key.endsWith('_agk_current_draft') ||
             key.startsWith('agk_current_draft_')
           ) {
-            window.localStorage.removeItem(key);
+            try {
+              window.localStorage.removeItem(key);
+            } catch {}
           } else if (
             shouldClearProfileSubject &&
             (key === KEYS.SCHOOL_PROFILE ||
@@ -4713,7 +4891,7 @@ export class StorageService {
               if (rawProfile) {
                 const parsedProfile = JSON.parse(rawProfile);
                 if (parsedProfile && typeof parsedProfile === 'object') {
-                  window.localStorage.setItem(
+                  safeSetLocalItem(
                     key,
                     JSON.stringify({
                       ...parsedProfile,
@@ -6370,7 +6548,7 @@ export class StorageService {
     return loadFromStorage<KalenderPendidikanData>(key, DEFAULT_KALENDER_PENDIDIKAN);
   }
 
-  static saveKalenderPendidikan(data: KalenderPendidikanData, userId?: string): void {
+  static saveKalenderPendidikan(data: KalenderPendidikanData, userId?: string, skipProfileSync: boolean = false): void {
     const key = this.getUserScopedKey(KEYS.KALENDER_PENDIDIKAN, userId);
     const yr = (data.tahunAjaran || data.academicYear || '2026/2027').trim();
     const normalizedData: KalenderPendidikanData = {
@@ -6390,17 +6568,17 @@ export class StorageService {
 
     saveToStorage(key, normalizedData);
 
-    if (yr) {
+    if (yr && !skipProfileSync) {
       const profile = this.getSchoolProfile(userId);
       if (profile && profile.academicYear !== yr) {
         profile.academicYear = yr;
-        this.saveSchoolProfile(profile, userId);
+        this.saveSchoolProfile(profile, userId, true);
       }
 
       const masterCP = this.getActiveMasterCP(userId);
       if (masterCP && masterCP.academicYear !== yr) {
         masterCP.academicYear = yr;
-        this.setActiveMasterCP(masterCP, userId);
+        this.setActiveMasterCP(masterCP, userId, true);
       }
     }
   }

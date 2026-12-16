@@ -114,7 +114,7 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
 
   const initialProf = StorageService.getSchoolProfile();
   const initialMaster = StorageService.getActiveMasterCP();
-  const isAdmin = currentUser?.role === 'admin';
+  const isAdmin = StorageService.isAdminAccount();
 
   const [docType, setDocType] = useState<string>(() => {
     let targetDoc = initialDocType.startsWith('ai_') ? initialDocType.replace('ai_', '') : initialDocType;
@@ -634,6 +634,9 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
 
   // Handle grade change and auto-adjust topic
   const handleGradeChange = (newGrade: number) => {
+    if (!isAdmin && StorageService.isGradeLockedForTeacher(newGrade)) {
+      return;
+    }
     setGrade(newGrade);
     setHasManuallyModified(true);
     const targetJp = getProfileJpPerWeek();
@@ -648,6 +651,9 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
 
   // When subject changes, see if a matching distribution plan exists
   const handleSubjectChange = (newSub: string, fromPicker: boolean = false) => {
+    if (!isAdmin && newSub.trim() && StorageService.isSubjectLockedForTeacher(newSub)) {
+      return;
+    }
     const wasAgama = isAgamaIslamSubject(subject);
     setSubject(newSub);
     setHasManuallyModified(true);
@@ -655,8 +661,12 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
     setHoursPerMeeting(targetJp);
     const match = allPlans.find((p) => p.subject.toLowerCase() === newSub.toLowerCase());
     if (match) {
-      setLevel(match.level as EducationLevel);
-      setGrade(Number(match.grade));
+      if (isAdmin || !StorageService.isLevelLockedForTeacher(match.level)) {
+        setLevel(match.level as EducationLevel);
+      }
+      if (isAdmin || !StorageService.isGradeLockedForTeacher(match.grade)) {
+        setGrade(Number(match.grade));
+      }
       const mats = semester === 'Ganjil' ? match.materialsSem1 : match.materialsSem2;
       if (mats && mats.length > 0) {
         setTopic(mats[0].essentialMaterial || mats[0].tpName);
@@ -1545,6 +1555,9 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                   value={level}
                   onChange={(e) => {
                     const newLvl = e.target.value as EducationLevel;
+                    if (!isAdmin && StorageService.isLevelLockedForTeacher(newLvl)) {
+                      return;
+                    }
                     setLevel(newLvl);
                     setHasManuallyModified(true);
                     const nextG = newLvl === 'SD' ? 4 : newLvl === 'SMP' ? 7 : 10;
@@ -1568,9 +1581,15 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                   }}
                   className="saas-input w-full px-2.5 py-1.5 rounded-lg font-semibold text-xs cursor-pointer"
                 >
-                  <option value="SD">SD / MI / Paket A</option>
-                  <option value="SMP">SMP / MTs / Paket B</option>
-                  <option value="SMA">SMA / MA / Paket C</option>
+                  <option value="SD" disabled={!isAdmin && StorageService.isLevelLockedForTeacher('SD')}>
+                    SD / MI / Paket A {!isAdmin && StorageService.isLevelLockedForTeacher('SD') ? '(🔒 Terkunci)' : ''}
+                  </option>
+                  <option value="SMP" disabled={!isAdmin && StorageService.isLevelLockedForTeacher('SMP')}>
+                    SMP / MTs / Paket B {!isAdmin && StorageService.isLevelLockedForTeacher('SMP') ? '(🔒 Terkunci)' : ''}
+                  </option>
+                  <option value="SMA" disabled={!isAdmin && StorageService.isLevelLockedForTeacher('SMA')}>
+                    SMA / MA / Paket C {!isAdmin && StorageService.isLevelLockedForTeacher('SMA') ? '(🔒 Terkunci)' : ''}
+                  </option>
                 </select>
               </div>
 
@@ -1586,11 +1605,14 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                   onChange={(e) => handleGradeChange(Number(e.target.value))}
                   className="saas-input w-full px-2.5 py-1.5 rounded-lg font-semibold text-xs cursor-pointer"
                 >
-                  {availableGrades.map((g) => (
-                    <option key={g} value={g}>
-                      Kelas {g} ({getPhaseName(g, level)})
-                    </option>
-                  ))}
+                  {availableGrades.map((g) => {
+                    const gLocked = !isAdmin && StorageService.isGradeLockedForTeacher(g);
+                    return (
+                      <option key={g} value={g} disabled={gLocked}>
+                        Kelas {g} ({getPhaseName(g, level)}) {gLocked ? '(🔒 Terkunci)' : ''}
+                      </option>
+                    );
+                  })}
                 </select>
               </div>
             </div>
@@ -1623,6 +1645,8 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                   );
                   const agamaEntries = activeEntries.filter((e) => e.slot === 'agama');
 
+                  const isSubLocked = (subName: string) => !isAdmin && StorageService.isSubjectLockedForTeacher(subName);
+
                   return (
                     <select
                       value={
@@ -1640,38 +1664,50 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                         <>
                           {wajibEntries.length > 0 && (
                             <optgroup label={`CP #1 (046/2025) Umum / Wajib (${wajibEntries.length})`}>
-                              {wajibEntries.map((entry) => (
-                                <option key={`ai-w-${entry.subject}`} value={entry.subject}>
-                                  {entry.subject}
-                                </option>
-                              ))}
+                              {wajibEntries.map((entry) => {
+                                const locked = isSubLocked(entry.subject);
+                                return (
+                                  <option key={`ai-w-${entry.subject}`} value={entry.subject} disabled={locked}>
+                                    {entry.subject} {locked ? '(🔒 Terkunci)' : ''}
+                                  </option>
+                                );
+                              })}
                             </optgroup>
                           )}
                           {pilihanEntries.length > 0 && (
                             <optgroup label={`CP #1 (046/2025) Pilihan / Tingkat Lanjut (${pilihanEntries.length})`}>
-                              {pilihanEntries.map((entry) => (
-                                <option key={`ai-p-${entry.subject}`} value={entry.subject}>
-                                  {entry.subject}
-                                </option>
-                              ))}
+                              {pilihanEntries.map((entry) => {
+                                const locked = isSubLocked(entry.subject);
+                                return (
+                                  <option key={`ai-p-${entry.subject}`} value={entry.subject} disabled={locked}>
+                                    {entry.subject} {locked ? '(🔒 Terkunci)' : ''}
+                                  </option>
+                                );
+                              })}
                             </optgroup>
                           )}
                           {agamaEntries.length > 0 && (
                             <optgroup label={`CP #2 (020/2026) Pendidikan Agama (${agamaEntries.length})`}>
-                              {agamaEntries.map((entry) => (
-                                <option key={`ai-a-${entry.subject}`} value={entry.subject}>
-                                  {entry.subject}
-                                </option>
-                              ))}
+                              {agamaEntries.map((entry) => {
+                                const locked = isSubLocked(entry.subject);
+                                return (
+                                  <option key={`ai-a-${entry.subject}`} value={entry.subject} disabled={locked}>
+                                    {entry.subject} {locked ? '(🔒 Terkunci)' : ''}
+                                  </option>
+                                );
+                              })}
                             </optgroup>
                           )}
                         </>
                       ) : levelSubjectOptions.length > 0 ? (
-                        levelSubjectOptions.map((s) => (
-                          <option key={s} value={s}>
-                            {s}
-                          </option>
-                        ))
+                        levelSubjectOptions.map((s) => {
+                          const locked = isSubLocked(s);
+                          return (
+                            <option key={s} value={s} disabled={locked}>
+                              {s} {locked ? '(🔒 Terkunci)' : ''}
+                            </option>
+                          );
+                        })
                       ) : (
                         <option value="" disabled>
                           -- Belum ada CP yang dianalisis untuk {currentLevelShortLabel} --
@@ -1685,8 +1721,9 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                   type="text"
                   value={subject}
                   onChange={(e) => handleSubjectChange(e.target.value)}
+                  disabled={!isAdmin && StorageService.getTeacherAllowedSubjects().length >= 2}
                   placeholder="Contoh: Fisika, Matematika, Pendidikan Agama Islam..."
-                  className="saas-input w-full px-3 py-1.5 rounded-lg font-semibold text-xs"
+                  className={`saas-input w-full px-3 py-1.5 rounded-lg font-semibold text-xs ${!isAdmin && StorageService.getTeacherAllowedSubjects().length >= 2 ? 'opacity-65 cursor-not-allowed' : ''}`}
                 />
                 {bothCPsDir.all.length > 0 && (
                   <div className="pt-1.5 space-y-1.5">
@@ -1729,27 +1766,36 @@ export const AIAssistantView: React.FC<AIAssistantViewProps> = ({ initialDocType
                                   getSchoolLevelGroup(level) === card.group &&
                                   entry.subject.trim().toLowerCase() === subject.trim().toLowerCase();
                                 const isPilihan = entry.categoryTag === 'Pilihan/Tingkat Lanjut';
+                                const targetGrade = Number(entry.grade) || entry.gradesList?.[0] || (card.group === 'SD' ? 4 : card.group === 'SMP' ? 7 : 10);
+                                const isItemLocked =
+                                  !isAdmin &&
+                                  (StorageService.isLevelLockedForTeacher(entry.level) ||
+                                    StorageService.isGradeLockedForTeacher(targetGrade) ||
+                                    StorageService.isSubjectLockedForTeacher(entry.subject));
                                 return (
                                   <button
                                     key={`ai-cp-sub-${card.group}-${entry.subject}-${idx}`}
                                     type="button"
+                                    disabled={isItemLocked}
                                     onClick={() => {
+                                      if (isItemLocked) return;
                                       if (getSchoolLevelGroup(level) !== card.group) {
-                                        const targetGrade = Number(entry.grade) || entry.gradesList?.[0] || (card.group === 'SD' ? 4 : card.group === 'SMP' ? 7 : 10);
                                         setLevel(entry.level as EducationLevel);
                                         setGrade(targetGrade);
                                       }
                                       handleSubjectChange(entry.subject, true);
                                     }}
-                                    className={`px-2 py-0.5 rounded-lg border text-[10px] font-semibold transition cursor-pointer inline-flex items-center gap-1 ${
-                                      isSelected
-                                        ? 'bg-[#2B4D5F] text-white border-[#2B4D5F]'
+                                    className={`px-2 py-0.5 rounded-lg border text-[10px] font-semibold transition inline-flex items-center gap-1 ${
+                                      isItemLocked
+                                        ? 'bg-gray-100 dark:bg-slate-800/60 text-gray-400 border-gray-200 dark:border-slate-700 opacity-50 cursor-not-allowed'
+                                        : isSelected
+                                        ? 'bg-[#2B4D5F] text-white border-[#2B4D5F] cursor-pointer'
                                         : isPilihan
-                                        ? 'bg-[var(--app-peach)] text-[var(--app-peach-ink)] border-[var(--app-peach-border)] hover:opacity-90'
-                                        : 'bg-[var(--app-surface-muted)] text-[var(--app-text)] border-[var(--app-border)] hover:border-[#2B4D5F]/50 hover:text-[#2B4D5F] dark:hover:text-[#7EB3CC]'
+                                        ? 'bg-[var(--app-peach)] text-[var(--app-peach-ink)] border-[var(--app-peach-border)] hover:opacity-90 cursor-pointer'
+                                        : 'bg-[var(--app-surface-muted)] text-[var(--app-text)] border-[var(--app-border)] hover:border-[#2B4D5F]/50 hover:text-[#2B4D5F] dark:hover:text-[#7EB3CC] cursor-pointer'
                                     }`}
                                   >
-                                    <span>{entry.subject}</span>
+                                    <span>{isItemLocked ? `🔒 ${entry.subject}` : entry.subject}</span>
                                     {isPilihan && (
                                       <span className={`text-[8px] px-1 rounded ${isSelected ? 'bg-white/20 text-white' : 'bg-[var(--app-surface)] text-[var(--app-peach-ink)]'}`}>
                                         Pilihan

@@ -27,6 +27,8 @@ import {
   ChevronDown,
   Search,
   Layers,
+  Lock,
+  Unlock,
 } from 'lucide-react';
 import {
   SchoolLevel,
@@ -119,7 +121,7 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
   onNavigate,
 }) => {
   const currentUser = StorageService.getCurrentUser();
-  const isAdmin = currentUser?.role === 'admin';
+  const isAdmin = StorageService.isAdminAccount();
   const masterCP = StorageService.getActiveMasterCP();
   const schoolProfile = StorageService.getSchoolProfile();
 
@@ -295,12 +297,6 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
   const [directoryCategoryFilter, setDirectoryCategoryFilter] = useState<'all' | 'wajib' | 'pilihan'>('all');
   const [directorySearch, setDirectorySearch] = useState('');
   const [showCPDirectory, setShowCPDirectory] = useState(false);
-  const [mappingLevelTab, setMappingLevelTab] = useState<'ALL' | 'SD' | 'SMP' | 'SMA'>('ALL');
-  const [mappingGradeFilter, setMappingGradeFilter] = useState<number | 'ALL'>('ALL');
-  const [mappingSlotFilter, setMappingSlotFilter] = useState<'all' | 'primary' | 'agama'>('all');
-  const [mappingSearch, setMappingSearch] = useState('');
-  const [mappingSelectedGrades, setMappingSelectedGrades] = useState<Record<string, number>>({});
-  const [showLevelMappingPanel, setShowLevelMappingPanel] = useState(true);
   const isSyncingFromSelfRef = React.useRef(false);
   const hasUserEditedRef = React.useRef(false);
 
@@ -325,11 +321,6 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
   const bothCPsDirectory = useMemo(() => {
     return StorageService.getAllSubjectsFromBothCPs();
   }, [level, subject, catalogVersion]);
-
-  // Pemetaan lengkap Mata Pelajaran, BAB & Lingkup Materi Semester 1 & 2 per Tingkatan SD, SMP, SMA
-  const levelCurriculumMapping = useMemo(() => {
-    return StorageService.getCurriculumMappingByLevel();
-  }, [catalogVersion, subject, level, grade]);
 
   const activeCPSubjectMatch = useMemo(() => {
     const clean = subject.trim().toLowerCase();
@@ -536,13 +527,17 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
     }
   };
 
-  const [levelLocked, setLevelLocked] = useState<boolean>(true);
+  const levelLocked = StorageService.isLevelLockActive();
+  const gradeLocked = StorageService.isGradeLockActive();
+  const effectiveLevelLocked = !isAdmin && levelLocked;
+  const effectiveGradeLocked = !isAdmin && gradeLocked;
+  const lockedLvlRef = StorageService.getLockedSchoolLevel();
+  const lockedGrdRef = StorageService.getLockedGrade();
 
   // Level change handler: dahulukan Tingkat Sekolah -> otomatis filter & muat Mata Pelajaran + Bab Sem 1 & 2 dari CP Admin
   const handleLevelChange = (newLevel: SchoolLevel) => {
-    const lockedLvl = StorageService.getLockedSchoolLevel();
-    if (levelLocked && getSchoolLevelGroup(newLevel) !== getSchoolLevelGroup(lockedLvl)) {
-      setSaveToast(`Jenjang selain ${lockedLvl} terkunci sesuai Profil Guru! Klik 'Buka' jika ingin mengubah.`);
+    if (effectiveLevelLocked && getSchoolLevelGroup(newLevel) !== getSchoolLevelGroup(lockedLvlRef)) {
+      setSaveToast(`Jenjang selain ${lockedLvlRef} terkunci bagi pengguna biasa! Hanya Admin Utama yang bebas memilih.`);
       setTimeout(() => setSaveToast(null), 4000);
       return;
     }
@@ -634,6 +629,11 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
 
   // Grade change handler: mengambil Bab & Lingkup Materi Sem 1 & 2 terkalibrasi kelas dari analisis CP Admin
   const handleGradeChange = (newGrade: number) => {
+    if (effectiveGradeLocked && StorageService.isGradeLockedForTeacher(newGrade)) {
+      setSaveToast(`Kelas selain Kelas ${lockedGrdRef} terkunci bagi pengguna biasa! Hanya Admin Utama yang dapat mengubah.`);
+      setTimeout(() => setSaveToast(null), 4000);
+      return;
+    }
     hasUserEditedRef.current = false;
     const newPhase = resolvePhaseByLevelAndGrade(level, newGrade);
     setGrade(newGrade);
@@ -725,17 +725,29 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
     const cleanSub = newSubject.trim();
     if (!cleanSub) return;
 
-    // Aturan maksimal 2 mapel
-    const currentAllowed = StorageService.getTeacherAllowedSubjects();
-    if (currentAllowed.length >= 2 && !currentAllowed.some((s) => isSameSubjectName(s, cleanSub))) {
-      setSaveToast(
-        `Mata pelajaran "${cleanSub}" terkunci! Akun guru ini telah mencapai batas maksimal 2 mapel (${currentAllowed.join(' & ')}).`
-      );
-      setTimeout(() => setSaveToast(null), 4500);
-      return;
-    }
-    if (!currentAllowed.some((s) => isSameSubjectName(s, cleanSub))) {
-      StorageService.setTeacherSelectedSubjects([...currentAllowed, cleanSub]);
+    if (!isAdmin) {
+      if (overrideLevel && StorageService.isLevelLockedForTeacher(overrideLevel)) {
+        setSaveToast(`Jenjang "${overrideLevel}" terkunci bagi pengguna biasa! Hanya Admin Utama yang bebas memilih.`);
+        setTimeout(() => setSaveToast(null), 4500);
+        return;
+      }
+      if (overrideGrade !== undefined && StorageService.isGradeLockedForTeacher(overrideGrade)) {
+        setSaveToast(`Kelas ${overrideGrade} terkunci bagi pengguna biasa! Hanya Admin Utama yang bebas memilih.`);
+        setTimeout(() => setSaveToast(null), 4500);
+        return;
+      }
+      // Aturan maksimal 2 mapel (Khusus pengguna biasa)
+      const currentAllowed = StorageService.getTeacherAllowedSubjects();
+      if (currentAllowed.length >= 2 && !currentAllowed.some((s) => isSameSubjectName(s, cleanSub))) {
+        setSaveToast(
+          `Mata pelajaran "${cleanSub}" terkunci! Akun pengguna biasa ini telah mencapai batas maksimal 2 mapel (${currentAllowed.join(' & ')}).`
+        );
+        setTimeout(() => setSaveToast(null), 4500);
+        return;
+      }
+      if (!currentAllowed.some((s) => isSameSubjectName(s, cleanSub))) {
+        StorageService.setTeacherSelectedSubjects([...currentAllowed, cleanSub]);
+      }
     }
 
     hasUserEditedRef.current = false;
@@ -1653,12 +1665,21 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                     }
                   };
 
+                  const isCardLocked =
+                    effectiveLevelLocked &&
+                    getSchoolLevelGroup(card.primaryLevel) !== getSchoolLevelGroup(lockedLvlRef);
+
                   return (
                     <button
                       key={card.group}
                       type="button"
+                      disabled={isCardLocked}
                       onClick={() => handleLevelChange(card.primaryLevel)}
-                      className={`p-3.5 rounded-xl border transition text-left w-full cursor-pointer flex flex-col justify-between ${getCardTheme(card.group, isActiveTier)}`}
+                      className={`p-3.5 rounded-xl border transition text-left w-full flex flex-col justify-between ${
+                        isCardLocked
+                          ? 'bg-gray-100 dark:bg-slate-800/60 border-gray-200 dark:border-slate-700 text-gray-400 opacity-50 cursor-not-allowed'
+                          : `cursor-pointer ${getCardTheme(card.group, isActiveTier)}`
+                      }`}
                     >
                       <div>
                         <div className="flex items-center justify-between gap-1.5">
@@ -1733,8 +1754,28 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                   );
                   const cp2LevelEntries = activeLevelEntries.filter((e) => e.slot === 'agama');
 
+                  const isSubLocked = (subName: string) => !isAdmin && StorageService.isSubjectLockedForTeacher(subName);
+                  const allowedTeacherSubs = StorageService.getTeacherAllowedSubjects();
+
                   return (
                     <>
+                      <div className="flex items-center justify-between text-[10px]">
+                        {isAdmin ? (
+                          <span className="font-bold text-emerald-700 dark:text-emerald-400 inline-flex items-center gap-1">
+                            <Unlock className="w-3 h-3" />
+                            <span>Admin Utama: Bebas Pilih Semua Mapel</span>
+                          </span>
+                        ) : (
+                          <span className={`font-bold inline-flex items-center gap-1 ${allowedTeacherSubs.length >= 2 ? 'text-amber-700 dark:text-amber-400' : 'text-[var(--app-text-muted)]'}`}>
+                            <Lock className="w-3 h-3" />
+                            <span>
+                              {allowedTeacherSubs.length >= 2
+                                ? `Kuota 2/2 Mapel Aktif (${allowedTeacherSubs.join(' & ')})`
+                                : `Kuota ${allowedTeacherSubs.length}/2 Mapel Pengguna Biasa`}
+                            </span>
+                          </span>
+                        )}
+                      </div>
                       <select
                         value={(() => {
                           const lowerSub = subject.trim().toLowerCase();
@@ -1757,29 +1798,53 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                           <>
                             {cp1WajibEntries.length > 0 && (
                               <optgroup label={`CP #1 (046/2025) Mapel Umum / Wajib — ${levelDisplay.shortLabel} (${cp1WajibEntries.length} Mapel)`}>
-                                {cp1WajibEntries.map((s) => (
-                                  <option key={`cp1-w-${s.subject}`} value={s.subject}>
-                                    {s.subject}
-                                  </option>
-                                ))}
+                                {cp1WajibEntries.map((s) => {
+                                  const locked = isSubLocked(s.subject);
+                                  return (
+                                    <option
+                                      key={`cp1-w-${s.subject}`}
+                                      value={s.subject}
+                                      disabled={locked}
+                                      className={locked ? 'bg-gray-100 text-gray-400 opacity-50' : ''}
+                                    >
+                                      {s.subject} {locked ? '(🔒 Terkunci - Batas 2 Mapel)' : ''}
+                                    </option>
+                                  );
+                                })}
                               </optgroup>
                             )}
                             {cp1PilihanEntries.length > 0 && (
                               <optgroup label={`CP #1 (046/2025) Mapel Pilihan / Tingkat Lanjut — ${levelDisplay.shortLabel} (${cp1PilihanEntries.length} Mapel)`}>
-                                {cp1PilihanEntries.map((s) => (
-                                  <option key={`cp1-p-${s.subject}`} value={s.subject}>
-                                    {s.subject}
-                                  </option>
-                                ))}
+                                {cp1PilihanEntries.map((s) => {
+                                  const locked = isSubLocked(s.subject);
+                                  return (
+                                    <option
+                                      key={`cp1-p-${s.subject}`}
+                                      value={s.subject}
+                                      disabled={locked}
+                                      className={locked ? 'bg-gray-100 text-gray-400 opacity-50' : ''}
+                                    >
+                                      {s.subject} {locked ? '(🔒 Terkunci - Batas 2 Mapel)' : ''}
+                                    </option>
+                                  );
+                                })}
                               </optgroup>
                             )}
                             {cp2LevelEntries.length > 0 && (
                               <optgroup label={`CP #2 (020/2026) Pendidikan Agama & Budi Pekerti — ${levelDisplay.shortLabel} (${cp2LevelEntries.length} Mapel)`}>
-                                {cp2LevelEntries.map((s) => (
-                                  <option key={`cp2-${s.subject}`} value={s.subject}>
-                                    {s.subject}
-                                  </option>
-                                ))}
+                                {cp2LevelEntries.map((s) => {
+                                  const locked = isSubLocked(s.subject);
+                                  return (
+                                    <option
+                                      key={`cp2-${s.subject}`}
+                                      value={s.subject}
+                                      disabled={locked}
+                                      className={locked ? 'bg-gray-100 text-gray-400 opacity-50' : ''}
+                                    >
+                                      {s.subject} {locked ? '(🔒 Terkunci - Batas 2 Mapel)' : ''}
+                                    </option>
+                                  );
+                                })}
                               </optgroup>
                             )}
                           </>
@@ -1846,11 +1911,14 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                   onChange={(e) => handleGradeChange(Number(e.target.value))}
                   className="saas-input w-full p-2 rounded-lg font-bold text-xs"
                 >
-                  {availableGrades.map((gOpt) => (
-                    <option key={gOpt.grade} value={gOpt.grade}>
-                      {gOpt.label}
-                    </option>
-                  ))}
+                  {availableGrades.map((gOpt) => {
+                    const gLocked = effectiveGradeLocked && Number(gOpt.grade) !== Number(lockedGrdRef);
+                    return (
+                      <option key={gOpt.grade} value={gOpt.grade} disabled={gLocked} className={gLocked ? 'bg-gray-100 text-gray-400 opacity-50' : ''}>
+                        {gOpt.label} {gLocked ? '(🔒 Terkunci)' : ''}
+                      </option>
+                    );
+                  })}
                 </select>
                 <div className="text-[10px] text-[var(--app-text-muted)] font-medium truncate" title={levelDisplay.subLabel}>
                   {levelDisplay.subLabel}
@@ -1892,18 +1960,22 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                 {availableGrades.map((gOpt) => {
                   const isActiveGrade = Number(grade) === Number(gOpt.grade);
                   const gPhase = resolvePhaseByLevelAndGrade(level, gOpt.grade);
+                  const gLocked = effectiveGradeLocked && Number(gOpt.grade) !== Number(lockedGrdRef);
                   return (
                     <button
                       key={gOpt.grade}
                       type="button"
+                      disabled={gLocked}
                       onClick={() => handleGradeChange(gOpt.grade)}
-                      className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer whitespace-nowrap tabular-nums border ${
-                        isActiveGrade
-                          ? 'bg-[#2B4D5F] text-white border-[#2B4D5F]'
-                          : 'bg-[var(--app-surface)] text-[var(--app-text)] border-[var(--app-border)] hover:border-[var(--app-border-strong)]'
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition whitespace-nowrap tabular-nums border ${
+                        gLocked
+                          ? 'bg-gray-100 dark:bg-slate-800/60 text-gray-400 border-gray-200 dark:border-slate-700 opacity-50 cursor-not-allowed'
+                          : isActiveGrade
+                          ? 'bg-[#2B4D5F] text-white border-[#2B4D5F] cursor-pointer'
+                          : 'bg-[var(--app-surface)] text-[var(--app-text)] border-[var(--app-border)] hover:border-[var(--app-border-strong)] cursor-pointer'
                       }`}
                     >
-                      Kelas {gOpt.grade} ({gPhase})
+                      {gLocked ? `🔒 Kelas ${gOpt.grade}` : `Kelas ${gOpt.grade} (${gPhase})`}
                     </button>
                   );
                 })}
@@ -2156,25 +2228,32 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                               item.phasesList.length > 0 ? item.phasesList.join(', ') : item.phase;
                             const babCount = (item.materialsSem1?.length || 0) + (item.materialsSem2?.length || 0);
                             const isPilihan = item.categoryTag === 'Pilihan/Tingkat Lanjut';
+                            const isDirLvlLocked = !isAdmin && StorageService.isLevelLockedForTeacher(targetLvl);
+                            const isDirGrdLocked = !isAdmin && StorageService.isGradeLockedForTeacher(targetGrd);
+                            const isDirSubLocked = !isAdmin && StorageService.isSubjectLockedForTeacher(item.subject);
+                            const isDirLocked = isDirLvlLocked || isDirGrdLocked || isDirSubLocked;
 
                             return (
                               <button
                                 key={`${grp.key}-${item.levelGroup}-${item.subject}`}
                                 type="button"
+                                disabled={isDirLocked}
                                 onClick={() => handleSubjectChange(item.subject, targetLvl, targetGrd, item.phase)}
-                                className={`p-2.5 rounded-xl border text-left transition cursor-pointer flex items-start justify-between gap-2 ${
-                                  isSelected
+                                className={`p-2.5 rounded-xl border text-left transition flex items-start justify-between gap-2 ${
+                                  isDirLocked
+                                    ? 'bg-gray-100 dark:bg-slate-800/60 text-gray-400 border-gray-200 dark:border-slate-700 opacity-50 cursor-not-allowed'
+                                    : isSelected
                                     ? grp.accent === 'emerald'
-                                      ? 'bg-emerald-600 text-white border-emerald-700'
+                                      ? 'bg-emerald-600 text-white border-emerald-700 cursor-pointer'
                                       : grp.accent === 'amber'
-                                      ? 'bg-amber-600 text-white border-amber-700'
-                                      : 'bg-[#2B4D5F] text-white border-[#2B4D5F]'
-                                    : 'bg-[var(--app-surface)] hover:bg-[var(--app-accent-soft)]/50 text-[var(--app-text)] border-[var(--app-border)] hover:border-[#2B4D5F] dark:hover:border-[#7EB3CC]'
+                                      ? 'bg-amber-600 text-white border-amber-700 cursor-pointer'
+                                      : 'bg-[#2B4D5F] text-white border-[#2B4D5F] cursor-pointer'
+                                    : 'bg-[var(--app-surface)] hover:bg-[var(--app-accent-soft)]/50 text-[var(--app-text)] border-[var(--app-border)] hover:border-[#2B4D5F] dark:hover:border-[#7EB3CC] cursor-pointer'
                                 }`}
                               >
                                 <div className="min-w-0">
                                   <div className="text-[11px] font-extrabold leading-snug break-words">
-                                    {item.subject}
+                                    {isDirLocked ? `🔒 ${item.subject}` : item.subject}
                                   </div>
                                   <div className={`text-[10px] mt-0.5 font-medium tabular-nums ${isSelected ? 'text-white/90' : 'text-[var(--app-text-muted)]'}`}>
                                     {item.levelGroup} &bull; {phaseDisplay}

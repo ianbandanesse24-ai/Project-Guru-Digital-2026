@@ -60,7 +60,9 @@ export class SupabaseService {
         };
 
         if (isOldInstance) {
-          localStorage.setItem(SUPABASE_CONFIG_KEY, JSON.stringify(this.cachedConfig));
+          try {
+            localStorage.setItem(SUPABASE_CONFIG_KEY, JSON.stringify(this.cachedConfig));
+          } catch {}
         }
 
         return this.cachedConfig;

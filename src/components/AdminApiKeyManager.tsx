@@ -168,7 +168,9 @@ export const AdminApiKeyManager: React.FC = () => {
         if (clientRes.ok) {
           const clientData = await clientRes.json();
           const replyText = clientData?.candidates?.[0]?.content?.parts?.[0]?.text || 'Koneksi aktif';
-          localStorage.setItem('agk_client_gemini_key', apiKeyInput.trim());
+          try {
+            localStorage.setItem('agk_client_gemini_key', apiKeyInput.trim());
+          } catch {}
 
           setFeedback({
             text: 'API Key Google Cloud Berhasil Diverifikasi dan Tersimpan di Browser (Mode GitHub Pages)!',

@@ -341,7 +341,11 @@ export function getSavedTemplates(): SavedCustomTemplate[] {
       (t) => !t.isBuiltIn && t.category !== 'rpm' && !INITIAL_BUILTIN_TEMPLATES.some((b) => b.id === t.id)
     );
     const merged = [...INITIAL_BUILTIN_TEMPLATES, ...userCustomTemplates];
-    window.localStorage.setItem(STORAGE_KEY_SAVED_TEMPLATES, JSON.stringify(merged));
+    try {
+      window.localStorage.setItem(STORAGE_KEY_SAVED_TEMPLATES, JSON.stringify(merged));
+    } catch (quotaErr) {
+      console.warn('Skipped caching merged templates due to storage quota:', quotaErr);
+    }
     return merged;
   } catch (err) {
     console.error('Error loading saved templates:', err);
@@ -354,7 +358,7 @@ export function saveTemplatesToStorage(templates: SavedCustomTemplate[]): void {
     if (typeof window === 'undefined' || typeof window.localStorage === 'undefined') return;
     window.localStorage.setItem(STORAGE_KEY_SAVED_TEMPLATES, JSON.stringify(templates));
   } catch (err) {
-    console.error('Error saving templates:', err);
+    console.warn('Error saving templates (quota fallback):', err);
   }
 }
 
@@ -927,7 +931,11 @@ export const CustomFormatSelector: React.FC<CustomFormatSelectorProps> = ({
 
   const handleRestoreDefaultTemplates = () => {
     try {
-      localStorage.setItem(STORAGE_KEY_SAVED_TEMPLATES, JSON.stringify(INITIAL_BUILTIN_TEMPLATES));
+      try {
+        localStorage.setItem(STORAGE_KEY_SAVED_TEMPLATES, JSON.stringify(INITIAL_BUILTIN_TEMPLATES));
+      } catch (quotaErr) {
+        console.warn('Quota warning while restoring templates:', quotaErr);
+      }
       setSavedTemplates(INITIAL_BUILTIN_TEMPLATES);
       showNotification('Koleksi templat bawaan RPM & Perangkat Ajar berhasil dipulihkan!');
     } catch (e) {

@@ -94,7 +94,7 @@ export const KalenderPendidikanView: React.FC<KalenderPendidikanViewProps> = ({
           fileName: file.name,
           fileSize: file.size,
           fileType: file.type,
-          base64Data: parsed.base64,
+          base64Data: parsed.base64 && parsed.base64.length <= 16384 ? parsed.base64 : undefined,
           uploadedAt: new Date().toISOString(),
         },
         catatanKhusus: uploadNotes,
