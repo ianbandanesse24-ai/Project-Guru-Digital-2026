@@ -378,15 +378,15 @@ export const getDefaultTPText = (
 
   switch (slotIndex) {
     case 0:
-      return `Peserta didik mampu mengidentifikasi, menjelaskan, dan mengaitkan konsep esensial ${cleanTopic}${phaseTag} dengan konteks kehidupan nyata secara kritis dan berkarakter (Character & Critical Thinking) melalui observasi serta peta konsep bermakna (Meaningful).`;
+      return `Peserta didik mampu mengidentifikasi konsep esensial ${cleanTopic}${phaseTag} dengan konteks kehidupan nyata secara kritis dan berkarakter (Character & Critical Thinking) melalui observasi serta peta konsep bermakna (Meaningful).`;
     case 1:
-      return `Peserta didik mampu menganalisis keterkaitan antarvariabel dan mengomunikasikan prinsip ${cleanTopic} untuk memecahkan studi kasus kontekstual secara kolaboratif (Collaboration & Communication) melalui unjuk kerja berpasangan atau diskusi kelompok (Joyful).`;
+      return `Peserta didik mampu menganalisis prinsip ${cleanTopic} untuk memecahkan studi kasus kontekstual secara kolaboratif (Collaboration & Communication) melalui unjuk kerja berpasangan atau diskusi kelompok (Joyful).`;
     case 2:
-      return `Peserta didik mampu merancang penyelidikan, menyusun portofolio, dan mengkreasikan proyek pemecahan masalah nyata terkait ${cleanTopic} secara kreatif (Creativity) sebagai bukti unjuk kerja autentik.`;
+      return `Peserta didik mampu merancang proyek pemecahan masalah nyata terkait ${cleanTopic} secara kreatif (Creativity) sebagai bukti unjuk kerja autentik.`;
     case 3:
       return `Peserta didik mampu mengevaluasi penerapan konsep ${cleanTopic} terhadap nilai kemasyarakatan dan kewargaan secara bijak (Citizenship) melalui simulasi atau aksi nyata kolaboratif (Joyful).`;
     default:
-      return `Peserta didik mampu merefleksikan proses berpikir, mengevaluasi hasil karya, dan menyusun jurnal refleksi mendalam mengenai penguasaan ${cleanTopic} dalam kerangka sadar penuh (Mindful & Self-Regulated Learning).`;
+      return `Peserta didik mampu merefleksikan proses berpikir serta penguasaan ${cleanTopic} dalam kerangka sadar penuh (Mindful & Self-Regulated Learning).`;
   }
 };
 
