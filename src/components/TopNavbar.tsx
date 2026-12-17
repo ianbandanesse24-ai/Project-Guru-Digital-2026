@@ -12,7 +12,6 @@ import {
   MessageSquare,
   ShieldCheck,
   RotateCcw,
-  Palette,
   UserCheck,
   BookMarked,
   CalendarDays,
@@ -31,17 +30,14 @@ import {
   Key,
   Database,
 } from 'lucide-react';
-import { AppThemeConfig } from '../types';
 import { AMDLogo } from './AMDLogo';
 import { PWAInstallButton } from './PWAInstallButton';
 
 interface TopNavbarProps {
   activeView: string;
   onSelectView: (view: string) => void;
-  onOpenThemeModal?: () => void;
   onOpenResetModal?: () => void;
   isAdmin?: boolean;
-  themeConfig?: AppThemeConfig;
 }
 
 interface NavGroup {
@@ -59,7 +55,6 @@ interface NavGroup {
 export const TopNavbar: React.FC<TopNavbarProps> = ({
   activeView,
   onSelectView,
-  onOpenThemeModal,
   onOpenResetModal,
   isAdmin = false,
 }) => {
@@ -250,20 +245,6 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
       </div>
 
       <div className="flex items-center gap-2 shrink-0">
-        {onOpenThemeModal && (
-          <button
-            type="button"
-            onClick={() => {
-              onOpenThemeModal();
-              setOpenDropdown(null);
-            }}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[var(--app-border)] text-slate-700 dark:text-slate-300 hover:bg-[#EDF5F8] dark:hover:bg-slate-800 font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer"
-          >
-            <Palette className="w-3.5 h-3.5" />
-            <span>Tema</span>
-          </button>
-        )}
-
         {isAdmin && onOpenResetModal && (
           <button
             type="button"

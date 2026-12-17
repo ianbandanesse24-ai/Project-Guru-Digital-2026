@@ -154,7 +154,23 @@ export default defineConfig(({ command }) => {
         'react/jsx-runtime',
         'react/jsx-dev-runtime',
         'lucide-react',
+        '@supabase/supabase-js',
       ],
+    },
+    build: {
+      chunkSizeWarningLimit: 1200,
+      rollupOptions: {
+        output: {
+          manualChunks: {
+            'vendor-react': ['react', 'react-dom'],
+            'vendor-icons': ['lucide-react'],
+            'vendor-xlsx': ['xlsx'],
+            'vendor-docs': ['mammoth', 'katex'],
+            'vendor-mermaid': ['mermaid'],
+            'vendor-supabase': ['@supabase/supabase-js'],
+          },
+        },
+      },
     },
     server: {
       // HMR is disabled in AI Studio

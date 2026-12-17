@@ -20,6 +20,43 @@ interface WelcomeSyncViewProps {
   onNavigate: (viewId: string) => void;
 }
 
+const LiveClockMeta = React.memo(function LiveClockMeta() {
+  const [now, setNow] = useState<Date>(() => new Date());
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+      setNow(new Date());
+    }, 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const formattedDate = now.toLocaleDateString('id-ID', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+
+  const formattedClock =
+    now.toLocaleTimeString('id-ID', {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    }) + ' WIB';
+
+  return (
+    <div className="flex items-center gap-2 tabular-nums">
+      <Clock className="w-3.5 h-3.5 text-[#527080] shrink-0" />
+      <span>{formattedDate}</span>
+      <span aria-hidden="true">·</span>
+      <span className="font-mono font-semibold text-[#16303E] dark:text-slate-200">
+        {formattedClock}
+      </span>
+    </div>
+  );
+});
+
 export const WelcomeSyncView: React.FC<WelcomeSyncViewProps> = ({
   currentUser,
   onNavigate,
@@ -62,40 +99,16 @@ export const WelcomeSyncView: React.FC<WelcomeSyncViewProps> = ({
     };
   }, []);
 
-  const [currentTime, setCurrentTime] = useState<Date>(new Date());
-  useEffect(() => {
-    const timer = setInterval(() => setCurrentTime(new Date()), 1000);
-    return () => clearInterval(timer);
-  }, []);
-
-  const formattedDate = useMemo(() => {
-    return currentTime.toLocaleDateString('id-ID', {
-      weekday: 'long',
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-    });
-  }, [currentTime]);
-
-  const formattedClock = useMemo(() => {
-    return (
-      currentTime.toLocaleTimeString('id-ID', {
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-      }) + ' WIB'
-    );
-  }, [currentTime]);
-
-  const hour = currentTime.getHours();
-  const greetingTime =
-    hour < 11
+  const greetingTime = useMemo(() => {
+    const hour = new Date().getHours();
+    return hour < 11
       ? 'Selamat Pagi'
       : hour < 15
       ? 'Selamat Siang'
       : hour < 18
       ? 'Selamat Sore'
       : 'Selamat Malam';
+  }, []);
 
   const displayCPList: AdminUploadedCPItem[] = useMemo(() => {
     const validAdminList = adminUploadedCPs.filter(
@@ -151,14 +164,7 @@ export const WelcomeSyncView: React.FC<WelcomeSyncViewProps> = ({
             <span>TA {schoolProfile.academicYear || '2025/2026'}</span>
           </div>
 
-          <div className="flex items-center gap-2 tabular-nums">
-            <Clock className="w-3.5 h-3.5 text-[#527080] shrink-0" />
-            <span>{formattedDate}</span>
-            <span aria-hidden="true">·</span>
-            <span className="font-mono font-semibold text-[#16303E] dark:text-slate-200">
-              {formattedClock}
-            </span>
-          </div>
+          <LiveClockMeta />
         </div>
 
         {/* Main Greeting */}

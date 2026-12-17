@@ -397,6 +397,24 @@ const storageListeners: StorageChangeListener[] = [];
 // In-memory fallback map & large-payload session cache so localStorage quota exhaustion never crashes the app
 const inMemoryStorage = new Map<string, string>();
 const volatileLargePayloadCache = new Map<string, string>();
+const rawLocalCache = new Map<string, string>();
+const validatedRawByKey = new Map<string, string>();
+
+if (typeof window !== 'undefined') {
+  try {
+    window.addEventListener('storage', (e) => {
+      if (e.key) {
+        rawLocalCache.delete(e.key);
+        validatedRawByKey.delete(e.key);
+      } else {
+        rawLocalCache.clear();
+        validatedRawByKey.clear();
+      }
+    });
+  } catch {
+    // ignore storage listener attach failures
+  }
+}
 
 function isStorageAvailable(): boolean {
   try {
@@ -458,6 +476,8 @@ function sanitizeStorageValueForQuota<T>(key: string, value: T): T {
 
 function compactLocalStorageForQuota(excludeKey?: string): void {
   if (!isStorageAvailable()) return;
+  rawLocalCache.clear();
+  validatedRawByKey.clear();
   try {
     const allKeys: string[] = [];
     for (let i = 0; i < window.localStorage.length; i++) {
@@ -737,6 +757,17 @@ function repairLoadedValue<T>(parsed: unknown, defaultValue: T): { value: T; rep
   return { value: parsed as T, repaired: false };
 }
 
+function getFastRawLocalItem(key: string): string | null {
+  if (rawLocalCache.has(key)) {
+    return rawLocalCache.get(key) ?? null;
+  }
+  const raw = window.localStorage.getItem(key);
+  if (raw !== null) {
+    rawLocalCache.set(key, raw);
+  }
+  return raw;
+}
+
 function safeSetLocalItem(key: string, serialized: string): boolean {
   if (!isStorageAvailable()) {
     inMemoryStorage.set(key, serialized);
@@ -744,12 +775,16 @@ function safeSetLocalItem(key: string, serialized: string): boolean {
   }
   try {
     window.localStorage.setItem(key, serialized);
+    rawLocalCache.set(key, serialized);
     inMemoryStorage.delete(key);
     return true;
   } catch {
     compactLocalStorageForQuota(key);
+    rawLocalCache.clear();
+    validatedRawByKey.clear();
     try {
       window.localStorage.setItem(key, serialized);
+      rawLocalCache.set(key, serialized);
       inMemoryStorage.delete(key);
       return true;
     } catch {
@@ -778,24 +813,37 @@ export function loadFromStorage<T>(key: string, defaultValue: T): T {
     const memRaw = inMemoryStorage.get(key);
     if (memRaw) {
       const parsed = JSON.parse(memRaw);
-      return repairLoadedValue(parsed, defaultValue).value;
+      if (validatedRawByKey.get(key) === memRaw) {
+        return parsed as T;
+      }
+      const { value } = repairLoadedValue(parsed, defaultValue);
+      validatedRawByKey.set(key, memRaw);
+      return value;
     }
 
     if (isStorageAvailable()) {
-      const raw = window.localStorage.getItem(key);
+      const raw = getFastRawLocalItem(key);
       if (!raw) {
         const serializedDefault = JSON.stringify(defaultValue);
         safeSetLocalItem(key, serializedDefault);
+        validatedRawByKey.set(key, serializedDefault);
         return defaultValue;
       }
       const parsed = JSON.parse(raw);
+      if (validatedRawByKey.get(key) === raw) {
+        return parsed as T;
+      }
       const { value, repaired } = repairLoadedValue(parsed, defaultValue);
       if (repaired) {
+        const repairedJson = JSON.stringify(value);
         try {
-          safeSetLocalItem(key, JSON.stringify(value));
+          safeSetLocalItem(key, repairedJson);
+          validatedRawByKey.set(key, repairedJson);
         } catch {
           // ignore repair write-back issues
         }
+      } else {
+        validatedRawByKey.set(key, raw);
       }
       return value;
     } else {
@@ -808,6 +856,7 @@ export function loadFromStorage<T>(key: string, defaultValue: T): T {
     try {
       const serializedDefault = JSON.stringify(defaultValue);
       safeSetLocalItem(key, serializedDefault);
+      validatedRawByKey.set(key, serializedDefault);
     } catch {
       // ignore
     }
@@ -818,8 +867,13 @@ export function loadFromStorage<T>(key: string, defaultValue: T): T {
 export function saveToStorage<T>(key: string, value: T): void {
   try {
     const fullJsonVal = JSON.stringify(value);
-    const sanitizedForStorage = sanitizeStorageValueForQuota(key, value);
-    const jsonVal = JSON.stringify(sanitizedForStorage);
+    const needsSanitize =
+      fullJsonVal.length > 8192 ||
+      fullJsonVal.includes('data:') ||
+      fullJsonVal.includes('base64');
+    const jsonVal = needsSanitize
+      ? JSON.stringify(sanitizeStorageValueForQuota(key, value))
+      : fullJsonVal;
 
     // Keep full payload (including any transient attachment) in memory cache for the active session
     if (fullJsonVal.length > jsonVal.length) {
@@ -829,7 +883,7 @@ export function saveToStorage<T>(key: string, value: T): void {
     }
 
     const prevVal = isStorageAvailable()
-      ? (window.localStorage.getItem(key) ?? inMemoryStorage.get(key))
+      ? (getFastRawLocalItem(key) ?? inMemoryStorage.get(key))
       : inMemoryStorage.get(key);
     // If the data hasn't changed, do not re-write or trigger listener callbacks to prevent infinite update loops
     if (prevVal === jsonVal && !volatileLargePayloadCache.has(key)) {
@@ -837,6 +891,7 @@ export function saveToStorage<T>(key: string, value: T): void {
     }
 
     safeSetLocalItem(key, jsonVal);
+    validatedRawByKey.set(key, jsonVal);
     queuePermanentMirrorSave(key, jsonVal);
 
     if (key !== KEYS.CURRENT_USER && key !== KEYS.SUPABASE_CONFIG) {
@@ -858,6 +913,11 @@ export function saveToStorage<T>(key: string, value: T): void {
 // Storage Manager
 export class StorageService {
   private static _isHydratingOfficialCP = false;
+  private static _officialCPSyncedInSession = false;
+  private static _inFlightCatalogFetch: Promise<{ catalog: ActiveMasterCPData[]; activeMasterCP: ActiveMasterCPData | null } | null> | null = null;
+  private static _inFlightSettingsFetch: Promise<AdminSystemSettings | null> | null = null;
+  private static _lastServerCatalogSignature = '';
+  private static _lastServerSettingsSignature = '';
 
   /**
    * Menyinkronkan dokumen resmi CP BSKAP No. 046/H/KR/2025 & No. 020/H/KR/2026
@@ -866,6 +926,7 @@ export class StorageService {
    */
   static ensureOfficialCP046And020Synced(options?: { force?: boolean }): boolean {
     if (this._isHydratingOfficialCP) return false;
+    if (!options?.force && this._officialCPSyncedInSession) return false;
     this._isHydratingOfficialCP = true;
     try {
       const appliedResetEpoch = loadFromStorage<string>(KEYS.LAST_CP_RESET_EPOCH, '');
@@ -878,6 +939,7 @@ export class StorageService {
 
       // Respect explicit CP reset: do NOT re-inject preset CPs as uploaded Admin CPs once reset is active.
       if (!options?.force && activeResetEpoch) {
+        this._officialCPSyncedInSession = true;
         return false;
       }
 
@@ -906,7 +968,10 @@ export class StorageService {
         !has020Upload ||
         !existingAdminMaster;
 
-      if (!needsSync) return false;
+      if (!needsSync) {
+        this._officialCPSyncedInSession = true;
+        return false;
+      }
 
       const bundle = buildOfficialCP046And020Documents();
 
@@ -975,6 +1040,7 @@ export class StorageService {
       }
 
       saveToStorage(KEYS.LAST_OFFICIAL_CP_BASELINE, OFFICIAL_CP_BASELINE_VERSION);
+      this._officialCPSyncedInSession = true;
 
       try {
         if (typeof window !== 'undefined') {
@@ -5134,6 +5200,8 @@ export class StorageService {
           ) {
             try {
               window.localStorage.removeItem(key);
+              rawLocalCache.delete(key);
+              validatedRawByKey.delete(key);
             } catch {}
           } else if (
             shouldClearProfileSubject &&
@@ -5697,145 +5765,176 @@ export class StorageService {
     catalog: ActiveMasterCPData[];
     activeMasterCP: ActiveMasterCPData | null;
   } | null> {
-    try {
-      if (typeof window === 'undefined' || !window.fetch) return null;
-      const res = await fetch('/api/admin/cp-catalog');
-      if (!res.ok) return null;
-      const data = await res.json();
-      if (!data?.success) return null;
+    if (this._inFlightCatalogFetch) return this._inFlightCatalogFetch;
 
-      const serverCatalog: ActiveMasterCPData[] = Array.isArray(data.catalog) ? data.catalog : [];
-      const serverActive: ActiveMasterCPData | null = data.activeMasterCP || null;
-      const hasServerTimestamp = Boolean(data.updatedAt);
-      const serverResetEpoch = typeof data.cpResetTimestamp === 'string' ? data.cpResetTimestamp.trim() : '';
-      const appliedEpoch = loadFromStorage<string>(KEYS.LAST_CP_RESET_EPOCH, '');
-
-      // Only clear stale local CPs if server explicitly indicates a reset with zero uploaded CP data
-      if (serverResetEpoch && serverResetEpoch !== appliedEpoch && serverCatalog.length === 0 && !serverActive) {
-        this.clearLocalUploadedCPData({
-          resetEpoch: serverResetEpoch,
-          clearProfileSubject: true,
-        });
-      } else if ((serverCatalog.length > 0 || serverActive) && appliedEpoch) {
-        saveToStorage(KEYS.LAST_CP_RESET_EPOCH, '');
-      }
-
-      if (serverActive) {
-        saveToStorage(this.getUserScopedKey(KEYS.ACTIVE_MASTER_CP, DEFAULT_ADMIN.id), serverActive);
-      } else if (hasServerTimestamp && serverCatalog.length === 0) {
-        saveToStorage(this.getUserScopedKey(KEYS.ACTIVE_MASTER_CP, DEFAULT_ADMIN.id), null);
-      }
-
-      if (hasServerTimestamp || serverCatalog.length > 0) {
-        const localNonAdmin = this.getMasterCPCatalog().filter((c) => c.uploadedByRole !== 'admin');
-        const mergedCatalog = [...serverCatalog, ...localNonAdmin];
-        saveToStorage(KEYS.MASTER_CP_CATALOG, mergedCatalog);
-      }
-
-      // Selalu pastikan CP resmi BSKAP 046/2025 & 020/2026 tersinkronisasi otomatis
-      this.ensureOfficialCP046And020Synced();
-      const latestCatalog = this.getMasterCPCatalog();
-      const latestActive = this.getAdminMasterCP();
-
-      // Propagate newest Admin CP to active user workspace (Profil Guru, Parameter Kurikulum, & Perangkat Ajar)
-      const currentUserId = this.getCurrentUserId();
-      const didWorkspaceSync = currentUserId
-        ? this.applySyncedAdminCPToUserWorkspace(
-            latestCatalog,
-            serverActive || latestActive,
-            String(data.updatedAt || serverActive?.updatedAt || serverActive?.uploadedAt || ''),
-            currentUserId
-          )
-        : false;
-
+    this._inFlightCatalogFetch = (async () => {
       try {
-        window.dispatchEvent(new Event('master-cp-catalog-updated'));
-        window.dispatchEvent(new CustomEvent('admin-cp-updated', { detail: latestCatalog }));
-        window.dispatchEvent(new CustomEvent('master-cp-updated', { detail: latestActive || null }));
-        if (didWorkspaceSync && currentUserId) {
-          const syncedProfile = this.getSchoolProfile(currentUserId);
-          window.dispatchEvent(new CustomEvent('school-profile-updated', { detail: syncedProfile }));
-          window.dispatchEvent(
-            new CustomEvent('curriculum-parameters-synced', {
-              detail: { profile: syncedProfile, masterCP: this.getActiveMasterCP(currentUserId) },
-            })
-          );
-          window.dispatchEvent(new CustomEvent('curriculum-materials-changed'));
-          window.dispatchEvent(new Event('kaldik-updated'));
+        if (typeof window === 'undefined' || !window.fetch) return null;
+        const res = await fetch('/api/admin/cp-catalog');
+        if (!res.ok) return null;
+        const data = await res.json();
+        if (!data?.success) return null;
+
+        const serverCatalog: ActiveMasterCPData[] = Array.isArray(data.catalog) ? data.catalog : [];
+        const serverActive: ActiveMasterCPData | null = data.activeMasterCP || null;
+        const hasServerTimestamp = Boolean(data.updatedAt);
+        const serverResetEpoch = typeof data.cpResetTimestamp === 'string' ? data.cpResetTimestamp.trim() : '';
+        const sig = `${data.updatedAt || ''}|${serverResetEpoch}|${serverCatalog.length}|${serverActive?.id || ''}|${serverActive?.updatedAt || ''}`;
+
+        if (this._lastServerCatalogSignature === sig && this._officialCPSyncedInSession) {
+          return { catalog: this.getMasterCPCatalog(), activeMasterCP: this.getAdminMasterCP() };
         }
-      } catch {}
+        this._lastServerCatalogSignature = sig;
 
-      return { catalog: latestCatalog, activeMasterCP: latestActive };
-    } catch {
-      return null;
-    }
-  }
-
-  static async fetchAdminSettingsFromServer(): Promise<AdminSystemSettings | null> {
-    try {
-      if (typeof window === 'undefined' || !window.fetch) return null;
-      const res = await fetch('/api/admin/settings');
-      if (!res.ok) return null;
-      const data = await res.json();
-      if (data?.success && data?.settings) {
-        const serverCPs: AdminUploadedCPItem[] | undefined = data.settings.adminUploadedCPs;
-        const serverResetEpoch =
-          typeof data.settings.cpResetTimestamp === 'string'
-            ? data.settings.cpResetTimestamp.trim()
-            : '';
         const appliedEpoch = loadFromStorage<string>(KEYS.LAST_CP_RESET_EPOCH, '');
 
-        // Apply global CP reset epoch once if unseen on this browser and server has no active CPs
-        if (serverResetEpoch && serverResetEpoch !== appliedEpoch && (!Array.isArray(serverCPs) || serverCPs.length === 0)) {
+        // Only clear stale local CPs if server explicitly indicates a reset with zero uploaded CP data
+        if (serverResetEpoch && serverResetEpoch !== appliedEpoch && serverCatalog.length === 0 && !serverActive) {
+          this._officialCPSyncedInSession = false;
           this.clearLocalUploadedCPData({
             resetEpoch: serverResetEpoch,
             clearProfileSubject: true,
           });
+        } else if ((serverCatalog.length > 0 || serverActive) && appliedEpoch) {
+          saveToStorage(KEYS.LAST_CP_RESET_EPOCH, '');
         }
 
-        const local = this.getAdminSettings();
-        const localCPs: AdminUploadedCPItem[] | undefined = local.adminUploadedCPs;
-        const serverTs = Date.parse(data.settings.lastUpdated || '') || 0;
-        const localTs = Date.parse(local.lastUpdated || '') || 0;
+        if (serverActive) {
+          saveToStorage(this.getUserScopedKey(KEYS.ACTIVE_MASTER_CP, DEFAULT_ADMIN.id), serverActive);
+        } else if (hasServerTimestamp && serverCatalog.length === 0) {
+          saveToStorage(this.getUserScopedKey(KEYS.ACTIVE_MASTER_CP, DEFAULT_ADMIN.id), null);
+        }
 
-        let finalCPs: AdminUploadedCPItem[] = localCPs || [];
-        if (Array.isArray(serverCPs)) {
-          if (serverResetEpoch && serverCPs.length === 0) {
-            const resetMs = Date.parse(serverResetEpoch) || 0;
-            finalCPs = (localCPs || []).filter((item) => (Date.parse(item?.uploadedAt || '') || 0) > resetMs);
-          } else if (serverTs > localTs) {
-            finalCPs = serverCPs;
-          } else if (serverCPs.length > 0) {
-            if (Array.isArray(localCPs) && localCPs.length === 0 && localTs > serverTs) {
-              finalCPs = localCPs;
-            } else {
-              const mergedMap = new Map<string, AdminUploadedCPItem>();
-              [...(localCPs || []), ...serverCPs].forEach((item) => {
-                if (item?.fileName) {
-                  mergedMap.set(item.fileName.toLowerCase(), item);
-                }
-              });
-              finalCPs = Array.from(mergedMap.values()).sort(
-                (a, b) => (Number(a.no) || 0) - (Number(b.no) || 0)
-              );
+        if (hasServerTimestamp || serverCatalog.length > 0) {
+          const localNonAdmin = this.getMasterCPCatalog().filter((c) => c.uploadedByRole !== 'admin');
+          const mergedCatalog = [...serverCatalog, ...localNonAdmin];
+          saveToStorage(KEYS.MASTER_CP_CATALOG, mergedCatalog);
+        }
+
+        // Selalu pastikan CP resmi BSKAP 046/2025 & 020/2026 tersinkronisasi otomatis
+        this.ensureOfficialCP046And020Synced();
+        const latestCatalog = this.getMasterCPCatalog();
+        const latestActive = this.getAdminMasterCP();
+
+        // Propagate newest Admin CP to active user workspace (Profil Guru, Parameter Kurikulum, & Perangkat Ajar)
+        const currentUserId = this.getCurrentUserId();
+        const didWorkspaceSync = currentUserId
+          ? this.applySyncedAdminCPToUserWorkspace(
+              latestCatalog,
+              serverActive || latestActive,
+              String(data.updatedAt || serverActive?.updatedAt || serverActive?.uploadedAt || ''),
+              currentUserId
+            )
+          : false;
+
+        try {
+          window.dispatchEvent(new Event('master-cp-catalog-updated'));
+          window.dispatchEvent(new CustomEvent('admin-cp-updated', { detail: latestCatalog }));
+          window.dispatchEvent(new CustomEvent('master-cp-updated', { detail: latestActive || null }));
+          if (didWorkspaceSync && currentUserId) {
+            const syncedProfile = this.getSchoolProfile(currentUserId);
+            window.dispatchEvent(new CustomEvent('school-profile-updated', { detail: syncedProfile }));
+            window.dispatchEvent(
+              new CustomEvent('curriculum-parameters-synced', {
+                detail: { profile: syncedProfile, masterCP: this.getActiveMasterCP(currentUserId) },
+              })
+            );
+            window.dispatchEvent(new CustomEvent('curriculum-materials-changed'));
+            window.dispatchEvent(new Event('kaldik-updated'));
+          }
+        } catch {}
+
+        return { catalog: latestCatalog, activeMasterCP: latestActive };
+      } catch {
+        return null;
+      } finally {
+        this._inFlightCatalogFetch = null;
+      }
+    })();
+
+    return this._inFlightCatalogFetch;
+  }
+
+  static async fetchAdminSettingsFromServer(): Promise<AdminSystemSettings | null> {
+    if (this._inFlightSettingsFetch) return this._inFlightSettingsFetch;
+
+    this._inFlightSettingsFetch = (async () => {
+      try {
+        if (typeof window === 'undefined' || !window.fetch) return null;
+        const res = await fetch('/api/admin/settings');
+        if (!res.ok) return null;
+        const data = await res.json();
+        if (data?.success && data?.settings) {
+          const serverCPs: AdminUploadedCPItem[] | undefined = data.settings.adminUploadedCPs;
+          const serverResetEpoch =
+            typeof data.settings.cpResetTimestamp === 'string'
+              ? data.settings.cpResetTimestamp.trim()
+              : '';
+          const sig = `${data.settings.lastUpdated || ''}|${serverResetEpoch}|${Array.isArray(serverCPs) ? serverCPs.length : 0}`;
+          if (this._lastServerSettingsSignature === sig && this._officialCPSyncedInSession) {
+            return this.getAdminSettings();
+          }
+          this._lastServerSettingsSignature = sig;
+
+          const appliedEpoch = loadFromStorage<string>(KEYS.LAST_CP_RESET_EPOCH, '');
+
+          // Apply global CP reset epoch once if unseen on this browser and server has no active CPs
+          if (serverResetEpoch && serverResetEpoch !== appliedEpoch && (!Array.isArray(serverCPs) || serverCPs.length === 0)) {
+            this._officialCPSyncedInSession = false;
+            this.clearLocalUploadedCPData({
+              resetEpoch: serverResetEpoch,
+              clearProfileSubject: true,
+            });
+          }
+
+          const local = this.getAdminSettings();
+          const localCPs: AdminUploadedCPItem[] | undefined = local.adminUploadedCPs;
+          const serverTs = Date.parse(data.settings.lastUpdated || '') || 0;
+          const localTs = Date.parse(local.lastUpdated || '') || 0;
+
+          let finalCPs: AdminUploadedCPItem[] = localCPs || [];
+          if (Array.isArray(serverCPs)) {
+            if (serverResetEpoch && serverCPs.length === 0) {
+              const resetMs = Date.parse(serverResetEpoch) || 0;
+              finalCPs = (localCPs || []).filter((item) => (Date.parse(item?.uploadedAt || '') || 0) > resetMs);
+            } else if (serverTs > localTs) {
+              finalCPs = serverCPs;
+            } else if (serverCPs.length > 0) {
+              if (Array.isArray(localCPs) && localCPs.length === 0 && localTs > serverTs) {
+                finalCPs = localCPs;
+              } else {
+                const mergedMap = new Map<string, AdminUploadedCPItem>();
+                [...(localCPs || []), ...serverCPs].forEach((item) => {
+                  if (item?.fileName) {
+                    mergedMap.set(item.fileName.toLowerCase(), item);
+                  }
+                });
+                finalCPs = Array.from(mergedMap.values()).sort(
+                  (a, b) => (Number(a.no) || 0) - (Number(b.no) || 0)
+                );
+              }
             }
           }
+          const merged: AdminSystemSettings = {
+            ...local,
+            ...data.settings,
+            adminUploadedCPs: finalCPs,
+          };
+          saveToStorage(KEYS.ADMIN_SETTINGS, merged);
+          this.ensureOfficialCP046And020Synced();
+          const updatedSettings = this.getAdminSettings();
+          window.dispatchEvent(new CustomEvent('admin-cp-updated', { detail: updatedSettings.adminUploadedCPs || [] }));
+          return updatedSettings;
         }
-        const merged: AdminSystemSettings = {
-          ...local,
-          ...data.settings,
-          adminUploadedCPs: finalCPs,
-        };
-        saveToStorage(KEYS.ADMIN_SETTINGS, merged);
-        this.ensureOfficialCP046And020Synced();
-        const updatedSettings = this.getAdminSettings();
-        window.dispatchEvent(new CustomEvent('admin-cp-updated', { detail: updatedSettings.adminUploadedCPs || [] }));
-        return updatedSettings;
+      } catch {
+        // Ignore network errors gracefully
+      } finally {
+        this._inFlightSettingsFetch = null;
       }
-    } catch {
-      // Ignore network errors gracefully
-    }
-    return null;
+      return null;
+    })();
+
+    return this._inFlightSettingsFetch;
   }
 
   /**
@@ -6870,6 +6969,8 @@ export class StorageService {
             // Corrupt JSON found -> try reading clean fallback or remove so default value can hydrate cleanly
             try {
               window.localStorage.removeItem(k);
+              rawLocalCache.delete(k);
+              validatedRawByKey.delete(k);
               repairedCount++;
             } catch {
               // ignore

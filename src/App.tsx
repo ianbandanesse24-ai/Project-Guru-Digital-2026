@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useMemo, Suspense, lazy, startTransition } from 'react';
 import {
   Menu,
   X,
@@ -7,53 +7,60 @@ import {
   School,
   Zap,
   RotateCcw,
-  Palette,
   Search,
-  Sun,
-  Moon,
   ArrowRight,
   CheckCheck,
 } from 'lucide-react';
-import { UserAccount, UserNotification, SchoolProfile, AppTheme, TokenQuotaStatus } from './types';
+import { UserAccount, UserNotification, SchoolProfile, TokenQuotaStatus } from './types';
 import { StorageService, addStorageListener } from './lib/storage';
 import { useDeviceLayout } from './hooks/useDeviceLayout';
-import { normalizeThemeConfig, applyThemeToDOM } from './lib/theme';
+import { DEFAULT_THEME_CONFIG, applyThemeToDOM } from './lib/theme';
 import { Sidebar } from './components/Sidebar';
-import { TopNavbar } from './components/TopNavbar';
-import { ThemeCustomizerModal } from './components/ThemeCustomizerModal';
 import { AuthModal } from './components/AuthModal';
-import { SchoolProfileModal } from './components/SchoolProfileModal';
 import { OfflineSyncIndicator, OfflineFloatingBanner } from './components/OfflineSyncIndicator';
 import { PWAInstallButton } from './components/PWAInstallButton';
-import { PWAInstallModal } from './components/PWAInstallModal';
-import { TokenQuotaModal } from './components/TokenQuotaModal';
-import { CurriculumResetModal } from './components/CurriculumResetModal';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { CloudAutoSyncService } from './lib/cloudAutoSync';
 import { AppToastContainer } from './components/AppToastContainer';
 import { showAppToast } from './lib/toast';
 
-// Views
-import { DashboardHomeView } from './views/DashboardHomeView';
-import { AbsensiView } from './views/AbsensiView';
-import { JadwalView } from './views/JadwalView';
-import { AgendaView } from './views/AgendaView';
-import { JurnalView } from './views/JurnalView';
-import { GuruWaliView } from './views/GuruWaliView';
-import { CetakLaporanView } from './views/CetakLaporanView';
-import { AIAssistantView } from './views/AIAssistantView';
-import { AdminDashboardView } from './views/AdminDashboardView';
-import { AdminApiKeyManager } from './components/AdminApiKeyManager';
-import { SaranView } from './views/SaranView';
-import { WelcomeSyncView } from './views/WelcomeSyncView';
-import { SupabaseSyncView } from './views/SupabaseSyncView';
-import { KelasSiswaView } from './views/KelasSiswaView';
-import { ProfilGuruMapelView } from './views/ProfilGuruMapelView';
-import { ParameterKurikulumView } from './views/ParameterKurikulumView';
-import { KalenderPendidikanView } from './views/KalenderPendidikanView';
-import { AnalisisAlokasiWaktuView } from './views/AnalisisAlokasiWaktuView';
-import { AnalisisCPView } from './views/AnalisisCPView';
-import { UploadCPMasterView } from './views/UploadCPMasterView';
+function lazyNamed<T extends React.ComponentType<any>>(
+  loader: () => Promise<Record<string, any>>,
+  exportName: string
+): React.LazyExoticComponent<T> {
+  return lazy(async () => {
+    const mod = await loader();
+    return { default: mod[exportName] as T };
+  });
+}
+
+// Lazy-loaded Modals
+const SchoolProfileModal = lazyNamed(() => import('./components/SchoolProfileModal'), 'SchoolProfileModal');
+const PWAInstallModal = lazyNamed(() => import('./components/PWAInstallModal'), 'PWAInstallModal');
+const TokenQuotaModal = lazyNamed(() => import('./components/TokenQuotaModal'), 'TokenQuotaModal');
+const CurriculumResetModal = lazyNamed(() => import('./components/CurriculumResetModal'), 'CurriculumResetModal');
+
+// Lazy-loaded Views (menjaga startup aplikasi ringan & responsif)
+const DashboardHomeView = lazyNamed(() => import('./views/DashboardHomeView'), 'DashboardHomeView');
+const AbsensiView = lazyNamed(() => import('./views/AbsensiView'), 'AbsensiView');
+const JadwalView = lazyNamed(() => import('./views/JadwalView'), 'JadwalView');
+const AgendaView = lazyNamed(() => import('./views/AgendaView'), 'AgendaView');
+const JurnalView = lazyNamed(() => import('./views/JurnalView'), 'JurnalView');
+const GuruWaliView = lazyNamed(() => import('./views/GuruWaliView'), 'GuruWaliView');
+const CetakLaporanView = lazyNamed(() => import('./views/CetakLaporanView'), 'CetakLaporanView');
+const AIAssistantView = lazyNamed(() => import('./views/AIAssistantView'), 'AIAssistantView');
+const AdminDashboardView = lazyNamed(() => import('./views/AdminDashboardView'), 'AdminDashboardView');
+const AdminApiKeyManager = lazyNamed(() => import('./components/AdminApiKeyManager'), 'AdminApiKeyManager');
+const SaranView = lazyNamed(() => import('./views/SaranView'), 'SaranView');
+const WelcomeSyncView = lazyNamed(() => import('./views/WelcomeSyncView'), 'WelcomeSyncView');
+const SupabaseSyncView = lazyNamed(() => import('./views/SupabaseSyncView'), 'SupabaseSyncView');
+const KelasSiswaView = lazyNamed(() => import('./views/KelasSiswaView'), 'KelasSiswaView');
+const ProfilGuruMapelView = lazyNamed(() => import('./views/ProfilGuruMapelView'), 'ProfilGuruMapelView');
+const ParameterKurikulumView = lazyNamed(() => import('./views/ParameterKurikulumView'), 'ParameterKurikulumView');
+const KalenderPendidikanView = lazyNamed(() => import('./views/KalenderPendidikanView'), 'KalenderPendidikanView');
+const AnalisisAlokasiWaktuView = lazyNamed(() => import('./views/AnalisisAlokasiWaktuView'), 'AnalisisAlokasiWaktuView');
+const AnalisisCPView = lazyNamed(() => import('./views/AnalisisCPView'), 'AnalisisCPView');
+const UploadCPMasterView = lazyNamed(() => import('./views/UploadCPMasterView'), 'UploadCPMasterView');
 
 export default function App() {
   const device = useDeviceLayout();
@@ -66,7 +73,6 @@ export default function App() {
   const [showAuthModal, setShowAuthModal] = useState<boolean>(!currentUser);
   const [showSchoolModal, setShowSchoolModal] = useState<boolean>(false);
   const [showTokenModal, setShowTokenModal] = useState<boolean>(false);
-  const [showThemeModal, setShowThemeModal] = useState<boolean>(false);
   const [showResetModal, setShowResetModal] = useState<boolean>(false);
   const [autoOpenInstallModal, setAutoOpenInstallModal] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
@@ -80,7 +86,6 @@ export default function App() {
   const [tokenQuota, setTokenQuota] = useState<TokenQuotaStatus>(() =>
     StorageService.getTokenQuotaStatus(currentUser)
   );
-  const [theme, setTheme] = useState<AppTheme>(() => StorageService.getTheme());
 
   // Notification state
   const [notifications, setNotifications] = useState<UserNotification[]>(() =>
@@ -97,31 +102,10 @@ export default function App() {
   );
   const headerSearchRef = useRef<HTMLDivElement>(null);
 
-  const handleThemeChange = (newTheme: AppTheme) => {
-    setTheme(newTheme);
-    StorageService.saveTheme(newTheme);
-  };
-
-  const normalizedTheme = normalizeThemeConfig(theme);
-  const isDarkMode =
-    normalizedTheme.preset === 'dark' ||
-    normalizedTheme.preset === 'carbon' ||
-    normalizedTheme.preset === 'navy';
-
-  const handleToggleDarkMode = () => {
-    const nextPreset = isDarkMode ? 'saas' : 'dark';
-    handleThemeChange({ ...normalizedTheme, preset: nextPreset });
-    showAppToast(
-      nextPreset === 'dark' ? 'Mode Gelap diaktifkan.' : 'Mode Terang Nordic diaktifkan.',
-      'info',
-      2200
-    );
-  };
-
-  // Pastikan tema DOM langsung diaplikasikan saat app dimuat atau berganti
+  // Terapkan tampilan standar aplikasi secara tetap
   useEffect(() => {
-    applyThemeToDOM(normalizedTheme);
-  }, [theme]);
+    applyThemeToDOM(DEFAULT_THEME_CONFIG);
+  }, []);
 
   // Bersihkan query ?pwa_install=1 setelah dialog instalasi dibuka otomatis di tab penuh
   useEffect(() => {
@@ -143,7 +127,6 @@ export default function App() {
         const refreshedUser = StorageService.getCurrentUser();
         if (refreshedUser) setCurrentUser(refreshedUser);
         setSchoolProfile(StorageService.getSchoolProfile());
-        setTheme(StorageService.getTheme());
         setNotifications(StorageService.getNotifications());
         setTokenQuota(StorageService.getTokenQuotaStatus(refreshedUser));
       }
@@ -153,15 +136,20 @@ export default function App() {
     StorageService.ensureOfficialCP046And020Synced();
     // Inisialisasi sinkronisasi otomatis dual cloud (Supabase & GitHub)
     CloudAutoSyncService.init();
-    // Sinkronisasi daftar CP & pengaturan admin dari server agar semua jenjang terisi otomatis
-    const pullLatestAdminCP = () => {
-      StorageService.fetchAdminSettingsFromServer();
-      StorageService.fetchAdminCPCatalogFromServer();
+    // Sinkronisasi daftar CP & pengaturan admin dari server dengan cooldown agar tidak membebani aplikasi
+    let lastAdminPullAt = 0;
+    const pullLatestAdminCP = (force = false) => {
+      const now = Date.now();
+      if (!force && now - lastAdminPullAt < 45000) return;
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden' && !force) return;
+      lastAdminPullAt = now;
+      void StorageService.fetchAdminSettingsFromServer();
+      void StorageService.fetchAdminCPCatalogFromServer();
     };
-    pullLatestAdminCP();
+    pullLatestAdminCP(true);
 
     const handleFocusPull = () => {
-      pullLatestAdminCP();
+      pullLatestAdminCP(false);
     };
     const handleFlushPermanent = () => {
       void StorageService.pushPermanentStateToServer(true);
@@ -176,10 +164,11 @@ export default function App() {
     window.addEventListener('pagehide', handleFlushPermanent);
     window.addEventListener('beforeunload', handleFlushPermanent);
     document.addEventListener('visibilitychange', handleVisibilityChange);
-    const adminSyncInterval = setInterval(pullLatestAdminCP, 30000);
+    const adminSyncInterval = setInterval(() => pullLatestAdminCP(false), 120000);
     const permanentPushInterval = setInterval(() => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
       void StorageService.pushPermanentStateToServer(false);
-    }, 60000);
+    }, 90000);
 
     return () => {
       window.removeEventListener('focus', handleFocusPull);
@@ -191,12 +180,13 @@ export default function App() {
     };
   }, []);
 
-  // Sync notifications and token quota periodically & on storage changes
+  // Sync notifications and token quota on storage changes + lightweight fallback interval
   useEffect(() => {
     const updateQuota = () => {
       const user = StorageService.getCurrentUser();
       setTokenQuota(StorageService.getTokenQuotaStatus(user));
-      setPendingRequestsCount(StorageService.getUsers().filter((u) => u.status === 'pending').length);
+      const nextPending = StorageService.getUsers().filter((u) => u.status === 'pending').length;
+      setPendingRequestsCount((prev) => (prev === nextPending ? prev : nextPending));
     };
 
     updateQuota();
@@ -207,9 +197,11 @@ export default function App() {
     });
 
     const interval = setInterval(() => {
-      setNotifications(StorageService.getNotifications());
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+      const latestNotifs = StorageService.getNotifications();
+      setNotifications((prev) => (prev.length === latestNotifs.length ? prev : latestNotifs));
       updateQuota();
-    }, 5000);
+    }, 30000);
 
     return () => {
       unsubscribe();
@@ -232,8 +224,10 @@ export default function App() {
   const mainContentRef = useRef<HTMLElement>(null);
 
   const handleNavigateView = (viewId: string) => {
-    setActiveView(viewId);
     setIsMobileSidebarOpen(false);
+    startTransition(() => {
+      setActiveView(viewId);
+    });
     if (mainContentRef.current) {
       mainContentRef.current.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     }
@@ -467,7 +461,6 @@ export default function App() {
           currentUser={currentUser}
           onNavigate={handleNavigateView}
           onOpenSchoolProfile={() => setShowSchoolModal(true)}
-          theme={theme}
         />
       );
     }
@@ -481,7 +474,7 @@ export default function App() {
     }
     if (activeView === 'admin_upload_cp') {
       if (currentUser.role !== 'admin') {
-        return <DashboardHomeView currentUser={currentUser} onNavigate={handleNavigateView} onOpenSchoolProfile={() => setShowSchoolModal(true)} theme={theme} />;
+        return <DashboardHomeView currentUser={currentUser} onNavigate={handleNavigateView} onOpenSchoolProfile={() => setShowSchoolModal(true)} />;
       }
       return <UploadCPMasterView onNavigate={handleNavigateView} />;
     }
@@ -577,7 +570,7 @@ export default function App() {
       activeView === 'admin_api_config'
     ) {
       if (currentUser.role !== 'admin') {
-        return <DashboardHomeView currentUser={currentUser} onNavigate={handleNavigateView} onOpenSchoolProfile={() => setShowSchoolModal(true)} theme={theme} />;
+        return <DashboardHomeView currentUser={currentUser} onNavigate={handleNavigateView} onOpenSchoolProfile={() => setShowSchoolModal(true)} />;
       }
       return (
         <div className="max-w-7xl mx-auto py-2">
@@ -594,19 +587,19 @@ export default function App() {
     // Admin Views (Protected - Only for Admin)
     if (activeView === 'admin_tokens' || activeView === 'admin_token_management') {
       if (currentUser.role !== 'admin') {
-        return <DashboardHomeView currentUser={currentUser} onNavigate={handleNavigateView} onOpenSchoolProfile={() => setShowSchoolModal(true)} theme={theme} />;
+        return <DashboardHomeView currentUser={currentUser} onNavigate={handleNavigateView} onOpenSchoolProfile={() => setShowSchoolModal(true)} />;
       }
       return <AdminDashboardView initialSubTab="tokens" onNavigate={handleNavigateView} />;
     }
     if (activeView === 'admin_dashboard' || activeView === 'admin_activity_logs') {
       if (currentUser.role !== 'admin') {
-        return <DashboardHomeView currentUser={currentUser} onNavigate={handleNavigateView} onOpenSchoolProfile={() => setShowSchoolModal(true)} theme={theme} />;
+        return <DashboardHomeView currentUser={currentUser} onNavigate={handleNavigateView} onOpenSchoolProfile={() => setShowSchoolModal(true)} />;
       }
       return <AdminDashboardView initialSubTab="dashboard" onNavigate={handleNavigateView} />;
     }
     if (activeView === 'admin_access' || activeView === 'admin_user_approval') {
       if (currentUser.role !== 'admin') {
-        return <DashboardHomeView currentUser={currentUser} onNavigate={handleNavigateView} onOpenSchoolProfile={() => setShowSchoolModal(true)} theme={theme} />;
+        return <DashboardHomeView currentUser={currentUser} onNavigate={handleNavigateView} onOpenSchoolProfile={() => setShowSchoolModal(true)} />;
       }
       return <AdminDashboardView initialSubTab="access" onNavigate={handleNavigateView} />;
     }
@@ -616,7 +609,7 @@ export default function App() {
       activeView === 'admin_supabase'
     ) {
       if (currentUser.role !== 'admin') {
-        return <DashboardHomeView currentUser={currentUser} onNavigate={handleNavigateView} onOpenSchoolProfile={() => setShowSchoolModal(true)} theme={theme} />;
+        return <DashboardHomeView currentUser={currentUser} onNavigate={handleNavigateView} onOpenSchoolProfile={() => setShowSchoolModal(true)} />;
       }
       return <SupabaseSyncView />;
     }
@@ -625,7 +618,7 @@ export default function App() {
       return <SaranView currentUser={currentUser} />;
     }
 
-    return <DashboardHomeView currentUser={currentUser} onNavigate={handleNavigateView} onOpenSchoolProfile={() => setShowSchoolModal(true)} theme={theme} />;
+    return <DashboardHomeView currentUser={currentUser} onNavigate={handleNavigateView} onOpenSchoolProfile={() => setShowSchoolModal(true)} />;
   };
 
   // If not logged in or in auth screen, render only the Auth Page
@@ -640,44 +633,40 @@ export default function App() {
           onLoginSuccess={handleLoginSuccess}
         />
         <OfflineFloatingBanner />
-        <PWAInstallModal
-          isOpen={autoOpenInstallModal}
-          onClose={() => setAutoOpenInstallModal(false)}
-        />
+        {autoOpenInstallModal && (
+          <Suspense fallback={null}>
+            <PWAInstallModal
+              isOpen={autoOpenInstallModal}
+              onClose={() => setAutoOpenInstallModal(false)}
+            />
+          </Suspense>
+        )}
         <AppToastContainer />
       </div>
     );
   }
 
-  const isTopNav = normalizedTheme.menuPosition === 'top';
-  const isRightNav = normalizedTheme.menuPosition === 'right';
-
   return (
     <div className="min-h-[100dvh] flex flex-col bg-[var(--app-canvas)] text-[var(--app-text)] font-sans">
-      <div className={`flex h-[100dvh] overflow-hidden ${isRightNav ? 'flex-row-reverse' : 'flex-row'}`}>
+      <div className="flex h-[100dvh] overflow-hidden flex-row">
         {/* Desktop Collapsible Persistent Sidebar (Deep Petroleum Teal) */}
-        {!isTopNav && (
-          <div
-            className={`hidden lg:flex flex-col shrink-0 bg-[var(--app-sidebar)] h-[100dvh] transition-all duration-200 ease-in-out z-20 ${
-              isDesktopSidebarOpen ? 'w-64' : 'w-0 overflow-hidden'
-            }`}
-          >
-            <Sidebar
-              activeView={activeView}
-              setActiveView={handleNavigateView}
-              onSelectView={handleNavigateView}
-              onNavigate={handleNavigateView}
-              currentUser={currentUser}
-              pendingRequestsCount={pendingRequestsCount}
-              onLogout={handleLogout}
-              theme={theme}
-              onThemeChange={handleThemeChange}
-              onOpenThemeModal={() => setShowThemeModal(true)}
-              onOpenResetModal={() => setShowResetModal(true)}
-              onOpenSchoolProfile={() => setShowSchoolModal(true)}
-            />
-          </div>
-        )}
+        <div
+          className={`hidden lg:flex flex-col shrink-0 bg-[var(--app-sidebar)] h-[100dvh] transition-all duration-200 ease-in-out z-20 ${
+            isDesktopSidebarOpen ? 'w-64' : 'w-0 overflow-hidden'
+          }`}
+        >
+          <Sidebar
+            activeView={activeView}
+            setActiveView={handleNavigateView}
+            onSelectView={handleNavigateView}
+            onNavigate={handleNavigateView}
+            currentUser={currentUser}
+            pendingRequestsCount={pendingRequestsCount}
+            onLogout={handleLogout}
+            onOpenResetModal={() => setShowResetModal(true)}
+            onOpenSchoolProfile={() => setShowSchoolModal(true)}
+          />
+        </div>
 
         {/* Mobile / Tablet Slide-out Drawer */}
         {isMobileSidebarOpen && (
@@ -721,9 +710,6 @@ export default function App() {
                   currentUser={currentUser}
                   pendingRequestsCount={pendingRequestsCount}
                   onLogout={handleLogout}
-                  theme={theme}
-                  onThemeChange={handleThemeChange}
-                  onOpenThemeModal={() => setShowThemeModal(true)}
                   onOpenResetModal={() => setShowResetModal(true)}
                   onOpenSchoolProfile={() => setShowSchoolModal(true)}
                 />
@@ -735,14 +721,14 @@ export default function App() {
         {/* Main App Container (Glacial Ice-Blue Canvas) */}
         <div className="flex-1 flex flex-col min-w-0 overflow-hidden bg-[var(--app-canvas)] text-[var(--app-text)]">
           {/* Reference-Inspired Top Workspace Header */}
-          <header className="min-h-[3.75rem] px-3 sm:px-5 lg:px-6 py-2 bg-white/85 dark:bg-slate-900/90 backdrop-blur-sm border-b border-[var(--app-border)] flex items-center justify-between gap-3 shrink-0 z-20">
+          <header className="min-h-[3.75rem] px-3 sm:px-5 lg:px-6 py-2 bg-white/95 dark:bg-slate-900/95 border-b border-[var(--app-border)] flex items-center justify-between gap-3 shrink-0 z-20">
             {/* Left: Sidebar Toggle + Friendly Greeting + Breadcrumb */}
             <div className="flex items-center gap-3 min-w-0">
               <button
                 id="btn-open-menu-garis-3"
                 type="button"
                 onClick={() => {
-                  if (typeof window !== 'undefined' && window.innerWidth >= 1024 && !isTopNav) {
+                  if (typeof window !== 'undefined' && window.innerWidth >= 1024) {
                     setIsDesktopSidebarOpen(!isDesktopSidebarOpen);
                   } else {
                     setIsMobileSidebarOpen(!isMobileSidebarOpen);
@@ -855,25 +841,6 @@ export default function App() {
                 )}
               </div>
 
-              {/* Sun/Moon Capsule Theme Toggle Switch (Matches Reference Attachment Top-Right) */}
-              <button
-                type="button"
-                id="btn-toggle-dark-mode"
-                onClick={handleToggleDarkMode}
-                aria-label={isDarkMode ? 'Aktifkan Mode Terang' : 'Aktifkan Mode Gelap'}
-                title={isDarkMode ? 'Beralih ke Mode Terang Nordic' : 'Beralih ke Mode Gelap'}
-                className="relative inline-flex items-center w-14 h-7 rounded-full p-0.5 bg-[#2B4D5F] dark:bg-slate-800 border border-[#223E4D] dark:border-slate-700 transition-colors cursor-pointer shrink-0"
-              >
-                <span
-                  className={`w-6 h-6 rounded-full bg-white text-[#2B4D5F] shadow-xs flex items-center justify-center transition-transform duration-200 ${
-                    isDarkMode ? 'translate-x-7' : 'translate-x-0'
-                  }`}
-                >
-                  {isDarkMode ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5" />}
-                </span>
-                <span className="sr-only">Ganti mode terang atau gelap</span>
-              </button>
-
               <OfflineSyncIndicator compact={true} />
               <PWAInstallButton variant="compact" showIconOnlyOnMobile={true} />
 
@@ -923,17 +890,6 @@ export default function App() {
               >
                 <School className="w-3.5 h-3.5 text-[#2B4D5F] dark:text-sky-400" />
                 <span>Kop Sekolah</span>
-              </button>
-
-              <button
-                id="btn-open-theme-customizer"
-                type="button"
-                onClick={() => setShowThemeModal(true)}
-                className="flex items-center gap-1.5 p-2 sm:px-2.5 sm:py-1.5 rounded-lg text-[11px] font-medium border border-[var(--app-border)] bg-white dark:bg-slate-800 hover:bg-[#EDF5F9] dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                title="Tema & Tata Letak"
-              >
-                <Palette className="w-3.5 h-3.5 text-[#2B4D5F] dark:text-sky-400" />
-                <span className="hidden sm:inline">Tema</span>
               </button>
 
               {/* Notifications */}
@@ -1014,26 +970,22 @@ export default function App() {
             </div>
           </header>
 
-          {/* Top Navigation Bar (Active when menuPosition === 'top') */}
-          {isTopNav && (
-            <TopNavbar
-              activeView={activeView}
-              onSelectView={(view) => {
-                setActiveView(view);
-                window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-              }}
-              onOpenThemeModal={() => setShowThemeModal(true)}
-              onOpenResetModal={() => setShowResetModal(true)}
-              isAdmin={currentUser.role === 'admin'}
-              themeConfig={normalizedTheme}
-            />
-          )}
-
           {/* Main Content Area */}
           <main ref={mainContentRef} className="flex-1 overflow-y-auto p-3 sm:p-5 lg:p-6 custom-scrollbar bg-[var(--app-canvas)] pb-8 sm:pb-12 safe-pb">
-            <div className={normalizedTheme.contentWidth === 'wide' ? 'w-full' : 'max-w-7xl mx-auto'}>
+            <div className="max-w-7xl mx-auto">
               <ErrorBoundary fallbackTitle="Kendala Memuat Halaman" onReset={() => handleNavigateView('dashboard')}>
-                {renderActiveView()}
+                <Suspense
+                  fallback={
+                    <div className="min-h-[260px] flex items-center justify-center">
+                      <div className="flex items-center gap-2.5 text-xs font-medium text-[var(--app-text-muted)] bg-[var(--app-surface)] border border-[var(--app-border)] px-4 py-2.5 rounded-xl shadow-xs">
+                        <span className="w-3.5 h-3.5 rounded-full border-2 border-[#2B4D5F] border-t-transparent animate-spin" />
+                        <span>Memuat halaman...</span>
+                      </div>
+                    </div>
+                  }
+                >
+                  {renderActiveView()}
+                </Suspense>
               </ErrorBoundary>
             </div>
           </main>
@@ -1041,47 +993,55 @@ export default function App() {
       </div>
 
       {/* School Profile Setup Modal */}
-      <SchoolProfileModal
-        isOpen={showSchoolModal}
-        onClose={() => setShowSchoolModal(false)}
-        onSaved={() => setSchoolProfile(StorageService.getSchoolProfile())}
-      />
+      {showSchoolModal && (
+        <Suspense fallback={null}>
+          <SchoolProfileModal
+            isOpen={showSchoolModal}
+            onClose={() => setShowSchoolModal(false)}
+            onSaved={() => setSchoolProfile(StorageService.getSchoolProfile())}
+          />
+        </Suspense>
+      )}
 
       {/* AI Token Quota & Voucher Modal */}
-      <TokenQuotaModal
-        isOpen={showTokenModal}
-        onClose={() => setShowTokenModal(false)}
-        currentUser={currentUser}
-        onTokenUpdated={() => {
-          const user = StorageService.getCurrentUser();
-          setTokenQuota(StorageService.getTokenQuotaStatus(user));
-        }}
-        onNavigateToAdminTokens={() => {
-          setShowTokenModal(false);
-          setActiveView('admin_tokens');
-        }}
-      />
-
-      {/* Modern Theme & UI Customizer Modal */}
-      <ThemeCustomizerModal
-        isOpen={showThemeModal}
-        onClose={() => setShowThemeModal(false)}
-        currentConfig={normalizedTheme}
-        onSaveConfig={(newConfig) => handleThemeChange(newConfig)}
-      />
+      {showTokenModal && (
+        <Suspense fallback={null}>
+          <TokenQuotaModal
+            isOpen={showTokenModal}
+            onClose={() => setShowTokenModal(false)}
+            currentUser={currentUser}
+            onTokenUpdated={() => {
+              const user = StorageService.getCurrentUser();
+              setTokenQuota(StorageService.getTokenQuotaStatus(user));
+            }}
+            onNavigateToAdminTokens={() => {
+              setShowTokenModal(false);
+              setActiveView('admin_tokens');
+            }}
+          />
+        </Suspense>
+      )}
 
       {/* Curriculum & Teaching Data 12-Hour Reset Modal */}
-      <CurriculumResetModal
-        isOpen={showResetModal}
-        onClose={() => setShowResetModal(false)}
-        isAdmin={currentUser.role === 'admin'}
-      />
+      {showResetModal && (
+        <Suspense fallback={null}>
+          <CurriculumResetModal
+            isOpen={showResetModal}
+            onClose={() => setShowResetModal(false)}
+            isAdmin={currentUser.role === 'admin'}
+          />
+        </Suspense>
+      )}
 
       <OfflineFloatingBanner />
-      <PWAInstallModal
-        isOpen={autoOpenInstallModal}
-        onClose={() => setAutoOpenInstallModal(false)}
-      />
+      {autoOpenInstallModal && (
+        <Suspense fallback={null}>
+          <PWAInstallModal
+            isOpen={autoOpenInstallModal}
+            onClose={() => setAutoOpenInstallModal(false)}
+          />
+        </Suspense>
+      )}
       <AppToastContainer />
     </div>
   );

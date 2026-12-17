@@ -25,7 +25,6 @@ import {
   BookMarked,
   CalendarDays,
   RefreshCw,
-  Palette,
   Sliders,
   BookOpen,
   UploadCloud,
@@ -35,7 +34,7 @@ import {
   LogOut,
   Home,
 } from 'lucide-react';
-import { UserAccount, AppTheme } from '../types';
+import { UserAccount } from '../types';
 import { useOfflineSync } from '../lib/offlineManager';
 import { PWAInstallButton } from './PWAInstallButton';
 import { NavColorKey } from '../lib/navColors';
@@ -48,9 +47,6 @@ interface SidebarProps {
   currentUser: UserAccount;
   pendingRequestsCount?: number;
   onLogout?: () => void;
-  theme?: AppTheme;
-  onThemeChange?: (t: AppTheme) => void;
-  onOpenThemeModal?: () => void;
   onOpenResetModal?: () => void;
   onOpenSchoolProfile?: () => void;
 }
@@ -72,7 +68,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
   currentUser,
   pendingRequestsCount = 0,
   onLogout,
-  onOpenThemeModal,
   onOpenResetModal,
   onOpenSchoolProfile,
 }) => {
@@ -501,17 +496,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
               </button>
             )}
 
-            {onOpenThemeModal && (
-              <button
-                type="button"
-                id="sidebar-btn-theme-modal"
-                onClick={onOpenThemeModal}
-                className="mx-2.5 w-[calc(100%-1.25rem)] flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-white/85 hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
-              >
-                <Palette className="w-4 h-4 shrink-0 text-white/75" />
-                <span className="truncate">Tema &amp; Tampilan</span>
-              </button>
-            )}
           </nav>
         </div>
 
