@@ -350,12 +350,12 @@ export function generateExpertCurriculumDocument(
           const tpDesc = t === 1 && mat.tpName && !mat.tpName.includes('Peserta didik dapat') 
             ? mat.tpName 
             : (t === 1 
-                ? `Peserta didik mampu mengidentifikasi karakteristik, konsep dasar, dan komponen utama terkait ${babName} secara kritis.` 
+                ? `Peserta didik mampu mengidentifikasi karakteristik konsep esensial ${babName} secara kritis.` 
                 : t === 2 
-                  ? `Peserta didik mampu menganalisis hubungan sebab-akibat, pola keteraturan, dan variabel ilmiah pada ${babName}.` 
+                  ? `Peserta didik mampu menganalisis hubungan sebab-akibat terkait ${babName}.` 
                   : t === 3 
-                    ? `Peserta didik mampu merancang penyelidikan, mengolah data empiris, dan memecahkan permasalahan kontekstual ${babName}.` 
-                    : `Peserta didik mampu merefleksikan, mengkreasikan solusi inovatif, dan mengomunikasikan hasil kajian ${babName}.`);
+                    ? `Peserta didik mampu merancang penyelidikan ilmiah terkait ${babName}.` 
+                    : `Peserta didik mampu merefleksikan hasil kajian ${babName} secara bermakna.`);
 
           if (t === 1) {
             sem1RowsArr.push(`| **${sem1RowIndex}** | **${currentCode}** | *${elem}* — ${tpDesc} | **Bab ${babNum}: ${babName}** | **${hours} JP** | **${totalMeetings} Pertemuan** | ${assess} • *${method}* |`);
@@ -402,12 +402,12 @@ export function generateExpertCurriculumDocument(
           const tpDesc = t === 1 && mat.tpName && !mat.tpName.includes('Peserta didik dapat') 
             ? mat.tpName 
             : (t === 1 
-                ? `Peserta didik mampu mengidentifikasi karakteristik, konsep dasar, dan komponen utama terkait ${babName} secara kritis.` 
+                ? `Peserta didik mampu mengidentifikasi karakteristik konsep esensial ${babName} secara kritis.` 
                 : t === 2 
-                  ? `Peserta didik mampu menganalisis hubungan sebab-akibat, pola keteraturan, dan variabel ilmiah pada ${babName}.` 
+                  ? `Peserta didik mampu menganalisis hubungan sebab-akibat terkait ${babName}.` 
                   : t === 3 
-                    ? `Peserta didik mampu merancang penyelidikan, mengolah data empiris, dan memecahkan permasalahan kontekstual ${babName}.` 
-                    : `Peserta didik mampu merefleksikan, mengkreasikan solusi inovatif, dan mengomunikasikan hasil kajian ${babName}.`);
+                    ? `Peserta didik mampu merancang penyelidikan ilmiah terkait ${babName}.` 
+                    : `Peserta didik mampu merefleksikan hasil kajian ${babName} secara bermakna.`);
 
           if (t === 1) {
             sem2RowsArr.push(`| **${sem2RowIndex}** | **${currentCode}** | *${elem}* — ${tpDesc} | **Bab ${babNum}: ${babName}** | **${hours} JP** | **${totalMeetings} Pertemuan** | ${assess} • *${method}* |`);
@@ -877,12 +877,12 @@ ${buildOfficialLembarPengesahan({
           const desc = specificTP && specificTP.trim() && !specificTP.includes('Peserta didik dapat')
             ? specificTP
             : (t === 1 
-                ? `Peserta didik mampu mengidentifikasi karakteristik, konsep dasar, dan komponen utama terkait ${matTitle} secara kritis.` 
+                ? `Peserta didik mampu mengidentifikasi karakteristik konsep esensial ${matTitle} secara kritis.` 
                 : t === 2 
-                  ? `Peserta didik mampu menganalisis hubungan sebab-akibat, pola keteraturan, dan variabel ilmiah pada ${matTitle}.` 
+                  ? `Peserta didik mampu menganalisis hubungan sebab-akibat terkait ${matTitle}.` 
                   : t === 3 
-                    ? `Peserta didik mampu merancang penyelidikan, mengolah data empiris, dan memecahkan permasalahan kontekstual ${matTitle}.` 
-                    : `Peserta didik mampu merefleksikan, mengkreasikan solusi inovatif, dan mengomunikasikan hasil kajian ${matTitle}.`);
+                    ? `Peserta didik mampu merancang penyelidikan ilmiah terkait ${matTitle}.` 
+                    : `Peserta didik mampu merefleksikan hasil kajian ${matTitle} secara bermakna.`);
           tpItems.push(`**${currentCode}**<br/>${desc}`);
         }
 
