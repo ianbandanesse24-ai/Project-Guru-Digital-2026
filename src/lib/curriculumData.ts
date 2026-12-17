@@ -367,263 +367,27 @@ export const getDefaultTPText = (
     'materi pokok';
 
   const phaseTag = cpContext?.phase ? ` (${cpContext.phase})` : '';
-  const subLower = (subjectName || '').toLowerCase();
-  const topLower = (topicTitle || '').toLowerCase();
-  const isGerman = subLower.includes('jerman') || subLower.includes('deutsch') || subLower.includes('german') || topLower.includes('jerman') || topLower.includes('deutsch');
-  const isArabic = subLower.includes('arab') || topLower.includes('arab');
-  const isJapanese = subLower.includes('jepang') || subLower.includes('nihongo') || topLower.includes('jepang');
-  const isMandarin = subLower.includes('mandarin') || subLower.includes('tionghoa') || subLower.includes('chinese') || topLower.includes('mandarin');
-  const isFrench = subLower.includes('perancis') || subLower.includes('prancis') || subLower.includes('french') || topLower.includes('perancis') || topLower.includes('prancis');
-  const isEnglish = subLower.includes('inggris') || subLower.includes('english') || topLower.includes('inggris') || topLower.includes('english');
-  const isForeignLanguage = isGerman || isArabic || isJapanese || isMandarin || isFrench || isEnglish;
-  const isLanguage = isForeignLanguage || subLower.includes('bahasa') || subLower.includes('indonesia') || subLower.includes('sastra') || subLower.includes('linguistik') || topLower.includes('bahasa');
-  const isMath = subLower.includes('matematika') || subLower.includes('aljabar') || subLower.includes('geometri') || subLower.includes('kalkulus') || subLower.includes('statistika');
-  const isScience = subLower.includes('fisika') || subLower.includes('kimia') || subLower.includes('biologi') || subLower.includes('ipa') || subLower.includes('sains');
-  const isSocial = subLower.includes('sejarah') || subLower.includes('geografi') || subLower.includes('ekonomi') || subLower.includes('sosiologi') || subLower.includes('ips') || subLower.includes('pancasila') || subLower.includes('ppkn');
-  const isTech = subLower.includes('informatika') || subLower.includes('komputer') || subLower.includes('tik') || subLower.includes('rekayasa') || subLower.includes('koding');
-  const isArt = subLower.includes('seni') || subLower.includes('budaya') || subLower.includes('rupa') || subLower.includes('musik') || subLower.includes('tari') || subLower.includes('teater');
-  const isReligion = subLower.includes('agama') || subLower.includes('budi pekerti') || subLower.includes('islam') || subLower.includes('kristen') || subLower.includes('katolik');
-  const isSport = subLower.includes('pjok') || subLower.includes('jasmani') || subLower.includes('olahraga') || subLower.includes('kesehatan');
-  const isVocational = subLower.includes('prakarya') || subLower.includes('kewirausahaan') || subLower.includes('pkwu') || subLower.includes('kejuruan');
 
-  // Specialized German Language (Bahasa Jerman) Objectives
-  if (isGerman) {
-    switch (tpNumber) {
-      case 1:
-        return `Peserta didik mampu mengidentifikasi kosakata kunci, melafalkan ujaran (Aussprache), dan menjelaskan ungkapan komunikatif lisan (Hören) pada materi ${cleanTopic}${phaseTag} dalam situasi kehidupan nyata melalui observasi dialog secara percaya diri (Meaningful).`;
-      case 2:
-        return `Peserta didik mampu menganalisis ide pokok, informasi tersurat-tersirat, serta menerapkan kaidah tata bahasa (Grammatik) pada teks interaksional (Lesen) materi ${cleanTopic} melalui studi kasus terstruktur secara teliti dan kritis (Mindful).`;
-      case 3:
-        return `Peserta didik mampu mendemonstrasikan interaksi lisan (Sprechen) dalam simulasi percakapan kolaboratif dan menyusun teks tertulis (Schreiben) terkait ${cleanTopic} sebagai portofolio karya komunikasi yang santun (Joyful).`;
-      case 4:
-        return `Peserta didik mampu mengevaluasi wawasan lintas budaya (Interkulturelle Kompetenz), merefleksikan nilai toleransi, serta menyajikan proyek role play/media kreatif berbahasa Jerman terkait ${cleanTopic} (Mindful & Joyful).`;
-      default:
-        return `Peserta didik mampu mengkreasikan produk komunikasi kolaboratif berbasis studi kasus kehidupan nyata dan merefleksikan kemahiran literasi bahasa Jerman pada materi ${cleanTopic} melalui portofolio proyek.`;
-    }
-  }
+  // 6C Progressive sequencing mapping across 5 distinct TP slots to guarantee zero duplication:
+  // Slot 0: Character & Critical Thinking (Pemahaman Dasar)
+  // Slot 1: Collaboration & Communication (Aplikasi Kontekstual)
+  // Slot 2: Creativity & Proyek (Kreasi Nyata)
+  // Slot 3: Citizenship & Kolaborasi Sosial (Refleksi Masyarakat)
+  // Slot 4+: Refleksi Mendalam & Evaluasi (Extended Abstract)
+  const slotIndex = Math.max(0, (tpNumber || 1) - 1) % 5;
 
-  // Specialized Arabic Language (Bahasa Arab) Objectives
-  if (isArabic) {
-    switch (tpNumber) {
-      case 1:
-        return `Peserta didik mampu mengidentifikasi mufrodat baru, menyimak (Istima'), dan menjelaskan pesan tuturan lisan seputar materi ${cleanTopic}${phaseTag} dalam konteks keseharian melalui observasi terarah secara penuh kesadaran (Mindful).`;
-      case 2:
-        return `Peserta didik mampu menganalisis teks bacaan (Qira'ah) sesuai kaidah tarkib dan mempraktikkan hiwar/dialog komunikatif (Kalam) terkait materi ${cleanTopic} secara kolaboratif melalui unjuk kerja berpasangan (Joyful).`;
-      case 3:
-        return `Peserta didik mampu menyusun paragraf/karya tertulis (Kitabah) dan menyajikan proyek komunikasi kontekstual terkait materi ${cleanTopic} sebagai bukti portofolio secara teliti dan santun (Meaningful).`;
-      default:
-        return `Peserta didik mampu mengevaluasi penerapan kaidah berbahasa Arab dan merefleksikan nilai keilmuan serta adab komunikasi dalam proyek bermakna pada materi ${cleanTopic}.`;
-    }
-  }
-
-  // General Foreign Language Objectives
-  if (isForeignLanguage) {
-    switch (tpNumber) {
-      case 1:
-        return `Peserta didik mampu mengidentifikasi kosakata, melafalkan ujaran, dan menjelaskan pesan komunikatif lisan terkait materi ${cleanTopic}${phaseTag} dalam konteks kehidupan sehari-hari melalui observasi aktif secara percaya diri.`;
-      case 2:
-        return `Peserta didik mampu menganalisis struktur kalimat dan pola tata bahasa serta menerapkan ungkapan komunikatif pada studi kasus teks/dialog materi ${cleanTopic} secara kritis dan kolaboratif.`;
-      case 3:
-        return `Peserta didik mampu merancang dan mempresentasikan karya tulis maupun percakapan kontekstual terkait materi ${cleanTopic} melalui proyek portofolio komunikasi yang kreatif dan santun (Joyful).`;
-      default:
-        return `Peserta didik mampu mengevaluasi pemahaman lintas budaya dan merefleksikan pengalaman komunikasi bermakna seputar materi ${cleanTopic} melalui jurnal refleksi dan unjuk kerja.`;
-    }
-  }
-
-  if (isMath) {
-    switch (tpNumber) {
-      case 1:
-        return `Peserta didik mampu mengidentifikasi konsep esensial, menjelaskan sifat-sifat matematis, dan merepresentasikan simbol pada materi ${cleanTopic}${phaseTag} dalam konteks kehidupan nyata melalui observasi dan peta konsep (Meaningful).`;
-      case 2:
-        return `Peserta didik mampu memodelkan hubungan variabel serta menerapkan prinsip ${cleanTopic} untuk memecahkan studi kasus kontekstual secara bernalar kritis dan kolaboratif melalui unjuk kerja pemecahan masalah.`;
-      case 3:
-        return `Peserta didik mampu membuktikan kebenaran prosedur penyelesaian, merancang proyek pemodelan matematis ${cleanTopic}, dan menyajikan laporan portofolio secara kreatif serta penuh ketelitian (Joyful & Mindful).`;
-      default:
-        return `Peserta didik mampu mengevaluasi strategi penyelesaian masalah kompleks dan merefleksikan manfaat konsep ${cleanTopic} dalam kehidupan sehari-hari melalui jurnal refleksi dan portofolio proyek.`;
-    }
-  }
-
-  if (isLanguage) {
-    switch (tpNumber) {
-      case 1:
-        return `Peserta didik mampu mengidentifikasi gagasan pokok, menganalisis struktur teks dan kaidah kebahasaan materi ${cleanTopic}${phaseTag} dalam konteks kehidupan nyata melalui observasi bacaan secara kritis (Meaningful).`;
-      case 2:
-        return `Peserta didik mampu menyusun, menyunting, dan menyajikan karya teks lisan maupun tertulis terkait ${cleanTopic} secara kolaboratif, santun, dan kreatif sebagai portofolio karya (Joyful).`;
-      case 3:
-        return `Peserta didik mampu mengevaluasi akurasi informasi, merefleksikan nilai moral/sosial, dan mempresentasikan proyek apresiasi atau studi kasus terkait ${cleanTopic} secara sadar dan bertanggung jawab (Mindful).`;
-      default:
-        return `Peserta didik mampu mengkreasikan produk literasi bermakna terkait ${cleanTopic} dan merefleksikan proses berpikir kritis dalam jurnal refleksi serta portofolio proyek.`;
-    }
-  }
-
-  if (isScience) {
-    switch (tpNumber) {
-      case 1:
-        return `Peserta didik mampu mengidentifikasi fenomena alam, menjelaskan konsep esensial, dan mengaitkan hukum ilmiah pada materi ${cleanTopic}${phaseTag} dengan kehidupan nyata melalui observasi terstruktur (Meaningful).`;
-      case 2:
-        return `Peserta didik mampu merancang penyelidikan ilmiah, menguji hipotesis, dan menganalisis data empiris terkait ${cleanTopic} secara kolaboratif dan objektif melalui praktik eksperimen atau studi kasus (Joyful).`;
-      case 3:
-        return `Peserta didik mampu mengkreasikan solusi atau prototipe berbasis prinsip ${cleanTopic} dan menyajikan laporan proyek secara komunikatif dan bertanggung jawab sebagai portofolio kinerja.`;
-      default:
-        return `Peserta didik mampu mengevaluasi dampak sosio-saintifik serta etika lingkungan dan merefleksikan penerapan konsep ${cleanTopic} bagi masyarakat melalui jurnal refleksi (Mindful).`;
-    }
-  }
-
-  if (isSocial) {
-    switch (tpNumber) {
-      case 1:
-        return `Peserta didik mampu mengidentifikasi fakta perkembangan, menjelaskan konsep dasar, dan mengaitkan fenomena ${cleanTopic}${phaseTag} dengan kondisi nyata masyarakat melalui observasi sumber sejarah/sosial secara kritis (Meaningful).`;
-      case 2:
-        return `Peserta didik mampu menganalisis hubungan sebab-akibat dan dinamika perspektif sosial pada studi kasus kontekstual terkait ${cleanTopic} secara kolaboratif serta menghargai keberagaman (Mindful).`;
-      case 3:
-        return `Peserta didik mampu mengevaluasi persoalan sosial dan merancang proyek gagasan solusi atau laporan portofolio kajian terkait ${cleanTopic} lalu mempresentasikannya secara aktif dan santun (Joyful).`;
-      default:
-        return `Peserta didik mampu merefleksikan nilai kepedulian sosial, kebangsaan, dan tanggung jawab warga melalui jurnal refleksi serta studi kasus lanjutan materi ${cleanTopic}.`;
-    }
-  }
-
-  if (isTech) {
-    switch (tpNumber) {
-      case 1:
-        return `Peserta didik mampu mengidentifikasi komponen sistem, menjelaskan logika komputasional, dan memetakan konsep dasar materi ${cleanTopic}${phaseTag} dalam aktivitas digital sehari-hari melalui observasi dan eksplorasi (Meaningful).`;
-      case 2:
-        return `Peserta didik mampu merancang, menyusun algoritma/solusi, dan menguji penerapan teknologi pada studi kasus nyata materi ${cleanTopic} secara kolaboratif dan adaptif melalui unjuk kerja praktik (Joyful).`;
-      case 3:
-        return `Peserta didik mampu menganalisis efisiensi solusi dan menghasilkan proyek artefak digital fungsional terkait ${cleanTopic} sebagai portofolio karya inovatif.`;
-      default:
-        return `Peserta didik mampu mengevaluasi dampak etis, keamanan data, dan tanggung jawab digital serta merefleksikan inovasi ${cleanTopic} melalui jurnal refleksi (Mindful).`;
-    }
-  }
-
-  if (isArt) {
-    switch (tpNumber) {
-      case 1:
-        return `Peserta didik mampu mengamati, mengidentifikasi elemen estetika, dan menjelaskan makna budaya karya seni pada materi ${cleanTopic}${phaseTag} secara peka dan penuh kesadaran (Mindful).`;
-      case 2:
-        return `Peserta didik mampu mengeksplorasi teknik berkarya dan menerapkan media kreatif untuk mengekspresikan gagasan orisinal terkait ${cleanTopic} melalui unjuk kerja praktik kolaboratif (Joyful).`;
-      case 3:
-        return `Peserta didik mampu menciptakan proyek karya seni bermakna terkait ${cleanTopic} dan mempresentasikannya dalam pameran/portofolio apresiasi kontekstual (Meaningful).`;
-      default:
-        return `Peserta didik mampu mengevaluasi keunikan karya seni budaya dan merefleksikan nilai estetika serta karakter kreatif melalui jurnal refleksi pada materi ${cleanTopic}.`;
-    }
-  }
-
-  if (isReligion) {
-    switch (tpNumber) {
-      case 1:
-        return `Peserta didik mampu mengidentifikasi dalil atau ajaran pokok, menjelaskan pesan moral, dan mengaitkan nilai keimanan pada materi ${cleanTopic}${phaseTag} dengan kehidupan nyata melalui observasi kisah/studi kasus (Meaningful).`;
-      case 2:
-        return `Peserta didik mampu mempraktikkan perilaku terpuji, toleransi, dan kolaborasi akhlak mulia terkait materi ${cleanTopic} melalui simulasi atau unjuk kerja keseharian secara sadar dan tulus (Mindful).`;
-      case 3:
-        return `Peserta didik mampu merancang aksi nyata proyek kebaikan/kepedulian sosial dan merefleksikan pengamalan nilai ibadah terkait materi ${cleanTopic} melalui portofolio dan jurnal refleksi (Joyful).`;
-      default:
-        return `Peserta didik mampu mengevaluasi sikap diri dan menginternalisasi nilai religius serta budi pekerti luhur dalam kehidupan sehari-hari pada materi ${cleanTopic}.`;
-    }
-  }
-
-  if (isSport) {
-    switch (tpNumber) {
-      case 1:
-        return `Peserta didik mampu mengidentifikasi pola gerak dasar, menjelaskan strategi aktivitas, dan menyadari pentingnya kebugaran pada materi ${cleanTopic}${phaseTag} melalui observasi terarah (Mindful).`;
-      case 2:
-        return `Peserta didik mampu mempraktikkan keterampilan gerak secara aman, menerapkan sportivitas, dan berkolaborasi dalam permainan/aktivitas materi ${cleanTopic} melalui unjuk kerja aktif yang menggembirakan (Joyful).`;
-      case 3:
-        return `Peserta didik mampu menganalisis capaian kebugaran jasmani, merancang program latihan sederhana, dan merefleksikan pola hidup sehat aktif terkait ${cleanTopic} dalam portofolio proyek/jurnal refleksi (Meaningful).`;
-      default:
-        return `Peserta didik mampu mengevaluasi dan membiasakan gaya hidup sehat jasmani-rohani secara mandiri melalui observasi dan refleksi aktivitas ${cleanTopic}.`;
-    }
-  }
-
-  if (isVocational) {
-    switch (tpNumber) {
-      case 1:
-        return `Peserta didik mampu mengidentifikasi potensi sumber daya lokal, menganalisis peluang usaha, dan menjelaskan rancangan desain produk pada materi ${cleanTopic}${phaseTag} berdasarkan kebutuhan nyata masyarakat (Meaningful).`;
-      case 2:
-        return `Peserta didik mampu merancang, membuat prototipe proyek produk kreatif, dan menghitung kelayakan biaya terkait materi ${cleanTopic} secara kolaboratif serta teliti (Joyful).`;
-      case 3:
-        return `Peserta didik mampu mempresentasikan hasil karya, mengevaluasi mutu produk lewat studi kasus, dan merefleksikan nilai kemandirian wirausaha pada materi ${cleanTopic} dalam portofolio proyek dan jurnal refleksi (Mindful).`;
-      default:
-        return `Peserta didik mampu mengkreasikan inovasi produk bernilai guna dan mengevaluasi keberlanjutan usaha terkait ${cleanTopic} secara bertanggung jawab.`;
-    }
-  }
-
-  switch (tpNumber) {
+  switch (slotIndex) {
+    case 0:
+      return `Peserta didik mampu mengidentifikasi, menjelaskan, dan mengaitkan konsep esensial ${cleanTopic}${phaseTag} dengan konteks kehidupan nyata secara kritis dan berkarakter (Character & Critical Thinking) melalui observasi serta peta konsep bermakna (Meaningful).`;
     case 1:
-      return `Peserta didik mampu mengidentifikasi, menjelaskan, dan mengaitkan konsep esensial ${cleanTopic}${phaseTag} dengan konteks kehidupan nyata secara bernalar kritis melalui observasi dan peta konsep (Meaningful).`;
+      return `Peserta didik mampu menganalisis keterkaitan antarvariabel dan mengomunikasikan prinsip ${cleanTopic} untuk memecahkan studi kasus kontekstual secara kolaboratif (Collaboration & Communication) melalui unjuk kerja berpasangan atau diskusi kelompok (Joyful).`;
     case 2:
-      return `Peserta didik mampu menganalisis keterkaitan konsep dan menerapkan prinsip ${cleanTopic} untuk memecahkan studi kasus kontekstual secara kolaboratif melalui unjuk kerja atau diskusi aktif (Joyful).`;
+      return `Peserta didik mampu merancang penyelidikan, menyusun portofolio, dan mengkreasikan proyek pemecahan masalah nyata terkait ${cleanTopic} secara kreatif (Creativity) sebagai bukti unjuk kerja autentik.`;
     case 3:
-      return `Peserta didik mampu merancang penyelidikan atau proyek pemecahan masalah nyata, mengumpulkan bukti, dan menyajikan karya/laporan terkait ${cleanTopic} secara gotong royong sebagai portofolio.`;
-    case 4:
-      return `Peserta didik mampu mengevaluasi proses dan hasil belajar, mengkreasikan solusi bermakna, serta merefleksikan nilai karakter dan penerapan ${cleanTopic} melalui jurnal refleksi (Mindful).`;
+      return `Peserta didik mampu mengevaluasi penerapan konsep ${cleanTopic} terhadap nilai kemasyarakatan dan kewargaan secara bijak (Citizenship) melalui simulasi atau aksi nyata kolaboratif (Joyful).`;
     default:
-      return `Peserta didik mampu menggeneralisasi dan merefleksikan pemahaman bermakna terkait ${cleanTopic} dalam proyek kolaboratif kehidupan nyata (Tahap Lanjut ATP).`;
+      return `Peserta didik mampu merefleksikan proses berpikir, mengevaluasi hasil karya, dan menyusun jurnal refleksi mendalam mengenai penguasaan ${cleanTopic} dalam kerangka sadar penuh (Mindful & Self-Regulated Learning).`;
   }
-};
-
-export const upgradeTPToDeepLearningStandard = (
-  existingTP: string = '',
-  tpNumber: number = 1,
-  topicTitle: string = '',
-  subjectName: string = '',
-  cpContext?: DeepLearningTPContext
-): string => {
-  const cleanExisting = (existingTP || '').trim();
-  const evaluation = evaluateDeepLearningTP(cleanExisting, topicTitle, Math.max(0, tpNumber - 1));
-  if (evaluation.score >= 5 && cleanExisting.length >= 60) {
-    return cleanExisting;
-  }
-
-  // If empty or generic placeholder, generate full Deep Learning TP aligned to stage & subject
-  if (
-    !cleanExisting ||
-    cleanExisting.length < 25 ||
-    /kajian materi pokok|materi pokok & kajian|konsep dasar, hakikat|prinsip operasional|eksplorasi kontekstual/i.test(cleanExisting)
-  ) {
-    return getDefaultTPText(tpNumber, topicTitle, subjectName, cpContext);
-  }
-
-  // Otherwise enrich the teacher's existing sentence cleanly without discarding their core substance
-  let upgraded = cleanExisting.replace(/[.]+$/, '');
-  upgraded = upgraded.replace(/\bmampu memahami\b/i, 'mampu mengidentifikasi dan menjelaskan');
-  upgraded = upgraded.replace(/\bmampu mengetahui\b/i, 'mampu mengidentifikasi dan mendeskripsikan');
-  upgraded = upgraded.replace(/\bmampu mengerti\b/i, 'mampu menjelaskan dan menerapkan');
-
-  const postCheck = evaluateDeepLearningTP(upgraded, topicTitle, Math.max(0, tpNumber - 1));
-  const cleanTopic = topicTitle?.replace(/^Bab\s*\d+\s*[:\-]\s*/i, '').trim() || subjectName;
-
-  if (!postCheck.hasCPAndTwoComponents && cleanTopic && !upgraded.toLowerCase().includes(cleanTopic.toLowerCase().slice(0, 8))) {
-    upgraded += ` pada lingkup materi ${cleanTopic}`;
-  }
-  if (!postCheck.hasDeepLearningExperience) {
-    upgraded +=
-      tpNumber === 1
-        ? ' dalam konteks kehidupan nyata secara kritis dan penuh kesadaran (Mindful & Meaningful)'
-        : tpNumber === 2
-        ? ' secara kolaboratif, kritis, dan kreatif dalam konteks nyata (Meaningful & Joyful)'
-        : ' disertai refleksi nilai karakter dan pemaknaan mendalam (Mindful, Meaningful & Joyful)';
-  }
-  if (!postCheck.hasAuthenticAssessment) {
-    upgraded +=
-      tpNumber === 1
-        ? ' melalui observasi dan penyusunan portofolio peta konsep'
-        : tpNumber === 2
-        ? ' melalui studi kasus dan unjuk kerja kolaboratif'
-        : ' melalui proyek, presentasi karya, dan jurnal refleksi';
-  }
-
-  return `${upgraded}.`;
-};
-
-export const countTPsInText = (text: string = ''): number => {
-  if (!text || !text.trim()) return 1;
-  const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-  if (lines.length > 1) return lines.length;
-  const matches = text
-    .split(/(?:^|\s+)(?:\d+[\.\)\-:]|\[TP\.[^\]]+\]|TP\.\d+[\.\d]*[:\s]+)/i)
-    .map((s) => s.trim())
-    .filter(Boolean);
-  return matches.length > 1 ? matches.length : 1;
 };
 
 export const parseTPList = (
@@ -634,62 +398,76 @@ export const parseTPList = (
   cpContext?: DeepLearningTPContext
 ): string[] => {
   const desiredCount = Math.max(1, targetCount || 1);
-  if (!tpName || !tpName.trim()) {
-    const list: string[] = [];
-    for (let i = 1; i <= desiredCount; i++) {
-      list.push(getDefaultTPText(i, topicTitle, subjectName, cpContext));
-    }
-    return list;
-  }
+  let rawItems: string[] = [];
 
-  // Check lines
-  const rawLines = tpName
-    .split(/\r?\n/)
-    .map((l) => l.trim())
-    .filter(Boolean);
-
-  let extracted: string[] = [];
-  if (rawLines.length > 1) {
-    extracted = rawLines
-      .map((line) =>
-        line
-          .replace(/^(\d+[\.\)\-:]|\[TP\.[^\]]+\]|TP\.[^\s:]+[:\s]*|\-|\*|\•)\s*/i, '')
-          .trim()
-      )
-      .filter(Boolean);
-  } else {
-    // Single string: check if contains numbered items (1. ..., 2. ...)
-    const multiMatch = tpName
-      .split(/(?:^|\s+)(?:\d+[\.\)\-:]|\[TP\.[^\]]+\]|TP\.\d+[\.\d]*[:\s]+)/i)
-      .map((s) => s.trim())
+  if (tpName && tpName.trim()) {
+    const rawLines = tpName
+      .split(/\r?\n/)
+      .map((l) => l.trim())
       .filter(Boolean);
 
-    if (multiMatch.length > 1) {
-      extracted = multiMatch;
+    if (rawLines.length > 1) {
+      rawItems = rawLines
+        .map((line) =>
+          line
+            .replace(/^(\d+[\.\)\-:]|\[TP\.[^\]]+\]|TP\.[^\s:]+[:\s]*|\-|\*|\•)\s*/i, '')
+            .trim()
+        )
+        .filter(Boolean);
     } else {
-      const clean = tpName
-        .replace(/^(\d+[\.\)\-:]|\[TP\.[^\]]+\]|TP\.[^\s:]+[:\s]*|\-|\*|\•)\s*/i, '')
-        .trim();
-      extracted = clean ? [clean] : [];
+      const multiMatch = tpName
+        .split(/(?:^|\s+)(?:\d+[\.\)\-:]|\[TP\.[^\]]+\]|TP\.\d+[\.\d]*[:\s]+)/i)
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+      if (multiMatch.length > 1) {
+        rawItems = multiMatch;
+      } else {
+        const clean = tpName
+          .replace(/^(\d+[\.\)\-:]|\[TP\.[^\]]+\]|TP\.[^\s:]+[:\s]*|\-|\*|\•)\s*/i, '')
+          .trim();
+        rawItems = clean ? [clean] : [];
+      }
     }
   }
 
-  if (extracted.length === 0) {
-    for (let i = 1; i <= desiredCount; i++) {
-      extracted.push(getDefaultTPText(i, topicTitle, subjectName, cpContext));
+  // Deduplicate and filter out near-identical duplicate TPs (Syarat #7: Tidak Dobel/Berulang)
+  const uniqueItems: string[] = [];
+  const seenSignatures = new Set<string>();
+
+  rawItems.forEach((item) => {
+    const norm = item.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 45);
+    if (norm.length > 8 && seenSignatures.has(norm)) {
+      return; // Skip exact or near duplicate
     }
-    return extracted;
+    seenSignatures.add(norm);
+    uniqueItems.push(item);
+  });
+
+  // Ensure we have exactly desiredCount unique items, filled via 6C sequence without duplicates
+  const finalResult: string[] = [];
+  for (let i = 0; i < desiredCount; i++) {
+    if (i < uniqueItems.length && uniqueItems[i].length >= 25) {
+      finalResult.push(uniqueItems[i]);
+    } else {
+      let candidate = getDefaultTPText(i + 1, topicTitle, subjectName, cpContext);
+      let attempt = 0;
+      while (
+        finalResult.some(
+          (existing) =>
+            existing.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 40) ===
+            candidate.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 40)
+        ) &&
+        attempt < 5
+      ) {
+        attempt++;
+        candidate = getDefaultTPText(i + 1 + attempt * 7, topicTitle, subjectName, cpContext);
+      }
+      finalResult.push(candidate);
+    }
   }
 
-  const result = [...extracted];
-  while (result.length < desiredCount) {
-    result.push(getDefaultTPText(result.length + 1, topicTitle, subjectName, cpContext));
-  }
-  if (result.length > desiredCount) {
-    return result.slice(0, desiredCount);
-  }
-
-  return result;
+  return finalResult;
 };
 
 export const generateAutoTPForMaterial = (
@@ -701,10 +479,7 @@ export const generateAutoTPForMaterial = (
 ): string => {
   const cleanTopic = materialTitle?.replace(/^Bab\s*\d+\s*[:\-]\s*/i, '').trim() || subjectName || 'materi pokok';
   const targetCount = Math.max(1, count);
-  const tps: string[] = [];
-  for (let i = 1; i <= targetCount; i++) {
-    tps.push(getDefaultTPText(i, cleanTopic, subjectName, cpContext));
-  }
+  const tps = parseTPList('', targetCount, cleanTopic, subjectName, cpContext);
   return targetCount === 1 ? tps[0] : tps.map((t, idx) => `${idx + 1}. ${t}`).join('\n');
 };
 
@@ -781,4 +556,41 @@ export const splitBabAndLingkupMateri = (
     lingkupMateri: raw,
   };
 };
+
+export const countTPsInText = (tpText: string = ''): number => {
+  if (!tpText || !tpText.trim()) return 1;
+  const lines = tpText
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+  if (lines.length > 1) {
+    const numberedLines = lines.filter((l) => /^(\d+[\.\)\-:]|\[TP\.[^\]]+\])/i.test(l));
+    return Math.max(1, numberedLines.length > 0 ? numberedLines.length : lines.length);
+  }
+  const multiMatch = tpText.split(/(?:^|\s+)(?:\d+[\.\)\-:]|\[TP\.[^\]]+\]|TP\.\d+[\.\d]*[:\s]+)/i).filter(Boolean);
+  return Math.max(1, multiMatch.length);
+};
+
+export const upgradeTPToDeepLearningStandard = (
+  tpText: string = '',
+  tpNumber: number = 1,
+  topicTitle: string = '',
+  subjectName: string = '',
+  cpContext?: DeepLearningTPContext
+): string => {
+  const trimmed = (tpText || '').trim();
+  if (!trimmed || trimmed.length < 30 || /^(peserta didik mampu\s*)?memahami$/i.test(trimmed)) {
+    return getDefaultTPText(tpNumber, topicTitle, subjectName, cpContext);
+  }
+  const evaluation = evaluateDeepLearningTP(trimmed, topicTitle, tpNumber - 1);
+  if (evaluation.score >= 4 && evaluation.isATPReady) {
+    return trimmed;
+  }
+  const cleanTopic = topicTitle || subjectName || 'materi pokok';
+  if (!evaluation.hasMeasurableKKO) {
+    return `Peserta didik mampu menganalisis, mengaplikasikan, dan merefleksikan konsep ${cleanTopic} secara kritis dan bermakna (Deep Learning Mindful & Meaningful) melalui ${evaluation.recommendedAssessments[0] || 'studi kasus'}.`;
+  }
+  return trimmed;
+};
+
 
