@@ -184,16 +184,40 @@ export default function App() {
   useEffect(() => {
     const updateQuota = () => {
       const user = StorageService.getCurrentUser();
-      setTokenQuota(StorageService.getTokenQuotaStatus(user));
+      const nextQuota = StorageService.getTokenQuotaStatus(user);
+      setTokenQuota((prev) =>
+        prev.dailyTokensRemaining === nextQuota.dailyTokensRemaining &&
+        prev.monthlyTokensRemaining === nextQuota.monthlyTokensRemaining &&
+        prev.dailyRemainingClicks === nextQuota.dailyRemainingClicks &&
+        prev.isDailyExhausted === nextQuota.isDailyExhausted
+          ? prev
+          : nextQuota
+      );
       const nextPending = StorageService.getUsers().filter((u) => u.status === 'pending').length;
       setPendingRequestsCount((prev) => (prev === nextPending ? prev : nextPending));
     };
 
     updateQuota();
 
-    const unsubscribe = addStorageListener(() => {
-      updateQuota();
-      setNotifications(StorageService.getNotifications());
+    const unsubscribe = addStorageListener((changedKey) => {
+      if (
+        !changedKey ||
+        changedKey === 'agk_notifications' ||
+        changedKey.startsWith('agk_notifications_') ||
+        changedKey === 'agk_permanent_hydrated'
+      ) {
+        setNotifications(StorageService.getNotifications());
+      }
+      if (
+        !changedKey ||
+        changedKey === 'agk_users' ||
+        changedKey === 'agk_token_vouchers' ||
+        changedKey === 'agk_admin_settings' ||
+        changedKey === 'agk_current_user' ||
+        changedKey === 'agk_permanent_hydrated'
+      ) {
+        updateQuota();
+      }
     });
 
     const interval = setInterval(() => {

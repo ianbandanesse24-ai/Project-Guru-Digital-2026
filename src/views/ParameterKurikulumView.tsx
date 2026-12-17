@@ -29,7 +29,6 @@ import {
   Layers,
   Lock,
   Unlock,
-  AlertCircle,
 } from 'lucide-react';
 import {
   SchoolLevel,
@@ -44,14 +43,15 @@ import {
   generateAutoTPForMaterial,
   getDefaultTPText,
   splitBabAndLingkupMateri,
-  evaluateDeepLearningTP,
   upgradeTPToDeepLearningStandard,
   DeepLearningTPContext,
 } from '../lib/curriculumData';
 
 const normalizeChapterList = (
   items: CPMaterialItem[] = [],
-  babOffset: number = 0
+  babOffset: number = 0,
+  subjectName: string = '',
+  cpContext?: DeepLearningTPContext
 ): CPMaterialItem[] =>
   items.map((m, idx) => {
     const split = splitBabAndLingkupMateri(
@@ -59,10 +59,37 @@ const normalizeChapterList = (
       m.babTitle,
       babOffset + idx + 1
     );
+    const cleanMat = split.lingkupMateri || m.essentialMaterial || '';
+    let nextTpName = m.tpName || '';
+    let nextTpCount = m.tpCount ?? 2;
+    if (subjectName) {
+      const parsed = parseTPList(nextTpName, nextTpCount, cleanMat, subjectName, cpContext);
+      const upgraded = parsed.map((tp, tIdx) =>
+        upgradeTPToDeepLearningStandard(tp, tIdx + 1, cleanMat, subjectName, cpContext)
+      );
+      nextTpCount = upgraded.length;
+      nextTpName =
+        upgraded.length === 1
+          ? upgraded[0]
+          : upgraded.map((t, i) => `${i + 1}. ${t}`).join('\n');
+    }
     return {
       ...m,
       babTitle: split.babTitle,
       essentialMaterial: split.lingkupMateri,
+      tpCount: nextTpCount,
+      tpName: nextTpName,
+      assessmentStrategy:
+        m.assessmentStrategy &&
+        !/tes formatif, kinerja & portofolio kognitif|tes formatif, penilaian kinerja & portofolio kognitif|tes formatif & kinerja/i.test(
+          m.assessmentStrategy
+        )
+          ? m.assessmentStrategy
+          : 'Proyek Kolaboratif, Studi Kasus, Observasi Kinerja, Portofolio & Jurnal Refleksi',
+      deepLearningMethod:
+        m.deepLearningMethod && m.deepLearningMethod !== 'Mindful & Meaningful Learning'
+          ? m.deepLearningMethod
+          : 'Deep Learning (Mindful, Meaningful & Joyful Learning)',
     };
   });
 import {
@@ -219,20 +246,29 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
     };
   };
 
-  const getCurrentTPContext = (): DeepLearningTPContext => ({
-    phase,
-    cpExcerpt: getCPContextFor(subject, level, grade, phase).cpText,
-  });
+  const cpContextMemo = useMemo<DeepLearningTPContext>(
+    () => ({
+      phase,
+      cpExcerpt: getCPContextFor(subject, level, grade, phase).cpText,
+    }),
+    [subject, level, grade, phase]
+  );
+
+  const getCurrentTPContext = (): DeepLearningTPContext => cpContextMemo;
 
   // Materials state (Semester 1 & Semester 2) — selalu disesuaikan dengan tingkatan sekolah, jenjang kelas & analisis CP Admin
   const [materialsSem1, setMaterialsSem1] = useState<CPMaterialItem[]>(() => {
     if (!initialSubject) return [];
+    const initCpCtx: DeepLearningTPContext = {
+      phase: initialPhase,
+      cpExcerpt: getCPContextFor(initialSubject, initialLevel, initialGrade, initialPhase).cpText,
+    };
     if (
       initialMatchedEntry &&
       ((initialMatchedEntry.materialsSem1?.length || 0) > 0 ||
         (initialMatchedEntry.materialsSem2?.length || 0) > 0)
     ) {
-      return normalizeChapterList(initialMatchedEntry.materialsSem1 || [], 0);
+      return normalizeChapterList(initialMatchedEntry.materialsSem1 || [], 0, initialSubject, initCpCtx);
     }
     if (
       masterCP?.materialsSem1 &&
@@ -240,7 +276,7 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
       Number(masterCP.grade) === initialGrade &&
       isSameSubjectName(masterCP.subject, initialSubject)
     ) {
-      return normalizeChapterList(masterCP.materialsSem1, 0);
+      return normalizeChapterList(masterCP.materialsSem1, 0, initialSubject, initCpCtx);
     }
     if (hasUploadedCPCatalog) return [];
     const preset = getSubjectPresetByGrade(
@@ -252,12 +288,18 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
     );
     return normalizeChapterList(
       (preset.materialsSem1 || []).map((m, idx) => ({ ...m, id: `mat-1-${idx + 1}` })),
-      0
+      0,
+      initialSubject,
+      initCpCtx
     );
   });
 
   const [materialsSem2, setMaterialsSem2] = useState<CPMaterialItem[]>(() => {
     if (!initialSubject) return [];
+    const initCpCtx: DeepLearningTPContext = {
+      phase: initialPhase,
+      cpExcerpt: getCPContextFor(initialSubject, initialLevel, initialGrade, initialPhase).cpText,
+    };
     if (
       initialMatchedEntry &&
       ((initialMatchedEntry.materialsSem1?.length || 0) > 0 ||
@@ -265,7 +307,9 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
     ) {
       return normalizeChapterList(
         initialMatchedEntry.materialsSem2 || [],
-        initialMatchedEntry.materialsSem1?.length || 0
+        initialMatchedEntry.materialsSem1?.length || 0,
+        initialSubject,
+        initCpCtx
       );
     }
     if (
@@ -275,7 +319,7 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
       isSameSubjectName(masterCP.subject, initialSubject)
     ) {
       const sem1Count = masterCP.materialsSem1?.length || 0;
-      return normalizeChapterList(masterCP.materialsSem2, sem1Count);
+      return normalizeChapterList(masterCP.materialsSem2, sem1Count, initialSubject, initCpCtx);
     }
     if (hasUploadedCPCatalog) return [];
     const preset = getSubjectPresetByGrade(
@@ -288,7 +332,9 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
     const sem1Count = preset.materialsSem1?.length || 0;
     return normalizeChapterList(
       (preset.materialsSem2 || []).map((m, idx) => ({ ...m, id: `mat-2-${idx + 1}` })),
-      sem1Count
+      sem1Count,
+      initialSubject,
+      initCpCtx
     );
   });
 
@@ -329,7 +375,7 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
   // Direktori lengkap seluruh Mata Pelajaran dari CP #1 (Umum/Pilihan) dan CP #2 (Agama & Budi Pekerti)
   const bothCPsDirectory = useMemo(() => {
     return StorageService.getAllSubjectsFromBothCPs();
-  }, [level, subject, catalogVersion]);
+  }, [catalogVersion]);
 
   const activeCPSubjectMatch = useMemo(() => {
     const clean = subject.trim().toLowerCase();
@@ -407,8 +453,12 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
             if (catalogRes?.activeMasterCP?.timeAllocationPerWeek) {
               setTimeAllocationPerWeek(catalogRes.activeMasterCP.timeAllocationPerWeek);
             }
-            const nextS1 = normalizeChapterList(source.materialsSem1 || [], 0);
-            const nextS2 = normalizeChapterList(source.materialsSem2 || [], nextS1.length);
+            const nextCpCtx: DeepLearningTPContext = {
+              phase: targetPh,
+              cpExcerpt: source.cpText || getCPContextFor(targetSub, targetLvl, targetGrd, targetPh).cpText,
+            };
+            const nextS1 = normalizeChapterList(source.materialsSem1 || [], 0, targetSub, nextCpCtx);
+            const nextS2 = normalizeChapterList(source.materialsSem2 || [], nextS1.length, targetSub, nextCpCtx);
             setMaterialsSem1(nextS1);
             setMaterialsSem2(nextS2);
           }
@@ -465,8 +515,12 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
           setPhase(targetPh);
           if (source.jpPerWeek) setJpPerWeek(Number(source.jpPerWeek));
           if (updated?.timeAllocationPerWeek) setTimeAllocationPerWeek(updated.timeAllocationPerWeek);
-          const nextS1 = normalizeChapterList(source.materialsSem1 || [], 0);
-          const nextS2 = normalizeChapterList(source.materialsSem2 || [], nextS1.length);
+          const nextCpCtx: DeepLearningTPContext = {
+            phase: targetPh,
+            cpExcerpt: source.cpText || getCPContextFor(targetSub, targetLvl, targetGrd, targetPh).cpText,
+          };
+          const nextS1 = normalizeChapterList(source.materialsSem1 || [], 0, targetSub, nextCpCtx);
+          const nextS2 = normalizeChapterList(source.materialsSem2 || [], nextS1.length, targetSub, nextCpCtx);
           setMaterialsSem1(nextS1);
           setMaterialsSem2(nextS2);
         }
@@ -475,7 +529,21 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
 
     const bumpCatalog = () => setCatalogVersion((v) => v + 1);
 
-    const unsub = addStorageListener(() => handleRefresh());
+    const unsub = addStorageListener((changedKey) => {
+      if (isSyncingFromSelfRef.current) return;
+      if (
+        changedKey &&
+        !changedKey.startsWith('agk_master_cp') &&
+        !changedKey.startsWith('agk_active_master_cp') &&
+        changedKey !== 'agk_admin_settings' &&
+        changedKey !== 'agk_last_cp_reset_epoch' &&
+        changedKey !== 'agk_permanent_hydrated' &&
+        !changedKey.startsWith('agk_school_profile')
+      ) {
+        return;
+      }
+      handleRefresh();
+    });
     const onSync = (e: any) => handleRefresh(e);
     const onMaster = (e: any) => handleRefresh(e);
     const onProf = (e: any) => handleRefresh(e);
@@ -607,8 +675,12 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
       }
     }
 
-    const normalizedSem1 = normalizeChapterList(sem1, 0);
-    const normalizedSem2 = normalizeChapterList(sem2, normalizedSem1.length);
+    const nextCpCtx: DeepLearningTPContext = {
+      phase: nextPhase,
+      cpExcerpt: calibratedEntry?.cpText || '',
+    };
+    const normalizedSem1 = normalizeChapterList(sem1, 0, nextSubject, nextCpCtx);
+    const normalizedSem2 = normalizeChapterList(sem2, normalizedSem1.length, nextSubject, nextCpCtx);
 
     setLevel(newLevel);
     setSubject(nextSubject);
@@ -705,8 +777,12 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
       }));
     }
 
-    const normalizedSem1 = normalizeChapterList(sem1, 0);
-    const normalizedSem2 = normalizeChapterList(sem2, normalizedSem1.length);
+    const nextCpCtx: DeepLearningTPContext = {
+      phase: newPhase,
+      cpExcerpt: masterEntry?.cpText || getCPContextFor(subject, level, newGrade, newPhase).cpText,
+    };
+    const normalizedSem1 = normalizeChapterList(sem1, 0, subject, nextCpCtx);
+    const normalizedSem2 = normalizeChapterList(sem2, normalizedSem1.length, subject, nextCpCtx);
 
     setJpPerWeek(nextJp);
     setMaterialsSem1(normalizedSem1);
@@ -820,8 +896,12 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
       targetJp = preset.jpPerWeek || targetJp;
     }
 
-    const normalizedSem1 = normalizeChapterList(sem1, 0);
-    const normalizedSem2 = normalizeChapterList(sem2, normalizedSem1.length);
+    const nextCpCtx: DeepLearningTPContext = {
+      phase: resolvedPhase,
+      cpExcerpt: masterEntry?.cpText || getCPContextFor(cleanSub, targetLevel, nextGrade, resolvedPhase).cpText,
+    };
+    const normalizedSem1 = normalizeChapterList(sem1, 0, cleanSub, nextCpCtx);
+    const normalizedSem2 = normalizeChapterList(sem2, normalizedSem1.length, cleanSub, nextCpCtx);
 
     const nextLvlDisplay = getSchoolLevelDisplay(targetLevel, nextGrade);
     setLevel(targetLevel);
@@ -1129,7 +1209,7 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
     if (!hasUserEditedRef.current || !subject.trim()) return;
     const timer = setTimeout(() => {
       persistAndSyncParameters(materialsSem1, materialsSem2, jpPerWeek);
-    }, 350);
+    }, 650);
     return () => clearTimeout(timer);
   }, [materialsSem1, materialsSem2, jpPerWeek, subject, grade, level, phase]);
 
@@ -1454,109 +1534,6 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
       updated[chapterIdx] = { ...updated[chapterIdx], tpCount: currentCount - 1, tpName: joinedTP };
       setMaterialsSem2(updated);
     }
-  };
-
-  const handleRepairSingleTP = (sem: 1 | 2, chapterIdx: number, tpIdx: number) => {
-    const list = sem === 1 ? materialsSem1 : materialsSem2;
-    const chapter = list[chapterIdx];
-    if (!chapter) return;
-
-    const tpContext = getCurrentTPContext();
-    const cleanMat =
-      chapter.essentialMaterial?.replace(/^Bab\s*\d+\s*[:\-]\s*/i, '').trim() ||
-      chapter.essentialMaterial ||
-      subject;
-    const currentTPs = parseTPList(
-      chapter.tpName,
-      chapter.tpCount ?? 1,
-      cleanMat,
-      subject,
-      tpContext
-    );
-    const upgraded = upgradeTPToDeepLearningStandard(
-      currentTPs[tpIdx] || '',
-      tpIdx + 1,
-      cleanMat,
-      subject,
-      tpContext
-    );
-    currentTPs[tpIdx] = upgraded;
-    const joinedTP = currentTPs.map((t, i) => `${i + 1}. ${t}`).join('\n');
-
-    hasUserEditedRef.current = true;
-    if (sem === 1) {
-      const updated = [...materialsSem1];
-      updated[chapterIdx] = {
-        ...updated[chapterIdx],
-        tpName: joinedTP,
-        assessmentStrategy: 'Proyek Kolaboratif, Studi Kasus, Observasi Kinerja, Portofolio & Jurnal Refleksi',
-        deepLearningMethod: 'Deep Learning (Mindful, Meaningful & Joyful Learning)',
-      };
-      setMaterialsSem1(updated);
-      persistAndSyncParameters(
-        updated,
-        materialsSem2,
-        jpPerWeek,
-        `TP ${tpIdx + 1} pada ${chapter.babTitle || `Bab ${chapterIdx + 1}`} diselaraskan ke 5 Syarat Deep Learning!`
-      );
-    } else {
-      const updated = [...materialsSem2];
-      updated[chapterIdx] = {
-        ...updated[chapterIdx],
-        tpName: joinedTP,
-        assessmentStrategy: 'Proyek Kolaboratif, Studi Kasus, Observasi Kinerja, Portofolio & Jurnal Refleksi',
-        deepLearningMethod: 'Deep Learning (Mindful, Meaningful & Joyful Learning)',
-      };
-      setMaterialsSem2(updated);
-      persistAndSyncParameters(
-        materialsSem1,
-        updated,
-        jpPerWeek,
-        `TP ${tpIdx + 1} pada ${chapter.babTitle || `Bab ${chapterIdx + 1}`} diselaraskan ke 5 Syarat Deep Learning!`
-      );
-    }
-  };
-
-  const handleAlignAllTPsDeepLearning = () => {
-    const tpContext = getCurrentTPContext();
-    let alignedCount = 0;
-
-    const upgradeChapterList = (items: CPMaterialItem[]): CPMaterialItem[] =>
-      items.map((item) => {
-        const cleanMat =
-          item.essentialMaterial?.replace(/^Bab\s*\d+\s*[:\-]\s*/i, '').trim() ||
-          item.essentialMaterial ||
-          subject;
-        const count = Math.max(1, item.tpCount ?? 1);
-        const currentTPs = parseTPList(item.tpName, count, cleanMat, subject, tpContext);
-        const nextTPs = currentTPs.map((tpText, idx) => {
-          const check = evaluateDeepLearningTP(tpText, cleanMat, idx);
-          if (check.score < 5) alignedCount += 1;
-          return upgradeTPToDeepLearningStandard(tpText, idx + 1, cleanMat, subject, tpContext);
-        });
-        return {
-          ...item,
-          tpCount: nextTPs.length,
-          tpName: nextTPs.length === 1 ? nextTPs[0] : nextTPs.map((t, i) => `${i + 1}. ${t}`).join('\n'),
-          assessmentStrategy: 'Proyek Kolaboratif, Studi Kasus, Observasi Kinerja, Portofolio & Jurnal Refleksi',
-          deepLearningMethod: 'Deep Learning (Mindful, Meaningful & Joyful Learning)',
-        };
-      });
-
-    hasUserEditedRef.current = true;
-    const nextSem1 = upgradeChapterList(materialsSem1);
-    const nextSem2 = upgradeChapterList(materialsSem2);
-    setMaterialsSem1(nextSem1);
-    setMaterialsSem2(nextSem2);
-
-    persistAndSyncParameters(
-      nextSem1,
-      nextSem2,
-      jpPerWeek,
-      alignedCount > 0
-        ? `${alignedCount} rumusan TP berhasil diselaraskan ke 5 Syarat Deep Learning (KKO terukur, Mindful-Meaningful-Joyful, Asesmen Autentik & Runtut ATP) dan otomatis tersinkron!`
-        : 'Seluruh rumusan TP Semester 1 & 2 sudah memenuhi 5 Syarat Utama Deep Learning dan siap dirangkai menjadi ATP runtut!'
-    );
   };
 
   const toggleCombinedView = (id: string) => {
@@ -2533,74 +2510,6 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
               )
             )}
 
-            {/* 5 SYARAT UTAMA TP DEEP LEARNING */}
-            {(materialsSem1.length > 0 || materialsSem2.length > 0) && (() => {
-              const tpContext = getCurrentTPContext();
-              const allChapters = [...materialsSem1, ...materialsSem2];
-              let totalTP = 0;
-              let readyTP = 0;
-              allChapters.forEach((ch) => {
-                const mat = ch.essentialMaterial?.replace(/^Bab\s*\d+\s*[:\-]\s*/i, '').trim() || ch.essentialMaterial;
-                parseTPList(ch.tpName, ch.tpCount ?? 1, mat, subject, tpContext).forEach((tp, idx) => {
-                  totalTP += 1;
-                  if (evaluateDeepLearningTP(tp, mat, idx).score >= 5) readyTP += 1;
-                });
-              });
-              const allReady = totalTP > 0 && readyTP === totalTP;
-              return (
-                <div className="bg-[var(--app-surface)] border border-[var(--app-border-strong)] rounded-xl p-3.5 space-y-2.5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center space-x-2">
-                      <Sparkles className="w-4 h-4 text-[#2B4D5F] dark:text-[#7EB3CC] shrink-0" />
-                      <h4 className="text-xs font-extrabold text-[var(--app-text)]">
-                        Standar 5 Syarat Utama TP dalam Deep Learning
-                      </h4>
-                      <span
-                        className={`text-[10px] px-2 py-0.5 rounded-md font-bold tabular-nums border ${
-                          allReady
-                            ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/60'
-                            : 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800/60'
-                        }`}
-                      >
-                        {readyTP}/{totalTP} TP Memenuhi 5/5 Syarat
-                      </span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={handleAlignAllTPsDeepLearning}
-                      className="px-3 py-1.5 bg-[#2B4D5F] hover:bg-[#1F3B4A] text-white rounded-lg text-[11px] font-bold flex items-center space-x-1.5 transition cursor-pointer"
-                      title="Evaluasi dan selaraskan otomatis seluruh TP Semester 1 & 2 sesuai 5 Syarat Deep Learning"
-                    >
-                      <Sparkles className="w-3.5 h-3.5" />
-                      <span>Selaraskan Semua TP (Deep Learning)</span>
-                    </button>
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 text-[10px] text-[var(--app-text-muted)]">
-                    <div className="bg-[var(--app-surface-muted)] rounded-lg p-2 border border-[var(--app-border)]">
-                      <div className="font-bold text-[var(--app-text)]">1. Berbasis CP &amp; 2 Komponen</div>
-                      <div>Memuat kompetensi (pengetahuan, keterampilan, sikap) + lingkup materi fase.</div>
-                    </div>
-                    <div className="bg-[var(--app-surface-muted)] rounded-lg p-2 border border-[var(--app-border)]">
-                      <div className="font-bold text-[var(--app-text)]">2. KKO Terukur (Bloom/SOLO)</div>
-                      <div>Aksi teramati mengikuti tahap Pemahaman &rarr; Aplikasi &rarr; Refleksi.</div>
-                    </div>
-                    <div className="bg-[var(--app-surface-muted)] rounded-lg p-2 border border-[var(--app-border)]">
-                      <div className="font-bold text-[var(--app-text)]">3. Pengalaman Mendalam</div>
-                      <div>Mindful, Meaningful &amp; Joyful: konteks nyata, kritis, kolaborasi, karakter.</div>
-                    </div>
-                    <div className="bg-[var(--app-surface-muted)] rounded-lg p-2 border border-[var(--app-border)]">
-                      <div className="font-bold text-[var(--app-text)]">4. Asesmen Autentik</div>
-                      <div>Terukur lewat proyek, studi kasus, portofolio, observasi, atau jurnal refleksi.</div>
-                    </div>
-                    <div className="bg-[var(--app-surface-muted)] rounded-lg p-2 border border-[var(--app-border)]">
-                      <div className="font-bold text-[var(--app-text)]">5. Runtut Menjadi ATP</div>
-                      <div>Tersusun bertahap dari konsep dasar ke kompleks, esensial &amp; kontekstual.</div>
-                    </div>
-                  </div>
-                </div>
-              );
-            })()}
-
             {/* SEMESTER 1 CHAPTERS */}
             {(activeSemTab === 'sem1' || activeSemTab === 'both') && (
               <div className="bg-[var(--app-surface-muted)] p-4 rounded-xl border border-[var(--app-border)] space-y-3">
@@ -2871,96 +2780,42 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                                 className="saas-input w-full px-2.5 py-1.5 rounded-lg text-xs leading-relaxed resize-y font-normal"
                               />
                             ) : (
-                              <div className="space-y-2">
+                              <div className="space-y-1.5">
                                 {parseTPList(
                                   item.tpName,
                                   item.tpCount ?? 1,
                                   item.essentialMaterial?.replace(/^Bab\s*\d+\s*[:\-]\s*/i, '').trim() || item.essentialMaterial,
                                   subject,
-                                  getCurrentTPContext()
-                                ).map((tpText, tpIdx, arr) => {
-                                  const cleanMatName =
-                                    item.essentialMaterial?.replace(/^Bab\s*\d+\s*[:\-]\s*/i, '').trim() ||
-                                    item.essentialMaterial;
-                                  const check = evaluateDeepLearningTP(tpText, cleanMatName, tpIdx);
-                                  return (
-                                    <div
-                                      key={tpIdx}
-                                      className="bg-[var(--app-surface-muted)] p-2 rounded-lg border border-[var(--app-border)] hover:border-[#2B4D5F] dark:hover:border-[#7EB3CC] transition space-y-1.5"
-                                    >
-                                      <div className="flex items-start space-x-2">
-                                        <div className="w-7 h-6 rounded-md bg-[var(--app-accent-soft)] text-[#2B4D5F] dark:text-[#7EB3CC] border border-[var(--app-border-strong)] flex items-center justify-center text-[10px] font-mono font-bold shrink-0 mt-0.5 tabular-nums">
-                                          TP {tpIdx + 1}
-                                        </div>
-                                        <textarea
-                                          rows={2}
-                                          value={tpText}
-                                          onChange={(e) =>
-                                            handleUpdateIndividualTP(1, idx, tpIdx, e.target.value)
-                                          }
-                                          placeholder={`Ketik rumusan Tujuan Pembelajaran ke-${tpIdx + 1}...`}
-                                          className="flex-1 px-2 py-0.5 bg-transparent text-xs text-[var(--app-text)] placeholder-[var(--app-text-muted)] focus:outline-none leading-relaxed resize-y"
-                                        />
-                                        {arr.length > 1 && (
-                                          <button
-                                            type="button"
-                                            onClick={() => handleRemoveTPFromChapter(1, idx, tpIdx)}
-                                            className="text-[var(--app-text-muted)] hover:text-rose-600 dark:hover:text-rose-400 p-1 shrink-0 transition rounded hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
-                                            title={`Hapus TP ke-${tpIdx + 1}`}
-                                          >
-                                            <Trash2 className="w-3.5 h-3.5" />
-                                          </button>
-                                        )}
-                                      </div>
-
-                                      <div className="flex flex-wrap items-center justify-between gap-2 pl-9 pt-1 border-t border-[var(--app-border)]/70 text-[10px]">
-                                        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[var(--app-text-muted)]">
-                                          <span className="font-semibold text-[#2B4D5F] dark:text-[#7EB3CC]">
-                                            {check.stageLabel}
-                                          </span>
-                                          {check.detectedKKOs.length > 0 && (
-                                            <span>
-                                              • KKO:{' '}
-                                              <strong className="text-[var(--app-text)]">
-                                                {check.detectedKKOs.slice(0, 3).join(', ')}
-                                              </strong>
-                                            </span>
-                                          )}
-                                          <span>
-                                            • Asesmen: {check.recommendedAssessments.join(', ')}
-                                          </span>
-                                        </div>
-                                        <div className="flex items-center space-x-2">
-                                          {check.score >= 5 ? (
-                                            <span className="inline-flex items-center space-x-1 font-bold text-emerald-700 dark:text-emerald-400">
-                                              <CheckCircle2 className="w-3 h-3" />
-                                              <span>5/5 Syarat Deep Learning</span>
-                                            </span>
-                                          ) : (
-                                            <>
-                                              <span
-                                                className="inline-flex items-center space-x-1 font-semibold text-amber-700 dark:text-amber-400"
-                                                title={check.missingReasons.join(' ')}
-                                              >
-                                                <AlertCircle className="w-3 h-3 shrink-0" />
-                                                <span>
-                                                  {check.score}/5 Syarat — {check.missingReasons[0]}
-                                                </span>
-                                              </span>
-                                              <button
-                                                type="button"
-                                                onClick={() => handleRepairSingleTP(1, idx, tpIdx)}
-                                                className="px-2 py-0.5 bg-amber-100 hover:bg-amber-200 dark:bg-amber-950/60 dark:hover:bg-amber-900/70 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700 rounded text-[10px] font-bold transition cursor-pointer"
-                                              >
-                                                Perbaiki TP
-                                              </button>
-                                            </>
-                                          )}
-                                        </div>
-                                      </div>
+                                  cpContextMemo
+                                ).map((tpText, tpIdx, arr) => (
+                                  <div
+                                    key={tpIdx}
+                                    className="flex items-start space-x-2 bg-[var(--app-surface-muted)] p-2 rounded-lg border border-[var(--app-border)] hover:border-[#2B4D5F] dark:hover:border-[#7EB3CC] transition"
+                                  >
+                                    <div className="w-7 h-6 rounded-md bg-[var(--app-accent-soft)] text-[#2B4D5F] dark:text-[#7EB3CC] border border-[var(--app-border-strong)] flex items-center justify-center text-[10px] font-mono font-bold shrink-0 mt-0.5 tabular-nums">
+                                      TP {tpIdx + 1}
                                     </div>
-                                  );
-                                })}
+                                    <textarea
+                                      rows={2}
+                                      value={tpText}
+                                      onChange={(e) =>
+                                        handleUpdateIndividualTP(1, idx, tpIdx, e.target.value)
+                                      }
+                                      placeholder={`Ketik rumusan Tujuan Pembelajaran ke-${tpIdx + 1}...`}
+                                      className="flex-1 px-2 py-0.5 bg-transparent text-xs text-[var(--app-text)] placeholder-[var(--app-text-muted)] focus:outline-none leading-relaxed resize-y"
+                                    />
+                                    {arr.length > 1 && (
+                                      <button
+                                        type="button"
+                                        onClick={() => handleRemoveTPFromChapter(1, idx, tpIdx)}
+                                        className="text-[var(--app-text-muted)] hover:text-rose-600 dark:hover:text-rose-400 p-1 shrink-0 transition rounded hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
+                                        title={`Hapus TP ke-${tpIdx + 1}`}
+                                      >
+                                        <Trash2 className="w-3.5 h-3.5" />
+                                      </button>
+                                    )}
+                                  </div>
+                                ))}
                               </div>
                             )}
                           </div>
@@ -3243,96 +3098,42 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                                 className="saas-input w-full px-2.5 py-1.5 rounded-lg text-xs leading-relaxed resize-y font-normal"
                               />
                             ) : (
-                              <div className="space-y-2">
+                              <div className="space-y-1.5">
                                 {parseTPList(
                                   item.tpName,
                                   item.tpCount ?? 1,
                                   item.essentialMaterial?.replace(/^Bab\s*\d+\s*[:\-]\s*/i, '').trim() || item.essentialMaterial,
                                   subject,
-                                  getCurrentTPContext()
-                                ).map((tpText, tpIdx, arr) => {
-                                  const cleanMatName =
-                                    item.essentialMaterial?.replace(/^Bab\s*\d+\s*[:\-]\s*/i, '').trim() ||
-                                    item.essentialMaterial;
-                                  const check = evaluateDeepLearningTP(tpText, cleanMatName, tpIdx);
-                                  return (
-                                    <div
-                                      key={tpIdx}
-                                      className="bg-[var(--app-surface-muted)] p-2 rounded-lg border border-[var(--app-border)] hover:border-[var(--app-border-strong)] transition space-y-1.5"
-                                    >
-                                      <div className="flex items-start space-x-2">
-                                        <div className="w-8 h-6 rounded-md bg-[var(--app-accent-soft)] text-[#2B4D5F] dark:text-[#7EB3CC] border border-[var(--app-border-strong)] flex items-center justify-center text-[10px] font-mono tabular-nums font-bold shrink-0 mt-0.5">
-                                          TP {tpIdx + 1}
-                                        </div>
-                                        <textarea
-                                          rows={2}
-                                          value={tpText}
-                                          onChange={(e) =>
-                                            handleUpdateIndividualTP(2, idx, tpIdx, e.target.value)
-                                          }
-                                          placeholder={`Ketik rumusan Tujuan Pembelajaran ke-${tpIdx + 1}...`}
-                                          className="flex-1 px-2 py-0.5 bg-transparent text-xs text-[var(--app-text)] placeholder-[var(--app-text-muted)] focus:outline-none leading-relaxed resize-y"
-                                        />
-                                        {arr.length > 1 && (
-                                          <button
-                                            type="button"
-                                            onClick={() => handleRemoveTPFromChapter(2, idx, tpIdx)}
-                                            className="text-[var(--app-text-muted)] hover:text-rose-600 dark:hover:text-rose-400 p-1 shrink-0 transition rounded hover:bg-rose-500/10 cursor-pointer"
-                                            title={`Hapus TP ke-${tpIdx + 1}`}
-                                          >
-                                            <Trash2 className="w-3.5 h-3.5" />
-                                          </button>
-                                        )}
-                                      </div>
-
-                                      <div className="flex flex-wrap items-center justify-between gap-2 pl-10 pt-1 border-t border-[var(--app-border)]/70 text-[10px]">
-                                        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[var(--app-text-muted)]">
-                                          <span className="font-semibold text-[#2B4D5F] dark:text-[#7EB3CC]">
-                                            {check.stageLabel}
-                                          </span>
-                                          {check.detectedKKOs.length > 0 && (
-                                            <span>
-                                              • KKO:{' '}
-                                              <strong className="text-[var(--app-text)]">
-                                                {check.detectedKKOs.slice(0, 3).join(', ')}
-                                              </strong>
-                                            </span>
-                                          )}
-                                          <span>
-                                            • Asesmen: {check.recommendedAssessments.join(', ')}
-                                          </span>
-                                        </div>
-                                        <div className="flex items-center space-x-2">
-                                          {check.score >= 5 ? (
-                                            <span className="inline-flex items-center space-x-1 font-bold text-emerald-700 dark:text-emerald-400">
-                                              <CheckCircle2 className="w-3 h-3" />
-                                              <span>5/5 Syarat Deep Learning</span>
-                                            </span>
-                                          ) : (
-                                            <>
-                                              <span
-                                                className="inline-flex items-center space-x-1 font-semibold text-amber-700 dark:text-amber-400"
-                                                title={check.missingReasons.join(' ')}
-                                              >
-                                                <AlertCircle className="w-3 h-3 shrink-0" />
-                                                <span>
-                                                  {check.score}/5 Syarat — {check.missingReasons[0]}
-                                                </span>
-                                              </span>
-                                              <button
-                                                type="button"
-                                                onClick={() => handleRepairSingleTP(2, idx, tpIdx)}
-                                                className="px-2 py-0.5 bg-amber-100 hover:bg-amber-200 dark:bg-amber-950/60 dark:hover:bg-amber-900/70 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700 rounded text-[10px] font-bold transition cursor-pointer"
-                                              >
-                                                Perbaiki TP
-                                              </button>
-                                            </>
-                                          )}
-                                        </div>
-                                      </div>
+                                  cpContextMemo
+                                ).map((tpText, tpIdx, arr) => (
+                                  <div
+                                    key={tpIdx}
+                                    className="flex items-start space-x-2 bg-[var(--app-surface-muted)] p-2 rounded-lg border border-[var(--app-border)] hover:border-[var(--app-border-strong)] transition"
+                                  >
+                                    <div className="w-8 h-6 rounded-md bg-[var(--app-accent-soft)] text-[#2B4D5F] dark:text-[#7EB3CC] border border-[var(--app-border-strong)] flex items-center justify-center text-[10px] font-mono tabular-nums font-bold shrink-0 mt-0.5">
+                                      TP {tpIdx + 1}
                                     </div>
-                                  );
-                                })}
+                                    <textarea
+                                      rows={2}
+                                      value={tpText}
+                                      onChange={(e) =>
+                                        handleUpdateIndividualTP(2, idx, tpIdx, e.target.value)
+                                      }
+                                      placeholder={`Ketik rumusan Tujuan Pembelajaran ke-${tpIdx + 1}...`}
+                                      className="flex-1 px-2 py-0.5 bg-transparent text-xs text-[var(--app-text)] placeholder-[var(--app-text-muted)] focus:outline-none leading-relaxed resize-y"
+                                    />
+                                    {arr.length > 1 && (
+                                      <button
+                                        type="button"
+                                        onClick={() => handleRemoveTPFromChapter(2, idx, tpIdx)}
+                                        className="text-[var(--app-text-muted)] hover:text-rose-600 dark:hover:text-rose-400 p-1 shrink-0 transition rounded hover:bg-rose-500/10 cursor-pointer"
+                                        title={`Hapus TP ke-${tpIdx + 1}`}
+                                      >
+                                        <Trash2 className="w-3.5 h-3.5" />
+                                      </button>
+                                    )}
+                                  </div>
+                                ))}
                               </div>
                             )}
                           </div>
@@ -3570,35 +3371,20 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
                     modalTPCount,
                     modalMaterialInput.trim() || `Bab: Kajian ${subject}`,
                     subject,
-                    getCurrentTPContext()
-                  ).map((tpText, tIdx) => {
-                    const previewMat = modalMaterialInput.trim() || `Bab: Kajian ${subject}`;
-                    const previewCheck = evaluateDeepLearningTP(tpText, previewMat, tIdx);
-                    return (
-                      <div
-                        key={tIdx}
-                        className="bg-[var(--app-surface)] p-2.5 rounded-lg border border-[var(--app-border)] text-xs space-y-1"
-                      >
-                        <div className="flex items-start space-x-2">
-                          <span className="font-bold text-[#2B4D5F] dark:text-[#7EB3CC] font-mono tabular-nums text-[10px] px-1.5 py-0.5 bg-[var(--app-accent-soft)] rounded-md shrink-0">
-                            TP {tIdx + 1}
-                          </span>
-                          <span className="text-[var(--app-text)] leading-relaxed font-medium">
-                            {tpText}
-                          </span>
-                        </div>
-                        <div className="pl-11 text-[10px] text-[var(--app-text-muted)] flex flex-wrap items-center gap-x-2">
-                          <span className="font-semibold text-[#2B4D5F] dark:text-[#7EB3CC]">
-                            {previewCheck.stageLabel}
-                          </span>
-                          <span>• Asesmen: {previewCheck.recommendedAssessments.join(', ')}</span>
-                          <span className="font-bold text-emerald-700 dark:text-emerald-400">
-                            • {previewCheck.score}/5 Syarat
-                          </span>
-                        </div>
-                      </div>
-                    );
-                  })}
+                    cpContextMemo
+                  ).map((tpText, tIdx) => (
+                    <div
+                      key={tIdx}
+                      className="flex items-start space-x-2 bg-[var(--app-surface)] p-2.5 rounded-lg border border-[var(--app-border)] text-xs"
+                    >
+                      <span className="font-bold text-[#2B4D5F] dark:text-[#7EB3CC] font-mono tabular-nums text-[10px] px-1.5 py-0.5 bg-[var(--app-accent-soft)] rounded-md shrink-0">
+                        TP {tIdx + 1}
+                      </span>
+                      <span className="text-[var(--app-text)] leading-relaxed font-medium">
+                        {tpText}
+                      </span>
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>
@@ -3645,8 +3431,12 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
             setLevel((freshMaster.level as SchoolLevel) || 'SMA');
             setGrade(Number(freshMaster.grade) || 10);
             setPhase(freshMaster.phase || 'Fase E');
-            const nextSem1 = normalizeChapterList(freshMaster.materialsSem1 || [], 0);
-            const nextSem2 = normalizeChapterList(freshMaster.materialsSem2 || [], nextSem1.length);
+            const freshCpCtx: DeepLearningTPContext = {
+              phase: freshMaster.phase || 'Fase E',
+              cpExcerpt: freshMaster.cpText || '',
+            };
+            const nextSem1 = normalizeChapterList(freshMaster.materialsSem1 || [], 0, freshMaster.subject || '', freshCpCtx);
+            const nextSem2 = normalizeChapterList(freshMaster.materialsSem2 || [], nextSem1.length, freshMaster.subject || '', freshCpCtx);
             setMaterialsSem1(nextSem1);
             setMaterialsSem2(nextSem2);
           }}
@@ -3662,8 +3452,12 @@ export const ParameterKurikulumView: React.FC<ParameterKurikulumViewProps> = ({
         initialPhase={phase}
         initialJpPerWeek={jpPerWeek}
         onSyncedComplete={(synced) => {
-          const nextSem1 = normalizeChapterList(synced.materialsSem1 || [], 0);
-          const nextSem2 = normalizeChapterList(synced.materialsSem2 || [], nextSem1.length);
+          const syncedCpCtx: DeepLearningTPContext = {
+            phase: synced.phase,
+            cpExcerpt: synced.cpText || '',
+          };
+          const nextSem1 = normalizeChapterList(synced.materialsSem1 || [], 0, synced.subject, syncedCpCtx);
+          const nextSem2 = normalizeChapterList(synced.materialsSem2 || [], nextSem1.length, synced.subject, syncedCpCtx);
           setSubject(synced.subject);
           setLevel(synced.level);
           setGrade(Number(synced.grade));

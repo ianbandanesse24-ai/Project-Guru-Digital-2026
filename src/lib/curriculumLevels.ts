@@ -11,6 +11,7 @@ import {
   SchoolLevel,
   SchoolProfile,
 } from '../types';
+import { generateAutoTPForMaterial } from './curriculumData';
 
 export type SchoolLevelGroup = 'SD' | 'SMP' | 'SMA';
 
@@ -1994,21 +1995,21 @@ export function extractMaterialsFromRawCPText(
       semester: sem,
       orderNumber: globalOrder,
       tpCode: `TP.${grade}.${sem}.${idx + 1}`,
-      tpName:
-        sem === 1
-          ? `Memahami, menganalisis, dan menerapkan konsep ${scopeText} pada mata pelajaran ${subject} sesuai Capaian Pembelajaran.`
-          : `Mengevaluasi, mengaitkan, dan merancang proyek terapan terkait ${scopeText} pada mata pelajaran ${subject} sesuai Capaian Pembelajaran.`,
+      tpName: generateAutoTPForMaterial(scopeText, subject, grade, 2, {
+        cpExcerpt: rawText,
+      }),
       babTitle: label,
       essentialMaterial: scopeText,
       elementName: matchedElement,
       allocatedHours: itemHours,
       meetingCount: Math.max(1, Math.round(itemHours / (jpPerWeek || 1))),
       tpCount: 2,
-      assessmentStrategy: sem === 1 ? 'Tes Formatif & Kinerja 6C' : 'Penilaian Proyek Sumatif & Portofolio',
+      assessmentStrategy:
+        'Proyek Kolaboratif, Studi Kasus, Observasi Kinerja, Portofolio & Jurnal Refleksi',
       deepLearningMethod:
         sem === 1
-          ? `Mindful: Kesadaran konsep ${cleanTitle}, Meaningful: Konteks nyata sehari-hari, Joyful: Eksplorasi kolaboratif.`
-          : `Mindful: Refleksi pemecahan masalah ${cleanTitle}, Meaningful: Proyek berbasis isu nyata, Joyful: Presentasi karya kreatif.`,
+          ? `Deep Learning (Mindful, Meaningful, Joyful): Kesadaran konsep ${cleanTitle}, konteks nyata sehari-hari & eksplorasi kolaboratif.`
+          : `Deep Learning (Mindful, Meaningful, Joyful): Refleksi pemecahan masalah ${cleanTitle}, proyek berbasis isu nyata & presentasi karya kreatif.`,
     };
   };
 
@@ -2223,18 +2224,19 @@ export function deriveMaterialsFromCPTextAndElements(params: {
           semester: sem,
           orderNumber: globalOrder,
           tpCode: `TP.${grade}.${sem}.${idx + 1}`,
-          tpName:
-            sem === 1
-              ? `Melakukan ${gradeDepthLabel} terkait ${p.topic} pada mata pelajaran ${subject} Kelas ${grade} sesuai CP.`
-              : `Mengaplikasikan dan mengevaluasi ${p.topic} (${gradeDepthLabel}) dalam konteks nyata ${subject} Kelas ${grade}.`,
+          tpName: generateAutoTPForMaterial(splitPair.essentialMaterial, subject, grade, 2, {
+            phase,
+            cpExcerpt: rawText,
+          }),
           babTitle: splitPair.babTitle,
           essentialMaterial: splitPair.essentialMaterial,
           elementName: p.elementName,
           allocatedHours: hoursPerItem,
           meetingCount: Math.max(1, Math.round(hoursPerItem / (jpPerWeek || 1))),
           tpCount: 2,
-          assessmentStrategy: sem === 1 ? 'Tes Formatif & Kinerja' : 'Asesmen Sumatif & Portofolio',
-          deepLearningMethod: `Mindful & Meaningful (${gradeDepthLabel}): ${p.topic}.`,
+          assessmentStrategy:
+            'Proyek Kolaboratif, Studi Kasus, Observasi Kinerja, Portofolio & Jurnal Refleksi',
+          deepLearningMethod: `Deep Learning (Mindful, Meaningful & Joyful — ${gradeDepthLabel}): ${p.topic}.`,
         };
       };
 
@@ -2273,18 +2275,19 @@ export function deriveMaterialsFromCPTextAndElements(params: {
         semester: sem,
         orderNumber: globalOrder,
         tpCode: `TP.${grade}.${sem}.${idx + 1}`,
-        tpName:
-          sem === 1
-            ? `Melakukan ${gradeDepthLabel} terkait ${p.topic} pada mata pelajaran ${subject} sesuai Capaian Pembelajaran.`
-            : `Menerapkan dan mengevaluasi ${p.topic} dalam konteks pemecahan masalah ${subject}.`,
+        tpName: generateAutoTPForMaterial(splitPair.essentialMaterial, subject, grade, 2, {
+          phase,
+          cpExcerpt: rawText,
+        }),
         babTitle: splitPair.babTitle,
         essentialMaterial: splitPair.essentialMaterial,
         elementName: p.elementName,
         allocatedHours: hoursPerItem,
         meetingCount: Math.max(1, Math.round(hoursPerItem / (jpPerWeek || 1))),
         tpCount: 2,
-        assessmentStrategy: sem === 1 ? 'Tes Formatif & Kinerja' : 'Asesmen Sumatif & Portofolio',
-        deepLearningMethod: `Mindful & Meaningful (${gradeDepthLabel}): Mengkaji ${p.topic} berdasarkan Capaian Pembelajaran ${subject}.`,
+        assessmentStrategy:
+          'Proyek Kolaboratif, Studi Kasus, Observasi Kinerja, Portofolio & Jurnal Refleksi',
+        deepLearningMethod: `Deep Learning (Mindful, Meaningful & Joyful — ${gradeDepthLabel}): Mengkaji ${p.topic} berdasarkan Capaian Pembelajaran ${subject}.`,
       };
     };
 
@@ -2293,6 +2296,7 @@ export function deriveMaterialsFromCPTextAndElements(params: {
     // Guarantee Semester 2 is populated even if CP had only 1 compact topic
     if (outSem2.length === 0 && outSem1.length === 1) {
       const base = outSem1[0];
+      const sem2Scope = `Penerapan & Proyek ${base.essentialMaterial}`;
       outSem2 = [
         {
           ...base,
@@ -2301,8 +2305,12 @@ export function deriveMaterialsFromCPTextAndElements(params: {
           orderNumber: 2,
           tpCode: `TP.${grade}.2.1`,
           babTitle: `Bab 2: Penerapan & Proyek ${base.babTitle?.replace(/^Bab\s*\d+\s*[:\-–.]?\s*/i, '') || subject}`,
-          tpName: `Menerapkan dan merefleksikan ${base.essentialMaterial} dalam proyek kontekstual ${subject} Kelas ${grade}.`,
-          assessmentStrategy: 'Asesmen Sumatif & Proyek Terapan',
+          tpName: generateAutoTPForMaterial(sem2Scope, subject, grade, 2, {
+            phase,
+            cpExcerpt: rawText,
+          }),
+          assessmentStrategy:
+            'Proyek Kolaboratif, Studi Kasus, Observasi Kinerja, Portofolio & Jurnal Refleksi',
         },
       ];
     }
@@ -2329,15 +2337,19 @@ export function deriveMaterialsFromCPTextAndElements(params: {
         semester: 1,
         orderNumber: i + 1,
         tpCode: `TP.${grade}.1.${i + 1}`,
-        tpName: `Memahami dan menganalisis ${p.topic} sesuai Capaian Pembelajaran ${subject}.`,
+        tpName: generateAutoTPForMaterial(splitPair.essentialMaterial, subject, grade, 2, {
+          phase,
+          cpExcerpt: rawText,
+        }),
         babTitle: splitPair.babTitle,
         essentialMaterial: splitPair.essentialMaterial,
         elementName: p.elementName,
         allocatedHours: hrs,
         meetingCount: Math.max(1, Math.round(hrs / (jpPerWeek || 1))),
         tpCount: 2,
-        assessmentStrategy: 'Tes Formatif & Kinerja',
-        deepLearningMethod: `Mindful & Meaningful: Pendalaman ${p.topic}.`,
+        assessmentStrategy:
+          'Proyek Kolaboratif, Studi Kasus, Observasi Kinerja, Portofolio & Jurnal Refleksi',
+        deepLearningMethod: `Deep Learning (Mindful, Meaningful & Joyful): Pendalaman ${p.topic}.`,
       });
     });
   }
@@ -2353,15 +2365,19 @@ export function deriveMaterialsFromCPTextAndElements(params: {
         semester: 2,
         orderNumber: startOrder + i + 1,
         tpCode: `TP.${grade}.2.${i + 1}`,
-        tpName: `Menerapkan dan mengevaluasi ${p.topic} sesuai Capaian Pembelajaran ${subject}.`,
+        tpName: generateAutoTPForMaterial(splitPair.essentialMaterial, subject, grade, 2, {
+          phase,
+          cpExcerpt: rawText,
+        }),
         babTitle: splitPair.babTitle,
         essentialMaterial: splitPair.essentialMaterial,
         elementName: p.elementName,
         allocatedHours: hrs,
         meetingCount: Math.max(1, Math.round(hrs / (jpPerWeek || 1))),
         tpCount: 2,
-        assessmentStrategy: 'Asesmen Sumatif & Portofolio',
-        deepLearningMethod: `Meaningful & Joyful: Penerapan ${p.topic}.`,
+        assessmentStrategy:
+          'Proyek Kolaboratif, Studi Kasus, Observasi Kinerja, Portofolio & Jurnal Refleksi',
+        deepLearningMethod: `Deep Learning (Mindful, Meaningful & Joyful): Penerapan ${p.topic}.`,
       });
     });
   } else if (seededSem2.length === 0 && seededSem1.length >= 2) {

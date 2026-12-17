@@ -399,6 +399,17 @@ const inMemoryStorage = new Map<string, string>();
 const volatileLargePayloadCache = new Map<string, string>();
 const rawLocalCache = new Map<string, string>();
 const validatedRawByKey = new Map<string, string>();
+let cpDirectoryCacheEpoch = 0;
+
+function isCPCacheKey(key: string): boolean {
+  return (
+    key.includes('master_cp') ||
+    key.includes('admin_settings') ||
+    key.includes('agk_users') ||
+    key.includes('last_cp_reset') ||
+    key.includes('last_official_cp')
+  );
+}
 
 if (typeof window !== 'undefined') {
   try {
@@ -406,9 +417,11 @@ if (typeof window !== 'undefined') {
       if (e.key) {
         rawLocalCache.delete(e.key);
         validatedRawByKey.delete(e.key);
+        if (isCPCacheKey(e.key)) cpDirectoryCacheEpoch++;
       } else {
         rawLocalCache.clear();
         validatedRawByKey.clear();
+        cpDirectoryCacheEpoch++;
       }
     });
   } catch {
@@ -478,6 +491,7 @@ function compactLocalStorageForQuota(excludeKey?: string): void {
   if (!isStorageAvailable()) return;
   rawLocalCache.clear();
   validatedRawByKey.clear();
+  cpDirectoryCacheEpoch++;
   try {
     const allKeys: string[] = [];
     for (let i = 0; i < window.localStorage.length; i++) {
@@ -769,6 +783,9 @@ function getFastRawLocalItem(key: string): string | null {
 }
 
 function safeSetLocalItem(key: string, serialized: string): boolean {
+  if (isCPCacheKey(key)) {
+    cpDirectoryCacheEpoch++;
+  }
   if (!isStorageAvailable()) {
     inMemoryStorage.set(key, serialized);
     return false;
@@ -918,6 +935,19 @@ export class StorageService {
   private static _inFlightSettingsFetch: Promise<AdminSystemSettings | null> | null = null;
   private static _lastServerCatalogSignature = '';
   private static _lastServerSettingsSignature = '';
+  private static _cachedQueryEpoch = -1;
+  private static _subjectsByLevelCache = new Map<string, CPSubjectEntry[]>();
+  private static _bothCPsCache = new Map<string, BothCPsDirectory>();
+  private static _findCPEntryCache = new Map<string, CPSubjectEntry | null>();
+
+  private static _syncQueryCacheEpoch(): void {
+    if (this._cachedQueryEpoch !== cpDirectoryCacheEpoch) {
+      this._subjectsByLevelCache.clear();
+      this._bothCPsCache.clear();
+      this._findCPEntryCache.clear();
+      this._cachedQueryEpoch = cpDirectoryCacheEpoch;
+    }
+  }
 
   /**
    * Menyinkronkan dokumen resmi CP BSKAP No. 046/H/KR/2025 & No. 020/H/KR/2026
@@ -3652,6 +3682,12 @@ export class StorageService {
    */
   static getSubjectsFromMasterCPByLevel(level: SchoolLevel | string, userId?: string): CPSubjectEntry[] {
     this.ensureOfficialCP046And020Synced();
+    this._syncQueryCacheEpoch();
+    const levelCacheKey = `${getSchoolLevelGroup(level)}__${String(level || '').trim().toUpperCase()}__${userId || ''}`;
+    const cachedSubjects = this._subjectsByLevelCache.get(levelCacheKey);
+    if (cachedSubjects) {
+      return cachedSubjects;
+    }
     const collectWithFilter = (mode: 'admin-only' | 'non-admin'): CPSubjectEntry[] => {
       const result: CPSubjectEntry[] = [];
       const seen = new Map<string, number>();
@@ -3837,10 +3873,9 @@ export class StorageService {
     };
 
     const adminSubjects = collectWithFilter('admin-only');
-    if (adminSubjects.length > 0) {
-      return adminSubjects;
-    }
-    return collectWithFilter('non-admin');
+    const finalSubjects = adminSubjects.length > 0 ? adminSubjects : collectWithFilter('non-admin');
+    this._subjectsByLevelCache.set(levelCacheKey, finalSubjects);
+    return finalSubjects;
   }
 
   /**
@@ -3850,6 +3885,12 @@ export class StorageService {
    */
   static getAllSubjectsFromBothCPs(userId?: string): BothCPsDirectory {
     this.ensureOfficialCP046And020Synced();
+    this._syncQueryCacheEpoch();
+    const dirCacheKey = userId || '';
+    const cachedDir = this._bothCPsCache.get(dirCacheKey);
+    if (cachedDir) {
+      return cachedDir;
+    }
     const levels: SchoolLevelGroup[] = ['SD', 'SMP', 'SMA'];
     const byLevel: Record<SchoolLevelGroup, DualCPCoveredSubject[]> = {
       SD: [],
@@ -4026,7 +4067,7 @@ export class StorageService {
     const uniqueCp1 = new Set(cp1Subjects.map((s) => s.subject.trim().toLowerCase())).size;
     const uniqueCp2 = new Set(cp2AgamaSubjects.map((s) => s.subject.trim().toLowerCase())).size;
 
-    return {
+    const dirResult: BothCPsDirectory = {
       all,
       cp1Subjects,
       cp2AgamaSubjects,
@@ -4045,6 +4086,8 @@ export class StorageService {
       },
       totalUniquePairs: all.length,
     };
+    this._bothCPsCache.set(dirCacheKey, dirResult);
+    return dirResult;
   }
 
   static getAllSubjectsFromCPGrouped(userId?: string): {
@@ -4262,107 +4305,119 @@ export class StorageService {
     this.ensureOfficialCP046And020Synced();
     const normSub = (subject || '').trim().toLowerCase();
     if (!normSub) return null;
-    const targetPhase = (phase || (grade !== undefined ? resolvePhaseByLevelAndGrade(level, Number(grade)) : '')).trim().toLowerCase();
-
-    const allCandidates: CPSubjectEntry[] = [];
-    const pushFromDoc = (doc: ActiveMasterCPData | null) => {
-      if (!doc) return;
-      if (Array.isArray(doc.analyzedSubjects)) {
-        doc.analyzedSubjects.forEach((e) => {
-          if (
-            isSameSubjectName(e.subject, subject) &&
-            isSameSchoolLevelGroup(e.level, level)
-          ) {
-            allCandidates.push(e);
-          }
-        });
-      }
-      if (
-        isSameSubjectName(doc.subject, subject) &&
-        isSameSchoolLevelGroup(doc.level, level)
-      ) {
-        allCandidates.push({
-          id: doc.id,
-          slot: doc.slot,
-          docNumber: doc.docNumber,
-          sourceFileName: doc.fileName,
-          categoryTag: doc.categoryTag,
-          subject: doc.subject,
-          level: doc.level,
-          subLevelLabel: doc.subLevelLabel,
-          grade: doc.grade,
-          phase: doc.phase,
-          jpPerWeek: doc.jpPerWeek,
-          totalHoursPerYear: doc.totalHoursPerYear,
-          cpText: doc.cpText,
-          elements: doc.elements,
-          materialsSem1: doc.materialsSem1 || [],
-          materialsSem2: doc.materialsSem2 || [],
-        });
-      }
-    };
-
-    try {
-      const adminIds = Array.from(
-        new Set([
-          DEFAULT_ADMIN.id,
-          ...this.getUsers()
-            .filter((u) => u.role === 'admin')
-            .map((u) => u.id),
-        ])
-      );
-      adminIds.forEach((adminId) => pushFromDoc(this.getActiveMasterCP(adminId)));
-    } catch {}
-    pushFromDoc(this.getActiveMasterCP(userId));
-    this.getMasterCPCatalog().forEach((item) => pushFromDoc(item));
-
-    if (grade !== undefined && grade !== null && grade !== '') {
-      const gNum = Number(grade);
-      const exactPhaseStr = phase || resolvePhaseByLevelAndGrade(level, gNum);
-      const exactWithMaterials = allCandidates.find(
-        (e) =>
-          Number(e.grade) === gNum &&
-          ((e.materialsSem1?.length || 0) > 0 || (e.materialsSem2?.length || 0) > 0)
-      );
-      if (exactWithMaterials) return exactWithMaterials;
-
-      if (targetPhase) {
-        const phaseWithMaterials = allCandidates.find(
-          (e) =>
-            (e.phase || '').trim().toLowerCase() === targetPhase &&
-            ((e.materialsSem1?.length || 0) > 0 || (e.materialsSem2?.length || 0) > 0)
-        );
-        if (phaseWithMaterials) {
-          return this.resolveGradeCalibratedEntry(phaseWithMaterials, subject, level, gNum, exactPhaseStr);
-        }
-      }
-
-      const exactNoMaterials = allCandidates.find((e) => Number(e.grade) === gNum);
-      if (exactNoMaterials) {
-        return this.resolveGradeCalibratedEntry(exactNoMaterials, subject, level, gNum, exactPhaseStr);
-      }
-
-      if (targetPhase) {
-        const phaseNoMaterials = allCandidates.find(
-          (e) => (e.phase || '').trim().toLowerCase() === targetPhase
-        );
-        if (phaseNoMaterials) {
-          return this.resolveGradeCalibratedEntry(phaseNoMaterials, subject, level, gNum, exactPhaseStr);
-        }
-      }
-
-      if (allCandidates.length > 0) {
-        return this.resolveGradeCalibratedEntry(allCandidates[0], subject, level, gNum, exactPhaseStr);
-      }
-      return null;
+    this._syncQueryCacheEpoch();
+    const entryCacheKey = `${normSub}__${getSchoolLevelGroup(level)}__${String(level || '').trim().toUpperCase()}__${grade ?? ''}__${userId || ''}__${(phase || '').trim().toLowerCase()}`;
+    if (this._findCPEntryCache.has(entryCacheKey)) {
+      return this._findCPEntryCache.get(entryCacheKey) ?? null;
     }
 
-    const withMaterials = allCandidates.find(
-      (e) => (e.materialsSem1?.length || 0) > 0 || (e.materialsSem2?.length || 0) > 0
-    );
-    if (withMaterials) return withMaterials;
+    const resolveMatchedEntry = (): CPSubjectEntry | null => {
+      const targetPhase = (phase || (grade !== undefined ? resolvePhaseByLevelAndGrade(level, Number(grade)) : '')).trim().toLowerCase();
 
-    return allCandidates[0] || null;
+      const allCandidates: CPSubjectEntry[] = [];
+      const pushFromDoc = (doc: ActiveMasterCPData | null) => {
+        if (!doc) return;
+        if (Array.isArray(doc.analyzedSubjects)) {
+          doc.analyzedSubjects.forEach((e) => {
+            if (
+              isSameSubjectName(e.subject, subject) &&
+              isSameSchoolLevelGroup(e.level, level)
+            ) {
+              allCandidates.push(e);
+            }
+          });
+        }
+        if (
+          isSameSubjectName(doc.subject, subject) &&
+          isSameSchoolLevelGroup(doc.level, level)
+        ) {
+          allCandidates.push({
+            id: doc.id,
+            slot: doc.slot,
+            docNumber: doc.docNumber,
+            sourceFileName: doc.fileName,
+            categoryTag: doc.categoryTag,
+            subject: doc.subject,
+            level: doc.level,
+            subLevelLabel: doc.subLevelLabel,
+            grade: doc.grade,
+            phase: doc.phase,
+            jpPerWeek: doc.jpPerWeek,
+            totalHoursPerYear: doc.totalHoursPerYear,
+            cpText: doc.cpText,
+            elements: doc.elements,
+            materialsSem1: doc.materialsSem1 || [],
+            materialsSem2: doc.materialsSem2 || [],
+          });
+        }
+      };
+
+      try {
+        const adminIds = Array.from(
+          new Set([
+            DEFAULT_ADMIN.id,
+            ...this.getUsers()
+              .filter((u) => u.role === 'admin')
+              .map((u) => u.id),
+          ])
+        );
+        adminIds.forEach((adminId) => pushFromDoc(this.getActiveMasterCP(adminId)));
+      } catch {}
+      pushFromDoc(this.getActiveMasterCP(userId));
+      this.getMasterCPCatalog().forEach((item) => pushFromDoc(item));
+
+      if (grade !== undefined && grade !== null && grade !== '') {
+        const gNum = Number(grade);
+        const exactPhaseStr = phase || resolvePhaseByLevelAndGrade(level, gNum);
+        const exactWithMaterials = allCandidates.find(
+          (e) =>
+            Number(e.grade) === gNum &&
+            ((e.materialsSem1?.length || 0) > 0 || (e.materialsSem2?.length || 0) > 0)
+        );
+        if (exactWithMaterials) return exactWithMaterials;
+
+        if (targetPhase) {
+          const phaseWithMaterials = allCandidates.find(
+            (e) =>
+              (e.phase || '').trim().toLowerCase() === targetPhase &&
+              ((e.materialsSem1?.length || 0) > 0 || (e.materialsSem2?.length || 0) > 0)
+          );
+          if (phaseWithMaterials) {
+            return this.resolveGradeCalibratedEntry(phaseWithMaterials, subject, level, gNum, exactPhaseStr);
+          }
+        }
+
+        const exactNoMaterials = allCandidates.find((e) => Number(e.grade) === gNum);
+        if (exactNoMaterials) {
+          return this.resolveGradeCalibratedEntry(exactNoMaterials, subject, level, gNum, exactPhaseStr);
+        }
+
+        if (targetPhase) {
+          const phaseNoMaterials = allCandidates.find(
+            (e) => (e.phase || '').trim().toLowerCase() === targetPhase
+          );
+          if (phaseNoMaterials) {
+            return this.resolveGradeCalibratedEntry(phaseNoMaterials, subject, level, gNum, exactPhaseStr);
+          }
+        }
+
+        if (allCandidates.length > 0) {
+          return this.resolveGradeCalibratedEntry(allCandidates[0], subject, level, gNum, exactPhaseStr);
+        }
+        return null;
+      }
+
+      const withMaterials = allCandidates.find(
+        (e) => (e.materialsSem1?.length || 0) > 0 || (e.materialsSem2?.length || 0) > 0
+      );
+      if (withMaterials) return withMaterials;
+
+      return allCandidates[0] || null;
+    };
+
+    const resolvedEntry = resolveMatchedEntry();
+    this._findCPEntryCache.set(entryCacheKey, resolvedEntry);
+    return resolvedEntry;
   }
 
   /**

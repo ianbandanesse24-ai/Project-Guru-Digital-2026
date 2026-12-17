@@ -19,6 +19,10 @@ let offlineReadyFlag = false;
 let swRegistered = false;
 const offlineChangeKey = 'agk_pending_offline_edits';
 
+let pendingOfflineDelta = 0;
+let recordChangeFlushTimer: ReturnType<typeof setTimeout> | null = null;
+let lastChangedTable = '';
+
 export class OfflineManager {
   static isOfflineReady(): boolean {
     if (offlineReadyFlag) return true;
@@ -66,28 +70,41 @@ export class OfflineManager {
   }
 
   /**
-   * Catat adanya perubahan offline
+   * Catat adanya perubahan offline (terjadwal & ringan agar UI tetap responsif)
    */
   static recordLocalChange(tableName: string): void {
-    try {
-      const count = this.getPendingChangeCount() + 1;
-      localStorage.setItem(offlineChangeKey, String(count));
-      // Jika online, jadwalkan auto sync ke Supabase
-      if (typeof navigator !== 'undefined' && navigator.onLine) {
-        SupabaseService.triggerAutoSync(tableName);
-      }
-    } catch {}
+    pendingOfflineDelta += 1;
+    lastChangedTable = tableName;
+    if (recordChangeFlushTimer) return;
+    recordChangeFlushTimer = setTimeout(() => {
+      recordChangeFlushTimer = null;
+      const delta = pendingOfflineDelta;
+      const tbl = lastChangedTable;
+      pendingOfflineDelta = 0;
+      try {
+        const current = parseInt(localStorage.getItem(offlineChangeKey) || '0', 10) || 0;
+        localStorage.setItem(offlineChangeKey, String(current + delta));
+        if (typeof navigator !== 'undefined' && navigator.onLine && tbl) {
+          SupabaseService.triggerAutoSync(tbl);
+        }
+      } catch {}
+    }, 1500);
   }
 
   static getPendingChangeCount(): number {
     try {
-      return parseInt(localStorage.getItem(offlineChangeKey) || '0', 10);
+      return (parseInt(localStorage.getItem(offlineChangeKey) || '0', 10) || 0) + pendingOfflineDelta;
     } catch {
-      return 0;
+      return pendingOfflineDelta;
     }
   }
 
   static resetPendingChangeCount(): void {
+    pendingOfflineDelta = 0;
+    if (recordChangeFlushTimer) {
+      clearTimeout(recordChangeFlushTimer);
+      recordChangeFlushTimer = null;
+    }
     try {
       localStorage.setItem(offlineChangeKey, '0');
     } catch {}
