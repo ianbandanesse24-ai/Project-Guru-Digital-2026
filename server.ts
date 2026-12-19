@@ -1,4 +1,5 @@
 import express from 'express';
+import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import zlib from 'zlib';
@@ -895,6 +896,7 @@ app.post('/api/admin/settings', (req, res) => {
       cachedAdminSettings = {
         ...cachedAdminSettings,
         ...updated,
+        autoApproveNewUsers: false,
         cpResetTimestamp: incomingReset,
         lastUpdated: new Date().toISOString(),
       };
@@ -999,6 +1001,916 @@ function savePersistedAppPermanentState() {
 loadPersistedAppPermanentState();
 
 loadPersistedAdminCPCatalog();
+
+// ==========================================
+// SERVER-SIDE AUTH, REGISTRATION & APPROVAL REGISTRY
+// ==========================================
+const USERS_REGISTRY_FILE = path.join(process.cwd(), '.data', 'users-registry.json');
+const ADMIN_EMAIL_PRIMARY = 'ian.bandanesse24@gmail.com';
+const ADMIN_EMAIL_ALIASES = new Set([
+  'ian.bandanesse24@gmail.com',
+  'ian.bandanesse24@gmaip.com',
+  'aspianmadimu22@guru.sma.belajar.id',
+]);
+const SESSION_SIGNING_SECRET =
+  (process.env.SESSION_SECRET && process.env.SESSION_SECRET.trim()) ||
+  crypto.randomBytes(32).toString('hex');
+
+interface ServerUserRecord {
+  id: string;
+  email: string;
+  name: string;
+  role: 'admin' | 'guru' | 'client';
+  status: 'approved' | 'pending' | 'rejected';
+  passwordHash: string;
+  passwordSalt: string;
+  school?: string;
+  subject?: string;
+  phone?: string;
+  requestDate: string;
+  accessRequested: boolean;
+  accessRequestedAt?: string;
+  accessRequestNote?: string;
+  approvalDate?: string;
+  approvedBy?: string;
+  rejectedReason?: string;
+  authCode?: string;
+  lastLogin?: string;
+  avatar?: string;
+  dailyTokensUsed?: number;
+  dailyTokensLimit?: number;
+  dailyAIClicks?: number;
+  dailyAILimit?: number;
+  lastDailyTokenResetDate?: string;
+  monthlyAIClicks?: number;
+  monthlyAILimit?: number;
+  monthlyTokensUsed?: number;
+  monthlyTokensLimit?: number;
+  billingCycleDay?: number;
+  lastMonthlyResetDate?: string;
+  nextMonthlyResetDate?: string;
+  subscriptionStartDate?: string;
+  subscriptionExpiryDate?: string;
+  subscriptionStatus?: 'active' | 'expiring_soon' | 'expired';
+  paymentStatus?: 'paid' | 'free_trial' | 'pending' | 'renewed';
+  subscriptionDurationYears?: number;
+  subscriptionNotes?: string;
+  extraTokens?: number;
+  tokenVouchersRedeemed?: string[];
+  tokenVersion?: number;
+}
+
+function hashPasswordScrypt(password: string, existingSalt?: string): { hash: string; salt: string } {
+  const salt = existingSalt || crypto.randomBytes(16).toString('hex');
+  const derived = crypto.scryptSync(password, salt, 64).toString('hex');
+  return { hash: derived, salt };
+}
+
+function verifyPasswordScrypt(password: string, hash: string, salt: string): boolean {
+  if (!password || !hash || !salt) return false;
+  try {
+    const derived = crypto.scryptSync(password, salt, 64);
+    const stored = Buffer.from(hash, 'hex');
+    if (derived.length !== stored.length) return false;
+    return crypto.timingSafeEqual(derived, stored);
+  } catch {
+    return false;
+  }
+}
+
+function sanitizeServerUser(user: ServerUserRecord) {
+  const { passwordHash: _h, passwordSalt: _s, tokenVersion: _tv, ...safe } = user;
+  return safe;
+}
+
+function normalizeEmail(email: unknown): string {
+  return typeof email === 'string' ? email.trim().toLowerCase() : '';
+}
+
+function isAdminEmailAddress(email: string): boolean {
+  return ADMIN_EMAIL_ALIASES.has(normalizeEmail(email));
+}
+
+function createSignedSessionToken(user: ServerUserRecord): string {
+  const payload = {
+    sub: user.id,
+    email: user.email,
+    role: user.role,
+    tv: user.tokenVersion || 1,
+    exp: Date.now() + 1000 * 60 * 60 * 24 * 7, // 7 days
+  };
+  const payloadB64 = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
+  const sig = crypto
+    .createHmac('sha256', SESSION_SIGNING_SECRET)
+    .update(payloadB64)
+    .digest('base64url');
+  return `${payloadB64}.${sig}`;
+}
+
+function verifySignedSessionToken(token: string): { sub: string; email: string; role: string; tv: number; exp: number } | null {
+  if (!token || typeof token !== 'string' || !token.includes('.')) return null;
+  const parts = token.split('.');
+  if (parts.length !== 2) return null;
+  const [payloadB64, sig] = parts;
+  const expectedSig = crypto
+    .createHmac('sha256', SESSION_SIGNING_SECRET)
+    .update(payloadB64)
+    .digest('base64url');
+  try {
+    const sigBuf = Buffer.from(sig);
+    const expBuf = Buffer.from(expectedSig);
+    if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+      return null;
+    }
+    const decoded = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8'));
+    if (!decoded || typeof decoded.sub !== 'string' || typeof decoded.exp !== 'number') {
+      return null;
+    }
+    if (Date.now() > decoded.exp) return null;
+    return decoded;
+  } catch {
+    return null;
+  }
+}
+
+let usersRegistry: ServerUserRecord[] = [];
+let adminAuthLogs: Array<{
+  id: string;
+  timestamp: string;
+  userId: string;
+  userEmail: string;
+  userName: string;
+  userRole: string;
+  action: string;
+  details: string;
+  status: 'success' | 'info' | 'warning' | 'error';
+}> = [];
+let adminNotifications: Array<{
+  id: string;
+  title: string;
+  message: string;
+  timestamp: string;
+  isRead: boolean;
+  type: string;
+}> = [];
+
+function formatNowShort(): string {
+  return new Date().toISOString().replace('T', ' ').substring(0, 16);
+}
+
+function pushServerAuditLog(entry: {
+  userId: string;
+  userEmail: string;
+  userName: string;
+  userRole: string;
+  action: string;
+  details: string;
+  status: 'success' | 'info' | 'warning' | 'error';
+}) {
+  adminAuthLogs.unshift({
+    id: `log-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+    timestamp: formatNowShort(),
+    ...entry,
+  });
+  if (adminAuthLogs.length > 200) {
+    adminAuthLogs = adminAuthLogs.slice(0, 200);
+  }
+}
+
+function pushServerAdminNotification(entry: { title: string; message: string; type: string }) {
+  adminNotifications.unshift({
+    id: `notif-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+    timestamp: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+    isRead: false,
+    ...entry,
+  });
+  if (adminNotifications.length > 100) {
+    adminNotifications = adminNotifications.slice(0, 100);
+  }
+}
+
+function saveUsersRegistry() {
+  safeWriteJsonAtomic(
+    USERS_REGISTRY_FILE,
+    {
+      users: usersRegistry,
+      logs: adminAuthLogs.slice(0, 200),
+      notifications: adminNotifications.slice(0, 100),
+      updatedAt: new Date().toISOString(),
+    },
+    true
+  );
+  // Keep sanitized mirror in app permanent state (never containing plaintext passwords or hashes)
+  try {
+    const safeUsersList = usersRegistry.map(sanitizeServerUser);
+    persistedAppPermanentState = {
+      entries: {
+        ...(persistedAppPermanentState.entries || {}),
+        agk_users: JSON.stringify(safeUsersList),
+      },
+      updatedAt: new Date().toISOString(),
+    };
+    savePersistedAppPermanentState();
+  } catch {}
+}
+
+function loadUsersRegistry() {
+  const existing = safeReadJsonWithBackup<{
+    users?: ServerUserRecord[];
+    logs?: typeof adminAuthLogs;
+    notifications?: typeof adminNotifications;
+  }>(USERS_REGISTRY_FILE);
+
+  if (existing && Array.isArray(existing.users)) {
+    usersRegistry = existing.users;
+    if (Array.isArray(existing.logs)) adminAuthLogs = existing.logs;
+    if (Array.isArray(existing.notifications)) adminNotifications = existing.notifications;
+  }
+
+  let changed = false;
+
+  // One-time migration from legacy app-permanent-state.json so existing users aren't locked out
+  try {
+    const rawLegacyUsers = persistedAppPermanentState.entries?.agk_users;
+    if (rawLegacyUsers) {
+      const parsed = JSON.parse(rawLegacyUsers);
+      if (Array.isArray(parsed)) {
+        for (const u of parsed) {
+          if (!u || typeof u !== 'object' || !u.email) continue;
+          const email = normalizeEmail(u.email);
+          // Skip legacy shared demo shortcut account from auto-seeding bypass
+          if (email === 'demo@demo') continue;
+          if (usersRegistry.some((r) => normalizeEmail(r.email) === email)) continue;
+          const isLegacyAdmin = u.role === 'admin' || isAdminEmailAddress(email);
+          if (typeof u.password === 'string' && u.password.trim().length > 0) {
+            const { hash, salt } = hashPasswordScrypt(u.password);
+            usersRegistry.push({
+              id: typeof u.id === 'string' && u.id ? u.id : `usr-${Date.now()}-${Math.floor(Math.random() * 999)}`,
+              email: isLegacyAdmin ? ADMIN_EMAIL_PRIMARY : email,
+              name: typeof u.name === 'string' && u.name ? u.name : isLegacyAdmin ? 'Aspian La Ode Madimu, S.Pd Gr.' : email,
+              role: isLegacyAdmin ? 'admin' : 'guru',
+              status: isLegacyAdmin ? 'approved' : u.status === 'approved' ? 'approved' : u.status === 'rejected' ? 'rejected' : 'pending',
+              passwordHash: hash,
+              passwordSalt: salt,
+              school: typeof u.school === 'string' ? u.school : '',
+              subject: typeof u.subject === 'string' ? u.subject : '',
+              phone: typeof u.phone === 'string' ? u.phone : '',
+              requestDate: u.requestDate || formatNowShort(),
+              accessRequested: isLegacyAdmin ? true : Boolean(u.accessRequested || u.status === 'approved' || u.authCode),
+              accessRequestedAt: u.accessRequestedAt || u.requestDate || formatNowShort(),
+              approvalDate: u.approvalDate,
+              approvedBy: u.approvedBy,
+              authCode: u.authCode,
+              lastLogin: u.lastLogin,
+              avatar: u.avatar,
+              dailyTokensUsed: u.dailyTokensUsed || 0,
+              dailyTokensLimit: u.dailyTokensLimit || 20000,
+              dailyAIClicks: u.dailyAIClicks || 0,
+              dailyAILimit: u.dailyAILimit || 50,
+              monthlyAIClicks: u.monthlyAIClicks || 0,
+              monthlyAILimit: u.monthlyAILimit || 35,
+              monthlyTokensUsed: u.monthlyTokensUsed || 0,
+              monthlyTokensLimit: u.monthlyTokensLimit || 500000,
+              billingCycleDay: u.billingCycleDay || 1,
+              subscriptionStartDate: u.subscriptionStartDate,
+              subscriptionExpiryDate: u.subscriptionExpiryDate,
+              subscriptionStatus: u.subscriptionStatus || 'active',
+              paymentStatus: u.paymentStatus || 'paid',
+              extraTokens: u.extraTokens || 0,
+              tokenVersion: 1,
+            });
+            changed = true;
+          }
+        }
+      }
+    }
+  } catch (err) {
+    console.warn('Legacy user migration notice:', err);
+  }
+
+  // Ensure admin account exists if ADMIN_PASSWORD env var is provided
+  const envAdminPass = (process.env.ADMIN_PASSWORD || '').trim();
+  const hasAdmin = usersRegistry.some((u) => u.role === 'admin');
+  if (!hasAdmin && envAdminPass) {
+    const { hash, salt } = hashPasswordScrypt(envAdminPass);
+    usersRegistry.unshift({
+      id: 'usr-admin-1',
+      email: ADMIN_EMAIL_PRIMARY,
+      name: 'Aspian La Ode Madimu, S.Pd Gr.',
+      role: 'admin',
+      status: 'approved',
+      passwordHash: hash,
+      passwordSalt: salt,
+      school: 'SMA Negeri 30 Maluku Tengah',
+      subject: 'Fisika',
+      phone: '081255678901',
+      requestDate: formatNowShort(),
+      accessRequested: true,
+      accessRequestedAt: formatNowShort(),
+      approvalDate: formatNowShort(),
+      approvedBy: 'Sistem Master',
+      authCode: 'ADMIN-MASTER',
+      dailyTokensLimit: 20000,
+      dailyAILimit: 50,
+      monthlyAILimit: 50,
+      monthlyTokensLimit: 1000000,
+      subscriptionStartDate: '2025-01-01',
+      subscriptionExpiryDate: '2099-12-31',
+      subscriptionStatus: 'active',
+      paymentStatus: 'paid',
+      tokenVersion: 1,
+    });
+    changed = true;
+  }
+
+  // Force autoApproveNewUsers to false on server startup
+  if (cachedAdminSettings.autoApproveNewUsers !== false) {
+    cachedAdminSettings.autoApproveNewUsers = false;
+    savePersistedAdminSettings(cachedAdminSettings);
+  }
+
+  if (changed) {
+    saveUsersRegistry();
+  }
+}
+
+loadUsersRegistry();
+
+function getAuthenticatedUserFromRequest(req: express.Request): ServerUserRecord | null {
+  const authHeader = req.headers.authorization || '';
+  if (!authHeader.startsWith('Bearer ')) return null;
+  const token = authHeader.slice(7).trim();
+  const payload = verifySignedSessionToken(token);
+  if (!payload) return null;
+  const user = usersRegistry.find((u) => u.id === payload.sub);
+  if (!user) return null;
+  if ((user.tokenVersion || 1) !== (payload.tv || 1)) return null;
+  if (user.role !== 'admin' && user.status !== 'approved') return null;
+  return user;
+}
+
+function requireAdminAuth(req: express.Request, res: express.Response, next: express.NextFunction) {
+  const user = getAuthenticatedUserFromRequest(req);
+  if (!user) {
+    return res.status(401).json({ success: false, error: 'Sesi admin tidak valid. Silakan login kembali sebagai Administrator.' });
+  }
+  if (user.role !== 'admin') {
+    return res.status(403).json({ success: false, error: 'Akses ditolak. Fitur ini hanya untuk Administrator.' });
+  }
+  (req as any).authUser = user;
+  next();
+}
+
+// Check whether first-run admin setup is needed (only when ADMIN_PASSWORD unset & no admin hash saved)
+app.get('/api/auth/setup-status', (_req, res) => {
+  const hasEnvAdminPass = Boolean((process.env.ADMIN_PASSWORD || '').trim());
+  const hasStoredAdmin = usersRegistry.some((u) => u.role === 'admin' && Boolean(u.passwordHash));
+  res.json({
+    success: true,
+    needsAdminSetup: !hasEnvAdminPass && !hasStoredAdmin,
+  });
+});
+
+// One-time admin bootstrap route (locks itself once claimed or when ADMIN_PASSWORD is set)
+app.post('/api/auth/setup-admin', (req, res) => {
+  const hasEnvAdminPass = Boolean((process.env.ADMIN_PASSWORD || '').trim());
+  const hasStoredAdmin = usersRegistry.some((u) => u.role === 'admin' && Boolean(u.passwordHash));
+  if (hasEnvAdminPass || hasStoredAdmin) {
+    return res.status(403).json({
+      success: false,
+      error: 'Administrator sudah dikonfigurasi.',
+    });
+  }
+  const { password, name, email } = req.body || {};
+  if (typeof password !== 'string' || password.trim().length < 6) {
+    return res.status(400).json({
+      success: false,
+      error: 'Kata sandi administrator minimal 6 karakter.',
+    });
+  }
+  const cleanEmail = normalizeEmail(email) || ADMIN_EMAIL_PRIMARY;
+  const { hash, salt } = hashPasswordScrypt(password.trim());
+  const adminUser: ServerUserRecord = {
+    id: 'usr-admin-1',
+    email: cleanEmail,
+    name: typeof name === 'string' && name.trim() ? name.trim() : 'Aspian La Ode Madimu, S.Pd Gr.',
+    role: 'admin',
+    status: 'approved',
+    passwordHash: hash,
+    passwordSalt: salt,
+    school: 'SMA Negeri 30 Maluku Tengah',
+    subject: 'Fisika',
+    requestDate: formatNowShort(),
+    accessRequested: true,
+    accessRequestedAt: formatNowShort(),
+    approvalDate: formatNowShort(),
+    approvedBy: 'Setup Awal',
+    authCode: 'ADMIN-MASTER',
+    dailyTokensLimit: 20000,
+    dailyAILimit: 50,
+    monthlyAILimit: 50,
+    monthlyTokensLimit: 1000000,
+    subscriptionStartDate: new Date().toISOString().split('T')[0],
+    subscriptionExpiryDate: '2099-12-31',
+    subscriptionStatus: 'active',
+    paymentStatus: 'paid',
+    tokenVersion: 1,
+  };
+  usersRegistry.unshift(adminUser);
+  saveUsersRegistry();
+  const token = createSignedSessionToken(adminUser);
+  return res.json({
+    success: true,
+    token,
+    user: sanitizeServerUser(adminUser),
+    message: 'Akun Administrator berhasil dibuat.',
+  });
+});
+
+// Step 1: Register a new user account (ALWAYS role: guru, status: pending, accessRequested: false)
+app.post('/api/auth/register', (req, res) => {
+  try {
+    const { name, email, password, school, subject, phone } = req.body || {};
+    const cleanName = typeof name === 'string' ? name.trim() : '';
+    const cleanEmail = normalizeEmail(email);
+    const cleanPassword = typeof password === 'string' ? password : '';
+    const cleanSchool = typeof school === 'string' ? school.trim() : '';
+    const cleanSubject = typeof subject === 'string' ? subject.trim() : '';
+    const cleanPhone = typeof phone === 'string' ? phone.trim() : '';
+
+    if (!cleanName || cleanName.length < 2) {
+      return res.status(400).json({ success: false, error: 'Nama lengkap wajib diisi (minimal 2 karakter).' });
+    }
+    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      return res.status(400).json({ success: false, error: 'Format email tidak valid.' });
+    }
+    if (cleanPassword.length < 6) {
+      return res.status(400).json({ success: false, error: 'Kata sandi minimal 6 karakter.' });
+    }
+    if (isAdminEmailAddress(cleanEmail) || cleanEmail === 'demo@demo') {
+      return res.status(409).json({ success: false, error: 'Email ini tidak tersedia untuk pendaftaran pengguna baru.' });
+    }
+    if (usersRegistry.some((u) => normalizeEmail(u.email) === cleanEmail)) {
+      return res.status(409).json({
+        success: false,
+        error: 'Email ini sudah terdaftar. Silakan lanjutkan meminta izin akses atau cek status izin Anda di tab Masuk.',
+      });
+    }
+
+    const { hash, salt } = hashPasswordScrypt(cleanPassword);
+    const newUser: ServerUserRecord = {
+      id: `usr-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`,
+      email: cleanEmail,
+      name: cleanName,
+      role: 'guru',
+      status: 'pending',
+      passwordHash: hash,
+      passwordSalt: salt,
+      school: cleanSchool || 'Sekolah Indonesia',
+      subject: cleanSubject || 'Guru Mata Pelajaran',
+      phone: cleanPhone || '-',
+      requestDate: formatNowShort(),
+      accessRequested: false,
+      dailyTokensUsed: 0,
+      dailyTokensLimit: cachedAdminSettings.defaultDailyTokenLimit || 20000,
+      dailyAIClicks: 0,
+      dailyAILimit: 50,
+      monthlyAIClicks: 0,
+      monthlyAILimit: cachedAdminSettings.defaultMonthlyQuota || 35,
+      monthlyTokensUsed: 0,
+      monthlyTokensLimit: cachedAdminSettings.defaultMonthlyTokenLimit || 500000,
+      subscriptionStatus: 'active',
+      paymentStatus: 'pending',
+      tokenVersion: 1,
+    };
+
+    usersRegistry.push(newUser);
+    pushServerAuditLog({
+      userId: newUser.id,
+      userEmail: newUser.email,
+      userName: newUser.name,
+      userRole: 'guru',
+      action: 'Pendaftaran Akun Baru',
+      details: `Akun ${newUser.name} (${newUser.school}) terdaftar. Menunggu pengguna mengirim permintaan izin akses ke Admin.`,
+      status: 'info',
+    });
+    saveUsersRegistry();
+
+    return res.status(201).json({
+      success: true,
+      user: sanitizeServerUser(newUser),
+      message: 'Akun berhasil didaftarkan! Langkah selanjutnya: kirim Permintaan Izin Akses kepada Administrator.',
+    });
+  } catch (err: any) {
+    return res.status(500).json({ success: false, error: err?.message || 'Gagal mendaftarkan akun.' });
+  }
+});
+
+// Step 2: Explicitly request access from Admin (keeps status: pending until Admin approves)
+app.post('/api/auth/request-access', (req, res) => {
+  try {
+    const { email, password, note } = req.body || {};
+    const cleanEmail = normalizeEmail(email);
+    const cleanNote = typeof note === 'string' ? note.trim().slice(0, 300) : '';
+
+    const user = usersRegistry.find((u) => normalizeEmail(u.email) === cleanEmail);
+    if (!user) {
+      return res.status(404).json({ success: false, error: 'Akun tidak ditemukan. Silakan daftar akun terlebih dahulu.' });
+    }
+    if (user.role === 'admin') {
+      return res.status(400).json({ success: false, error: 'Akun administrator tidak memerlukan permintaan izin akses.' });
+    }
+    // Verify password when provided so random callers cannot spam requests for someone else's email
+    if (typeof password === 'string' && password.length > 0) {
+      if (!verifyPasswordScrypt(password, user.passwordHash, user.passwordSalt)) {
+        return res.status(401).json({ success: false, error: 'Kata sandi tidak sesuai dengan akun yang didaftarkan.' });
+      }
+    } else if (!user.accessRequested) {
+      return res.status(401).json({ success: false, error: 'Masukkan kata sandi akun untuk mengirim permintaan izin akses.' });
+    }
+
+    if (user.status === 'approved') {
+      return res.json({
+        success: true,
+        user: sanitizeServerUser(user),
+        message: 'Akun Anda sudah disetujui oleh Admin. Silakan langsung login.',
+      });
+    }
+
+    const reqCode = user.authCode && user.authCode.startsWith('REQ-')
+      ? user.authCode
+      : `REQ-${Math.floor(1000 + Math.random() * 9000)}-${new Date().getFullYear()}`;
+    const nowStr = formatNowShort();
+
+    user.status = 'pending';
+    user.accessRequested = true;
+    user.accessRequestedAt = nowStr;
+    user.accessRequestNote = cleanNote || user.accessRequestNote || 'Mohon izin akses aplikasi E-Project Guru Digital.';
+    user.authCode = reqCode;
+    user.rejectedReason = undefined;
+
+    pushServerAuditLog({
+      userId: user.id,
+      userEmail: user.email,
+      userName: user.name,
+      userRole: 'guru',
+      action: 'Permintaan Izin Akses Dikirim',
+      details: `${user.name} (${user.school || 'Sekolah'}) mengajukan izin akses ke Admin. Kode Tiket: ${reqCode}.${cleanNote ? ` Catatan: ${cleanNote}` : ''}`,
+      status: 'info',
+    });
+    pushServerAdminNotification({
+      title: 'Permintaan Izin Akses Baru',
+      message: `${user.name} (${user.email}) meminta izin akses masuk aplikasi. Kode: ${reqCode}.`,
+      type: 'access_request',
+    });
+    saveUsersRegistry();
+
+    return res.json({
+      success: true,
+      user: sanitizeServerUser(user),
+      message: `Permintaan izin akses berhasil dikirim ke Admin dengan Kode Tiket ${reqCode}. Setelah Admin menyetujui, Anda dapat login dengan akun ini.`,
+    });
+  } catch (err: any) {
+    return res.status(500).json({ success: false, error: err?.message || 'Gagal mengirim permintaan izin akses.' });
+  }
+});
+
+// Check approval status for a registered email (never exposes password hash or sensitive fields)
+app.get('/api/auth/status', (req, res) => {
+  const cleanEmail = normalizeEmail(req.query.email);
+  if (!cleanEmail) {
+    return res.status(400).json({ success: false, error: 'Email wajib diisi.' });
+  }
+  const user = usersRegistry.find((u) => normalizeEmail(u.email) === cleanEmail);
+  if (!user) {
+    return res.json({
+      success: true,
+      exists: false,
+    });
+  }
+  return res.json({
+    success: true,
+    exists: true,
+    status: user.status,
+    accessRequested: Boolean(user.accessRequested),
+    accessRequestedAt: user.accessRequestedAt,
+    authCode: user.authCode,
+    approvalDate: user.approvalDate,
+    rejectedReason: user.rejectedReason,
+    name: user.name,
+    email: user.email,
+    school: user.school,
+  });
+});
+
+// Step 3: Login (ONLY allowed when account is registered AND approved by Admin, or valid Admin)
+app.post('/api/auth/login', (req, res) => {
+  try {
+    const { email, password } = req.body || {};
+    const cleanEmail = normalizeEmail(email);
+    const cleanPassword = typeof password === 'string' ? password : '';
+
+    if (!cleanEmail || !cleanPassword) {
+      return res.status(400).json({ success: false, error: 'Email dan kata sandi wajib diisi.' });
+    }
+
+    // Admin login handling
+    if (isAdminEmailAddress(cleanEmail)) {
+      const envAdminPass = (process.env.ADMIN_PASSWORD || '').trim();
+      let adminUser = usersRegistry.find((u) => u.role === 'admin');
+      let isAdminPasswordValid = false;
+
+      if (envAdminPass) {
+        try {
+          const a = Buffer.from(cleanPassword);
+          const b = Buffer.from(envAdminPass);
+          isAdminPasswordValid = a.length === b.length && crypto.timingSafeEqual(a, b);
+        } catch {
+          isAdminPasswordValid = false;
+        }
+      } else if (adminUser && adminUser.passwordHash && adminUser.passwordSalt) {
+        isAdminPasswordValid = verifyPasswordScrypt(cleanPassword, adminUser.passwordHash, adminUser.passwordSalt);
+      } else {
+        return res.status(503).json({
+          success: false,
+          needsAdminSetup: true,
+          error: 'Kata sandi administrator belum dikonfigurasi.',
+        });
+      }
+
+      if (!isAdminPasswordValid) {
+        return res.status(401).json({
+          success: false,
+          error: 'Kata sandi Administrator salah. Silakan periksa kembali.',
+        });
+      }
+
+      if (!adminUser) {
+        const { hash, salt } = hashPasswordScrypt(cleanPassword);
+        adminUser = {
+          id: 'usr-admin-1',
+          email: ADMIN_EMAIL_PRIMARY,
+          name: 'Aspian La Ode Madimu, S.Pd Gr.',
+          role: 'admin',
+          status: 'approved',
+          passwordHash: hash,
+          passwordSalt: salt,
+          school: 'SMA Negeri 30 Maluku Tengah',
+          subject: 'Fisika',
+          requestDate: formatNowShort(),
+          accessRequested: true,
+          approvalDate: formatNowShort(),
+          approvedBy: 'Sistem Master',
+          authCode: 'ADMIN-MASTER',
+          dailyTokensLimit: 20000,
+          dailyAILimit: 50,
+          monthlyAILimit: 50,
+          monthlyTokensLimit: 1000000,
+          subscriptionStartDate: '2025-01-01',
+          subscriptionExpiryDate: '2099-12-31',
+          subscriptionStatus: 'active',
+          paymentStatus: 'paid',
+          tokenVersion: 1,
+        };
+        usersRegistry.unshift(adminUser);
+      }
+
+      adminUser.lastLogin = formatNowShort();
+      pushServerAuditLog({
+        userId: adminUser.id,
+        userEmail: adminUser.email,
+        userName: adminUser.name,
+        userRole: 'admin',
+        action: 'Login Administrator Master',
+        details: 'Autentikasi administrator utama berhasil.',
+        status: 'success',
+      });
+      saveUsersRegistry();
+
+      const token = createSignedSessionToken(adminUser);
+      return res.json({
+        success: true,
+        token,
+        user: sanitizeServerUser(adminUser),
+      });
+    }
+
+    // Regular user login
+    const user = usersRegistry.find((u) => normalizeEmail(u.email) === cleanEmail);
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        code: 'ACCOUNT_NOT_FOUND',
+        error: 'Akun belum terdaftar. Pengguna baru wajib mendaftar melalui tab "Daftar Akun", lalu meminta izin akses kepada Admin.',
+      });
+    }
+
+    if (!verifyPasswordScrypt(cleanPassword, user.passwordHash, user.passwordSalt)) {
+      return res.status(401).json({
+        success: false,
+        code: 'INVALID_PASSWORD',
+        error: 'Kata sandi yang dimasukkan tidak sesuai.',
+      });
+    }
+
+    if (user.status === 'pending') {
+      if (!user.accessRequested) {
+        return res.status(403).json({
+          success: false,
+          code: 'ACCESS_NOT_REQUESTED',
+          user: sanitizeServerUser(user),
+          error: 'Akun Anda sudah terdaftar, tetapi Anda belum mengirim permintaan izin akses kepada Admin.',
+        });
+      }
+      return res.status(403).json({
+        success: false,
+        code: 'PENDING_APPROVAL',
+        user: sanitizeServerUser(user),
+        error: 'Akun Anda sedang menunggu persetujuan izin akses dari Administrator. Anda dapat login setelah Admin menyetujui.',
+      });
+    }
+
+    if (user.status === 'rejected') {
+      return res.status(403).json({
+        success: false,
+        code: 'ACCESS_REJECTED',
+        user: sanitizeServerUser(user),
+        error: user.rejectedReason
+          ? `Permintaan izin akses Anda ditolak/dicabut oleh Admin: ${user.rejectedReason}`
+          : 'Permintaan izin akses akun Anda ditolak atau dicabut oleh Administrator.',
+      });
+    }
+
+    // Approved user — allow login & issue signed session token
+    user.lastLogin = formatNowShort();
+    pushServerAuditLog({
+      userId: user.id,
+      userEmail: user.email,
+      userName: user.name,
+      userRole: user.role,
+      action: 'Login Pengguna Terverifikasi',
+      details: `${user.name} (${user.school || 'Sekolah'}) berhasil login setelah mendapat izin akses Admin.`,
+      status: 'success',
+    });
+    saveUsersRegistry();
+
+    const token = createSignedSessionToken(user);
+    return res.json({
+      success: true,
+      token,
+      user: sanitizeServerUser(user),
+    });
+  } catch (err: any) {
+    return res.status(500).json({ success: false, error: err?.message || 'Gagal melakukan login.' });
+  }
+});
+
+// Validate active Bearer session token
+app.get('/api/auth/me', (req, res) => {
+  const user = getAuthenticatedUserFromRequest(req);
+  if (!user) {
+    return res.status(401).json({ success: false, error: 'Sesi tidak valid atau akses telah dicabut.' });
+  }
+  return res.json({
+    success: true,
+    user: sanitizeServerUser(user),
+  });
+});
+
+// Admin-protected user management endpoints
+app.get('/api/admin/users', requireAdminAuth, (_req, res) => {
+  res.json({
+    success: true,
+    users: usersRegistry.map(sanitizeServerUser),
+    logs: adminAuthLogs.slice(0, 100),
+    notifications: adminNotifications.slice(0, 50),
+    pendingCount: usersRegistry.filter((u) => u.role !== 'admin' && u.status === 'pending').length,
+    requestedCount: usersRegistry.filter((u) => u.role !== 'admin' && u.status === 'pending' && u.accessRequested).length,
+  });
+});
+
+app.post('/api/admin/users/:id/approve', requireAdminAuth, (req, res) => {
+  const targetId = req.params.id;
+  const adminUser = (req as any).authUser as ServerUserRecord;
+  const user = usersRegistry.find((u) => u.id === targetId);
+  if (!user) {
+    return res.status(404).json({ success: false, error: 'Akun pengguna tidak ditemukan.' });
+  }
+  if (user.role === 'admin') {
+    return res.status(400).json({ success: false, error: 'Akun admin sudah aktif secara permanen.' });
+  }
+
+  const now = new Date();
+  const durationYears = Number(cachedAdminSettings.defaultSubscriptionDurationYears) || 1;
+  const expDate = new Date(now);
+  expDate.setFullYear(expDate.getFullYear() + durationYears);
+  const startDateStr = now.toISOString().split('T')[0];
+  const expiryDateStr = expDate.toISOString().split('T')[0];
+  const billingDay = now.getDate();
+  const authCode = `AGK-${Math.floor(1000 + Math.random() * 9000)}-${now.getFullYear()}`;
+
+  user.status = 'approved';
+  user.accessRequested = true;
+  user.approvalDate = formatNowShort();
+  user.approvedBy = adminUser.email;
+  user.rejectedReason = undefined;
+  user.authCode = authCode;
+  user.subscriptionStartDate = startDateStr;
+  user.subscriptionExpiryDate = expiryDateStr;
+  user.subscriptionStatus = 'active';
+  user.paymentStatus = 'paid';
+  user.billingCycleDay = billingDay;
+  user.monthlyAIClicks = user.monthlyAIClicks || 0;
+  user.monthlyAILimit = user.monthlyAILimit || cachedAdminSettings.defaultMonthlyQuota || 35;
+  user.monthlyTokensUsed = user.monthlyTokensUsed || 0;
+  user.monthlyTokensLimit = user.monthlyTokensLimit || cachedAdminSettings.defaultMonthlyTokenLimit || 500000;
+  user.lastMonthlyResetDate = startDateStr;
+
+  pushServerAuditLog({
+    userId: user.id,
+    userEmail: user.email,
+    userName: user.name,
+    userRole: user.role,
+    action: `Pemberian Izin Akses (${durationYears} Tahun) oleh Admin`,
+    details: `Admin ${adminUser.name} menyetujui akun ${user.name} (${user.email}). Pengguna kini dapat login dengan akun yang didaftarkan. Kode auth: ${authCode}.`,
+    status: 'success',
+  });
+  pushServerAdminNotification({
+    title: 'Izin Akses Diberikan',
+    message: `Akun ${user.name} (${user.email}) disetujui hingga ${expiryDateStr}.`,
+    type: 'access_approved',
+  });
+  saveUsersRegistry();
+
+  return res.json({
+    success: true,
+    user: sanitizeServerUser(user),
+    message: `Izin akses untuk ${user.name} berhasil diberikan. Pengguna kini dapat login.`,
+  });
+});
+
+app.post('/api/admin/users/:id/reject', requireAdminAuth, (req, res) => {
+  const targetId = req.params.id;
+  const adminUser = (req as any).authUser as ServerUserRecord;
+  const { reason } = req.body || {};
+  const user = usersRegistry.find((u) => u.id === targetId);
+  if (!user) {
+    return res.status(404).json({ success: false, error: 'Akun pengguna tidak ditemukan.' });
+  }
+  if (user.role === 'admin') {
+    return res.status(400).json({ success: false, error: 'Akun administrator tidak dapat ditolak atau dicabut.' });
+  }
+
+  user.status = 'rejected';
+  user.rejectedReason = typeof reason === 'string' && reason.trim() ? reason.trim().slice(0, 250) : undefined;
+  user.tokenVersion = (user.tokenVersion || 1) + 1; // Immediately invalidate active sessions
+
+  pushServerAuditLog({
+    userId: user.id,
+    userEmail: user.email,
+    userName: user.name,
+    userRole: user.role,
+    action: 'Penolakan/Pencabutan Izin Akses oleh Admin',
+    details: `Admin ${adminUser.name} menolak atau mencabut akses ${user.name} (${user.email}).`,
+    status: 'warning',
+  });
+  saveUsersRegistry();
+
+  return res.json({
+    success: true,
+    user: sanitizeServerUser(user),
+    message: `Izin akses untuk ${user.name} telah ditolak/dicabut.`,
+  });
+});
+
+app.delete('/api/admin/users/:id', requireAdminAuth, (req, res) => {
+  const targetId = req.params.id;
+  const adminUser = (req as any).authUser as ServerUserRecord;
+  const user = usersRegistry.find((u) => u.id === targetId);
+  if (!user) {
+    return res.status(404).json({ success: false, error: 'Akun pengguna tidak ditemukan.' });
+  }
+  if (user.role === 'admin') {
+    return res.status(400).json({ success: false, error: 'Akun administrator utama tidak dapat dihapus.' });
+  }
+
+  usersRegistry = usersRegistry.filter((u) => u.id !== targetId);
+  pushServerAuditLog({
+    userId: user.id,
+    userEmail: user.email,
+    userName: user.name,
+    userRole: user.role,
+    action: 'Penghapusan Akun oleh Admin',
+    details: `Admin ${adminUser.name} menghapus akun ${user.name} (${user.email}).`,
+    status: 'warning',
+  });
+  saveUsersRegistry();
+
+  return res.json({
+    success: true,
+    message: `Akun ${user.name} berhasil dihapus secara permanen.`,
+  });
+});
 
 app.get('/api/admin/cp-catalog', (req, res) => {
   res.json({
@@ -1107,8 +2019,17 @@ app.post('/api/app/state', (req, res) => {
       ? {}
       : { ...(persistedAppPermanentState.entries || {}) };
 
+    const caller = getAuthenticatedUserFromRequest(req);
+    const isAdminCaller = caller?.role === 'admin';
+
     Object.entries(entries).forEach(([k, v]) => {
       if (!k || typeof k !== 'string') return;
+      // Never allow unauthenticated or non-admin state mirror writes to mutate the user/approval registry or active session record
+      if (!isAdminCaller && (k === 'agk_users' || k === 'agk_current_user')) return;
+      if (k === 'agk_users') {
+        // Authoritative user registry is managed exclusively via /api/auth/* and /api/admin/users*
+        return;
+      }
       if (v === null || v === undefined) {
         delete nextEntries[k];
       } else if (typeof v === 'string') {

@@ -274,18 +274,18 @@ export const DEFAULT_SCHOOL_PROFILE: SchoolProfile = {
 
 export const INITIAL_CP_DISTRIBUTIONS: CPDistributionPlan[] = [];
 
-// Initial admin and client users
+// Initial admin profile (credentials verified strictly on server via scrypt hash)
 export const DEFAULT_ADMIN: UserAccount = {
   id: 'usr-admin-1',
   email: 'ian.bandanesse24@gmail.com',
   name: 'Aspian La Ode Madimu, S.Pd Gr.',
   role: 'admin',
   status: 'approved',
-  password: 'Yulian12',
   school: 'SMA Negeri 30 Maluku Tengah',
   subject: 'Fisika',
   phone: '081255678901',
   requestDate: '2025-01-01 08:00',
+  accessRequested: true,
   approvalDate: '2025-01-01 08:00',
   approvedBy: 'Sistem Master',
   authCode: 'ADMIN-MASTER-2025',
@@ -307,21 +307,18 @@ export const DEFAULT_ADMIN: UserAccount = {
   avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
 };
 
+// Kept only as a type-safe placeholder export for legacy references; never auto-seeded as a login bypass
 export const DEFAULT_DEMO_USER: UserAccount = {
   id: 'usr-demo-1',
   email: 'Demo@Demo',
   name: 'Guru Akun Demo (E-Project)',
   role: 'guru',
-  status: 'approved',
-  password: 'Demo',
+  status: 'pending',
   school: 'Sekolah Model Digital',
   subject: 'Pendidikan Digital',
   phone: '081234567890',
   requestDate: '2025-01-01 08:00',
-  approvalDate: '2025-01-01 08:00',
-  approvedBy: 'Administrator',
-  authCode: 'DEMO-APPROVED-2025',
-  lastLogin: '2026-08-22 01:00',
+  accessRequested: false,
   dailyTokensUsed: 0,
   dailyTokensLimit: 20000,
   dailyAIClicks: 0,
@@ -332,16 +329,15 @@ export const DEFAULT_DEMO_USER: UserAccount = {
   monthlyTokensUsed: 0,
   monthlyTokensLimit: 500000,
   billingCycleDay: 1,
-  subscriptionStartDate: '2025-01-01',
-  subscriptionExpiryDate: '2099-12-31',
   subscriptionStatus: 'active',
-  paymentStatus: 'paid',
-  avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
+  paymentStatus: 'pending',
 };
+
+// Session Bearer token held strictly in JS memory (never persisted to localStorage or sessionStorage)
+let inMemoryAuthToken: string | null = null;
 
 export const INITIAL_CLIENTS: UserAccount[] = [
   DEFAULT_ADMIN,
-  DEFAULT_DEMO_USER,
 ];
 
 export const INITIAL_TOKEN_VOUCHERS: TokenVoucher[] = [
@@ -1313,12 +1309,27 @@ export class StorageService {
     };
   }
 
+  static getAuthToken(): string | null {
+    return inMemoryAuthToken;
+  }
+
+  static setAuthToken(token: string | null): void {
+    inMemoryAuthToken = token && token.trim() ? token.trim() : null;
+  }
+
+  static getAuthHeaders(): Record<string, string> {
+    const token = this.getAuthToken();
+    return token ? { Authorization: `Bearer ${token}` } : {};
+  }
+
   static setCurrentUser(user: UserAccount | null): void {
     if (user) {
       this.setSessionAuthenticated(true);
-      saveToStorage(KEYS.CURRENT_USER, user);
+      const { password: _p, ...safeUser } = user;
+      saveToStorage(KEYS.CURRENT_USER, safeUser);
     } else {
       this.setSessionAuthenticated(false);
+      this.setAuthToken(null);
       saveToStorage(KEYS.CURRENT_USER, null);
     }
   }
@@ -1326,15 +1337,21 @@ export class StorageService {
   static getUsers(): UserAccount[] {
     let users = loadFromStorage<UserAccount[]>(KEYS.USERS, INITIAL_CLIENTS);
 
-    // Filter out any unwanted users or users named Uus
-    users = users.filter((u) => {
-      const name = (u.name || '').toLowerCase();
-      const email = (u.email || '').toLowerCase();
-      if (name.includes('uus') || email.includes('uus')) return false;
-      return true;
-    });
+    // Filter out unwanted legacy accounts & strip any lingering plaintext passwords
+    users = users
+      .filter((u) => {
+        const name = (u.name || '').toLowerCase();
+        const email = (u.email || '').toLowerCase();
+        if (name.includes('uus') || email.includes('uus')) return false;
+        if (email === 'demo@demo') return false;
+        return true;
+      })
+      .map((u) => {
+        const { password: _p, ...safe } = u;
+        return safe;
+      });
 
-    // Ensure master admin is always present
+    // Ensure master admin is always present in directory metadata (no password stored client-side)
     const hasAdmin = users.some(
       (u) =>
         u.email.toLowerCase() === DEFAULT_ADMIN.email.toLowerCase() ||
@@ -1342,14 +1359,6 @@ export class StorageService {
     );
     if (!hasAdmin) {
       users = [DEFAULT_ADMIN, ...users];
-    }
-
-    // Ensure demo user is always present
-    const hasDemo = users.some(
-      (u) => u.email.toLowerCase() === DEFAULT_DEMO_USER.email.toLowerCase()
-    );
-    if (!hasDemo) {
-      users = [...users, DEFAULT_DEMO_USER];
     }
 
     return users.map((u) => {
@@ -1361,18 +1370,8 @@ export class StorageService {
           ...u,
           name: DEFAULT_ADMIN.name,
           email: DEFAULT_ADMIN.email,
-          password: DEFAULT_ADMIN.password,
           school: DEFAULT_ADMIN.school,
           subject: DEFAULT_ADMIN.subject,
-        };
-      }
-      if (u.email.toLowerCase() === DEFAULT_DEMO_USER.email.toLowerCase()) {
-        return {
-          ...u,
-          name: DEFAULT_DEMO_USER.name,
-          email: DEFAULT_DEMO_USER.email,
-          password: DEFAULT_DEMO_USER.password,
-          status: 'approved',
         };
       }
       return u;
@@ -1380,12 +1379,116 @@ export class StorageService {
   }
 
   static saveUsers(users: UserAccount[]): void {
-    const filtered = users.filter((u) => {
-      const name = (u.name || '').toLowerCase();
-      const email = (u.email || '').toLowerCase();
-      return !name.includes('uus') && !email.includes('uus');
-    });
+    const filtered = users
+      .filter((u) => {
+        const name = (u.name || '').toLowerCase();
+        const email = (u.email || '').toLowerCase();
+        return !name.includes('uus') && !email.includes('uus') && email !== 'demo@demo';
+      })
+      .map((u) => {
+        const { password: _p, ...safe } = u;
+        return safe;
+      });
     saveToStorage(KEYS.USERS, filtered);
+  }
+
+  static async fetchAdminUsersFromServer(): Promise<{
+    success: boolean;
+    users?: UserAccount[];
+    logs?: AccessLog[];
+    notifications?: UserNotification[];
+    pendingCount?: number;
+    requestedCount?: number;
+  }> {
+    try {
+      const token = this.getAuthToken();
+      if (!token) return { success: false };
+      const res = await fetch('/api/admin/users', {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      if (!res.ok) return { success: false };
+      const data = await res.json();
+      if (data?.success && Array.isArray(data.users)) {
+        this.saveUsers(data.users);
+        return {
+          success: true,
+          users: data.users,
+          logs: Array.isArray(data.logs) ? data.logs : undefined,
+          notifications: Array.isArray(data.notifications) ? data.notifications : undefined,
+          pendingCount: typeof data.pendingCount === 'number' ? data.pendingCount : undefined,
+          requestedCount: typeof data.requestedCount === 'number' ? data.requestedCount : undefined,
+        };
+      }
+      return { success: false };
+    } catch {
+      return { success: false };
+    }
+  }
+
+  static async approveUserOnServer(userId: string): Promise<{ success: boolean; user?: UserAccount; message?: string; error?: string }> {
+    try {
+      const res = await fetch(`/api/admin/users/${encodeURIComponent(userId)}/approve`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...this.getAuthHeaders(),
+        },
+      });
+      const data = await res.json();
+      if (res.ok && data?.success && data.user) {
+        const next = this.getUsers().map((u) => (u.id === userId ? data.user : u));
+        this.saveUsers(next);
+        return { success: true, user: data.user, message: data.message };
+      }
+      return { success: false, error: data?.error || 'Gagal menyetujui akun pengguna.' };
+    } catch {
+      return { success: false, error: 'Gagal menghubungi server untuk menyetujui akun.' };
+    }
+  }
+
+  static async rejectUserOnServer(userId: string, reason?: string): Promise<{ success: boolean; user?: UserAccount; message?: string; error?: string }> {
+    try {
+      const res = await fetch(`/api/admin/users/${encodeURIComponent(userId)}/reject`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...this.getAuthHeaders(),
+        },
+        body: JSON.stringify({ reason }),
+      });
+      const data = await res.json();
+      if (res.ok && data?.success && data.user) {
+        const next = this.getUsers().map((u) => (u.id === userId ? data.user : u));
+        this.saveUsers(next);
+        return { success: true, user: data.user, message: data.message };
+      }
+      return { success: false, error: data?.error || 'Gagal menolak/mencabut izin akses pengguna.' };
+    } catch {
+      return { success: false, error: 'Gagal menghubungi server.' };
+    }
+  }
+
+  static async deleteUserOnServer(userId: string): Promise<{ success: boolean; message?: string; error?: string }> {
+    try {
+      const res = await fetch(`/api/admin/users/${encodeURIComponent(userId)}`, {
+        method: 'DELETE',
+        headers: {
+          ...this.getAuthHeaders(),
+        },
+      });
+      const data = await res.json();
+      if (res.ok && data?.success) {
+        this.deleteUser(userId);
+        return { success: true, message: data.message };
+      }
+      return { success: false, error: data?.error || 'Gagal menghapus akun.' };
+    } catch {
+      return { success: false, error: 'Gagal menghubungi server.' };
+    }
   }
 
   static deleteUser(userId: string): void {
@@ -4927,7 +5030,11 @@ export class StorageService {
   }
 
   static getAdminSettings(): AdminSystemSettings {
-    return loadFromStorage<AdminSystemSettings>(KEYS.ADMIN_SETTINGS, DEFAULT_ADMIN_SETTINGS);
+    const loaded = loadFromStorage<AdminSystemSettings>(KEYS.ADMIN_SETTINGS, DEFAULT_ADMIN_SETTINGS);
+    return {
+      ...loaded,
+      autoApproveNewUsers: false,
+    };
   }
 
   static async syncAdminSettingsNow(): Promise<boolean> {
@@ -4936,8 +5043,8 @@ export class StorageService {
       const current = this.getAdminSettings();
       const res = await fetch('/api/admin/settings', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(current),
+        headers: { 'Content-Type': 'application/json', ...this.getAuthHeaders() },
+        body: JSON.stringify({ ...current, autoApproveNewUsers: false }),
       });
       return res.ok;
     } catch {
@@ -4950,6 +5057,7 @@ export class StorageService {
     const updated: AdminSystemSettings = {
       ...current,
       ...partialSettings,
+      autoApproveNewUsers: false,
       lastUpdated: new Date().toISOString(),
     };
     saveToStorage(KEYS.ADMIN_SETTINGS, updated);
@@ -4959,7 +5067,7 @@ export class StorageService {
       if (typeof window !== 'undefined' && window.fetch) {
         fetch('/api/admin/settings', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', ...this.getAuthHeaders() },
           body: JSON.stringify(updated),
         }).catch(() => {
           // Ignore network errors gracefully in background

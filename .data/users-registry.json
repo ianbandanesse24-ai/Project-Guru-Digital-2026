@@ -1,0 +1,42 @@
+{
+  "users": [
+    {
+      "id": "usr-admin-1",
+      "email": "ian.bandanesse24@gmail.com",
+      "name": "Aspian La Ode Madimu, S.Pd Gr.",
+      "role": "admin",
+      "status": "approved",
+      "passwordHash": "1f86a792cc958e31fe1f76ef2adb959d5f450b359257a7cfe4f1fc65df3e8e934a5a5d8e1af345e64b04a792b212bd0619777a58da1859c542411b1a069cc023",
+      "passwordSalt": "09341260299167f2f4d814cf0ee12058",
+      "school": "SMA Negeri 30 Maluku Tengah",
+      "subject": "Fisika",
+      "phone": "081255678901",
+      "requestDate": "2025-01-01 08:00",
+      "accessRequested": true,
+      "accessRequestedAt": "2025-01-01 08:00",
+      "approvalDate": "2025-01-01 08:00",
+      "approvedBy": "Sistem Master",
+      "authCode": "ADMIN-MASTER-2025",
+      "lastLogin": "2026-08-22 01:00",
+      "avatar": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
+      "dailyTokensUsed": 0,
+      "dailyTokensLimit": 20000,
+      "dailyAIClicks": 0,
+      "dailyAILimit": 50,
+      "monthlyAIClicks": 0,
+      "monthlyAILimit": 50,
+      "monthlyTokensUsed": 0,
+      "monthlyTokensLimit": 1000000,
+      "billingCycleDay": 1,
+      "subscriptionStartDate": "2025-01-01",
+      "subscriptionExpiryDate": "2099-12-31",
+      "subscriptionStatus": "active",
+      "paymentStatus": "paid",
+      "extraTokens": 0,
+      "tokenVersion": 1
+    }
+  ],
+  "logs": [],
+  "notifications": [],
+  "updatedAt": "2026-12-19T07:56:43.828Z"
+}

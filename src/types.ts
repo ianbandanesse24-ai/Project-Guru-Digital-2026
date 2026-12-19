@@ -13,8 +13,12 @@ export interface UserAccount {
   subject?: string;
   phone?: string;
   requestDate: string;
+  accessRequested?: boolean;
+  accessRequestedAt?: string;
+  accessRequestNote?: string;
   approvalDate?: string;
   approvedBy?: string;
+  rejectedReason?: string;
   authCode?: string;
   lastLogin?: string;
   avatar?: string;

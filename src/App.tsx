@@ -65,12 +65,12 @@ const UploadCPMasterView = lazyNamed(() => import('./views/UploadCPMasterView'),
 export default function App() {
   const device = useDeviceLayout();
   const [currentUser, setCurrentUser] = useState<UserAccount | null>(() =>
-    StorageService.getCurrentUser()
+    StorageService.getAuthToken() ? StorageService.getCurrentUser() : null
   );
   const [activeView, setActiveView] = useState<string>('welcome_sync');
   const [isDesktopSidebarOpen, setIsDesktopSidebarOpen] = useState<boolean>(true);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState<boolean>(false);
-  const [showAuthModal, setShowAuthModal] = useState<boolean>(!currentUser);
+  const [showAuthModal, setShowAuthModal] = useState<boolean>(() => !StorageService.getAuthToken());
   const [showSchoolModal, setShowSchoolModal] = useState<boolean>(false);
   const [showTokenModal, setShowTokenModal] = useState<boolean>(false);
   const [showResetModal, setShowResetModal] = useState<boolean>(false);
@@ -124,7 +124,7 @@ export default function App() {
     // Pulihkan snapshot permanen dari server & IndexedDB jika cache browser sempat dibersihkan
     void StorageService.hydratePermanentStateFromServer().then((restored) => {
       if (restored > 0) {
-        const refreshedUser = StorageService.getCurrentUser();
+        const refreshedUser = StorageService.getAuthToken() ? StorageService.getCurrentUser() : null;
         if (refreshedUser) setCurrentUser(refreshedUser);
         setSchoolProfile(StorageService.getSchoolProfile());
         setNotifications(StorageService.getNotifications());
@@ -145,6 +145,13 @@ export default function App() {
       lastAdminPullAt = now;
       void StorageService.fetchAdminSettingsFromServer();
       void StorageService.fetchAdminCPCatalogFromServer();
+      if (StorageService.getCurrentUser()?.role === 'admin' && StorageService.getAuthToken()) {
+        void StorageService.fetchAdminUsersFromServer().then((res) => {
+          if (res.success && typeof res.pendingCount === 'number') {
+            setPendingRequestsCount(res.pendingCount);
+          }
+        });
+      }
     };
     pullLatestAdminCP(true);
 
@@ -273,6 +280,13 @@ export default function App() {
     setShowAuthModal(false);
     StorageService.fetchAdminSettingsFromServer();
     StorageService.fetchAdminCPCatalogFromServer();
+    if (user.role === 'admin') {
+      void StorageService.fetchAdminUsersFromServer().then((res) => {
+        if (res.success && typeof res.pendingCount === 'number') {
+          setPendingRequestsCount(res.pendingCount);
+        }
+      });
+    }
     handleNavigateView('welcome_sync');
   };
 

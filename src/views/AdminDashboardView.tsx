@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   ShieldCheck,
   Users,
@@ -141,13 +141,55 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   const [isAnalyzingCP, setIsAnalyzingCP] = useState(false);
   const [cpAnalysisResult, setCpAnalysisResult] = useState<string>('');
 
+  const [isRefreshingUsers, setIsRefreshingUsers] = useState(false);
+
+  const refreshUsersFromServer = useCallback(async (silent = false) => {
+    if (!silent) setIsRefreshingUsers(true);
+    try {
+      const res = await StorageService.fetchAdminUsersFromServer();
+      if (res.success && Array.isArray(res.users)) {
+        setUsers(res.users);
+        if (Array.isArray(res.logs)) {
+          setLogs(res.logs);
+        }
+        if (Array.isArray(res.notifications)) {
+          setNotifications(res.notifications);
+        }
+      }
+    } finally {
+      if (!silent) setIsRefreshingUsers(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void refreshUsersFromServer(true);
+    const interval = setInterval(() => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+      void refreshUsersFromServer(true);
+    }, 20000);
+    return () => clearInterval(interval);
+  }, [refreshUsersFromServer]);
+
   // Stats calculation
   const totalUsers = users.length;
   const pendingRequests = users.filter((u) => u.status === 'pending');
   const approvedClients = users.filter((u) => u.status === 'approved');
   const totalLogs = logs.length;
 
-  const handleApproveUser = (user: UserAccount) => {
+  const handleApproveUser = async (user: UserAccount) => {
+    const serverRes = await StorageService.approveUserOnServer(user.id);
+    if (serverRes.success && serverRes.user) {
+      setUsers((prev) => prev.map((u) => (u.id === user.id ? serverRes.user! : u)));
+      showAppToast(serverRes.message || `Izin akses untuk ${user.name} berhasil diberikan.`, 'success');
+      void refreshUsersFromServer(true);
+      return;
+    }
+
+    if (serverRes.error) {
+      showAppToast(serverRes.error, 'error');
+      return;
+    }
+
     const authCode = `AGK-${Math.floor(1000 + Math.random() * 9000)}-${new Date().getFullYear()}`;
     const now = new Date();
     const approvalDate = now.toISOString().replace('T', ' ').substring(0, 16);
@@ -160,6 +202,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
     const updatedUser: UserAccount = {
       ...user,
       status: 'approved',
+      accessRequested: true,
       approvalDate,
       approvedBy: DEFAULT_ADMIN.email,
       authCode,
@@ -178,28 +221,22 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
     const updated = users.map((u) => (u.id === user.id ? updatedUser : u));
     setUsers(updated);
     StorageService.saveUsers(updated);
-
-    // Audit log
-    StorageService.addAccessLog({
-      userId: user.id,
-      userEmail: user.email,
-      userName: user.name,
-      userRole: user.role,
-      action: 'Pemberian Izin Akses (1 Tahun) oleh Admin',
-      details: `Admin ${DEFAULT_ADMIN.name} menyetujui akun ${user.name} (${user.email}). Masa aktif 1 tahun (Jatuh tempo: ${expiryDateStr}). Kuota bulanan: 35x generate (500k token), reset setiap tgl ${billingDay}. Kode auth: ${authCode}.`,
-      status: 'success',
-    });
-
-    // Real-time Notification
-    StorageService.addNotification({
-      title: 'Akses Disetujui (1 Tahun)',
-      message: `Akun guru ${user.name} telah disetujui untuk akses 1 tahun hingga ${expiryDateStr} (Kuota: 35 generate/bulan, reset tgl ${billingDay}).`,
-      type: 'access_approved',
-    });
     setNotifications(StorageService.getNotifications());
   };
 
-  const handleRejectUser = (user: UserAccount) => {
+  const handleRejectUser = async (user: UserAccount) => {
+    const serverRes = await StorageService.rejectUserOnServer(user.id);
+    if (serverRes.success && serverRes.user) {
+      setUsers((prev) => prev.map((u) => (u.id === user.id ? serverRes.user! : u)));
+      showAppToast(serverRes.message || `Izin akses untuk ${user.name} ditolak/dicabut.`, 'info');
+      void refreshUsersFromServer(true);
+      return;
+    }
+    if (serverRes.error) {
+      showAppToast(serverRes.error, 'error');
+      return;
+    }
+
     const updatedUser: UserAccount = {
       ...user,
       status: 'rejected',
@@ -208,33 +245,19 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
     const updated = users.map((u) => (u.id === user.id ? updatedUser : u));
     setUsers(updated);
     StorageService.saveUsers(updated);
-
-    StorageService.addAccessLog({
-      userId: user.id,
-      userEmail: user.email,
-      userName: user.name,
-      userRole: user.role,
-      action: 'Penolakan Izin Akses oleh Admin',
-      details: `Admin ${DEFAULT_ADMIN.name} menolak permohonan akses dari ${user.name} (${user.email}).`,
-      status: 'warning',
-    });
   };
 
   const handleDeleteUser = async (user: UserAccount) => {
     if (!window.confirm(`Hapus akun ${user.name} (${user.email}) secara permanen?`)) return;
 
-    StorageService.deleteUser(user.id);
-    setUsers(StorageService.getUsers());
-
-    StorageService.addAccessLog({
-      userId: user.id,
-      userEmail: user.email,
-      userName: user.name,
-      userRole: user.role,
-      action: 'Penghapusan Akun oleh Admin',
-      details: `Admin ${DEFAULT_ADMIN.name} menghapus akun ${user.name} (${user.email}).`,
-      status: 'warning',
-    });
+    const serverRes = await StorageService.deleteUserOnServer(user.id);
+    if (serverRes.success) {
+      setUsers(StorageService.getUsers());
+      showAppToast(serverRes.message || `Akun ${user.name} berhasil dihapus.`, 'success');
+      void refreshUsersFromServer(true);
+      return;
+    }
+    showAppToast(serverRes.error || 'Gagal menghapus akun di server.', 'error');
   };
 
   const handlePurgeUus = async () => {
@@ -1196,20 +1219,31 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                   Client yang mendaftar harus disetujui oleh admin. Sekali disetujui, guru dapat login kapan pun tanpa meminta izin ulang.
                 </p>
               </div>
-              <button
-                id="btn-admin-purge-uus"
-                onClick={handlePurgeUus}
-                className="cursor-pointer px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs font-semibold flex items-center gap-1.5 transition-colors self-start shrink-0"
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-                <span>Hapus Akun Uus</span>
-              </button>
+              <div className="flex items-center gap-2 self-start shrink-0">
+                <button
+                  type="button"
+                  onClick={() => void refreshUsersFromServer(false)}
+                  disabled={isRefreshingUsers}
+                  className="cursor-pointer px-3 py-1.5 rounded-lg bg-[var(--app-surface-muted)] hover:bg-[var(--app-accent-soft)] border border-[var(--app-border)] text-[var(--app-text)] text-xs font-semibold flex items-center gap-1.5 transition-colors"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${isRefreshingUsers ? 'animate-spin' : ''}`} />
+                  <span>Segarkan</span>
+                </button>
+                <button
+                  id="btn-admin-purge-uus"
+                  onClick={handlePurgeUus}
+                  className="cursor-pointer px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs font-semibold flex items-center gap-1.5 transition-colors"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>Hapus Akun Uus</span>
+                </button>
+              </div>
             </div>
 
             <div className="space-y-3">
               {users.filter((u) => u.role !== 'admin').length === 0 ? (
                 <div className="p-8 text-center text-[var(--app-text-muted)] text-xs">
-                  Belum ada permohonan akses dari guru luar.
+                  Belum ada permohonan akses dari pengguna baru.
                 </div>
               ) : (
                 users
@@ -1227,24 +1261,34 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                             className={`px-2 py-0.5 rounded-lg text-[10px] font-bold ${
                               u.status === 'approved'
                                 ? 'bg-[var(--app-mint)] text-[var(--app-mint-ink)] border border-emerald-300/60 dark:border-emerald-700/60'
-                                : u.status === 'pending'
+                                : u.status === 'pending' && u.accessRequested
                                 ? 'bg-[var(--app-peach)] text-[var(--app-peach-ink)] border border-[var(--app-peach-border)]'
+                                : u.status === 'pending'
+                                ? 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-600'
                                 : 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30'
                             }`}
                           >
                             {u.status === 'approved'
                               ? 'Akses Disetujui'
+                              : u.status === 'pending' && u.accessRequested
+                              ? 'Meminta Izin Akses'
                               : u.status === 'pending'
-                              ? 'Menunggu Otorisasi'
-                              : 'Ditolak'}
+                              ? 'Terdaftar (Belum Minta Izin)'
+                              : 'Ditolak / Dicabut'}
                           </span>
                         </div>
                         <div className="text-[11px] text-[var(--app-text-muted)]">
                           Asal: <strong className="text-[var(--app-text)]">{u.school || '-'}</strong> | Mapel: <strong className="text-[var(--app-text)]">{u.subject || '-'}</strong> | Kode Tiket:{' '}
                           <span className="font-mono text-[#2B4D5F] dark:text-[#7EB3CC] font-semibold">{u.authCode || '-'}</span>
                         </div>
+                        {u.accessRequestNote && u.status === 'pending' && (
+                          <div className="text-[11px] text-[var(--app-text)] bg-[var(--app-surface)] border border-[var(--app-border)] rounded-lg px-2.5 py-1.5">
+                            Catatan: {u.accessRequestNote}
+                          </div>
+                        )}
                         <div className="text-[10px] text-[var(--app-text-muted)] tabular-nums">
-                          Diajukan: {u.requestDate || '-'} | Terakhir Login: {u.lastLogin || 'Belum pernah'}
+                          Terdaftar: {u.requestDate || '-'}
+                          {u.accessRequestedAt ? ` | Minta Izin: ${u.accessRequestedAt}` : ''} | Terakhir Login: {u.lastLogin || 'Belum pernah'}
                           {u.status === 'approved' && (
                             <span className="text-[#2B4D5F] dark:text-[#7EB3CC] font-mono ml-2">
                               &bull; Aktif s/d: <strong>{u.subscriptionExpiryDate || '1 Tahun'}</strong> (Reset tgl {u.billingCycleDay || 1})
@@ -1508,27 +1552,16 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                   </button>
                 </div>
 
-                <div className="flex items-center justify-between p-3 bg-[var(--app-surface-muted)] rounded-xl border border-[var(--app-border)]">
+                <div className="flex items-center justify-between p-3 bg-[var(--app-surface-muted)] rounded-xl border border-[var(--app-border)] gap-3">
                   <div>
-                    <div className="font-semibold text-[var(--app-text)]">Auto-Approve Pendaftaran Guru Baru</div>
+                    <div className="font-semibold text-[var(--app-text)]">Persetujuan Manual Admin (Wajib)</div>
                     <div className="text-[11px] text-[var(--app-text-muted)]">
-                      Otomatis aktifkan akun guru baru tanpa perlu persetujuan manual admin
+                      Setiap pengguna baru wajib daftar akun, meminta izin akses, dan disetujui Admin sebelum bisa login.
                     </div>
                   </div>
-                  <button
-                    onClick={() => handleUpdateSetting('autoApproveNewUsers', !adminSettings.autoApproveNewUsers)}
-                    className={`cursor-pointer p-1.5 rounded-xl transition-colors ${
-                      adminSettings.autoApproveNewUsers
-                        ? 'text-[var(--app-mint-ink)] bg-[var(--app-mint)] border border-emerald-300/60 dark:border-emerald-700/60'
-                        : 'text-[var(--app-text-muted)] bg-[var(--app-surface)] border border-[var(--app-border)]'
-                    }`}
-                  >
-                    {adminSettings.autoApproveNewUsers ? (
-                      <ToggleRight className="w-6 h-6" />
-                    ) : (
-                      <ToggleLeft className="w-6 h-6" />
-                    )}
-                  </button>
+                  <span className="px-2.5 py-1 rounded-lg bg-[var(--app-mint)] text-[var(--app-mint-ink)] border border-emerald-300/60 dark:border-emerald-700/60 text-[10px] font-bold shrink-0">
+                    Aktif Wajib
+                  </span>
                 </div>
 
                 <div className="flex items-center justify-between p-3 bg-[var(--app-surface-muted)] rounded-xl border border-[var(--app-border)]">
